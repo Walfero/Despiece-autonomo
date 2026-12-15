@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icono.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icono-180.png">
-  <link rel="stylesheet" href="css/app.css?v=9">
+  <link rel="stylesheet" href="css/app.css?v=10">
 </head>
 <body>
   <header class="cabecera">
@@ -40,6 +40,9 @@
       <div id="lista-piezas"></div>
       <div id="bloque-herrajes"><h2>Herrajes</h2>
       <div id="lista-herrajes" class="tarjeta"></div></div>
+      <div class="tarjeta"><h2>Etiquetas para las piezas</h2>
+        <p class="nota">Imprímelas en un folio, recórtalas y pega cada una en su pieza al recoger los cortes: así no confundes piezas casi iguales al montar.</p>
+        <button type="button" class="btn-sec" id="imprimir-etiquetas">Imprimir etiquetas</button></div>
       <div id="bloque-pasos"><h2>Cómo se monta</h2>
       <ol id="pasos" class="tarjeta pasos"></ol></div>
     </section>
@@ -61,7 +64,11 @@
       <p class="sub" id="nota-precios"></p>
       <div id="comparativa"></div>
       <div class="chips" id="chips-compra" role="radiogroup" aria-label="Tienda"></div>
+      <div class="tarjeta acabado"><h2>Acabado</h2>
+        <div class="chips" id="chips-acabado" role="radiogroup" aria-label="Acabado"></div>
+        <p class="nota">Calcula los botes según la superficie a dos manos. La melamina no se pinta.</p></div>
       <div id="lista-compra"></div>
+      <div id="transporte" class="tarjeta"></div>
     </section>
   </main>
 
@@ -81,6 +88,8 @@
     <div id="lista-proyectos"></div>
   </dialog>
 
+  <div id="etiquetas" class="etiquetas"></div>
+
   <dialog id="dlg-catalogo" class="dlg-grande" aria-labelledby="cat-tit">
     <form method="dialog" class="dlg-cab"><h2 id="cat-tit">¿Qué quieres hacer?</h2><button class="btn-icono oscuro" value="cerrar" aria-label="Cerrar">✕</button></form>
     <p class="nota">Elige un proyecto y luego cambia las medidas y el material a tu gusto. El precio es el de la tienda más barata.</p>
@@ -88,6 +97,6 @@
   </dialog>
 
   <div id="aviso-flotante" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="js/app.js?v=9"></script>
+  <script type="module" src="js/app.js?v=10"></script>
 </body>
 </html>

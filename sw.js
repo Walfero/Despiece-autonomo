@@ -1,7 +1,7 @@
 // Funciona sin conexión (en la tienda a veces no hay cobertura).
-const CACHE = 'despiece-v9';
+const CACHE = 'despiece-v10';
 const ARCHIVOS = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/model.js', 'js/plan.js', 'js/pack.js',
-  'js/precios.js', 'js/dibujo.js', 'js/catalogo.js', 'icono.svg', 'icono-192.png', 'manifest.webmanifest'];
+  'js/precios.js', 'js/dibujo.js', 'js/catalogo.js', 'js/extras.js', 'icono.svg', 'icono-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
 });

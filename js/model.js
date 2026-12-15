@@ -2,14 +2,14 @@
 // Medidas en mm. Ejes del modelo 3D: x = largo, y = fondo, z = alto.
 
 export const MATERIALES = {
-  pata70: { tipo: 'lineal', nombre: 'Listón pino 70×70 mm', seccion: [70, 70] },
-  trav45: { tipo: 'lineal', nombre: 'Listón pino 45×70 mm', seccion: [45, 70] },
-  ply18: { tipo: 'tablero', nombre: 'Contrachapado 18 mm', grosor: 18 },
-  mel16: { tipo: 'tablero', nombre: 'Melamina blanca 16 mm', grosor: 16, canto: true },
-  mdf16: { tipo: 'tablero', nombre: 'MDF 16 mm (para pintar)', grosor: 16 },
-  pino18: { tipo: 'tablero', nombre: 'Tablero de pino macizo 18 mm', grosor: 18, veta: true },
-  osb15: { tipo: 'tablero', nombre: 'OSB 15 mm', grosor: 15 },
-  ply3: { tipo: 'tablero', nombre: 'Contrachapado 3 mm (trasera)', grosor: 3 },
+  pata70: { tipo: 'lineal', nombre: 'Listón pino 70×70 mm', seccion: [70, 70], kgm: 2.4 },
+  trav45: { tipo: 'lineal', nombre: 'Listón pino 45×70 mm', seccion: [45, 70], kgm: 1.5 },
+  ply18: { tipo: 'tablero', nombre: 'Contrachapado 18 mm', grosor: 18, kgm2: 9.5 },
+  mel16: { tipo: 'tablero', nombre: 'Melamina blanca 16 mm', grosor: 16, canto: true, kgm2: 11 },
+  mdf16: { tipo: 'tablero', nombre: 'MDF 16 mm (para pintar)', grosor: 16, kgm2: 12 },
+  pino18: { tipo: 'tablero', nombre: 'Tablero de pino macizo 18 mm', grosor: 18, veta: true, kgm2: 8.6 },
+  osb15: { tipo: 'tablero', nombre: 'OSB 15 mm', grosor: 15, kgm2: 9.3 },
+  ply3: { tipo: 'tablero', nombre: 'Contrachapado 3 mm (trasera)', grosor: 3, kgm2: 1.6 },
 };
 
 // Tableros que se pueden elegir para los muebles de cuerpo (estantería, cajonera, armario)

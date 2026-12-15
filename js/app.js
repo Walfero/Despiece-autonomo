@@ -1,8 +1,9 @@
-import { PLANTILLAS, MATERIALES, textoCantos } from './model.js?v=9';
-import { planTodas, mejorMezcla, euros } from './plan.js?v=9';
-import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=9';
-import { CATALOGO, GRUPOS, porId, ficha, TEXTO_DIFICULTAD, textoHoras } from './catalogo.js?v=9';
-import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=9';
+import { PLANTILLAS, MATERIALES, textoCantos } from './model.js?v=10';
+import { planTodas, mejorMezcla, euros } from './plan.js?v=10';
+import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=10';
+import { CATALOGO, GRUPOS, porId, ficha, TEXTO_DIFICULTAD, textoHoras } from './catalogo.js?v=10';
+import { ACABADOS, conAcabado, pesoMueble, transporte, consejoCoche, kgTexto } from './extras.js?v=10';
+import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=10';
 
 const CLAVE = 'despiece:v1';
 const $ = s => document.querySelector(s);
@@ -28,6 +29,8 @@ function cargar() {
     precios: s.precios || {},
     comprado: s.comprado || {},
     kerf: s.kerf ?? 4,
+    retales: Array.isArray(s.retales) ? s.retales : [],
+    acabado: ACABADOS.some(a => a[0] === s.acabado) ? s.acabado : 'no',
     guardados: Array.isArray(s.guardados) ? s.guardados : [],
     abierto: s.abierto || null,
     tab: 'diseno',
@@ -65,8 +68,8 @@ function leerEnlace(st) {
   }
 }
 function guardar() {
-  const { plantilla, proyectos, tienda, precios, comprado, kerf, guardados, abierto } = estado;
-  try { localStorage.setItem(CLAVE, JSON.stringify({ plantilla, proyectos, tienda, precios, comprado, kerf, guardados, abierto })); }
+  const { plantilla, proyectos, tienda, precios, comprado, kerf, guardados, abierto, retales, acabado } = estado;
+  try { localStorage.setItem(CLAVE, JSON.stringify({ plantilla, proyectos, tienda, precios, comprado, kerf, guardados, abierto, retales, acabado })); }
   catch { aviso('No se pudo guardar en este navegador'); }
 }
 const params = () => estado.proyectos[estado.plantilla];
@@ -83,8 +86,8 @@ const enlaceCompartir = () => `${location.origin}${location.pathname}#${hashActu
 // ---------- Cálculo ----------
 let diseno, planes, resaltar = null;
 function calcular() {
-  diseno = plantilla().fn(params());
-  planes = planTodas(diseno, { kerf: estado.kerf, precios: estado.precios });
+  diseno = conAcabado(plantilla().fn(params()), estado.acabado);
+  planes = planTodas(diseno, { kerf: estado.kerf, precios: estado.precios, retales: estado.retales });
   if (!estado.tienda || !planes.some(p => p.tienda.id === estado.tienda)) {
     estado.tienda = [...planes].sort((a, b) => a.total - b.total)[0].tienda.id;
   }
@@ -180,7 +183,8 @@ function pintarFicha() {
   const her = f.herramientas;
   $('#ficha').innerHTML = `<div class="ficha-datos">
       ${f.dificultad ? `<span class="dif d${f.dificultad}" title="Dificultad"><i></i><i></i><i></i> ${TEXTO_DIFICULTAD[f.dificultad]}</span>` : ''}
-      <span>⏱ ${esc(textoHoras(f.horas))}</span></div>
+      <span>⏱ ${esc(textoHoras(f.horas))}</span>
+      <span>⚖ ${esc(kgTexto(pesoMueble(diseno)))} montado</span></div>
     <details class="herramientas"><summary>Herramientas que necesitas (${her.length})</summary>
       <ul>${her.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
       <p class="nota">Los cortes rectos los hace la tienda: no necesitas sierra para ellos.</p></details>`;
@@ -239,6 +243,7 @@ function pintarDespiece() {
   $('#bloque-herrajes').hidden = !diseno.herrajes.length;
   $('#lista-herrajes').innerHTML = diseno.herrajes.map(h =>
     `<div class="fila"><span>${esc(h.nombre)}</span><b>${h.cantidad}${h.unidad === 'm' ? ' m' : ''}</b></div>`).join('');
+  $('#etiquetas').innerHTML = etiquetas();
   $('#bloque-pasos').hidden = !diseno.pasos.length;
   $('#pasos').innerHTML = diseno.pasos.map(t => `<li>${esc(t)}</li>`).join('');
 }
@@ -252,6 +257,7 @@ function chips(contenedor, onSel) {
 function textoCortes(pl) {
   const out = [`${params().nombre} · cortes para ${pl.tienda.nombre}`, ''];
   for (const m of pl.materiales) {
+    if (!m.prod) continue;
     if (m.tipo === 'tablero') {
       m.tableros.forEach((t, i) => {
         out.push(`${m.prod.nombre} — tablero ${i + 1} de ${m.tableros.length}`);
@@ -277,8 +283,13 @@ function pintarCortes() {
   const pl = planActual();
   $('#kerf').value = estado.kerf;
   const bloques = pl.materiales.map(m => {
+    const ret = (m.retales || []).length ? `<div class="retales-usados"><h3>De tus retales (los cortas tú en casa)</h3>${m.retales.map((r, i) => m.tipo === 'tablero'
+      ? `<figure>${dibujoTablero(r.sheet, r.placements)}<figcaption>Retal ${i + 1} de ${r.sheet.w}×${r.sheet.h} mm: ${r.placements.map(x => x.label).join(', ')}</figcaption></figure>`
+      : `<div class="barra"><div class="barra-tit">Retal de ${r.largo} mm<span>sobran ${r.waste} mm</span></div>${dibujoListon(r.largo, r.cortes)}
+         <div class="barra-pie">${r.cortes.map(c => `${c.label}: ${c.len}`).join(' · ')}</div></div>`).join('')}</div>` : '';
+    if (!m.prod) return `<div class="tarjeta"><h2>${esc(m.info.nombre)}</h2><p class="nota">No hay que comprar: todo sale de tus retales.</p>${ret}</div>`;
     if (m.tipo === 'tablero') {
-      return `<div class="tarjeta"><h2>${esc(m.info.nombre)}</h2>
+      return `<div class="tarjeta"><h2>${esc(m.info.nombre)}</h2>${ret}
         <p class="nota">${esc(m.prod.nombre)} · ${m.sheet.w}×${m.sheet.h} mm · ${m.tableros.length} ${m.tableros.length === 1 ? 'tablero' : 'tableros'}</p>
         ${m.tableros.map((t, i) => {
           const apr = Math.round(100 * t.usedArea / (m.sheet.w * m.sheet.h));
@@ -287,7 +298,7 @@ function pintarCortes() {
           <details class="cortes"><summary>Orden de cortes (${t.cuts.length})</summary><ol>${t.cuts.map(c => `<li>${esc(frase(c))}</li>`).join('')}</ol></details>`;
         }).join('')}</div>`;
     }
-    return `<div class="tarjeta"><h2>${esc(m.info.nombre)}</h2>
+    return `<div class="tarjeta"><h2>${esc(m.info.nombre)}</h2>${ret}
       <p class="nota">${esc(m.prod.nombre)} · ${m.barras.length} listones de ${m.stock / 1000} m</p>
       ${m.barras.map((b, i) => `<div class="barra"><div class="barra-tit">Listón ${i + 1}<span>sobran ${b.waste} mm</span></div>
         ${dibujoListon(m.stock, b.cuts)}
@@ -295,7 +306,7 @@ function pintarCortes() {
       </div>`;
   });
   $('#planos').innerHTML = (pl.avisos.length ? pl.avisos.map(a => `<div class="aviso">${esc(a)}</div>`).join('') : '') +
-    bloques.join('') + `
+    bloques.join('') + editorRetales() + `
     <div class="tarjeta">
       <h2>Para el mostrador de corte</h2>
       <p class="nota">Lleva esta lista a la tienda o enséñala en el móvil. ${pl.cortes} cortes en total. ${esc(pl.tienda.corte.nota)}</p>
@@ -303,6 +314,43 @@ function pintarCortes() {
       <div class="botones"><button type="button" class="btn" id="copiar-cortes">Copiar lista</button>
       <button type="button" class="btn-sec" id="imprimir">PDF</button></div>
     </div>`;
+}
+
+function editorRetales() {
+  const mats = Object.entries(MATERIALES);
+  return `<div class="tarjeta" id="bloque-retales"><h2>Tus retales</h2>
+    <p class="nota">Apunta los trozos que ya tienes en el taller. Se usan primero y solo compras lo que falta. Se guardan para todos tus proyectos.</p>
+    ${estado.retales.map((r, i) => `<fieldset class="medida-fila retal" data-r="${i}">
+      <select data-rf="material" aria-label="Material del retal">${mats.map(([k, m]) => `<option value="${k}" ${k === r.material ? 'selected' : ''}>${esc(m.nombre)}</option>`).join('')}</select>
+      <div class="m-dims">
+        <label>Largo<input data-rf="largo" type="number" inputmode="numeric" min="1" value="${r.largo || ''}"></label>
+        <label ${MATERIALES[r.material]?.tipo === 'lineal' ? 'hidden' : ''}>Ancho<input data-rf="ancho" type="number" inputmode="numeric" min="1" value="${r.ancho || ''}"></label>
+        <label>Cantidad<input data-rf="cantidad" type="number" inputmode="numeric" min="1" value="${r.cantidad || 1}"></label>
+      </div>
+      <button type="button" class="btn-sec" data-borrar-retal="${i}">Quitar</button></fieldset>`).join('')}
+    <button type="button" class="btn-sec" id="anadir-retal">Añadir un retal</button>
+    ${retalesCasa()}</div>`;
+}
+function retalesCasa() {
+  const n = planActual().cortesCasa;
+  return n ? `<p class="nota">Con tus retales te tocan ${n} cortes en casa (sierra de calar o circular).</p>` : '';
+}
+
+function etiquetas() {
+  const nombre = params().nombre;
+  const out = [];
+  for (const pz of diseno.piezas) for (let i = 1; i <= pz.cantidad; i++) {
+    out.push(`<div class="etiqueta"><span class="letra" style="background:${colorPieza(pz.id)}">${esc(pz.cantidad > 1 ? pz.id + i : pz.id)}</span>
+      <div><b>${esc(pz.nombre)}</b> <span>${i}/${pz.cantidad}</span><br>
+      ${pz.ancho ? `${mm(pz.largo)} × ${mm(pz.ancho)} mm` : `${mm(pz.largo)} mm`} · ${esc(MATERIALES[pz.material].nombre)}
+      ${pz.cantos ? `<br><small>${esc(textoCantos(pz.cantos))}</small>` : ''}<br><small>${esc(nombre)}</small></div></div>`);
+  }
+  return out.join('');
+}
+function imprimirEtiquetas() {
+  document.body.classList.add('modo-etiquetas');
+  window.addEventListener('afterprint', () => document.body.classList.remove('modo-etiquetas'), { once: true });
+  window.print();
 }
 
 function pintarCompra() {
@@ -321,6 +369,14 @@ function pintarCompra() {
     ${mezcla.tiendas.length > 1 && ahorro >= 5 ? `<details class="tarjeta mezcla"><summary>Comprando en varias tiendas: <b>${euros(mezcla.total)}</b> (ahorras ${euros(ahorro)})</summary>
       <ul>${mezcla.elegidas.map(e => `<li><span>${esc(e.linea.nombre)} ×${e.linea.cantidad}</span><span>${esc(e.tienda.nombre)} · ${euros(e.linea.subtotal)}</span></li>`).join('')}</ul></details>` : ''}`;
   chips('#chips-compra');
+  $('#chips-acabado').innerHTML = ACABADOS.map(([id, t]) =>
+    `<button type="button" role="radio" aria-checked="${id === estado.acabado}" data-acabado="${id}">${esc(t)}</button>`).join('');
+  const tr = transporte(pl);
+  $('#transporte').innerHTML = tr.kg ? `<h2>Para llevarlo a casa</h2>
+    <div class="cifras"><div><b>${esc(kgTexto(tr.kg))}</b><span>de material a cargar</span></div>
+    <div><b>${(tr.largo / 1000).toFixed(2).replace('.', ',')} m</b><span>la pieza más larga</span></div></div>
+    <p class="nota">${esc(consejoCoche(tr.largo))}${tr.sobrante > Math.max(tr.largo, 1000) ? ` El sobrante más largo mide ${(tr.sobrante / 1000).toFixed(2).replace('.', ',')} m: pide que te lo corten en trozos que te quepan.` : ''}${tr.tableroMasPesado > 25 ? ` Un tablero entero pesa ${esc(kgTexto(tr.tableroMasPesado))}: pide ayuda para cargarlo o que te lo corten antes de moverlo.` : ''}</p>` : '';
+  $('#transporte').hidden = !tr.kg;
   const comp = estado.comprado[pl.tienda.id] || {};
   $('#lista-compra').innerHTML = `<div class="tarjeta lista-compra">
     ${pl.lineas.map(l => {
@@ -352,7 +408,7 @@ function pintarCompra() {
   </div>
   <div class="botones"><button type="button" class="btn" id="copiar-compra">Copiar lista</button>
     <button type="button" class="btn-sec" id="pdf">PDF del proyecto</button></div>
-  <p class="nota">No incluye herramientas, lija, barniz ni transporte. Si el tablero no te cabe en el coche, los cortes en tienda lo solucionan.</p>
+  <p class="nota">No incluye herramientas ni transporte.${estado.acabado === 'no' ? ' Si vas a barnizar o pintar, elige el acabado arriba y se añade a la lista.' : ''}${estado.retales.length ? ' Ya descuenta lo que sale de tus retales.' : ''}</p>
   ${Object.keys(estado.precios).length ? '<button type="button" class="btn-sec" id="reset-precios">Volver a los precios originales</button>' : ''}`;
 }
 
@@ -465,6 +521,14 @@ document.addEventListener('click', async e => {
     catch { aviso('No se pudo copiar'); }
     return;
   }
+  if (t.dataset.acabado) { estado.acabado = t.dataset.acabado; guardar(); pintarTodo(); aviso(t.textContent); return; }
+  if (t.id === 'anadir-retal') {
+    const mat = diseno.piezas.find(x => MATERIALES[x.material].tipo === 'tablero')?.material || 'ply18';
+    estado.retales.push({ material: mat, largo: 0, ancho: 0, cantidad: 1 }); guardar(); pintarCortes();
+    document.querySelector('.retal:last-of-type input')?.focus(); return;
+  }
+  if (t.dataset.borrarRetal) { estado.retales.splice(Number(t.dataset.borrarRetal), 1); guardar(); pintarTodo(); return; }
+  if (t.id === 'imprimir-etiquetas') { imprimirEtiquetas(); return; }
   if (t.id === 'btn-catalogo') { pintarCatalogo(); $('#dlg-catalogo').showModal(); $('#dlg-catalogo .actual')?.scrollIntoView({ block: 'center' }); return; }
   if (t.dataset.catalogo) { elegirCatalogo(t.dataset.catalogo); return; }
   if (t.id === 'btn-proyectos') { pintarProyectos(); $('#dlg-proyectos').showModal(); return; }
@@ -515,6 +579,12 @@ document.addEventListener('change', e => {
     cambiado(); return;
   }
   if (t.closest('#form-params') && t.name) setParam(t.name, t.type === 'checkbox' ? t.checked : t.value);
+  const retal = t.closest('.retal');
+  if (retal && t.dataset.rf) {
+    const r = estado.retales[Number(retal.dataset.r)];
+    r[t.dataset.rf] = t.dataset.rf === 'material' ? t.value : Math.max(0, Math.round(Number(t.value) || 0));
+    guardar(); pintarTodo(); return;
+  }
   if (t.id === 'kerf') { const v = Number(t.value); if (v >= 0 && v <= 10) { estado.kerf = v; guardar(); pintarTodo(); } }
   if (t.dataset.comprado) {
     const id = estado.tienda; estado.comprado[id] ||= {};
@@ -547,5 +617,5 @@ pintarTodo();
 irA('diseno');
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js?v=9').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=10').catch(() => {});
 }

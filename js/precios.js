@@ -186,6 +186,21 @@ export const PRODUCTOS = {
     obramat: { nombre: 'Lámina impermeable o geotextil, rollo pequeño', unidades: 1, precio: 7.50, estado: 'estimado', q: 'geotextil rollo' },
     bricodepot: { nombre: 'Lámina impermeable o geotextil, rollo pequeño', unidades: 1, precio: 6.95, estado: 'estimado', q: 'geotextil rollo' },
   },
+  barniz: {
+    leroy: { nombre: 'Barniz al agua incoloro 750 ml', unidades: 1, precio: 15.99, estado: 'estimado', q: 'barniz al agua 750 ml' },
+    obramat: { nombre: 'Barniz al agua incoloro 750 ml', unidades: 1, precio: 12.95, estado: 'estimado', q: 'barniz al agua 750 ml' },
+    bricodepot: { nombre: 'Barniz al agua incoloro 750 ml', unidades: 1, precio: 11.95, estado: 'estimado', q: 'barniz al agua 750 ml' },
+  },
+  pintura: {
+    leroy: { nombre: 'Esmalte al agua 750 ml', unidades: 1, precio: 17.99, estado: 'estimado', q: 'esmalte al agua 750 ml' },
+    obramat: { nombre: 'Esmalte al agua 750 ml', unidades: 1, precio: 14.50, estado: 'estimado', q: 'esmalte al agua 750 ml' },
+    bricodepot: { nombre: 'Esmalte al agua 750 ml', unidades: 1, precio: 13.95, estado: 'estimado', q: 'esmalte al agua 750 ml' },
+  },
+  lija: {
+    leroy: { nombre: 'Lijas de grano 120 y 240, pack', unidades: 1, precio: 4.99, estado: 'estimado', q: 'lija madera pack' },
+    obramat: { nombre: 'Lijas de grano 120 y 240, pack', unidades: 1, precio: 3.50, estado: 'estimado', q: 'lija madera pack' },
+    bricodepot: { nombre: 'Lijas de grano 120 y 240, pack', unidades: 1, precio: 3.25, estado: 'estimado', q: 'lija madera pack' },
+  },
   cola: {
     leroy: { nombre: 'Cola blanca Ceys para madera 250 g', unidades: 1, precio: 3.39, estado: 'web',
       url: 'https://www.leroymerlin.es/productos/cola-blanca-ceys-250-gr-para-madera-resiste-a-las-vibraciones-para-unir-materiales-17579142.html' },

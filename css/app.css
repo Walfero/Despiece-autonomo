@@ -242,3 +242,23 @@ dialog h3 { font-size: .95rem; margin: 16px 0 6px; }
 .ficha-cat .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .78rem; color: var(--tinta); margin-top: 2px; }
 @media (min-width: 600px) { .catalogo { grid-template-columns: 1fr 1fr; } }
 @media print { .btn-catalogo { display: none !important; } .ficha .herramientas summary { color: var(--tinta); } }
+
+/* Retales, acabado, transporte y etiquetas */
+.retales-usados { border: 1px dashed var(--ok); border-radius: 12px; padding: 8px 10px; margin: 8px 0 12px; }
+.retales-usados h3 { font-size: .9rem; color: var(--ok); margin: 0 0 6px; }
+.retal { grid-template-columns: minmax(0, 1fr); }
+.retal select { font: inherit; font-size: 16px; padding: 8px; border: 1px solid var(--linea); border-radius: 8px; background: #fff; width: 100%; }
+.retal .btn-sec { justify-self: start; min-height: 36px; }
+.acabado .chips { padding-bottom: 0; }
+#transporte h2 { margin-top: 0; }
+#transporte .cifras { margin: 6px 0; }
+.etiquetas { display: none; }
+@media print {
+  body.modo-etiquetas > *:not(.etiquetas) { display: none !important; }
+  body.modo-etiquetas .etiquetas { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .etiqueta { display: flex; gap: 8px; align-items: flex-start; border: 1px dashed #999; padding: 3mm; height: 36mm; overflow: hidden; break-inside: avoid; font-size: 10px; line-height: 1.35; }
+  .etiqueta .letra { flex: none; width: 9mm; height: 9mm; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 11px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .etiqueta b { font-size: 11px; }
+  .etiqueta small { color: #555; }
+  .acabado, #transporte .nota { break-inside: avoid; }
+}

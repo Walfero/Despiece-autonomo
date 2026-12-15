@@ -176,3 +176,33 @@ test('caja, jardinera y panel: medidas coherentes', async () => {
   assert.equal(pn.piezas.find(x => x.id === 'C').cantidad, PANEL_DEFECTO.filas);
   assert.ok(pn.piezas.every(x => Math.min(x.largo, x.ancho) >= 230));
 });
+
+test('retales: las piezas que caben salen del retal y no se compran', async () => {
+  const { estanteria, ESTANTERIA_DEFECTO } = await import('../js/model.js');
+  const d = estanteria({ ...ESTANTERIA_DEFECTO, tablero: 'ply18' });
+  const sin = planTodas(d, { kerf: 4 })[0];
+  const retales = [{ material: 'ply18', largo: 2440, ancho: 1220, cantidad: 1 }, { material: 'trav45', largo: 1000, cantidad: 2 }];
+  const con = planTodas(d, { kerf: 4, retales })[0];
+  const ply = m => m.materiales.find(x => x.mat === 'ply18');
+  assert.equal(ply(con).retales.length, 1);
+  assert.ok(ply(con).tableros.length < ply(sin).tableros.length || !ply(con).prod);
+  assert.ok(con.total < sin.total);
+  assert.ok(con.cortesCasa > 0);
+  const tr = con.materiales.find(x => x.mat === 'trav45');
+  assert.ok(!tr.prod && tr.retales.length >= 1, 'los listones del zócalo salen de los retales de 1 m');
+});
+
+test('acabado: barniz según superficie, y peso del mueble', async () => {
+  const { estanteria, ESTANTERIA_DEFECTO } = await import('../js/model.js');
+  const { conAcabado, superficieAcabado, pesoMueble, transporte } = await import('../js/extras.js');
+  const d = estanteria(ESTANTERIA_DEFECTO);
+  const m2 = superficieAcabado(d);
+  assert.ok(m2 > 4 && m2 < 12, String(m2));
+  const b = conAcabado(d, 'barniz');
+  assert.equal(b.herrajes.find(h => h.material === 'barniz').cantidad, Math.ceil(m2 * 2 / 10 / 0.75));
+  assert.equal(conAcabado(d, 'no'), d);
+  const kg = pesoMueble(d);
+  assert.ok(kg > 15 && kg < 60, String(kg));
+  const t = transporte(planTodas(b, { kerf: 4 })[0]);
+  assert.ok(t.kg > kg && t.largo >= 1800 && t.sobrante >= 0);
+});
