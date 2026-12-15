@@ -21,3 +21,7 @@ HTML, CSS y JavaScript sin dependencias ni paso de compilación. Se publica tal 
 - `js/precios.js`: precios orientativos. `web` = visto en la web de la tienda; `estimado` = hay que confirmarlo.
 
 Pruebas: `node --test tests/*.test.js`
+
+## Publicar un cambio
+
+Antes de fusionar, sube la versión de los archivos para que los móviles no mezclen archivos viejos y nuevos: `sh tools/version.sh N` (N = siguiente número).
