@@ -1,7 +1,7 @@
-import { PLANTILLAS, MATERIALES } from './model.js?v=3';
-import { planTodas, mejorMezcla, euros } from './plan.js?v=3';
-import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=3';
-import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=3';
+import { PLANTILLAS, MATERIALES } from './model.js?v=4';
+import { planTodas, mejorMezcla, euros } from './plan.js?v=4';
+import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=4';
+import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=4';
 
 const CLAVE = 'despiece:v1';
 const $ = s => document.querySelector(s);
@@ -286,6 +286,7 @@ function pintarCompra() {
     </div>
     <div class="total"><span>Total en ${esc(pl.tienda.nombre)}</span><b>${euros(pl.total)}</b></div>
   </div>
+  <div class="botones"><button type="button" class="btn" id="copiar-compra">Copiar lista de la compra</button></div>
   <p class="nota">No incluye herramientas, lija, barniz ni transporte. Si el tablero no te cabe en el coche, los cortes en tienda lo solucionan.</p>
   ${Object.keys(estado.precios).length ? '<button type="button" class="btn-sec" id="reset-precios">Volver a los precios originales</button>' : ''}`;
 }
@@ -374,6 +375,15 @@ document.addEventListener('click', async e => {
     catch { aviso('No se pudo copiar'); }
     return;
   }
+  if (t.id === 'copiar-compra') {
+    const pl = planActual();
+    const txt = [`${params().nombre} · compra en ${pl.tienda.nombre}`, '',
+      ...pl.lineas.map(l => `- ${l.cantidad} ${l.unidad === 'caja' ? (l.cantidad === 1 ? 'caja' : 'cajas') : '×'} ${l.nombre}: ${euros(l.subtotal)}`),
+      pl.cortes ? `- ${pl.cortes} cortes en tienda: ${euros(pl.costeCortes)}` : null,
+      '', `Total: ${euros(pl.total)} (precios orientativos)`, enlaceCompartir()].filter(x => x !== null).join('\n');
+    try { await navigator.clipboard.writeText(txt); aviso('Lista copiada'); } catch { aviso('No se pudo copiar'); }
+    return;
+  }
   if (t.id === 'imprimir') { window.print(); return; }
   if (t.id === 'btn-compartir') {
     const url = enlaceCompartir();
@@ -410,5 +420,5 @@ pintarTodo();
 irA('diseno');
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js?v=3').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=4').catch(() => {});
 }
