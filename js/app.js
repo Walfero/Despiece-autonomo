@@ -1,9 +1,9 @@
-import { PLANTILLAS, MATERIALES, textoCantos } from './model.js?v=10';
-import { planTodas, mejorMezcla, euros } from './plan.js?v=10';
-import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=10';
-import { CATALOGO, GRUPOS, porId, ficha, TEXTO_DIFICULTAD, textoHoras } from './catalogo.js?v=10';
-import { ACABADOS, conAcabado, pesoMueble, transporte, consejoCoche, kgTexto } from './extras.js?v=10';
-import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=10';
+import { PLANTILLAS, MATERIALES, textoCantos } from './model.js?v=11';
+import { planTodas, mejorMezcla, euros } from './plan.js?v=11';
+import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=11';
+import { CATALOGO, GRUPOS, porId, ficha, TEXTO_DIFICULTAD, textoHoras } from './catalogo.js?v=11';
+import { ACABADOS, conAcabado, pesoMueble, transporte, consejoCoche, kgTexto } from './extras.js?v=11';
+import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=11';
 
 const CLAVE = 'despiece:v1';
 const $ = s => document.querySelector(s);
@@ -53,6 +53,8 @@ function leerEnlace(st) {
   if (!PLANTILLAS[t]) return;
   st.plantilla = t;
   const pl = PLANTILLAS[t], p = st.proyectos[t];
+  if (h.has('c')) p.catalogo = h.get('c'); else delete p.catalogo;
+  p.nombre = (h.get('n') || pl.defecto.nombre).slice(0, 60);
   for (const d of pl.params) {
     if (!h.has(d.k)) continue;
     if (d.tipo === 'bool') p[d.k] = h.get(d.k) === '1';
@@ -77,6 +79,8 @@ const plantilla = () => PLANTILLAS[estado.plantilla];
 function hashActual() {
   const p = params();
   const h = new URLSearchParams({ t: estado.plantilla });
+  if (p.catalogo) h.set('c', p.catalogo);
+  if (p.nombre && p.nombre !== plantilla().defecto.nombre) h.set('n', p.nombre);
   for (const d of plantilla().params) h.set(d.k, d.tipo === 'bool' ? (p[d.k] ? 1 : 0) : p[d.k]);
   if (estado.plantilla === 'medida') h.set('d', JSON.stringify(p.lista.map(x => [x.nombre, x.material, x.largo, x.ancho, x.cantidad])));
   return h.toString();
@@ -162,6 +166,7 @@ function pintarDiseno() {
   const f = $('#form-params');
   const clave = estado.plantilla === 'medida' ? `medida-${p.lista.length}-${p.lista.map(x => x.material).join()}` : estado.plantilla;
   if (f.dataset.hecho !== clave) { f.innerHTML = formulario(); f.dataset.hecho = clave; }
+  preciosMaterial(pl, p, f);
   for (const d of pl.params) {
     const el = f.elements[d.k];
     if (d.tipo === 'bool') el.checked = !!p[d.k];
@@ -178,6 +183,23 @@ function pintarDiseno() {
     <button type="button" class="btn" data-ir="compra">Ver la lista de la compra</button>`;
 }
 
+// Precio del mueble con cada material, para comparar sin tener que probarlos uno a uno
+const cachePrecioMat = new Map();
+function preciosMaterial(pl, p, f) {
+  const d = pl.params.find(x => x.k === 'tablero' && x.tipo === 'select');
+  if (!d) return;
+  const sel = f.elements.tablero;
+  for (const opt of sel.options) {
+    const clave = JSON.stringify([estado.plantilla, { ...p, tablero: opt.value, nombre: 0 }, estado.precios, estado.kerf]);
+    if (!cachePrecioMat.has(clave)) {
+      const dis = pl.fn({ ...p, tablero: opt.value });
+      cachePrecioMat.set(clave, Math.min(...planTodas(dis, { kerf: estado.kerf, precios: estado.precios }).map(x => x.total)));
+    }
+    const nombre = (d.opciones.find(o => o[0] === opt.value) || [])[1] || opt.value;
+    opt.textContent = `${nombre} · desde ${euros(cachePrecioMat.get(clave)).replace(/,\d\d\s/, ' ')}`;
+  }
+}
+
 function pintarFicha() {
   const f = ficha(estado.plantilla, params(), diseno, planActual());
   const her = f.herramientas;
@@ -186,7 +208,8 @@ function pintarFicha() {
       <span>⏱ ${esc(textoHoras(f.horas))}</span>
       <span>⚖ ${esc(kgTexto(pesoMueble(diseno)))} montado</span></div>
     <details class="herramientas"><summary>Herramientas que necesitas (${her.length})</summary>
-      <ul>${her.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+      <h4>Las básicas</h4><ul>${f.basicas.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+      ${f.extra.length ? `<h4>Además, para este proyecto</h4><ul>${f.extra.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
       <p class="nota">Los cortes rectos los hace la tienda: no necesitas sierra para ellos.</p></details>`;
 }
 
@@ -375,7 +398,7 @@ function pintarCompra() {
   $('#transporte').innerHTML = tr.kg ? `<h2>Para llevarlo a casa</h2>
     <div class="cifras"><div><b>${esc(kgTexto(tr.kg))}</b><span>de material a cargar</span></div>
     <div><b>${(tr.largo / 1000).toFixed(2).replace('.', ',')} m</b><span>la pieza más larga</span></div></div>
-    <p class="nota">${esc(consejoCoche(tr.largo))}${tr.sobrante > Math.max(tr.largo, 1000) ? ` El sobrante más largo mide ${(tr.sobrante / 1000).toFixed(2).replace('.', ',')} m: pide que te lo corten en trozos que te quepan.` : ''}${tr.tableroMasPesado > 25 ? ` Un tablero entero pesa ${esc(kgTexto(tr.tableroMasPesado))}: pide ayuda para cargarlo o que te lo corten antes de moverlo.` : ''}</p>` : '';
+    <p class="nota">${esc(consejoCoche(tr.largo))} Si no tienes coche, pregunta por el envío a domicilio.${tr.sobrante > Math.max(tr.largo, 1000) ? ` El sobrante más largo mide ${(tr.sobrante / 1000).toFixed(2).replace('.', ',')} m: pide que te lo corten en trozos que te quepan.` : ''}${tr.tableroMasPesado > 25 ? ` Un tablero entero pesa ${esc(kgTexto(tr.tableroMasPesado))}: pide ayuda para cargarlo o que te lo corten antes de moverlo.` : ''}</p>` : '';
   $('#transporte').hidden = !tr.kg;
   const comp = estado.comprado[pl.tienda.id] || {};
   $('#lista-compra').innerHTML = `<div class="tarjeta lista-compra">
@@ -465,8 +488,9 @@ function setParam(k, valor) {
   else {
     let v = Number(String(valor).replace(',', '.'));
     if (!Number.isFinite(v)) return;
-    v = Math.min(d.max, Math.max(d.min, v));
-    params()[k] = Math.round(d.unidad === 'cm' ? v * 10 : v);
+    const lim = Math.min(d.max, Math.max(d.min, v));
+    if (lim !== v) { aviso(`${d.label}: entre ${d.min} y ${d.max} ${d.unidad}`); document.activeElement?.blur(); }
+    params()[k] = Math.round(d.unidad === 'cm' ? lim * 10 : lim);
   }
   guardar();
   history.replaceState(null, '', '#' + hashActual());
@@ -617,5 +641,5 @@ pintarTodo();
 irA('diseno');
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js?v=10').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=11').catch(() => {});
 }

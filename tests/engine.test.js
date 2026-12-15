@@ -206,3 +206,16 @@ test('acabado: barniz según superficie, y peso del mueble', async () => {
   const t = transporte(planTodas(b, { kerf: 4 })[0]);
   assert.ok(t.kg > kg && t.largo >= 1800 && t.sobrante >= 0);
 });
+
+test('armario ancho: separador central, baldas partidas y bisagras acodadas en las puertas del medio', async () => {
+  const { armario, ARMARIO_DEFECTO } = await import('../js/model.js');
+  const d = armario({ ...ARMARIO_DEFECTO, alto: 500, ancho: 1600, puertas: 4, baldas: 1 });
+  const T = 16, interior = 1600 - 2 * T;
+  const M = d.piezas.find(x => x.id === 'M'), C = d.piezas.find(x => x.id === 'C');
+  assert.equal(M.cantidad, 1);
+  assert.equal(C.cantidad, 2);
+  assert.ok(2 * C.largo + T <= interior && 2 * C.largo + T >= interior - 1);
+  const bis = d.herrajes.filter(h => h.material === 'bisagra');
+  assert.equal(bis.length, 2);
+  assert.equal(bis.reduce((s, h) => s + h.cantidad, 0), 4 * 2);
+});

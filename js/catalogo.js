@@ -37,7 +37,7 @@ export const CATALOGO = [
   { id: 'cajonera', grupo: 'casa', plantilla: 'cajonera', nombre: 'Cajonera',
     desc: 'Cuatro cajones grandes con frentes superpuestos.', params: {} },
   { id: 'mueble-tv', grupo: 'casa', plantilla: 'armario', nombre: 'Mueble de televisión',
-    desc: 'Bajo y ancho, con dos puertas y una balda.', params: { nombre: 'Mueble de televisión', alto: 500, ancho: 1200, fondo: 400, puertas: 2, baldas: 1 } },
+    desc: 'Bajo y ancho, de 160 cm, con cuatro puertas y separador central.', params: { nombre: 'Mueble de televisión', alto: 500, ancho: 1600, fondo: 400, puertas: 4, baldas: 1 } },
   { id: 'aparador', grupo: 'casa', plantilla: 'armario', nombre: 'Aparador',
     desc: 'Armario de 90 cm con puertas y baldas.', params: {} },
   { id: 'baul', grupo: 'casa', plantilla: 'caja', nombre: 'Baúl para juguetes',
@@ -67,7 +67,8 @@ export function ficha(plantilla, p, diseno, plan) {
   const cant = m => diseno.herrajes.filter(h => h.material === m).reduce((s, h) => s + h.cantidad, 0);
   let horas = 1 + nPiezas * 0.15 + cant('guia') * 0.3 + cant('bisagra') * 0.3 + cant('canto') * 0.04
     + (her.has('lasur') ? 1.5 : 0) + (plantilla === 'panel' ? p.filas * 0.3 : 0);
-  if (plan && plan.avisos && plan.avisos.some(a => /23 cm|en casa/.test(a))) horas += 0.5;
+  const cortesEnCasa = (plan && plan.avisos || []).some(a => /23 cm/.test(a)) || diseno.avisos.some(a => /cortes cortos en casa|23 cm/.test(a));
+  if (cortesEnCasa) horas += 0.5;
   horas = Math.max(1, Math.round(horas * 2) / 2);
   const herramientas = [
     'Taladro atornillador',
@@ -76,7 +77,6 @@ export function ficha(plantilla, p, diseno, plan) {
     'Dos sargentos',
     'Lija de grano 120',
   ];
-  const cortesEnCasa = (plan && plan.avisos || []).some(a => /23 cm|en casa/.test(a)) || diseno.avisos.some(a => /en casa/.test(a));
   if (plantilla === 'panel') herramientas.push('Sierra circular o de calar que incline a 45°');
   else if (cortesEnCasa) herramientas.push('Sierra de calar o serrucho para los cortes pequeños');
   if (her.has('bisagra')) herramientas.push('Broca Forstner de 35 mm (bisagras)');
@@ -85,7 +85,8 @@ export function ficha(plantilla, p, diseno, plan) {
   if (her.has('taco') || her.has('escuadra')) herramientas.push('Taladro percutor, broca de pared de 8 mm y nivel');
   if (her.has('lasur') || (p.tablero && p.tablero !== 'mel16')) herramientas.push('Brocha o paletina para el acabado');
   if (her.has('lamina')) herramientas.push('Grapadora');
-  return { dificultad: DIFICULTAD[plantilla] ?? 0, horas, herramientas };
+  // Las cinco primeras son las básicas; el resto depende del proyecto
+  return { dificultad: DIFICULTAD[plantilla] ?? 0, horas, herramientas, basicas: herramientas.slice(0, 5), extra: herramientas.slice(5) };
 }
 
 export function textoHoras(h) {

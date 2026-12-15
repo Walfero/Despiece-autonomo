@@ -2,7 +2,7 @@
 
 const COLORES = {
   A: '#d6a86c', B: '#e3bf8a', C: '#e3bf8a', D: '#ecd3a4', E: '#c49a5c', R: '#55595e',
-  F: '#efd9b0', P: '#efd9b0', Z: '#c9a46e', T: '#b99668', L: '#e3bf8a', S: '#d9bd8f',
+  F: '#efd9b0', P: '#efd9b0', Z: '#c9a46e', T: '#b99668', L: '#e3bf8a', S: '#d9bd8f', M: '#d6a86c',
 };
 const sombra = (hex, f) => {
   const n = parseInt(hex.slice(1), 16);
