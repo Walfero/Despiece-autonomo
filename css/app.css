@@ -166,7 +166,7 @@ pre { white-space: pre-wrap; background: #f6efe4; border-radius: 10px; padding: 
 }
 
 /* Plantillas y editor de piezas a medida */
-.plantillas { margin-top: 14px; padding-bottom: 0; }
+.plantillas { margin-top: 14px; padding-bottom: 0; flex-wrap: wrap; }
 .medida-fila { border: 1px solid var(--linea); border-radius: 12px; padding: 10px; margin: 0 0 10px; display: grid; gap: 8px; min-width: 0; }
 .medida-fila legend { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; float: left; margin-bottom: 8px; }
 .medida-fila legend + * { clear: both; }

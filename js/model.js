@@ -251,9 +251,37 @@ export function aMedida(p) {
     cifras: [[`${piezas.length}`, 'tipos de pieza']] };
 }
 
+// ---------------- Mesa ----------------
+// Misma estructura que el banco (patas + bastidor de travesaños), sin ruedas ni balda.
+export const MESA_DEFECTO = {
+  nombre: 'Mesa',
+  largo: 1400, fondo: 800, alto: 750, vuelo: 60,
+  ruedas: false, alturaRueda: 125, balda: false, centrales: true,
+};
+export const PARAMS_MESA = [
+  { k: 'largo', label: 'Largo del tablero', unidad: 'cm', min: 60, max: 244, paso: 1 },
+  { k: 'fondo', label: 'Fondo del tablero', unidad: 'cm', min: 40, max: 122, paso: 1 },
+  { k: 'alto', label: 'Altura', unidad: 'cm', min: 40, max: 110, paso: 1,
+    ayuda: 'Mesa de comer o escritorio: 73-76 cm. Mesa alta de cocina: 90 cm.' },
+  { k: 'vuelo', label: 'Vuelo del tablero', unidad: 'mm', min: 0, max: 200, paso: 5,
+    ayuda: 'Con 60 mm o más las rodillas no chocan con los travesaños al sentarte.' },
+  { k: 'centrales', label: 'Travesaños centrales de refuerzo', tipo: 'bool' },
+];
+export function mesa(p) {
+  const d = banco({ ...p, ruedas: false, balda: false });
+  d.avisos = d.avisos.filter(a => !a.startsWith('Altura baja'));
+  const libre = p.alto - MATERIALES.ply18.grosor - MATERIALES.trav45.seccion[1];
+  if (libre < 600 && p.alto >= 650) d.avisos.push(`Quedan ${Math.round(libre / 10)} cm bajo los travesaños: puede ser justo para las piernas.`);
+  d.pasos = d.pasos.map(t => t.replace('Monta los dos laterales cortos', 'Monta los dos costados'));
+  d.cifras = [[`${p.largo / 10}×${p.fondo / 10}`, 'cm de tablero'], [`${p.alto / 10}`, 'cm de alto']];
+  return d;
+}
+
 export const PLANTILLAS = {
   banco: { nombre: 'Banco de trabajo', defecto: BANCO_DEFECTO, params: PARAMS_BANCO, fn: banco,
     sub: 'Banco con ruedas, tablero de contrachapado y balda de OSB. Cambia las medidas y se recalcula todo.' },
+  mesa: { nombre: 'Mesa', defecto: MESA_DEFECTO, params: PARAMS_MESA, fn: mesa,
+    sub: 'Mesa o escritorio de patas de pino y tablero de contrachapado. Cambia las medidas y se recalcula todo.' },
   estanteria: { nombre: 'Estantería', defecto: ESTANTERIA_DEFECTO, params: PARAMS_ESTANTERIA, fn: estanteria,
     sub: 'Contrachapado de 18 mm con baldas fijas. Cambia las medidas y se recalcula todo.' },
   medida: { nombre: 'A medida', defecto: MEDIDA_DEFECTO, params: [], fn: aMedida,

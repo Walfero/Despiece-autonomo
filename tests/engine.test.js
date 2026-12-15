@@ -98,3 +98,13 @@ test('el orden de cortes describe trozos reales (sin la sierra)', () => {
   assert.equal(trozos[0], '2440x1220');
   for (const t of trozos) assert.ok(!t.includes('304'), t);
 });
+
+import { mesa, MESA_DEFECTO } from '../js/model.js';
+test('mesa: sin ruedas ni balda, patas a la altura correcta', () => {
+  const d = mesa(MESA_DEFECTO);
+  const by = Object.fromEntries(d.piezas.map(p => [p.id, p]));
+  assert.equal(by.A.largo, 750 - 18);
+  assert.equal(by.E, undefined);
+  assert.ok(!d.herrajes.some(h => h.material === 'rueda'));
+  for (const p of planTodas(d, { kerf: 4 })) assert.equal(p.avisos.length, 0, p.avisos.join());
+});
