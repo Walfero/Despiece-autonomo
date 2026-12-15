@@ -105,6 +105,24 @@ export const PRODUCTOS = {
     obramat: { nombre: 'Escuadra de acero 40×40 mm', unidades: 1, precio: 1.20, estado: 'estimado', q: 'escuadra acero 40' },
     bricodepot: { nombre: 'Escuadra de acero 40×40 mm', unidades: 1, precio: 1.10, estado: 'estimado', q: 'escuadra 40' },
   },
+  guia: {
+    leroy: { nombre: 'Guía de cajón de bolas, apertura total (1 unidad)', unidades: 1, precio: 7.38, estado: 'web',
+      nota: 'Precio de la de 45 cm. Cada cajón lleva 2. Compra el largo que indica el despiece.',
+      url: 'https://www.leroymerlin.es/productos/guia-para-cajon-de-bolas-45-cm-apertura-total-fijacion-lateral-carga-20-kg-81888026.html' },
+    obramat: { nombre: 'Guía de cajón de bolas, extracción total (1 unidad)', unidades: 1, precio: 6.50, estado: 'estimado', q: 'guia cajon bolas extraccion total' },
+    bricodepot: { nombre: 'Guía de cajón de bolas (1 unidad)', unidades: 1, precio: 5.95, estado: 'estimado', q: 'guia cajon bolas' },
+  },
+  bisagra: {
+    leroy: { nombre: 'Bisagra de cazoleta 35 mm recta (superpuesta), pack de 2', unidades: 2, precio: 6.99, estado: 'estimado', q: 'bisagra cazoleta 35 recta' },
+    obramat: { nombre: 'Bisagra de cazoleta 35 mm, 105°, recta, pack de 2', unidades: 2, precio: 5.30, estado: 'web',
+      url: 'https://www.obramat.es/bisagra-de-cazoleta-35mm-apertura-105-recta-2-uds-25047084.html' },
+    bricodepot: { nombre: 'Bisagra de cazoleta 35 mm recta, pack de 2', unidades: 2, precio: 4.95, estado: 'estimado', q: 'bisagra cazoleta 35' },
+  },
+  tirador: {
+    leroy: { nombre: 'Tirador o pomo de mueble', unidades: 1, precio: 2.95, estado: 'estimado', q: 'tirador mueble' },
+    obramat: { nombre: 'Tirador o pomo de mueble', unidades: 1, precio: 1.95, estado: 'estimado', q: 'tirador mueble' },
+    bricodepot: { nombre: 'Tirador o pomo de mueble', unidades: 1, precio: 1.75, estado: 'estimado', q: 'tirador mueble' },
+  },
   cola: {
     leroy: { nombre: 'Cola blanca para madera 250 g', unidades: 1, precio: 4.95, estado: 'estimado', q: 'cola blanca madera' },
     obramat: { nombre: 'Cola blanca para madera 250 g', unidades: 1, precio: 3.95, estado: 'estimado', q: 'cola blanca madera' },

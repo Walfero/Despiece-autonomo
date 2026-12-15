@@ -1,7 +1,7 @@
 // De la lista de piezas a: plan de corte por material, lista de la compra y coste, por tienda.
-import { MATERIALES } from './model.js?v=5';
-import { packLinear, packSheets } from './pack.js?v=5';
-import { TIENDAS, PRODUCTOS } from './precios.js?v=5';
+import { MATERIALES } from './model.js?v=6';
+import { packLinear, packSheets } from './pack.js?v=6';
+import { TIENDAS, PRODUCTOS } from './precios.js?v=6';
 
 export const MIN_CORTE_TIENDA = 230; // Leroy Merlin: pieza mínima 23×23 cm
 
@@ -58,11 +58,8 @@ export function planTienda(diseno, tiendaId, opts = {}) {
       for (const p of r.tooBig) avisos.push(`La pieza ${p.label} (${p.w}×${p.h} mm) no cabe en el tablero de ${prod.largo}×${prod.ancho} mm.`);
       const nCortes = r.sheets.reduce((s, sh) => s + sh.cuts.length, 0);
       cortes += nCortes;
-      for (const sh of r.sheets) for (const pl of sh.placements) {
-        if (Math.min(pl.w, pl.h) < MIN_CORTE_TIENDA) {
-          avisos.push(`La pieza ${pl.label} mide menos de 23 cm de lado: algunas tiendas no cortan piezas tan pequeñas.`);
-        }
-      }
+      const peq = r.sheets.flatMap(sh => sh.placements).filter(pl => Math.min(pl.w, pl.h) < MIN_CORTE_TIENDA).map(pl => pl.label);
+      if (peq.length) avisos.push(`${peq.length === 1 ? 'La pieza' : 'Las piezas'} ${peq.join(', ')} ${peq.length === 1 ? 'mide' : 'miden'} menos de 23 cm de lado: algunas tiendas no cortan piezas tan pequeñas.`);
       materiales.push({ mat, info, prod, tipo: 'tablero', tableros: r.sheets, sheet, cortes: nCortes });
       lineas.push({ mat, nombre: prod.nombre, cantidad: r.sheets.length, unidad: 'ud', prod,
         subtotal: r.sheets.length * prod.precio });

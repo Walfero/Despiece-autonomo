@@ -33,6 +33,26 @@ export function packLinear(pieces, stockLen, kerf = 4) {
  * @returns {{sheets:Array<{placements:Array,cuts:Array,usedArea:number}>, tooBig:Array}}
  */
 export function packSheets(pieces, sheet, kerf = 4) {
+  // Probamos varias ordenaciones y reglas de corte y nos quedamos con la que usa menos tableros
+  // y, a igualdad, deja el último tablero lo más vacío posible (sobrante más aprovechable).
+  const ordenes = [
+    (a, b) => (b.w * b.h) - (a.w * a.h) || Math.max(b.w, b.h) - Math.max(a.w, a.h),
+    (a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h) || (b.w * b.h) - (a.w * a.h),
+    (a, b) => Math.min(b.w, b.h) - Math.min(a.w, a.h) || Math.max(b.w, b.h) - Math.max(a.w, a.h),
+    (a, b) => (b.w + b.h) - (a.w + a.h),
+  ];
+  let mejor = null;
+  for (const orden of ordenes) for (const regla of ['area', 'corta', 'larga']) {
+    const r = packSheetsUna(pieces, sheet, kerf, orden, regla);
+    const ultimo = r.sheets.length ? r.sheets[r.sheets.length - 1].usedArea : 0;
+    if (!mejor || r.sheets.length < mejor.r.sheets.length || (r.sheets.length === mejor.r.sheets.length && ultimo < mejor.ultimo)) {
+      mejor = { r, ultimo };
+    }
+  }
+  return mejor.r;
+}
+
+function packSheetsUna(pieces, sheet, kerf, orden, regla) {
   const fits = (p, r) => (p.w + kerf <= r.w && p.h + kerf <= r.h);
   const tooBig = [];
   const list = [];
@@ -43,7 +63,7 @@ export function packSheets(pieces, sheet, kerf = 4) {
     if (fits(a, S) || (p.rotate !== false && fits(b, S))) list.push(p);
     else tooBig.push(p);
   }
-  list.sort((a, b) => (b.w * b.h) - (a.w * a.h) || Math.max(b.w, b.h) - Math.max(a.w, a.h));
+  list.sort(orden);
 
   const sheets = [];
   const newSheet = () => {
@@ -90,7 +110,8 @@ export function packSheets(pieces, sheet, kerf = 4) {
     s.usedArea += o.w * o.h;
     const rightW = r.w - pw, topH = r.h - ph;
     // Elegimos el primer corte para que el sobrante grande quede lo más entero posible.
-    const splitVerticalFirst = rightW * r.h >= topH * r.w; // primer corte a lo ancho (x = constante)
+    const splitVerticalFirst = regla === 'area' ? rightW * r.h >= topH * r.w // primer corte a lo ancho (x = constante)
+      : regla === 'corta' ? rightW <= topH : rightW > topH;
     if (splitVerticalFirst) {
       // Corte 1: línea vertical en x+pw a lo alto de todo el rectángulo.
       if (rightW > 0) {

@@ -108,3 +108,21 @@ test('mesa: sin ruedas ni balda, patas a la altura correcta', () => {
   assert.ok(!d.herrajes.some(h => h.material === 'rueda'));
   for (const p of planTodas(d, { kerf: 4 })) assert.equal(p.avisos.length, 0, p.avisos.join());
 });
+
+import { cajonera, CAJONERA_DEFECTO, armario, ARMARIO_DEFECTO } from '../js/model.js';
+test('cajonera: cajas y guías cuadran con el hueco', () => {
+  const d = cajonera(CAJONERA_DEFECTO);
+  const by = Object.fromEntries(d.piezas.map(p => [p.id, p]));
+  assert.equal(by.F.cantidad, 4);
+  assert.equal(by.L.largo, 400); // guía de 40 cm en 45 cm de fondo
+  const interior = 600 - 36;
+  assert.equal(by.D.largo + 2 * 18 + 2 * 13, interior);
+  assert.equal(d.herrajes.find(h => h.material === 'guia').cantidad, 8);
+  assert.ok(by.F.ancho * 4 + 3 * 5 <= 800 - 70);
+  for (const p of planTodas(d, { kerf: 4 })) assert.ok(p.total > 50 && p.total < 400, p.total);
+});
+test('armario: bisagras según altura y aviso de puerta ancha', () => {
+  const d = armario({ ...ARMARIO_DEFECTO, alto: 2000, puertas: 1, ancho: 800 });
+  assert.equal(d.herrajes.find(h => h.material === 'bisagra').cantidad, 4);
+  assert.ok(d.avisos.some(a => a.includes('descolg')));
+});

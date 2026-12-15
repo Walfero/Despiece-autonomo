@@ -2,6 +2,7 @@
 
 const COLORES = {
   A: '#d6a86c', B: '#e3bf8a', C: '#e3bf8a', D: '#ecd3a4', E: '#c49a5c', R: '#55595e',
+  F: '#efd9b0', P: '#efd9b0', Z: '#c9a46e', T: '#b99668', L: '#e3bf8a', S: '#d9bd8f',
 };
 const sombra = (hex, f) => {
   const n = parseInt(hex.slice(1), 16);
@@ -57,7 +58,7 @@ export function vista3D(cajas, { resaltar = null } = {}) {
   for (const i of orden) {
     const c = cajas[i];
     const { x, y, z, dx, dy, dz } = c;
-    const base = COLORES[c.id] || '#ccc';
+    const base = COLORES[c.id] || '#d9c4a0';
     const caras = [
       { pts: [[x, y, z + dz], [x + dx, y, z + dz], [x + dx, y + dy, z + dz], [x, y + dy, z + dz]], f: 1.08 }, // arriba
       { pts: [[x, y, z], [x + dx, y, z], [x + dx, y, z + dz], [x, y, z + dz]], f: 0.92 },                  // delante
