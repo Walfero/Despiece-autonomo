@@ -176,7 +176,6 @@ pre { white-space: pre-wrap; background: #f6efe4; border-radius: 10px; padding: 
   h2 { break-after: avoid; }
   .pasos { break-inside: auto; }
 }
-}
 
 /* Plantillas y editor de piezas a medida */
 .plantillas { margin-top: 14px; padding-bottom: 0; flex-wrap: wrap; }

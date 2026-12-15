@@ -277,6 +277,137 @@ export function mesa(p) {
   return d;
 }
 
+// ---------------- Muebles con frentes: cajonera y armario ----------------
+const HOLGURA = 3;     // separación entre frentes y alrededor
+const GUIA = 13;       // grueso de cada guía de bolas
+const LARGOS_GUIA = [250, 300, 350, 400, 450, 500, 550];
+
+/** Cuerpo: dos laterales, techo y base entre laterales, zócalo de listón y trasera de 3 mm. */
+function cuerpo(p, add, box) {
+  const T = MATERIALES.ply18.grosor;
+  const H = p.alto, W = p.ancho, F = p.fondo;
+  const interior = W - 2 * T;
+  const Z = p.zocalo ? MATERIALES.trav45.seccion[1] : 0;
+  add('A', 'Lateral', 'ply18', { largo: H, ancho: F }, 2, 'De arriba abajo.', { rotate: true });
+  add('B', 'Techo y base', 'ply18', { largo: interior, ancho: F }, 2,
+    p.zocalo ? 'Entre los laterales. La base apoya sobre el zócalo.' : 'Entre los laterales.', { rotate: true });
+  if (p.zocalo) add('Z', 'Zócalo', 'trav45', { largo: interior }, 2, 'De canto bajo la base, uno delante (retranqueado 20 mm) y otro detrás.');
+  add('T', 'Trasera', 'ply3', { largo: H, ancho: W }, 1, 'Atornillada por detrás. Deja el mueble a escuadra.', { rotate: true });
+  box(0, 0, 0, T, F, H, 'A'); box(W - T, 0, 0, T, F, H, 'A');
+  box(T, 0, Z, interior, F, T, 'B'); box(T, 0, H - T, interior, F, T, 'B');
+  if (p.zocalo) { box(T, 20, 0, interior, 45, Z, 'Z'); box(T, F - 45, 0, interior, 45, Z, 'Z'); }
+  box(0, F, 0, W, 3, H, 'T');
+  return { T, H, W, F, interior, Z };
+}
+
+export const CAJONERA_DEFECTO = { nombre: 'Cajonera', alto: 800, ancho: 600, fondo: 450, cajones: 4, zocalo: true };
+export const PARAMS_CAJONERA = [
+  { k: 'alto', label: 'Alto', unidad: 'cm', min: 30, max: 150, paso: 1 },
+  { k: 'ancho', label: 'Ancho', unidad: 'cm', min: 30, max: 100, paso: 1,
+    ayuda: 'Más de 90 cm hace los cajones pesados y las guías sufren.' },
+  { k: 'fondo', label: 'Fondo', unidad: 'cm', min: 30, max: 60, paso: 1,
+    ayuda: 'Las guías se venden de 25 a 55 cm: el cajón será del largo de guía que quepa.' },
+  { k: 'cajones', label: 'Cajones', unidad: 'ud', min: 1, max: 8, paso: 1 },
+  { k: 'zocalo', label: 'Zócalo (base a 7 cm del suelo)', tipo: 'bool' },
+];
+
+export function cajonera(p) {
+  const piezas = [], avisos = [], cajas = [];
+  const add = (id, nombre, material, dims, cantidad, nota, extra = {}) => piezas.push({ id, nombre, material, cantidad, nota, ...dims, ...extra });
+  const box = (x, y, z, dx, dy, dz, id) => cajas.push({ x, y, z, dx, dy, dz, id });
+  const { T, H, W, F, interior, Z } = cuerpo(p, add, box);
+  const n = p.cajones;
+  const altoFrente = Math.floor((H - Z - HOLGURA * (n + 1)) / n);
+  const anchoFrente = W - 2 * HOLGURA;
+  const largoGuia = [...LARGOS_GUIA].reverse().find(l => l <= F - 20 - 3);
+  if (!largoGuia) avisos.push('El fondo es demasiado pequeño para guías de cajón (mínimo unos 28 cm).');
+  const altoCaja = Math.min(altoFrente - 40, 250);
+  if (altoCaja < 60) avisos.push('Demasiados cajones para esta altura: salen de menos de 10 cm. Quita alguno.');
+  const anchoCaja = interior - 2 * GUIA;
+  const L = largoGuia || F - 20;
+  add('F', 'Frente de cajón', 'ply18', { largo: anchoFrente, ancho: altoFrente }, n,
+    `Tapa todo el frente, con ${HOLGURA} mm de separación entre cajones. Se atornilla por dentro a la caja.`, { rotate: true });
+  add('L', 'Lateral de caja', 'ply18', { largo: L, ancho: altoCaja }, 2 * n, `Del largo de la guía (${L} mm).`, { rotate: true });
+  add('D', 'Delantera y trasera de caja', 'ply18', { largo: anchoCaja - 2 * T, ancho: altoCaja }, 2 * n, 'Entre los laterales de la caja.', { rotate: true });
+  add('S', 'Fondo de cajón', 'ply3', { largo: L, ancho: anchoCaja }, n, 'Atornillado por debajo de la caja.', { rotate: true });
+  if (altoCaja < 230) avisos.push(`Las piezas de las cajas miden ${altoCaja} mm de alto. Leroy Merlin no corta piezas de menos de 23 cm: pide en tienda tiras del largo del tablero y haz los cortes cortos en casa, o pregunta si te las cortan.`);
+  if (anchoCaja > 850) avisos.push('Cajones de más de 85 cm de ancho: usa guías de carga alta (40 kg o más).');
+
+  for (let i = 0; i < n; i++) {
+    const z = Z + HOLGURA + i * (altoFrente + HOLGURA);
+    box(HOLGURA, -T - 2, z, anchoFrente, T, altoFrente, 'F');
+  }
+  const herrajes = [
+    { material: 'guia', nombre: `Guías de cajón de bolas de ${L / 10} cm (2 por cajón)`, cantidad: 2 * n },
+    { material: 'tirador', nombre: 'Tiradores', cantidad: n },
+    { material: 'tornillo4x50', nombre: 'Tornillos 4×50 mm (cuerpo)', cantidad: Math.ceil((4 * 3 + (p.zocalo ? 8 : 0)) * 1.1) },
+    { material: 'tornillo4x40', nombre: 'Tornillos 4×40 mm (cajas y frentes)', cantidad: n * (8 + 4) },
+    { material: 'tornillo3x16', nombre: 'Tornillos 3×16 mm (trasera, fondos y guías)', cantidad: Math.ceil((2 * (H + W)) / 150) + n * (12 + 8) },
+    { material: 'cola', nombre: 'Cola blanca para madera', cantidad: 1 },
+  ];
+  const pasos = [
+    'Monta el cuerpo: atornilla techo y base (B) entre los laterales (A) con cola y 3 tornillos de 4×50 por lado.',
+    p.zocalo ? 'Atornilla los dos listones del zócalo (Z) bajo la base.' : null,
+    'Tumba el mueble boca abajo, comprueba las diagonales y atornilla la trasera (T).',
+    `Atornilla las guías a los laterales del cuerpo, separadas ${altoFrente + HOLGURA} mm entre sí, empezando a ${Z + HOLGURA + 20} mm de abajo. Usa un listón como tope para que queden todas iguales.`,
+    'Monta cada caja: laterales (L) por fuera de delantera y trasera (D), con cola y tornillos de 4×40. Atornilla el fondo (S) por debajo.',
+    'Pon la otra mitad de cada guía en las cajas y mételas en el cuerpo.',
+    `Coloca los frentes (F) con calzos de ${HOLGURA} mm entre ellos y atorníllalos desde dentro de la caja. Pon los tiradores.`,
+  ].filter(Boolean);
+  return { piezas, herrajes, avisos, cajas, pasos,
+    cifras: [[`${W / 10}×${H / 10}`, 'cm (ancho×alto)'], [`${n}`, n === 1 ? 'cajón' : 'cajones']] };
+}
+
+export const ARMARIO_DEFECTO = { nombre: 'Armario', alto: 900, ancho: 800, fondo: 400, puertas: 2, baldas: 1, zocalo: true };
+export const PARAMS_ARMARIO = [
+  { k: 'alto', label: 'Alto', unidad: 'cm', min: 40, max: 240, paso: 1 },
+  { k: 'ancho', label: 'Ancho', unidad: 'cm', min: 30, max: 120, paso: 1,
+    ayuda: 'Puertas de más de 60 cm de ancho pesan y descuelgan: mejor 2 puertas.' },
+  { k: 'fondo', label: 'Fondo', unidad: 'cm', min: 20, max: 60, paso: 1 },
+  { k: 'puertas', label: 'Puertas', unidad: 'ud', min: 1, max: 2, paso: 1 },
+  { k: 'baldas', label: 'Baldas interiores', unidad: 'ud', min: 0, max: 8, paso: 1 },
+  { k: 'zocalo', label: 'Zócalo (base a 7 cm del suelo)', tipo: 'bool' },
+];
+
+export function armario(p) {
+  const piezas = [], avisos = [], cajas = [];
+  const add = (id, nombre, material, dims, cantidad, nota, extra = {}) => piezas.push({ id, nombre, material, cantidad, nota, ...dims, ...extra });
+  const box = (x, y, z, dx, dy, dz, id) => cajas.push({ x, y, z, dx, dy, dz, id });
+  const { T, H, W, F, interior, Z } = cuerpo(p, add, box);
+  const n = p.puertas;
+  const altoPuerta = H - Z - 2 * HOLGURA;
+  const anchoPuerta = Math.floor((W - HOLGURA * (n + 1)) / n);
+  if (anchoPuerta > 600) avisos.push(`Cada puerta mide ${Math.round(anchoPuerta / 10)} cm de ancho: con más de 60 cm acaba descolgándose. Pon 2 puertas.`);
+  if (H > 1200) avisos.push('Fíjalo a la pared con escuadras antivuelco, sobre todo si hay niños en casa.');
+  const fondoBalda = F - 20;
+  if (p.baldas) add('C', 'Balda', 'ply18', { largo: interior, ancho: fondoBalda }, p.baldas,
+    'Retranqueada 20 mm para que cierre la puerta. Fija o sobre soportes de balda.', { rotate: true });
+  add('P', 'Puerta', 'ply18', { largo: altoPuerta, ancho: anchoPuerta }, n,
+    `Superpuesta: tapa los cantos del mueble, con ${HOLGURA} mm de holgura.`, { rotate: true });
+  const bisagrasPorPuerta = altoPuerta <= 900 ? 2 : altoPuerta <= 1600 ? 3 : 4;
+  const hueco = (H - Z - 2 * T - p.baldas * T) / (p.baldas + 1);
+  for (let i = 1; i <= p.baldas; i++) box(T, 20, Math.round(Z + T + i * hueco + (i - 1) * T), interior, fondoBalda, T, 'C');
+  for (let i = 0; i < n; i++) box(HOLGURA + i * (anchoPuerta + HOLGURA), -T - 2, Z + HOLGURA, anchoPuerta, T, altoPuerta, 'P');
+  const herrajes = [
+    { material: 'bisagra', nombre: `Bisagras de cazoleta 35 mm rectas (${bisagrasPorPuerta} por puerta)`, cantidad: bisagrasPorPuerta * n },
+    { material: 'tirador', nombre: 'Tiradores', cantidad: n },
+    { material: 'tornillo4x50', nombre: 'Tornillos 4×50 mm (cuerpo y baldas)', cantidad: Math.ceil((4 * 3 + p.baldas * 6 + (p.zocalo ? 8 : 0)) * 1.1) },
+    { material: 'tornillo3x16', nombre: 'Tornillos 3×16 mm (trasera y bisagras)', cantidad: Math.ceil((2 * (H + W)) / 150) + bisagrasPorPuerta * n * 4 },
+    { material: 'cola', nombre: 'Cola blanca para madera', cantidad: 1 },
+  ];
+  if (H > 1200) herrajes.push({ material: 'escuadra', nombre: 'Escuadra antivuelco para pared', cantidad: 2 });
+  const pasos = [
+    'Monta el cuerpo: atornilla techo y base (B) entre los laterales (A) con cola y 3 tornillos de 4×50 por lado.',
+    p.zocalo ? 'Atornilla los dos listones del zócalo (Z) bajo la base.' : null,
+    p.baldas ? 'Coloca las baldas (C) retranqueadas 2 cm: fijas con tornillos o sobre soportes para poder moverlas.' : null,
+    'Tumba el mueble boca abajo, comprueba las diagonales y atornilla la trasera (T).',
+    `En cada puerta (P) haz ${bisagrasPorPuerta} agujeros de 35 mm con broca Forstner, a 22 mm del canto y a 100 mm de los extremos. Atornilla las bases de las bisagras en el lateral.`,
+    'Cuelga las puertas, ajusta los tornillos de las bisagras hasta que las holguras queden iguales y pon los tiradores.',
+  ].filter(Boolean);
+  return { piezas, herrajes, avisos, cajas, pasos,
+    cifras: [[`${W / 10}×${H / 10}`, 'cm (ancho×alto)'], [`${n}`, n === 1 ? 'puerta' : 'puertas']] };
+}
+
 export const PLANTILLAS = {
   banco: { nombre: 'Banco de trabajo', defecto: BANCO_DEFECTO, params: PARAMS_BANCO, fn: banco,
     sub: 'Banco con ruedas, tablero de contrachapado y balda de OSB. Cambia las medidas y se recalcula todo.' },
@@ -284,6 +415,10 @@ export const PLANTILLAS = {
     sub: 'Mesa o escritorio de patas de pino y tablero de contrachapado. Cambia las medidas y se recalcula todo.' },
   estanteria: { nombre: 'Estantería', defecto: ESTANTERIA_DEFECTO, params: PARAMS_ESTANTERIA, fn: estanteria,
     sub: 'Contrachapado de 18 mm con baldas fijas. Cambia las medidas y se recalcula todo.' },
+  cajonera: { nombre: 'Cajonera', defecto: CAJONERA_DEFECTO, params: PARAMS_CAJONERA, fn: cajonera,
+    sub: 'Cuerpo y cajones de contrachapado de 18 mm, con guías de bolas y frentes superpuestos.' },
+  armario: { nombre: 'Armario', defecto: ARMARIO_DEFECTO, params: PARAMS_ARMARIO, fn: armario,
+    sub: 'Armario de contrachapado de 18 mm con puertas de bisagra de cazoleta y baldas.' },
   medida: { nombre: 'A medida', defecto: MEDIDA_DEFECTO, params: [], fn: aMedida,
     sub: 'Escribe tus propias piezas y calcula cortes y compra.' },
 };

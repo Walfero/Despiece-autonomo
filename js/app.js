@@ -1,7 +1,7 @@
-import { PLANTILLAS, MATERIALES } from './model.js?v=5';
-import { planTodas, mejorMezcla, euros } from './plan.js?v=5';
-import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=5';
-import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=5';
+import { PLANTILLAS, MATERIALES } from './model.js?v=6';
+import { planTodas, mejorMezcla, euros } from './plan.js?v=6';
+import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=6';
+import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=6';
 
 const CLAVE = 'despiece:v1';
 const $ = s => document.querySelector(s);
@@ -483,5 +483,5 @@ pintarTodo();
 irA('diseno');
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js?v=5').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=6').catch(() => {});
 }
