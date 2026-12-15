@@ -271,14 +271,17 @@ export const MEDIDA_DEFECTO = {
   ],
 };
 
+/** A, B… Z, AA, AB… para que nunca se repita la letra de una fila. */
+export const letraPieza = i => (i >= 26 ? String.fromCharCode(65 + Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + (i % 26));
+
 export function aMedida(p) {
   const piezas = [];
   const avisos = [];
   (p.lista || []).forEach((x, i) => {
-    const m = MATERIALES[x.material];
+    const m = Object.hasOwn(MATERIALES, x.material) ? MATERIALES[x.material] : null;
     if (!m || !(x.largo > 0) || !(x.cantidad > 0)) return;
     if (m.tipo === 'tablero' && !(x.ancho > 0)) { avisos.push(`A "${x.nombre || 'pieza ' + (i + 1)}" le falta el ancho.`); return; }
-    const id = String.fromCharCode(65 + (i % 26));
+    const id = letraPieza(i);
     piezas.push({ id, nombre: x.nombre || `Pieza ${i + 1}`, material: x.material, cantidad: Math.round(x.cantidad),
       largo: Math.round(x.largo), ancho: m.tipo === 'tablero' ? Math.round(x.ancho) : undefined, nota: '', rotate: true, indice: i });
   });

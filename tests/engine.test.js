@@ -219,3 +219,16 @@ test('armario ancho: separador central, baldas partidas y bisagras acodadas en l
   assert.equal(bis.length, 2);
   assert.equal(bis.reduce((s, h) => s + h.cantidad, 0), 4 * 2);
 });
+
+test('a medida: más de 26 filas no se pisan, y un material raro no se cuela', async () => {
+  const { aMedida } = await import('../js/model.js');
+  const lista = Array.from({ length: 27 }, () => ({ nombre: 'x', material: 'ply18', largo: 300, ancho: 300, cantidad: 1 }));
+  lista.push({ nombre: 'y', material: 'constructor', largo: 300, ancho: 300, cantidad: 1 });
+  const d = aMedida({ lista });
+  assert.equal(d.piezas.length, 27);
+  assert.equal(new Set(d.piezas.map(p => p.id)).size, 27);
+  const plan = planTodas(d, { kerf: 4, retales: [{ material: 'ply18', largo: 310, ancho: 310, cantidad: 1 }] })[0];
+  const m = plan.materiales[0];
+  const colocadas = m.retales.reduce((s, r) => s + r.placements.length, 0) + m.tableros.reduce((s, t) => s + t.placements.length, 0);
+  assert.equal(colocadas, 27);
+});
