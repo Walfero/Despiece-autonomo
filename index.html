@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Despiece · de la idea a la lista de la compra</title>
+  <meta name="claude:search" content="Calculadora de carpintería para el móvil: diseñas un banco de trabajo con medidas propias y obtienes el despiece, el plano de corte de tableros y listones, la lista de la compra y el coste comparado entre tres tiendas de bricolaje. Dibujo 3D en tonos madera y pestañas inferiores.">
+  <meta name="description" content="Calcula el despiece, el plano de corte, la lista de la compra y el coste de tu mueble con precios de Leroy Merlin, Obramat y Brico Depôt.">
+  <meta name="theme-color" content="#3b2b1a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icono-180.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="marca"><img src="icono.svg" alt="" width="28" height="28"><span>Despiece</span></div>
+    <button id="btn-compartir" class="btn-icono" type="button" aria-label="Compartir el proyecto">Compartir</button>
+  </header>
+
+  <main id="app">
+    <section id="tab-diseno" class="tab" aria-labelledby="t-diseno">
+      <h1 id="titulo-proyecto">Banco de trabajo con ruedas</h1>
+      <p class="sub">Cambia las medidas y todo lo demás se recalcula: piezas, cortes y precio.</p>
+      <div id="vista" class="tarjeta vista"></div>
+      <div id="avisos"></div>
+      <form id="form-params" class="tarjeta form" autocomplete="off"></form>
+      <div id="resumen-diseno" class="tarjeta resumen"></div>
+    </section>
+
+    <section id="tab-despiece" class="tab" hidden aria-labelledby="t-despiece">
+      <h1>Despiece</h1>
+      <p class="sub">Todas las piezas, con medidas en milímetros. Toca una para verla en el dibujo.</p>
+      <div id="lista-piezas"></div>
+      <h2>Herrajes</h2>
+      <div id="lista-herrajes" class="tarjeta"></div>
+      <h2>Cómo se monta</h2>
+      <ol id="pasos" class="tarjeta pasos"></ol>
+    </section>
+
+    <section id="tab-cortes" class="tab" hidden aria-labelledby="t-cortes">
+      <h1>Plano de corte</h1>
+      <p class="sub">Cómo sacar las piezas de los tableros y listones que vende cada tienda.</p>
+      <div class="chips" id="chips-cortes" role="radiogroup" aria-label="Tienda"></div>
+      <div id="planos"></div>
+      <div class="tarjeta">
+        <label class="campo"><span>Grosor del corte de sierra</span>
+          <span class="entrada"><input id="kerf" type="number" inputmode="numeric" min="0" max="10" step="1"><span class="unidad">mm</span></span></label>
+        <p class="nota">Cada corte se come unos milímetros. 4 mm es lo normal en las sierras de tienda.</p>
+      </div>
+    </section>
+
+    <section id="tab-compra" class="tab" hidden aria-labelledby="t-compra">
+      <h1>Compra y coste</h1>
+      <p class="sub" id="nota-precios"></p>
+      <div id="comparativa"></div>
+      <div class="chips" id="chips-compra" role="radiogroup" aria-label="Tienda"></div>
+      <div id="lista-compra"></div>
+    </section>
+  </main>
+
+  <nav class="pestanas" aria-label="Secciones">
+    <button type="button" id="t-diseno" data-tab="diseno" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Diseño</button>
+    <button type="button" id="t-despiece" data-tab="despiece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Despiece</button>
+    <button type="button" id="t-cortes" data-tab="cortes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM12 4v16M3 12h9"/></svg>Cortes</button>
+    <button type="button" id="t-compra" data-tab="compra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2l2 11h11l2-8H7M9 20h.01M17 20h.01"/></svg>Compra <b id="total-tab"></b></button>
+  </nav>
+
+  <div id="aviso-flotante" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

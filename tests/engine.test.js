@@ -1,0 +1,64 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { packLinear, packSheets } from '../js/pack.js';
+import { banco, BANCO_DEFECTO } from '../js/model.js';
+import { planTodas, mejorMezcla } from '../js/plan.js';
+
+test('corte lineal respeta largo y sierra', () => {
+  const r = packLinear([{label:'a',len:1520},{label:'b',len:730},{label:'c',len:730}], 2400, 4);
+  assert.equal(r.bars.length, 2);
+  for (const b of r.bars) assert.ok(b.used <= 2400);
+  assert.equal(r.bars[0].cuts[1].start, 1524);
+});
+
+test('pieza demasiado larga se avisa', () => {
+  const r = packLinear([{label:'x',len:2500}], 2400, 4);
+  assert.equal(r.tooLong.length, 1);
+  assert.equal(r.bars.length, 0);
+});
+
+test('tableros: sin solapes y dentro del tablero', () => {
+  const pieces = [];
+  for (let i = 0; i < 9; i++) pieces.push({ label: 'p'+i, w: 600 + i*20, h: 300 + i*10 });
+  const sheet = { w: 2440, h: 1220 };
+  const r = packSheets(pieces, sheet, 4);
+  let n = 0;
+  for (const s of r.sheets) {
+    const P = s.placements; n += P.length;
+    for (const p of P) { assert.ok(p.x >= 0 && p.y >= 0 && p.x + p.w <= sheet.w && p.y + p.h <= sheet.h, JSON.stringify(p)); }
+    for (let i = 0; i < P.length; i++) for (let j = i+1; j < P.length; j++) {
+      const a = P[i], b = P[j];
+      const sep = a.x + a.w + 4 <= b.x || b.x + b.w + 4 <= a.x || a.y + a.h + 4 <= b.y || b.y + b.h + 4 <= a.y;
+      assert.ok(sep, `solape ${a.label} ${b.label}`);
+    }
+  }
+  assert.equal(n, 9);
+});
+
+test('pieza del tamaño exacto del tablero cabe', () => {
+  const r = packSheets([{label:'t', w: 2440, h: 1220}], { w: 2440, h: 1220 }, 4);
+  assert.equal(r.sheets.length, 1);
+  assert.equal(r.sheets[0].cuts.length, 0);
+});
+
+test('banco de prueba: despiece y compra', () => {
+  const d = banco(BANCO_DEFECTO);
+  const byId = Object.fromEntries(d.piezas.map(p => [p.id, p]));
+  assert.equal(byId.A.largo, 900 - 18 - 125);
+  assert.equal(byId.A.cantidad, 4);
+  assert.equal(byId.B.largo, 1520);
+  assert.equal(byId.C.largo, 730);
+  assert.equal(byId.D.largo, 1600); assert.equal(byId.D.ancho, 900);
+  assert.equal(byId.E.largo, 1520 - 230); assert.equal(byId.E.ancho, 820);
+  const planes = planTodas(d, { kerf: 4 });
+  for (const p of planes) {
+    const m = Object.fromEntries(p.materiales.map(x => [x.mat, x]));
+    assert.equal(m.pata70.barras.length, 2, p.tienda.id);
+    assert.equal(m.ply18.tableros.length, 1);
+    assert.equal(m.osb15.tableros.length, 1);
+    assert.ok(p.total > 100 && p.total < 600, `${p.tienda.id} ${p.total}`);
+    console.log(p.tienda.nombre, p.total.toFixed(2), 'trav barras', m.trav45.barras.length, 'cortes', p.cortes, p.avisos);
+  }
+  const mix = mejorMezcla(planes);
+  assert.ok(mix.total <= Math.min(...planes.map(p => p.total)) + 1e-9);
+});
