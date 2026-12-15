@@ -1,7 +1,7 @@
 // De la lista de piezas a: plan de corte por material, lista de la compra y coste, por tienda.
-import { MATERIALES } from './model.js?v=9';
-import { packLinear, packSheets } from './pack.js?v=9';
-import { TIENDAS, PRODUCTOS, MARGEN_ESTIMADO } from './precios.js?v=9';
+import { MATERIALES } from './model.js?v=10';
+import { packLinear, packSheets } from './pack.js?v=10';
+import { TIENDAS, PRODUCTOS, MARGEN_ESTIMADO } from './precios.js?v=10';
 
 export const MIN_CORTE_TIENDA = 230; // Leroy Merlin: pieza mínima 23×23 cm
 
@@ -15,6 +15,38 @@ function unidades(piezas, material) {
     }
   }
   return out;
+}
+
+/**
+ * Coloca piezas en los retales del usuario, del más grande al más pequeño.
+ * Devuelve las piezas que quedan por comprar y cómo se corta cada retal usado.
+ */
+export function usarRetales(piezas, info, retales, kerf) {
+  let pend = piezas;
+  const deRetal = [];
+  const lista = retales.flatMap(r => Array.from({ length: Math.max(1, Math.round(r.cantidad || 1)) }, () => r))
+    .filter(r => r.largo > 0 && (info.tipo === 'lineal' || r.ancho > 0))
+    .sort((a, b) => b.largo * (b.ancho || 1) - a.largo * (a.ancho || 1));
+  for (const r of lista) {
+    if (!pend.length) break;
+    if (info.tipo === 'lineal') {
+      const res = packLinear(pend, r.largo, kerf);
+      const b = res.bars[0];
+      if (!b) continue;
+      deRetal.push({ largo: r.largo, cortes: b.cuts, waste: r.largo - b.used });
+      const usadas = new Set(b.cuts.map(c => c.label));
+      pend = pend.filter(x => !usadas.has(x.label));
+    } else {
+      const sheet = { w: r.largo, h: r.ancho };
+      const res = packSheets(pend, sheet, kerf);
+      const t = res.sheets[0];
+      if (!t || !t.placements.length) continue;
+      deRetal.push({ sheet, placements: t.placements, cuts: t.cuts, usedArea: t.usedArea });
+      const usadas = new Set(t.placements.map(x => x.label));
+      pend = pend.filter(x => !usadas.has(x.label));
+    }
+  }
+  return { pend, deRetal };
 }
 
 /**
@@ -40,27 +72,32 @@ export function planTienda(diseno, tiendaId, opts = {}) {
   let cortes = 0;
 
   const usados = [...new Set(diseno.piezas.map(p => p.material))];
+  let cortesCasa = 0;
   for (const mat of usados) {
     const info = MATERIALES[mat];
+    // Primero, lo que sale de los retales del usuario (los corta él en casa)
+    const { pend, deRetal } = usarRetales(unidades(diseno.piezas, mat), info, (opts.retales || []).filter(r => r.material === mat), kerf);
+    cortesCasa += deRetal.reduce((s, r) => s + (r.cuts ? r.cuts.length : r.cortes.length), 0);
+    if (!pend.length) { materiales.push({ mat, info, tipo: info.tipo, retales: deRetal, tableros: [], barras: [], cortes: 0, prod: null }); continue; }
     const prod = precioDe(mat);
     if (!prod) { avisos.push(`No hay precio de ${info.nombre} en ${tienda.nombre}.`); continue; }
     if (info.tipo === 'lineal') {
-      const r = packLinear(unidades(diseno.piezas, mat), prod.largo, kerf);
+      const r = packLinear(pend, prod.largo, kerf);
       for (const p of r.tooLong) avisos.push(`La pieza ${p.label} (${p.len} mm) es más larga que el listón de ${prod.largo} mm.`);
       const nCortes = r.bars.reduce((s, b) => s + b.cuts.length - (b.waste <= kerf ? 1 : 0), 0);
       cortes += nCortes;
-      materiales.push({ mat, info, prod, tipo: 'lineal', barras: r.bars, stock: prod.largo, cortes: nCortes });
+      materiales.push({ mat, info, prod, tipo: 'lineal', barras: r.bars, stock: prod.largo, cortes: nCortes, retales: deRetal });
       lineas.push({ mat, nombre: prod.nombre, cantidad: r.bars.length, unidad: 'ud', prod,
         subtotal: r.bars.length * prod.precio });
     } else {
       const sheet = { w: prod.largo, h: prod.ancho };
-      const r = packSheets(unidades(diseno.piezas, mat), sheet, kerf);
+      const r = packSheets(pend, sheet, kerf);
       for (const p of r.tooBig) avisos.push(`La pieza ${p.label} (${p.w}×${p.h} mm) no cabe en el tablero de ${prod.largo}×${prod.ancho} mm.`);
       const nCortes = r.sheets.reduce((s, sh) => s + sh.cuts.length, 0);
       cortes += nCortes;
       const peq = r.sheets.flatMap(sh => sh.placements).filter(pl => Math.min(pl.w, pl.h) < MIN_CORTE_TIENDA).map(pl => pl.label);
       if (peq.length) avisos.push(`${peq.length === 1 ? 'La pieza' : 'Las piezas'} ${peq.join(', ')} ${peq.length === 1 ? 'mide' : 'miden'} menos de 23 cm de lado: algunas tiendas no cortan piezas tan pequeñas.`);
-      materiales.push({ mat, info, prod, tipo: 'tablero', tableros: r.sheets, sheet, cortes: nCortes });
+      materiales.push({ mat, info, prod, tipo: 'tablero', tableros: r.sheets, sheet, cortes: nCortes, retales: deRetal });
       lineas.push({ mat, nombre: prod.nombre, cantidad: r.sheets.length, unidad: 'ud', prod,
         subtotal: r.sheets.length * prod.precio });
     }
@@ -81,7 +118,7 @@ export function planTienda(diseno, tiendaId, opts = {}) {
   const seguro = lineas.filter(l => l.prod.estado === 'web' || l.prod.editado).reduce((s, l) => s + l.subtotal, 0);
   const aprox = total - seguro - costeCortes;
   const margen = aprox * MARGEN_ESTIMADO;
-  return { tienda, materiales, lineas, cortes, precioCorte, costeCortes, total, avisos, seguro, aprox, margen };
+  return { tienda, materiales, lineas, cortes, cortesCasa, precioCorte, costeCortes, total, avisos, seguro, aprox, margen };
 }
 
 export function planTodas(diseno, opts) {
