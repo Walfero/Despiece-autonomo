@@ -213,3 +213,6 @@ dialog h3 { font-size: .95rem; margin: 16px 0 6px; }
 .fiabilidad p { margin: 8px 0 0; }
 .barra-fiab { height: 8px; border-radius: 99px; background: #f0d9b0; overflow: hidden; }
 .barra-fiab span { display: block; height: 100%; background: var(--ok); }
+.seleccion { grid-template-columns: 1fr; }
+.seleccion select { font: inherit; font-size: 16px; font-weight: 600; padding: 10px; border: 1px solid var(--linea); border-radius: 10px; background: #fff; color: var(--tinta); width: 100%; }
+.info small.canto { color: #2f6a8f; }

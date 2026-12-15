@@ -1,7 +1,7 @@
-import { PLANTILLAS, MATERIALES } from './model.js?v=7';
-import { planTodas, mejorMezcla, euros } from './plan.js?v=7';
-import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=7';
-import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=7';
+import { PLANTILLAS, MATERIALES, textoCantos } from './model.js?v=8';
+import { planTodas, mejorMezcla, euros } from './plan.js?v=8';
+import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=8';
+import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=8';
 
 const CLAVE = 'despiece:v1';
 const $ = s => document.querySelector(s);
@@ -18,6 +18,7 @@ function cargar() {
   for (const [id, pl] of Object.entries(PLANTILLAS)) {
     const guardado = (s.proyectos && s.proyectos[id]) || (id === 'banco' ? s.params : null) || {};
     proyectos[id] = { ...copia(pl.defecto), ...guardado };
+    if (guardado.alto && !guardado.tablero && 'tablero' in pl.defecto) proyectos[id].tablero = 'ply18'; // proyectos de antes de elegir material
   }
   const st = {
     plantilla: PLANTILLAS[s.plantilla] ? s.plantilla : 'banco',
@@ -51,6 +52,7 @@ function leerEnlace(st) {
   for (const d of pl.params) {
     if (!h.has(d.k)) continue;
     if (d.tipo === 'bool') p[d.k] = h.get(d.k) === '1';
+    else if (d.tipo === 'select') { if (d.opciones.some(o => o[0] === h.get(d.k))) p[d.k] = h.get(d.k); }
     else { const v = Number(h.get(d.k)); if (Number.isFinite(v)) p[d.k] = v; }
   }
   if (t === 'medida' && h.has('d')) {
@@ -110,6 +112,9 @@ function formulario() {
   const pl = plantilla();
   if (estado.plantilla === 'medida') return editorMedida();
   return pl.params.map(d => {
+    if (d.tipo === 'select') return `<label class="campo seleccion" data-k="${d.k}"><span>${esc(d.label)}</span>
+      <select name="${d.k}">${d.opciones.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>
+      <small class="ayuda-sel"></small></label>`;
     if (d.tipo === 'bool') return `<label class="campo interruptor" data-k="${d.k}">
       <span>${esc(d.label)}</span><input type="checkbox" name="${d.k}" role="switch">
       ${d.ayuda ? `<small>${esc(d.ayuda)}</small>` : ''}</label>`;
@@ -157,6 +162,7 @@ function pintarDiseno() {
   for (const d of pl.params) {
     const el = f.elements[d.k];
     if (d.tipo === 'bool') el.checked = !!p[d.k];
+    else if (d.tipo === 'select') { el.value = p[d.k]; f.querySelector(`[data-k="${d.k}"] .ayuda-sel`).textContent = (d.opciones.find(o => o[0] === p[d.k]) || [])[2] || ''; }
     else if (document.activeElement !== el) el.value = d.unidad === 'cm' ? p[d.k] / 10 : p[d.k];
     const lab = f.querySelector(`[data-k="${d.k}"]`);
     lab.hidden = d.si ? !p[d.si] : false;
@@ -179,12 +185,13 @@ function pintarDespiece() {
         <span class="letra" style="background:${colorPieza(pz.id)}">${pz.id}</span>
         <span class="info"><b>${esc(pz.nombre)} <span class="cant">×${pz.cantidad}</span></b>
           <span class="medida">${pz.ancho ? `${mm(pz.largo)} × ${mm(pz.ancho)} mm` : `${mm(pz.largo)} mm de largo`}</span>
+          ${pz.cantos ? `<small class="canto">${esc(textoCantos(pz.cantos))}</small>` : ''}
           ${pz.nota ? `<small>${esc(pz.nota)}</small>` : ''}</span>
       </button>`).join('')}
     </div>`).join('') || '<p class="nota">Todavía no hay piezas.</p>';
   $('#bloque-herrajes').hidden = !diseno.herrajes.length;
   $('#lista-herrajes').innerHTML = diseno.herrajes.map(h =>
-    `<div class="fila"><span>${esc(h.nombre)}</span><b>${h.cantidad}</b></div>`).join('');
+    `<div class="fila"><span>${esc(h.nombre)}</span><b>${h.cantidad}${h.unidad === 'm' ? ' m' : ''}</b></div>`).join('');
   $('#bloque-pasos').hidden = !diseno.pasos.length;
   $('#pasos').innerHTML = diseno.pasos.map(t => `<li>${esc(t)}</li>`).join('');
 }
@@ -274,8 +281,8 @@ function pintarCompra() {
       const url = prod.url || enlaceBusqueda(pl.tienda, prod.q || prod.nombre);
       return `<div class="linea ${comp[l.mat] ? 'hecha' : ''}">
         <input type="checkbox" data-comprado="${l.mat}" ${comp[l.mat] ? 'checked' : ''} aria-label="Ya lo tengo: ${esc(l.nombre)}">
-        <div class="desc"><b>${l.cantidad} ${l.unidad === 'caja' ? (l.cantidad === 1 ? 'caja' : 'cajas') : '×'} ${esc(l.nombre)}</b>
-          ${l.necesita && l.unidad === 'caja' ? `<small>Necesitas ${l.necesita} unidades.</small>` : ''}
+        <div class="desc"><b>${l.cantidad} ${l.unidad === 'ud' ? '×' : l.cantidad === 1 ? l.unidad : l.unidad + 's'} ${esc(l.nombre)}</b>
+          ${l.necesita && l.unidad !== 'ud' ? `<small>Necesitas ${l.necesita} ${l.necesitaUnidad}.</small>` : ''}
           ${prod.nota ? `<small>${esc(prod.nota)}</small>` : ''}
           <a href="${esc(url)}" target="_blank" rel="noopener">${prod.url ? 'Ver en la web' : 'Buscar en la web'}</a></div>
         <div class="precio"><button type="button" class="editar-precio" data-mat="${l.mat}" aria-label="Cambiar precio de ${esc(l.nombre)}">${euros(prod.precio)}</button>
@@ -351,6 +358,7 @@ function cambiado() {
 function setParam(k, valor) {
   const d = plantilla().params.find(x => x.k === k);
   if (d.tipo === 'bool') params()[k] = !!valor;
+  else if (d.tipo === 'select') { if (d.opciones.some(o => o[0] === valor)) params()[k] = valor; }
   else {
     let v = Number(String(valor).replace(',', '.'));
     if (!Number.isFinite(v)) return;
@@ -434,7 +442,7 @@ document.addEventListener('click', async e => {
   if (t.id === 'copiar-compra') {
     const pl = planActual();
     const txt = [`${params().nombre} · compra en ${pl.tienda.nombre}`, '',
-      ...pl.lineas.map(l => `- ${l.cantidad} ${l.unidad === 'caja' ? (l.cantidad === 1 ? 'caja' : 'cajas') : '×'} ${l.nombre}: ${euros(l.subtotal)}`),
+      ...pl.lineas.map(l => `- ${l.cantidad} ${l.unidad === 'ud' ? '×' : l.cantidad === 1 ? l.unidad : l.unidad + 's'} ${l.nombre}: ${euros(l.subtotal)}`),
       pl.cortes ? `- ${pl.cortes} cortes en tienda: ${euros(pl.costeCortes)}` : null,
       '', `Total: ${euros(pl.total)} (precios orientativos)`, enlaceCompartir()].filter(x => x !== null).join('\n');
     try { await navigator.clipboard.writeText(txt); aviso('Lista copiada'); } catch { aviso('No se pudo copiar'); }
@@ -490,5 +498,5 @@ pintarTodo();
 irA('diseno');
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js?v=7').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=8').catch(() => {});
 }

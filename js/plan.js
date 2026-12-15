@@ -1,7 +1,7 @@
 // De la lista de piezas a: plan de corte por material, lista de la compra y coste, por tienda.
-import { MATERIALES } from './model.js?v=7';
-import { packLinear, packSheets } from './pack.js?v=7';
-import { TIENDAS, PRODUCTOS, MARGEN_ESTIMADO } from './precios.js?v=7';
+import { MATERIALES } from './model.js?v=8';
+import { packLinear, packSheets } from './pack.js?v=8';
+import { TIENDAS, PRODUCTOS, MARGEN_ESTIMADO } from './precios.js?v=8';
 
 export const MIN_CORTE_TIENDA = 230; // Leroy Merlin: pieza mínima 23×23 cm
 
@@ -11,7 +11,7 @@ function unidades(piezas, material) {
   for (const p of piezas.filter(x => x.material === material)) {
     for (let i = 1; i <= p.cantidad; i++) {
       out.push({ id: p.id, label: p.cantidad > 1 ? `${p.id}${i}` : p.id, nombre: p.nombre,
-        len: p.largo, w: p.largo, h: p.ancho, rotate: p.rotate });
+        len: p.largo, w: p.largo, h: p.ancho, rotate: MATERIALES[material].veta ? false : p.rotate });
     }
   }
   return out;
@@ -70,8 +70,8 @@ export function planTienda(diseno, tiendaId, opts = {}) {
     const prod = precioDe(h.material);
     if (!prod) { avisos.push(`No hay precio de ${h.nombre} en ${tienda.nombre}.`); continue; }
     const cantidad = Math.ceil(h.cantidad / (prod.unidades || 1));
-    lineas.push({ mat: h.material, nombre: prod.nombre, cantidad, unidad: prod.unidades > 1 ? 'caja' : 'ud',
-      necesita: h.cantidad, prod, subtotal: cantidad * prod.precio });
+    lineas.push({ mat: h.material, nombre: prod.nombre, cantidad, unidad: prod.unidadNombre || (prod.unidades > 1 ? 'caja' : 'ud'),
+      necesita: h.cantidad, necesitaUnidad: h.unidad === 'm' ? 'm' : 'unidades', prod, subtotal: cantidad * prod.precio });
   }
 
   const precioCorte = over[`${tiendaId}.corte`] ?? tienda.corte.precio;
