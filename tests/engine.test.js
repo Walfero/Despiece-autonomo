@@ -62,3 +62,39 @@ test('banco de prueba: despiece y compra', () => {
   const mix = mejorMezcla(planes);
   assert.ok(mix.total <= Math.min(...planes.map(p => p.total)) + 1e-9);
 });
+
+import { estanteria, ESTANTERIA_DEFECTO, aMedida, MEDIDA_DEFECTO } from '../js/model.js';
+
+test('estantería: piezas y compra', () => {
+  const d = estanteria(ESTANTERIA_DEFECTO);
+  const by = Object.fromEntries(d.piezas.map(p => [p.id, p]));
+  assert.equal(by.A.largo, 1800); assert.equal(by.A.cantidad, 2);
+  assert.equal(by.B.largo, 800 - 36);
+  assert.equal(by.C.cantidad, 3);
+  assert.equal(by.E.material, 'ply3');
+  const planes = planTodas(d, { kerf: 4 });
+  for (const p of planes) {
+    assert.equal(p.avisos.length, 0, p.avisos.join());
+    assert.ok(p.total > 40 && p.total < 300, `${p.tienda.id} ${p.total}`);
+  }
+});
+
+test('estantería de tamaño máximo cabe en los tableros de todas las tiendas', () => {
+  const d = estanteria({ ...ESTANTERIA_DEFECTO, ancho: 1200, alto: 2440, fondo: 600 });
+  for (const p of planTodas(d, { kerf: 4 })) assert.equal(p.avisos.length, 0, p.avisos.join());
+});
+
+test('a medida: ignora filas incompletas y avisa', () => {
+  const d = aMedida({ lista: [...MEDIDA_DEFECTO.lista, { nombre: 'x', material: 'ply18', largo: 300, ancho: 0, cantidad: 1 }] });
+  assert.equal(d.piezas.length, 3);
+  assert.equal(d.avisos.length, 1);
+  const vacio = aMedida({ lista: [] });
+  assert.equal(planTodas(vacio, {})[0].total, 0);
+});
+
+test('el orden de cortes describe trozos reales (sin la sierra)', () => {
+  const r = packSheets([{ label: 'a', w: 1800, h: 300 }, { label: 'b', w: 1800, h: 300 }], { w: 2440, h: 1220 }, 4);
+  const trozos = r.sheets[0].cuts.map(c => `${c.piece.w}x${c.piece.h}`);
+  assert.equal(trozos[0], '2440x1220');
+  for (const t of trozos) assert.ok(!t.includes('304'), t);
+});

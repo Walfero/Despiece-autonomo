@@ -13,7 +13,7 @@
   --pestanas: 64px;
   color-scheme: light;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--fondo); color: var(--tinta);
@@ -45,7 +45,7 @@ main { max-width: 720px; margin: 0 auto; padding: 0 14px; }
 .aviso { background: var(--aviso); border: 1px solid #efd29a; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; font-size: .9rem; }
 
 /* Formulario */
-.form { display: grid; gap: 4px; }
+.form { display: grid; gap: 4px; grid-template-columns: minmax(0, 1fr); }
 .campo { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
 .campo:last-of-type { border-bottom: 0; }
 .campo small { grid-column: 1 / -1; color: var(--suave); font-size: .8rem; }
@@ -164,3 +164,17 @@ pre { white-space: pre-wrap; background: #f6efe4; border-radius: 10px; padding: 
   details.cortes { display: block; }
   pre { max-height: none; }
 }
+
+/* Plantillas y editor de piezas a medida */
+.plantillas { margin-top: 14px; padding-bottom: 0; }
+.medida-fila { border: 1px solid var(--linea); border-radius: 12px; padding: 10px; margin: 0 0 10px; display: grid; gap: 8px; min-width: 0; }
+.medida-fila legend { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; float: left; margin-bottom: 8px; }
+.medida-fila legend + * { clear: both; }
+.medida-fila .letra { width: 30px; height: 30px; font-size: .85rem; }
+.m-nombre { flex: 1; min-width: 0; font: inherit; font-weight: 600; border: 1px solid var(--linea); border-radius: 8px; padding: 8px; }
+.borrar { width: 40px; height: 40px; border: 1px solid var(--linea); background: #fff; border-radius: 8px; font-size: 1rem; color: var(--suave); }
+.medida-fila select { font: inherit; font-size: 16px; padding: 8px; border: 1px solid var(--linea); border-radius: 8px; background: #fff; width: 100%; }
+.m-dims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.m-dims label { display: grid; gap: 2px; font-size: .78rem; color: var(--suave); }
+.m-dims label[hidden] { display: none; }
+.m-dims input { font: inherit; font-size: 16px; padding: 8px; border: 1px solid var(--linea); border-radius: 8px; width: 100%; min-width: 0; }

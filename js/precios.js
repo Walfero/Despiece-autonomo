@@ -27,7 +27,8 @@ export const TIENDAS = [
 // unidades por envase para tornillos.
 export const PRODUCTOS = {
   pata70: {
-    leroy: { nombre: 'Listón de pino 70×70 mm, 2,4 m', largo: 2400, precio: 17.95, estado: 'estimado', q: 'liston pino 70x70' },
+    leroy: { nombre: 'Listón de pino 70×70 mm, 2,4 m', largo: 2400, precio: 17.95, estado: 'estimado', q: 'liston pino 70x70',
+      nota: 'La web no lo vende suelto: pregunta en la tienda. Alternativa: pack de 5 listones de 69×58 mm de 3 m.' },
     obramat: { nombre: 'Listón de abeto cepillado 2400×70×70 mm', largo: 2400, precio: 16.45, estado: 'web',
       nota: 'Abeto: sirve igual que el pino. Precio sin impuestos 13,59 € + 21 % IVA.',
       url: 'https://www.obramat.es/productos/liston-de-abeto-cepillado-2400x70x70mm-10977953.html' },
@@ -53,11 +54,18 @@ export const PRODUCTOS = {
       nota: 'Calculado a partir del de 10 mm (63 €).', q: 'contrachapado 18 mm' },
   },
   osb15: {
-    leroy: { nombre: 'Tablero OSB 3 250×125 cm, 15 mm', largo: 2500, ancho: 1250, precio: 38, estado: 'estimado', q: 'tablero osb 15mm' },
+    leroy: { nombre: 'Tablero OSB de pino 125×250 cm, 15 mm', largo: 2500, ancho: 1250, precio: 46.99, estado: 'web',
+      url: 'https://www.leroymerlin.es/productos/tablero-osb-virutas-de-madera-de-pino-canto-recto-125x250x1-5cm-anchoxaltoxgrosor-87707513.html' },
     obramat: { nombre: 'Tablero OSB3 250×125×1,5 cm', largo: 2500, ancho: 1250, precio: 35.95, estado: 'web',
       url: 'https://www.obramat.es/productos/tablero-osb3-250x125x1-5cm-10590825.html' },
     bricodepot: { nombre: 'Tablero OSB3 250×125×1,5 cm', largo: 2500, ancho: 1250, precio: 32, estado: 'estimado',
       url: 'https://www.bricodepot.es/tablero-osb3-250-x-125-x-1-5-cm-5063022548085' },
+  },
+  ply3: {
+    leroy: { nombre: 'Tablero contrachapado crudo 122×250 cm, 3 mm', largo: 2500, ancho: 1220, precio: 30.99, estado: 'web',
+      url: 'https://www.leroymerlin.es/productos/tablero-de-contrachapado-crudo-122x250x1-cm-anchoxaltoxgrosor-18896535.html' },
+    obramat: { nombre: 'Tablero contrachapado 244×122 cm, 3 mm', largo: 2440, ancho: 1220, precio: 16.95, estado: 'estimado', q: 'contrachapado 3mm 244x122' },
+    bricodepot: { nombre: 'Tablero contrachapado 244×122 cm, 3 mm', largo: 2440, ancho: 1220, precio: 15.95, estado: 'estimado', q: 'contrachapado 3 mm' },
   },
   rueda: {
     leroy: { nombre: 'Rueda giratoria Ø100 mm con freno', unidades: 1, precio: 12.99, estado: 'estimado', q: 'rueda giratoria freno 100mm' },
@@ -81,6 +89,21 @@ export const PRODUCTOS = {
     leroy: { nombre: 'Tornillo madera 5×40 mm, caja de 50', unidades: 50, precio: 4.95, estado: 'estimado', q: 'tornillo madera 5x40' },
     obramat: { nombre: 'Tornillo madera 5×40 mm, caja de 50', unidades: 50, precio: 3.95, estado: 'estimado', q: 'tornillo madera 5x40' },
     bricodepot: { nombre: 'Tornillo madera 5×40 mm, caja de 50', unidades: 50, precio: 3.75, estado: 'estimado', q: 'tornillo 5x40' },
+  },
+  tornillo4x50: {
+    leroy: { nombre: 'Tornillo madera 4×50 mm, caja de 100', unidades: 100, precio: 6.95, estado: 'estimado', q: 'tornillo madera 4x50' },
+    obramat: { nombre: 'Tornillo madera 4×50 mm, caja de 100', unidades: 100, precio: 5.75, estado: 'estimado', q: 'tornillo madera 4x50' },
+    bricodepot: { nombre: 'Tornillo madera 4×50 mm, caja de 100', unidades: 100, precio: 5.50, estado: 'estimado', q: 'tornillo 4x50' },
+  },
+  tornillo3x16: {
+    leroy: { nombre: 'Tornillo madera 3×16 mm, caja de 100', unidades: 100, precio: 3.95, estado: 'estimado', q: 'tornillo madera 3x16' },
+    obramat: { nombre: 'Tornillo madera 3×16 mm, caja de 100', unidades: 100, precio: 2.95, estado: 'estimado', q: 'tornillo madera 3x16' },
+    bricodepot: { nombre: 'Tornillo madera 3×16 mm, caja de 100', unidades: 100, precio: 2.95, estado: 'estimado', q: 'tornillo 3x16' },
+  },
+  escuadra: {
+    leroy: { nombre: 'Escuadra antivuelco para muebles', unidades: 1, precio: 3.49, estado: 'estimado', q: 'antivuelco muebles' },
+    obramat: { nombre: 'Escuadra de acero 40×40 mm', unidades: 1, precio: 1.20, estado: 'estimado', q: 'escuadra acero 40' },
+    bricodepot: { nombre: 'Escuadra de acero 40×40 mm', unidades: 1, precio: 1.10, estado: 'estimado', q: 'escuadra 40' },
   },
   cola: {
     leroy: { nombre: 'Cola blanca para madera 250 g', unidades: 1, precio: 4.95, estado: 'estimado', q: 'cola blanca madera' },

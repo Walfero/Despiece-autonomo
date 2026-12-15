@@ -6,6 +6,7 @@ export const MATERIALES = {
   trav45: { tipo: 'lineal', nombre: 'Listón pino 45×70 mm', seccion: [45, 70] },
   ply18: { tipo: 'tablero', nombre: 'Contrachapado 18 mm', grosor: 18 },
   osb15: { tipo: 'tablero', nombre: 'OSB 15 mm', grosor: 15 },
+  ply3: { tipo: 'tablero', nombre: 'Contrachapado 3 mm (trasera)', grosor: 3 },
 };
 
 export const BANCO_DEFECTO = {
@@ -120,5 +121,141 @@ export function banco(p) {
   if (p.ruedas) for (const [px, py] of [[S[0], S[0]], [Ls - S[0] - P, S[0]], [S[0], As - S[0] - P], [Ls - S[0] - P, As - S[0] - P]])
     box(px + 5, py + 5, 0, P - 10, P - 10, R, 'R');
 
-  return { piezas, herrajes, avisos, cajas, medidas: { Ls, As, altPata, L, A, alto: p.alto } };
+  const pasos = [
+    'Lija las aristas de las patas y travesaños si no vienen cepillados.',
+    `Monta los dos laterales cortos: atornilla los travesaños cortos (C) por fuera de cada par de patas (A), uno arriba enrasado con la parte de arriba de la pata${p.balda ? ' y otro abajo enrasado con el pie' : ''}. Cola + 2 tornillos de 6×80 por unión, con agujero guía.`,
+    `Une los dos laterales con los travesaños largos (B), también por fuera, ${p.balda ? 'arriba y abajo' : 'arriba'}. Comprueba la escuadra midiendo las dos diagonales: deben ser iguales.`,
+    nCentral ? 'Coloca los travesaños cortos de refuerzo (C) en el centro, entre los largos, atornillando a través de los largos.' : null,
+    p.ruedas ? 'Da la vuelta al banco y atornilla las ruedas en las esquinas: la pletina apoya en la pata y en los dos travesaños. Tornillos de 5×40.' : null,
+    p.balda ? 'Pon el banco de pie y apoya la balda (E) sobre los travesaños largos de abajo, entre las patas. Fíjala con unos tornillos de 4×40.' : null,
+    `Coloca el tablero (D) centrado, con ${p.vuelo} mm de vuelo por cada lado, y atorníllalo al bastidor cada 20 cm con tornillos de 4×40 avellanados.`,
+  ].filter(Boolean);
+
+  return { piezas, herrajes, avisos, cajas, pasos,
+    cifras: [[`${p.largo / 10}×${p.fondo / 10}`, 'cm de tablero'], [`${p.alto / 10}`, 'cm de alto']] };
 }
+
+// ---------------- Estantería ----------------
+export const ESTANTERIA_DEFECTO = {
+  nombre: 'Estantería',
+  alto: 1800,
+  ancho: 800,
+  fondo: 300,
+  baldas: 3,      // baldas intermedias (además del techo y la base)
+  zocalo: true,   // base elevada sobre dos listones
+  trasera: true,
+};
+
+export const PARAMS_ESTANTERIA = [
+  { k: 'alto', label: 'Alto', unidad: 'cm', min: 40, max: 244, paso: 1 },
+  { k: 'ancho', label: 'Ancho', unidad: 'cm', min: 30, max: 120, paso: 1,
+    ayuda: 'Con contrachapado de 18 mm, más de 90 cm de ancho hace que las baldas se comben con libros.' },
+  { k: 'fondo', label: 'Fondo', unidad: 'cm', min: 15, max: 60, paso: 1 },
+  { k: 'baldas', label: 'Baldas intermedias', unidad: 'ud', min: 0, max: 10, paso: 1 },
+  { k: 'zocalo', label: 'Zócalo (base a 7 cm del suelo)', tipo: 'bool',
+    ayuda: 'Dos listones de 45×70 bajo la base: la separan del suelo y le dan rigidez.' },
+  { k: 'trasera', label: 'Trasera de contrachapado de 3 mm', tipo: 'bool',
+    ayuda: 'Hace que la estantería no se deforme en rombo. Muy recomendable.' },
+];
+
+/** Estantería: dos laterales, techo, base y baldas fijas entre laterales, trasera clavada. */
+export function estanteria(p) {
+  const T = MATERIALES.ply18.grosor;
+  const H = p.alto, W = p.ancho, F = p.fondo;
+  const interior = W - 2 * T;
+  const fondoBalda = p.trasera ? F : F;
+  const avisos = [];
+  if (interior > 900) avisos.push('Baldas de más de 90 cm: con peso (libros) se combarán. Añade un lateral central o baja el ancho.');
+  if (H / F > 5 && !p.trasera) avisos.push('Estantería alta y estrecha sin trasera: puede volcar o deformarse. Fíjala a la pared.');
+  if (H > 1200) avisos.push('Fíjala a la pared con escuadras antivuelco, sobre todo si hay niños en casa.');
+
+  const nH = 2 + p.baldas; // techo + base + intermedias
+  const Z = p.zocalo ? MATERIALES.trav45.seccion[1] : 0;
+  const usable = H - Z - T; // desde encima de la base al techo (techo enrasado arriba)
+  const hueco = (usable - T * (nH - 1)) / (nH - 1);
+  if (hueco < 120) avisos.push('Los huecos entre baldas salen de menos de 12 cm: quita alguna balda.');
+
+  const piezas = [];
+  const add = (id, nombre, material, dims, cantidad, nota, extra = {}) =>
+    piezas.push({ id, nombre, material, cantidad, nota, ...dims, ...extra });
+  add('A', 'Lateral', 'ply18', { largo: H, ancho: F }, 2, 'De arriba abajo. Las baldas van atornilladas entre los dos laterales.', { rotate: true });
+  add('B', 'Techo y base', 'ply18', { largo: interior, ancho: fondoBalda }, 2,
+    p.zocalo ? 'Entre los laterales. La base apoya sobre el zócalo.' : 'Entre los laterales. La base va a ras de suelo.', { rotate: true });
+  if (p.baldas) add('C', 'Balda', 'ply18', { largo: interior, ancho: fondoBalda }, p.baldas,
+    `Huecos de ${Math.round(hueco)} mm entre baldas.`, { rotate: true });
+  if (p.zocalo) add('D', 'Zócalo', 'trav45', { largo: interior }, 2,
+    'De canto bajo la base, uno delante (retranqueado 20 mm) y otro detrás.');
+  if (p.trasera) add('E', 'Trasera', 'ply3', { largo: H, ancho: W }, 1, 'Clavada o atornillada por detrás a todas las piezas. Si es más grande que el tablero, se hace en dos mitades.', { rotate: true });
+
+  const uniones = nH * 2;
+  const herrajes = [
+    { material: 'tornillo4x50', nombre: 'Tornillos para madera 4×50 mm (cuerpo)', cantidad: Math.ceil(uniones * 3 * 1.1) + (p.zocalo ? 8 : 0) },
+    { material: 'cola', nombre: 'Cola blanca para madera', cantidad: 1 },
+  ];
+  if (p.trasera) herrajes.push({ material: 'tornillo3x16', nombre: 'Tornillos 3×16 mm (trasera)', cantidad: Math.ceil((2 * (H + W) + nH * W) / 150) });
+  if (H > 1200) herrajes.push({ material: 'escuadra', nombre: 'Escuadra antivuelco para pared', cantidad: 2 });
+
+  // Trasera mayor que el tablero comercial (122 cm): partir en dos
+  const tr = piezas.find(x => x.id === 'E');
+  if (tr && (Math.min(tr.largo, tr.ancho) > 1220 || Math.max(tr.largo, tr.ancho) > 2440)) {
+    tr.cantidad = 2; tr.ancho = Math.ceil(W / 2); tr.nota = 'En dos mitades unidas sobre una balda.';
+  }
+
+  const cajas = [];
+  const box = (x, y, z, dx, dy, dz, id) => cajas.push({ x, y, z, dx, dy, dz, id });
+  box(0, 0, 0, T, F, H, 'A');
+  box(W - T, 0, 0, T, F, H, 'A');
+  const zBase = Z;
+  box(T, 0, zBase, interior, F, T, 'B');
+  box(T, 0, H - T, interior, F, T, 'B');
+  for (let i = 1; i <= p.baldas; i++) box(T, 0, Math.round(zBase + T + i * hueco + (i - 1) * T), interior, F, T, 'C');
+  if (p.zocalo) { box(T, 20, 0, interior, 45, Z, 'D'); box(T, F - 45, 0, interior, 45, Z, 'D'); }
+  if (p.trasera) box(0, F, 0, W, 3, H, 'E');
+
+  const pasos = [
+    'Lija los cantos del contrachapado y marca en los laterales (A) la altura de cada balda, los dos a la vez para que coincidan.',
+    `Atornilla la base y el techo (B) entre los laterales, con cola y 3 tornillos de 4×50 por lado. Haz agujero guía y avellana.`,
+    p.baldas ? 'Atornilla las baldas (C) en las marcas. Usa un taco de madera de la altura del hueco como tope para que queden paralelas.' : null,
+    p.zocalo ? 'Atornilla los dos listones del zócalo (D) de canto entre los laterales, por debajo de la base: uno 2 cm hacia dentro por delante y otro enrasado detrás.' : null,
+    p.trasera ? 'Tumba la estantería boca abajo, comprueba que las diagonales miden lo mismo y atornilla la trasera (E) cada 15 cm. Así queda a escuadra para siempre.' : null,
+    H > 1200 ? 'Ya de pie, fíjala a la pared con las escuadras antivuelco.' : null,
+  ].filter(Boolean);
+
+  return { piezas, herrajes, avisos, cajas, pasos,
+    cifras: [[`${W / 10}×${H / 10}`, 'cm (ancho×alto)'], [`${nH}`, 'baldas en total']] };
+}
+
+// ---------------- Piezas a medida ----------------
+export const MEDIDA_DEFECTO = {
+  nombre: 'Piezas a medida',
+  lista: [
+    { nombre: 'Lateral', material: 'ply18', largo: 600, ancho: 400, cantidad: 2 },
+    { nombre: 'Balda', material: 'ply18', largo: 764, ancho: 400, cantidad: 2 },
+    { nombre: 'Pata', material: 'pata70', largo: 720, ancho: 0, cantidad: 4 },
+  ],
+};
+
+export function aMedida(p) {
+  const piezas = [];
+  const avisos = [];
+  (p.lista || []).forEach((x, i) => {
+    const m = MATERIALES[x.material];
+    if (!m || !(x.largo > 0) || !(x.cantidad > 0)) return;
+    if (m.tipo === 'tablero' && !(x.ancho > 0)) { avisos.push(`A "${x.nombre || 'pieza ' + (i + 1)}" le falta el ancho.`); return; }
+    const id = String.fromCharCode(65 + (i % 26));
+    piezas.push({ id, nombre: x.nombre || `Pieza ${i + 1}`, material: x.material, cantidad: Math.round(x.cantidad),
+      largo: Math.round(x.largo), ancho: m.tipo === 'tablero' ? Math.round(x.ancho) : undefined, nota: '', rotate: true, indice: i });
+  });
+  if (!piezas.length) avisos.push('Añade al menos una pieza con sus medidas.');
+  return { piezas, herrajes: [], avisos, cajas: [], pasos: [],
+    cifras: [[`${piezas.length}`, 'tipos de pieza']] };
+}
+
+export const PLANTILLAS = {
+  banco: { nombre: 'Banco de trabajo', defecto: BANCO_DEFECTO, params: PARAMS_BANCO, fn: banco,
+    sub: 'Banco con ruedas, tablero de contrachapado y balda de OSB. Cambia las medidas y se recalcula todo.' },
+  estanteria: { nombre: 'Estantería', defecto: ESTANTERIA_DEFECTO, params: PARAMS_ESTANTERIA, fn: estanteria,
+    sub: 'Contrachapado de 18 mm con baldas fijas. Cambia las medidas y se recalcula todo.' },
+  medida: { nombre: 'A medida', defecto: MEDIDA_DEFECTO, params: [], fn: aMedida,
+    sub: 'Escribe tus propias piezas y calcula cortes y compra.' },
+};

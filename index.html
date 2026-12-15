@@ -20,8 +20,9 @@
 
   <main id="app">
     <section id="tab-diseno" class="tab" aria-labelledby="t-diseno">
+      <div class="chips plantillas" id="chips-plantilla" role="radiogroup" aria-label="Tipo de mueble"></div>
       <h1 id="titulo-proyecto">Banco de trabajo con ruedas</h1>
-      <p class="sub">Cambia las medidas y todo lo demás se recalcula: piezas, cortes y precio.</p>
+      <p class="sub" id="sub-proyecto"></p>
       <div id="vista" class="tarjeta vista"></div>
       <div id="avisos"></div>
       <form id="form-params" class="tarjeta form" autocomplete="off"></form>
@@ -32,10 +33,10 @@
       <h1>Despiece</h1>
       <p class="sub">Todas las piezas, con medidas en milímetros. Toca una para verla en el dibujo.</p>
       <div id="lista-piezas"></div>
-      <h2>Herrajes</h2>
-      <div id="lista-herrajes" class="tarjeta"></div>
-      <h2>Cómo se monta</h2>
-      <ol id="pasos" class="tarjeta pasos"></ol>
+      <div id="bloque-herrajes"><h2>Herrajes</h2>
+      <div id="lista-herrajes" class="tarjeta"></div></div>
+      <div id="bloque-pasos"><h2>Cómo se monta</h2>
+      <ol id="pasos" class="tarjeta pasos"></ol></div>
     </section>
 
     <section id="tab-cortes" class="tab" hidden aria-labelledby="t-cortes">

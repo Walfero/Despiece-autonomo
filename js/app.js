@@ -1,4 +1,4 @@
-import { banco, BANCO_DEFECTO, PARAMS_BANCO, MATERIALES } from './model.js';
+import { PLANTILLAS, MATERIALES } from './model.js';
 import { planTodas, mejorMezcla, euros } from './plan.js';
 import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js';
 import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js';
@@ -7,47 +7,77 @@ const CLAVE = 'despiece:v1';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const mm = n => `${Math.round(n)}`;
-const fmtNum = n => n.toLocaleString('es-ES');
+const copia = o => JSON.parse(JSON.stringify(o));
 
 // ---------- Estado ----------
 const estado = cargar();
 function cargar() {
   let s = {};
   try { s = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch { /* nada */ }
+  const proyectos = {};
+  for (const [id, pl] of Object.entries(PLANTILLAS)) {
+    const guardado = (s.proyectos && s.proyectos[id]) || (id === 'banco' ? s.params : null) || {};
+    proyectos[id] = { ...copia(pl.defecto), ...guardado };
+  }
   const st = {
-    params: { ...BANCO_DEFECTO, ...(s.params || {}) },
+    plantilla: PLANTILLAS[s.plantilla] ? s.plantilla : 'banco',
+    proyectos,
     tienda: s.tienda || null,
     precios: s.precios || {},
     comprado: s.comprado || {},
     kerf: s.kerf ?? 4,
     tab: 'diseno',
   };
-  // Un enlace compartido manda sobre lo guardado
-  const h = new URLSearchParams(location.hash.slice(1));
-  if (h.has('l')) {
-    const num = k => Number(h.get(k));
-    for (const [k, q] of [['largo', 'l'], ['fondo', 'f'], ['alto', 'a'], ['vuelo', 'v'], ['alturaRueda', 'r']])
-      if (h.has(q) && Number.isFinite(num(q))) st.params[k] = num(q);
-    for (const [k, q] of [['ruedas', 'ru'], ['balda', 'b'], ['centrales', 'c']])
-      if (h.has(q)) st.params[k] = h.get(q) === '1';
-  }
+  leerEnlace(st);
   return st;
 }
+// Un enlace compartido manda sobre lo guardado
+function leerEnlace(st) {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.has('l') && !h.has('t')) { // enlaces de la v1 (solo banco)
+    st.plantilla = 'banco';
+    const p = st.proyectos.banco;
+    for (const [k, q] of [['largo', 'l'], ['fondo', 'f'], ['alto', 'a'], ['vuelo', 'v'], ['alturaRueda', 'r']])
+      if (Number.isFinite(Number(h.get(q))) && h.has(q)) p[k] = Number(h.get(q));
+    for (const [k, q] of [['ruedas', 'ru'], ['balda', 'b'], ['centrales', 'c']]) if (h.has(q)) p[k] = h.get(q) === '1';
+    return;
+  }
+  const t = h.get('t');
+  if (!PLANTILLAS[t]) return;
+  st.plantilla = t;
+  const pl = PLANTILLAS[t], p = st.proyectos[t];
+  for (const d of pl.params) {
+    if (!h.has(d.k)) continue;
+    if (d.tipo === 'bool') p[d.k] = h.get(d.k) === '1';
+    else { const v = Number(h.get(d.k)); if (Number.isFinite(v)) p[d.k] = v; }
+  }
+  if (t === 'medida' && h.has('d')) {
+    try {
+      const lista = JSON.parse(h.get('d'));
+      if (Array.isArray(lista)) p.lista = lista.slice(0, 60).map(x => ({ nombre: String(x[0] || ''), material: MATERIALES[x[1]] ? x[1] : 'ply18',
+        largo: Number(x[2]) || 0, ancho: Number(x[3]) || 0, cantidad: Number(x[4]) || 1 }));
+    } catch { /* enlace roto */ }
+  }
+}
 function guardar() {
-  const { params, tienda, precios, comprado, kerf } = estado;
-  try { localStorage.setItem(CLAVE, JSON.stringify({ params, tienda, precios, comprado, kerf })); } catch { /* modo privado */ }
+  const { plantilla, proyectos, tienda, precios, comprado, kerf } = estado;
+  try { localStorage.setItem(CLAVE, JSON.stringify({ plantilla, proyectos, tienda, precios, comprado, kerf })); } catch { /* modo privado */ }
 }
-function enlaceCompartir() {
-  const p = estado.params;
-  const h = new URLSearchParams({ l: p.largo, f: p.fondo, a: p.alto, v: p.vuelo, r: p.alturaRueda,
-    ru: p.ruedas ? 1 : 0, b: p.balda ? 1 : 0, c: p.centrales ? 1 : 0 });
-  return `${location.origin}${location.pathname}#${h}`;
+const params = () => estado.proyectos[estado.plantilla];
+const plantilla = () => PLANTILLAS[estado.plantilla];
+function hashActual() {
+  const p = params();
+  const h = new URLSearchParams({ t: estado.plantilla });
+  for (const d of plantilla().params) h.set(d.k, d.tipo === 'bool' ? (p[d.k] ? 1 : 0) : p[d.k]);
+  if (estado.plantilla === 'medida') h.set('d', JSON.stringify(p.lista.map(x => [x.nombre, x.material, x.largo, x.ancho, x.cantidad])));
+  return h.toString();
 }
+const enlaceCompartir = () => `${location.origin}${location.pathname}#${hashActual()}`;
 
 // ---------- Cálculo ----------
 let diseno, planes, resaltar = null;
 function calcular() {
-  diseno = banco(estado.params);
+  diseno = plantilla().fn(params());
   planes = planTodas(diseno, { kerf: estado.kerf, precios: estado.precios });
   if (!estado.tienda || !planes.some(p => p.tienda.id === estado.tienda)) {
     estado.tienda = [...planes].sort((a, b) => a.total - b.total)[0].tienda.id;
@@ -66,43 +96,73 @@ function pintarTodo() {
 }
 
 function pintarVista() {
-  $('#vista').innerHTML = vista3D(diseno.cajas, { resaltar }) +
+  const v = $('#vista');
+  v.hidden = !diseno.cajas.length;
+  if (!diseno.cajas.length) { v.innerHTML = ''; return; }
+  v.innerHTML = vista3D(diseno.cajas, { resaltar }) +
     (resaltar ? `<button type="button" class="btn-sec quitar-resalte">Ver todo</button>` : '');
 }
 
+function formulario() {
+  const pl = plantilla();
+  if (estado.plantilla === 'medida') return editorMedida();
+  return pl.params.map(d => {
+    if (d.tipo === 'bool') return `<label class="campo interruptor" data-k="${d.k}">
+      <span>${esc(d.label)}</span><input type="checkbox" name="${d.k}" role="switch">
+      ${d.ayuda ? `<small>${esc(d.ayuda)}</small>` : ''}</label>`;
+    return `<label class="campo" data-k="${d.k}"><span>${esc(d.label)}</span>
+      <span class="entrada"><button type="button" class="menos" aria-label="Menos">−</button>
+      <input name="${d.k}" type="number" inputmode="decimal" min="${d.min}" max="${d.max}" step="${d.paso}">
+      <span class="unidad">${d.unidad}</span><button type="button" class="mas" aria-label="Más">+</button></span>
+      ${d.ayuda ? `<small>${esc(d.ayuda)}</small>` : ''}</label>`;
+  }).join('') + `<button type="button" class="btn-sec" id="restablecer">Volver a las medidas del ejemplo</button>`;
+}
+
+function editorMedida() {
+  const opciones = sel => Object.entries(MATERIALES).map(([k, m]) =>
+    `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(m.nombre)}</option>`).join('');
+  return `<p class="nota">Medidas en milímetros. En listones solo cuenta el largo.</p>` +
+    params().lista.map((x, i) => {
+      const lineal = MATERIALES[x.material]?.tipo === 'lineal';
+      return `<fieldset class="medida-fila" data-i="${i}">
+        <legend><span class="letra" style="background:${colorPieza(String.fromCharCode(65 + (i % 26)))}">${String.fromCharCode(65 + (i % 26))}</span>
+          <input class="m-nombre" data-f="nombre" value="${esc(x.nombre)}" placeholder="Nombre de la pieza" aria-label="Nombre de la pieza">
+          <button type="button" class="borrar" data-borrar="${i}" aria-label="Quitar pieza">✕</button></legend>
+        <select data-f="material" aria-label="Material">${opciones(x.material)}</select>
+        <div class="m-dims">
+          <label>Largo<input data-f="largo" type="number" inputmode="numeric" min="1" value="${x.largo || ''}"></label>
+          <label ${lineal ? 'hidden' : ''}>Ancho<input data-f="ancho" type="number" inputmode="numeric" min="1" value="${x.ancho || ''}"></label>
+          <label>Cantidad<input data-f="cantidad" type="number" inputmode="numeric" min="1" value="${x.cantidad || 1}"></label>
+        </div></fieldset>`;
+    }).join('') +
+    `<button type="button" class="btn" id="anadir-pieza">Añadir pieza</button>
+     <button type="button" class="btn-sec" id="restablecer">Volver al ejemplo</button>`;
+}
+
 function pintarDiseno() {
+  const pl = plantilla();
+  $('#chips-plantilla').innerHTML = Object.entries(PLANTILLAS).map(([id, x]) =>
+    `<button type="button" role="radio" aria-checked="${id === estado.plantilla}" data-plantilla="${id}">${esc(x.nombre)}</button>`).join('');
+  $('#titulo-proyecto').textContent = params().nombre;
+  $('#sub-proyecto').textContent = pl.sub;
   pintarVista();
   $('#avisos').innerHTML = diseno.avisos.map(a => `<div class="aviso">${esc(a)}</div>`).join('');
-  const p = estado.params;
+  const p = params();
   const f = $('#form-params');
-  if (!f.dataset.hecho) {
-    f.innerHTML = PARAMS_BANCO.map(d => {
-      if (d.tipo === 'bool') return `<label class="campo interruptor" data-k="${d.k}">
-        <span>${esc(d.label)}</span><input type="checkbox" name="${d.k}" role="switch"></label>`;
-      return `<label class="campo" data-k="${d.k}"><span>${esc(d.label)}</span>
-        <span class="entrada"><button type="button" class="menos" aria-label="Menos">−</button>
-        <input name="${d.k}" type="number" inputmode="decimal" min="${d.min}" max="${d.max}" step="${d.paso}">
-        <span class="unidad">${d.unidad}</span><button type="button" class="mas" aria-label="Más">+</button></span>
-        ${d.ayuda ? `<small>${esc(d.ayuda)}</small>` : ''}</label>`;
-    }).join('') + `<button type="button" class="btn-sec" id="restablecer">Volver a las medidas del ejemplo</button>`;
-    f.dataset.hecho = '1';
-  }
-  for (const d of PARAMS_BANCO) {
+  const clave = estado.plantilla === 'medida' ? `medida-${p.lista.length}-${p.lista.map(x => x.material).join()}` : estado.plantilla;
+  if (f.dataset.hecho !== clave) { f.innerHTML = formulario(); f.dataset.hecho = clave; }
+  for (const d of pl.params) {
     const el = f.elements[d.k];
     if (d.tipo === 'bool') el.checked = !!p[d.k];
     else if (document.activeElement !== el) el.value = d.unidad === 'cm' ? p[d.k] / 10 : p[d.k];
     const lab = f.querySelector(`[data-k="${d.k}"]`);
     lab.hidden = d.si ? !p[d.si] : false;
   }
-  const m = diseno.medidas;
-  const pl = planActual();
+  const plan = planActual();
+  const cifras = [...diseno.cifras, [diseno.piezas.reduce((s, x) => s + x.cantidad, 0), 'piezas'],
+    [euros(plan.total), `en ${plan.tienda.nombre}`]];
   $('#resumen-diseno').innerHTML = `
-    <div class="cifras">
-      <div><b>${fmtNum(m.L / 10)}×${fmtNum(m.A / 10)}</b><span>cm de tablero</span></div>
-      <div><b>${fmtNum(m.alto / 10)}</b><span>cm de alto</span></div>
-      <div><b>${diseno.piezas.reduce((s, x) => s + x.cantidad, 0)}</b><span>piezas</span></div>
-      <div><b>${euros(pl.total)}</b><span>en ${esc(pl.tienda.nombre)}</span></div>
-    </div>
+    <div class="cifras">${cifras.map(([v, t]) => `<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('')}</div>
     <button type="button" class="btn" data-ir="compra">Ver la lista de la compra</button>`;
 }
 
@@ -116,24 +176,14 @@ function pintarDespiece() {
         <span class="letra" style="background:${colorPieza(pz.id)}">${pz.id}</span>
         <span class="info"><b>${esc(pz.nombre)} <span class="cant">×${pz.cantidad}</span></b>
           <span class="medida">${pz.ancho ? `${mm(pz.largo)} × ${mm(pz.ancho)} mm` : `${mm(pz.largo)} mm de largo`}</span>
-          <small>${esc(pz.nota)}</small></span>
+          ${pz.nota ? `<small>${esc(pz.nota)}</small>` : ''}</span>
       </button>`).join('')}
-    </div>`).join('');
+    </div>`).join('') || '<p class="nota">Todavía no hay piezas.</p>';
+  $('#bloque-herrajes').hidden = !diseno.herrajes.length;
   $('#lista-herrajes').innerHTML = diseno.herrajes.map(h =>
     `<div class="fila"><span>${esc(h.nombre)}</span><b>${h.cantidad}</b></div>`).join('');
-
-  const p = estado.params;
-  const pasos = [
-    'Lija las aristas de las patas y travesaños si no vienen cepillados.',
-    `Monta los dos laterales cortos: atornilla los travesaños cortos (C) por fuera de cada par de patas (A), uno arriba enrasado con la parte de arriba de la pata${p.balda ? ' y otro abajo enrasado con el pie' : ''}. Cola + 2 tornillos de 6×80 por unión, con agujero guía.`,
-    `Une los dos laterales con los travesaños largos (B), también por fuera, ${p.balda ? 'arriba y abajo' : 'arriba'}. Comprueba la escuadra midiendo las dos diagonales: deben ser iguales.`,
-    diseno.piezas.find(x => x.id === 'C').cantidad > (p.balda ? 4 : 2)
-      ? 'Coloca los travesaños cortos de refuerzo (C) en el centro, entre los largos, atornillando a través de los largos.' : null,
-    p.ruedas ? 'Da la vuelta al banco y atornilla las ruedas en las esquinas: la pletina apoya en la pata y en los dos travesaños. Tornillos de 5×40.' : null,
-    p.balda ? 'Pon el banco de pie y apoya la balda (E) sobre los travesaños largos de abajo, entre las patas. Fíjala con unos tornillos de 4×40.' : null,
-    `Coloca el tablero (D) centrado, con ${p.vuelo} mm de vuelo por cada lado, y atorníllalo al bastidor cada 20 cm con tornillos de 4×40 avellanados.`,
-  ].filter(Boolean);
-  $('#pasos').innerHTML = pasos.map(t => `<li>${esc(t)}</li>`).join('');
+  $('#bloque-pasos').hidden = !diseno.pasos.length;
+  $('#pasos').innerHTML = diseno.pasos.map(t => `<li>${esc(t)}</li>`).join('');
 }
 
 function chips(contenedor, onSel) {
@@ -143,7 +193,7 @@ function chips(contenedor, onSel) {
 }
 
 function textoCortes(pl) {
-  const out = [`${estado.params.nombre} · cortes para ${pl.tienda.nombre}`, ''];
+  const out = [`${params().nombre} · cortes para ${pl.tienda.nombre}`, ''];
   for (const m of pl.materiales) {
     if (m.tipo === 'tablero') {
       m.tableros.forEach((t, i) => {
@@ -256,17 +306,23 @@ function aviso(txt) {
   clearTimeout(aviso.t); aviso.t = setTimeout(() => t.classList.remove('ver'), 2200);
 }
 
+function cambiado() {
+  guardar();
+  history.replaceState(null, '', '#' + hashActual());
+  pintarTodo();
+}
+
 function setParam(k, valor) {
-  const d = PARAMS_BANCO.find(x => x.k === k);
-  if (d.tipo === 'bool') estado.params[k] = !!valor;
+  const d = plantilla().params.find(x => x.k === k);
+  if (d.tipo === 'bool') params()[k] = !!valor;
   else {
     let v = Number(String(valor).replace(',', '.'));
     if (!Number.isFinite(v)) return;
     v = Math.min(d.max, Math.max(d.min, v));
-    estado.params[k] = Math.round(d.unidad === 'cm' ? v * 10 : v);
+    params()[k] = Math.round(d.unidad === 'cm' ? v * 10 : v);
   }
   guardar();
-  history.replaceState(null, '', '#' + enlaceCompartir().split('#')[1]);
+  history.replaceState(null, '', '#' + hashActual());
   pintarTodo();
 }
 
@@ -285,13 +341,17 @@ document.addEventListener('click', async e => {
   if (t.classList.contains('quitar-resalte')) { resaltar = null; pintarVista(); pintarDespiece(); return; }
   if (t.classList.contains('mas') || t.classList.contains('menos')) {
     const lab = t.closest('[data-k]'); const k = lab.dataset.k;
-    const d = PARAMS_BANCO.find(x => x.k === k);
+    const d = plantilla().params.find(x => x.k === k);
     const inp = lab.querySelector('input');
     const v = Number(inp.value) + (t.classList.contains('mas') ? d.paso : -d.paso);
     setParam(k, v);
     return;
   }
-  if (t.id === 'restablecer') { estado.params = { ...BANCO_DEFECTO }; guardar(); history.replaceState(null, '', location.pathname); pintarTodo(); aviso('Medidas del ejemplo'); return; }
+  if (t.id === 'restablecer') { estado.proyectos[estado.plantilla] = copia(plantilla().defecto); cambiado(); aviso('Medidas del ejemplo'); return; }
+  if (t.dataset.plantilla) { estado.plantilla = t.dataset.plantilla; resaltar = null; cambiado(); return; }
+  if (t.id === 'anadir-pieza') { params().lista.push({ nombre: '', material: 'ply18', largo: 0, ancho: 0, cantidad: 1 }); cambiado();
+    const filas = document.querySelectorAll('.medida-fila'); filas[filas.length - 1]?.querySelector('input')?.focus(); return; }
+  if (t.dataset.borrar) { params().lista.splice(Number(t.dataset.borrar), 1); cambiado(); return; }
   if (t.id === 'reset-precios') { estado.precios = {}; guardar(); pintarTodo(); aviso('Precios originales'); return; }
   if (t.classList.contains('editar-precio')) {
     const mat = t.dataset.mat; const pl = planActual();
@@ -317,7 +377,7 @@ document.addEventListener('click', async e => {
   if (t.id === 'imprimir') { window.print(); return; }
   if (t.id === 'btn-compartir') {
     const url = enlaceCompartir();
-    const datos = { title: 'Despiece: ' + estado.params.nombre, text: `Mi ${estado.params.nombre.toLowerCase()} de ${estado.params.largo / 10}×${estado.params.fondo / 10} cm`, url };
+    const datos = { title: 'Despiece: ' + params().nombre, text: `Mi proyecto de carpintería: ${params().nombre.toLowerCase()}`, url };
     if (navigator.share) { try { await navigator.share(datos); } catch { /* cancelado */ } }
     else { try { await navigator.clipboard.writeText(url); aviso('Enlace copiado'); } catch { prompt('Copia este enlace', url); } }
   }
@@ -325,6 +385,12 @@ document.addEventListener('click', async e => {
 
 document.addEventListener('change', e => {
   const t = e.target;
+  const fila = t.closest('.medida-fila');
+  if (fila && t.dataset.f) {
+    const x = params().lista[Number(fila.dataset.i)];
+    x[t.dataset.f] = t.dataset.f === 'nombre' || t.dataset.f === 'material' ? t.value : Math.max(0, Math.round(Number(t.value) || 0));
+    cambiado(); return;
+  }
   if (t.closest('#form-params') && t.name) setParam(t.name, t.type === 'checkbox' ? t.checked : t.value);
   if (t.id === 'kerf') { const v = Number(t.value); if (v >= 0 && v <= 10) { estado.kerf = v; guardar(); pintarTodo(); } }
   if (t.dataset.comprado) {
@@ -334,8 +400,10 @@ document.addEventListener('change', e => {
   }
 });
 
+$('#form-params').addEventListener('submit', e => e.preventDefault());
+
 window.addEventListener('hashchange', () => {
-  const st = cargar(); estado.params = st.params; pintarTodo();
+  leerEnlace(estado); pintarTodo();
 });
 
 pintarTodo();
