@@ -1,7 +1,7 @@
 // De la lista de piezas a: plan de corte por material, lista de la compra y coste, por tienda.
-import { MATERIALES } from './model.js?v=6';
-import { packLinear, packSheets } from './pack.js?v=6';
-import { TIENDAS, PRODUCTOS } from './precios.js?v=6';
+import { MATERIALES } from './model.js?v=7';
+import { packLinear, packSheets } from './pack.js?v=7';
+import { TIENDAS, PRODUCTOS, MARGEN_ESTIMADO } from './precios.js?v=7';
 
 export const MIN_CORTE_TIENDA = 230; // Leroy Merlin: pieza mínima 23×23 cm
 
@@ -77,7 +77,11 @@ export function planTienda(diseno, tiendaId, opts = {}) {
   const precioCorte = over[`${tiendaId}.corte`] ?? tienda.corte.precio;
   const costeCortes = cortes * precioCorte;
   const total = lineas.reduce((s, l) => s + l.subtotal, 0) + costeCortes;
-  return { tienda, materiales, lineas, cortes, precioCorte, costeCortes, total, avisos };
+  // Parte del total con precio visto en la web o puesto por el usuario, y parte aproximada
+  const seguro = lineas.filter(l => l.prod.estado === 'web' || l.prod.editado).reduce((s, l) => s + l.subtotal, 0);
+  const aprox = total - seguro - costeCortes;
+  const margen = aprox * MARGEN_ESTIMADO;
+  return { tienda, materiales, lineas, cortes, precioCorte, costeCortes, total, avisos, seguro, aprox, margen };
 }
 
 export function planTodas(diseno, opts) {
