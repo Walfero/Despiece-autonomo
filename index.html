@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icono.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icono-180.png">
-  <link rel="stylesheet" href="css/app.css?v=8">
+  <link rel="stylesheet" href="css/app.css?v=9">
 </head>
 <body>
   <header class="cabecera">
@@ -24,9 +24,10 @@
   <div class="solo-impresion" id="cabecera-informe"></div>
   <main id="app">
     <section id="tab-diseno" class="tab" aria-labelledby="t-diseno">
-      <div class="chips plantillas" id="chips-plantilla" role="radiogroup" aria-label="Tipo de mueble"></div>
+      <button type="button" class="btn-catalogo" id="btn-catalogo"><span aria-hidden="true">▦</span> Elegir otro proyecto <small>20 ideas</small></button>
       <h1 id="titulo-proyecto">Banco de trabajo con ruedas</h1>
       <p class="sub" id="sub-proyecto"></p>
+      <div id="ficha" class="tarjeta ficha"></div>
       <div id="vista" class="tarjeta vista"></div>
       <div id="avisos"></div>
       <form id="form-params" class="tarjeta form" autocomplete="off"></form>
@@ -80,7 +81,13 @@
     <div id="lista-proyectos"></div>
   </dialog>
 
+  <dialog id="dlg-catalogo" class="dlg-grande" aria-labelledby="cat-tit">
+    <form method="dialog" class="dlg-cab"><h2 id="cat-tit">¿Qué quieres hacer?</h2><button class="btn-icono oscuro" value="cerrar" aria-label="Cerrar">✕</button></form>
+    <p class="nota">Elige un proyecto y luego cambia las medidas y el material a tu gusto. El precio es el de la tienda más barata.</p>
+    <div id="lista-catalogo"></div>
+  </dialog>
+
   <div id="aviso-flotante" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="js/app.js?v=8"></script>
+  <script type="module" src="js/app.js?v=9"></script>
 </body>
 </html>

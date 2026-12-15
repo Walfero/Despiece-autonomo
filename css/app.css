@@ -216,3 +216,29 @@ dialog h3 { font-size: .95rem; margin: 16px 0 6px; }
 .seleccion { grid-template-columns: 1fr; }
 .seleccion select { font: inherit; font-size: 16px; font-weight: 600; padding: 10px; border: 1px solid var(--linea); border-radius: 10px; background: #fff; color: var(--tinta); width: 100%; }
 .info small.canto { color: #2f6a8f; }
+
+/* Catálogo y ficha */
+.btn-catalogo { display: flex; align-items: center; gap: 8px; width: 100%; margin: 14px 0 4px; padding: 12px 14px; border: 1px dashed var(--acento); border-radius: 12px; background: #fbf1e4; color: var(--acento-osc); font: inherit; font-weight: 700; min-height: 48px; text-align: left; }
+.btn-catalogo small { margin-left: auto; font-weight: 400; color: var(--suave); }
+.ficha { padding: 10px 14px; }
+.ficha-datos { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .9rem; }
+.dif { display: inline-flex; align-items: center; gap: 3px; }
+.dif i { width: 8px; height: 8px; border-radius: 50%; background: var(--linea); display: inline-block; }
+.dif.d1 i:nth-child(-n+1), .dif.d2 i:nth-child(-n+2), .dif.d3 i:nth-child(-n+3) { background: var(--acento); }
+.dif i:last-of-type { margin-right: 4px; }
+.herramientas summary { cursor: pointer; color: var(--acento-osc); font-weight: 600; padding: 8px 0 2px; font-size: .9rem; }
+.herramientas ul { margin: 6px 0 0; padding-left: 20px; font-size: .9rem; }
+.herramientas li { padding: 2px 0; }
+.dlg-grande { max-height: 92vh; }
+#lista-catalogo h3 { margin: 18px 0 8px; }
+.catalogo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.ficha-cat { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left; background: #fff; border: 1px solid var(--linea); border-radius: 12px; padding: 8px 12px 8px 8px; font: inherit; color: inherit; cursor: pointer; }
+.ficha-cat.actual { box-shadow: 0 0 0 2px var(--acento); }
+.ficha-cat .mini { width: 72px; height: 72px; display: grid; place-items: center; background: #f6efe4; border-radius: 10px; overflow: hidden; }
+.ficha-cat .mini svg { width: 64px; height: 64px; }
+.mini-vacio { font-size: 1.8rem; color: var(--suave); }
+.ficha-cat .txt { display: grid; gap: 2px; }
+.ficha-cat small { color: var(--suave); font-size: .8rem; }
+.ficha-cat .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .78rem; color: var(--tinta); margin-top: 2px; }
+@media (min-width: 600px) { .catalogo { grid-template-columns: 1fr 1fr; } }
+@media print { .btn-catalogo { display: none !important; } .ficha .herramientas summary { color: var(--tinta); } }

@@ -1,0 +1,97 @@
+// Catálogo de proyectos: cada uno es una plantilla con medidas de partida,
+// más la dificultad, el tiempo y las herramientas que hacen falta.
+
+export const GRUPOS = [
+  ['taller', 'Para el taller'],
+  ['casa', 'Para casa'],
+  ['exterior', 'Para el jardín o la terraza'],
+  ['libre', 'Lo diseño yo'],
+];
+
+export const CATALOGO = [
+  { id: 'banco-ruedas', grupo: 'taller', plantilla: 'banco', nombre: 'Banco de trabajo con ruedas',
+    desc: 'Banco robusto de 160×90 con balda y ruedas con freno.', params: {} },
+  { id: 'banco-fijo', grupo: 'taller', plantilla: 'banco', nombre: 'Banco de trabajo fijo',
+    desc: 'Sin ruedas: más estable para cepillar y martillear.', params: { largo: 1800, fondo: 700, ruedas: false } },
+  { id: 'panel', grupo: 'taller', plantilla: 'panel', nombre: 'Panel de herramientas',
+    desc: 'Listones a 45° en la pared para colgar y mover las herramientas.', params: {} },
+  { id: 'estanteria-garaje', grupo: 'taller', plantilla: 'estanteria', nombre: 'Estantería de garaje',
+    desc: 'Contrachapado de 18 mm y 45 cm de fondo para cajas y botes.', params: { tablero: 'ply18', alto: 1800, ancho: 900, fondo: 450, baldas: 3 } },
+  { id: 'armario-garaje', grupo: 'taller', plantilla: 'armario', nombre: 'Armario de garaje',
+    desc: 'Alto, con puertas, para guardar pinturas y máquinas lejos del polvo.', params: { tablero: 'mel16', alto: 1800, ancho: 800, fondo: 450, puertas: 2, baldas: 4 } },
+  { id: 'caja-herramientas', grupo: 'taller', plantilla: 'caja', nombre: 'Caja de herramientas',
+    desc: 'Caja abierta con asas para llevar lo básico.', params: { tablero: 'ply18', largo: 500, fondo: 250, alto: 230, tapa: false, asas: true } },
+
+  { id: 'libreria', grupo: 'casa', plantilla: 'estanteria', nombre: 'Librería',
+    desc: 'Estantería de pino macizo de 1,8 m con cuatro huecos.', params: {} },
+  { id: 'zapatero', grupo: 'casa', plantilla: 'estanteria', nombre: 'Zapatero',
+    desc: 'Bajo y poco profundo, para la entrada.', params: { tablero: 'mel16', alto: 900, ancho: 800, fondo: 320, baldas: 2 } },
+  { id: 'escritorio', grupo: 'casa', plantilla: 'mesa', nombre: 'Escritorio',
+    desc: 'Mesa de trabajo de 120×60 para el ordenador.', params: { nombre: 'Escritorio', largo: 1200, fondo: 600, alto: 740, vuelo: 60 } },
+  { id: 'mesa-comedor', grupo: 'casa', plantilla: 'mesa', nombre: 'Mesa de comedor',
+    desc: 'Para seis personas, con estructura de pino.', params: { nombre: 'Mesa de comedor', largo: 1600, fondo: 900, alto: 750, vuelo: 80 } },
+  { id: 'mesa-centro', grupo: 'casa', plantilla: 'mesa', nombre: 'Mesa de centro',
+    desc: 'Baja, para el salón.', params: { nombre: 'Mesa de centro', largo: 1000, fondo: 550, alto: 450, vuelo: 40, centrales: false } },
+  { id: 'mesita', grupo: 'casa', plantilla: 'cajonera', nombre: 'Mesita de noche',
+    desc: 'Dos cajones con guías de bolas.', params: { nombre: 'Mesita de noche', alto: 550, ancho: 450, fondo: 400, cajones: 2, zocalo: true } },
+  { id: 'cajonera', grupo: 'casa', plantilla: 'cajonera', nombre: 'Cajonera',
+    desc: 'Cuatro cajones grandes con frentes superpuestos.', params: {} },
+  { id: 'mueble-tv', grupo: 'casa', plantilla: 'armario', nombre: 'Mueble de televisión',
+    desc: 'Bajo y ancho, con dos puertas y una balda.', params: { nombre: 'Mueble de televisión', alto: 500, ancho: 1200, fondo: 400, puertas: 2, baldas: 1 } },
+  { id: 'aparador', grupo: 'casa', plantilla: 'armario', nombre: 'Aparador',
+    desc: 'Armario de 90 cm con puertas y baldas.', params: {} },
+  { id: 'baul', grupo: 'casa', plantilla: 'caja', nombre: 'Baúl para juguetes',
+    desc: 'Con tapa y compás de freno para que no pille los dedos.', params: { nombre: 'Baúl para juguetes' } },
+
+  { id: 'jardinera', grupo: 'exterior', plantilla: 'jardinera', nombre: 'Jardinera',
+    desc: 'Para flores y aromáticas en el balcón.', params: {} },
+  { id: 'huerto', grupo: 'exterior', plantilla: 'jardinera', nombre: 'Huerto urbano alto',
+    desc: 'Mesa de cultivo con patas: se trabaja sin agacharse.', params: { nombre: 'Huerto urbano alto', largo: 1200, fondo: 500, alto: 300, patas: 550 } },
+  { id: 'caja-lena', grupo: 'exterior', plantilla: 'caja', nombre: 'Leñero o arcón de terraza',
+    desc: 'Caja grande con tapa para leña o cojines.', params: { nombre: 'Arcón de terraza', tablero: 'pino18', largo: 1000, fondo: 500, alto: 500, tapa: true, asas: true } },
+
+  { id: 'medida', grupo: 'libre', plantilla: 'medida', nombre: 'Piezas a medida',
+    desc: 'Escribe tus propias piezas y calcula cortes y compra.', params: {} },
+];
+
+export const porId = id => CATALOGO.find(c => c.id === id);
+
+// 1 fácil, 2 media, 3 con más precisión (cajones, puertas)
+const DIFICULTAD = { banco: 2, mesa: 2, estanteria: 1, cajonera: 3, armario: 3, caja: 1, jardinera: 1, panel: 1, medida: 0 };
+export const TEXTO_DIFICULTAD = ['', 'Fácil', 'Media', 'Requiere precisión'];
+
+/** Ficha práctica de un diseño ya calculado: dificultad, horas y herramientas. */
+export function ficha(plantilla, p, diseno, plan) {
+  const her = new Set(diseno.herrajes.map(h => h.material));
+  const nPiezas = diseno.piezas.reduce((s, x) => s + x.cantidad, 0);
+  const cant = m => diseno.herrajes.filter(h => h.material === m).reduce((s, h) => s + h.cantidad, 0);
+  let horas = 1 + nPiezas * 0.15 + cant('guia') * 0.3 + cant('bisagra') * 0.3 + cant('canto') * 0.04
+    + (her.has('lasur') ? 1.5 : 0) + (plantilla === 'panel' ? p.filas * 0.3 : 0);
+  if (plan && plan.avisos && plan.avisos.some(a => /23 cm|en casa/.test(a))) horas += 0.5;
+  horas = Math.max(1, Math.round(horas * 2) / 2);
+  const herramientas = [
+    'Taladro atornillador',
+    'Brocas de madera y avellanador',
+    'Metro, lápiz y escuadra',
+    'Dos sargentos',
+    'Lija de grano 120',
+  ];
+  const cortesEnCasa = (plan && plan.avisos || []).some(a => /23 cm|en casa/.test(a)) || diseno.avisos.some(a => /en casa/.test(a));
+  if (plantilla === 'panel') herramientas.push('Sierra circular o de calar que incline a 45°');
+  else if (cortesEnCasa) herramientas.push('Sierra de calar o serrucho para los cortes pequeños');
+  if (her.has('bisagra')) herramientas.push('Broca Forstner de 35 mm (bisagras)');
+  if (her.has('guia')) herramientas.push('Listón recto como tope para las guías');
+  if (her.has('canto')) herramientas.push('Plancha y cúter o lima de cantos');
+  if (her.has('taco') || her.has('escuadra')) herramientas.push('Taladro percutor, broca de pared de 8 mm y nivel');
+  if (her.has('lasur') || (p.tablero && p.tablero !== 'mel16')) herramientas.push('Brocha o paletina para el acabado');
+  if (her.has('lamina')) herramientas.push('Grapadora');
+  return { dificultad: DIFICULTAD[plantilla] ?? 0, horas, herramientas };
+}
+
+export function textoHoras(h) {
+  const n = String(h).replace('.', ',');
+  if (h <= 1) return 'Una o dos horas';
+  if (h <= 3) return `Unas ${n} horas`;
+  if (h <= 5) return `Una tarde (unas ${n} horas)`;
+  return `Un fin de semana (unas ${n} horas)`;
+}

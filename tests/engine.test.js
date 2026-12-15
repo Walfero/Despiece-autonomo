@@ -142,3 +142,37 @@ test('melamina: añade canto en metros y respeta veta en pino', () => {
   const linea = dc.lineas.find(l => l.mat === 'canto');
   assert.equal(linea.cantidad, Math.ceil(canto.cantidad / 5));
 });
+
+test('catálogo: todos los proyectos salen con piezas que caben y precio en las tres tiendas', async () => {
+  const { CATALOGO, ficha } = await import('../js/catalogo.js');
+  const { PLANTILLAS } = await import('../js/model.js');
+  assert.ok(CATALOGO.length >= 15);
+  for (const c of CATALOGO) {
+    const pl = PLANTILLAS[c.plantilla];
+    assert.ok(pl, c.id);
+    for (const k of Object.keys(c.params)) if (k !== 'nombre') assert.ok(pl.params.some(d => d.k === k), `${c.id}: ${k}`);
+    const p = { ...pl.defecto, ...c.params };
+    const d = pl.fn(p);
+    assert.ok(d.piezas.length > 0, c.id);
+    for (const pz of d.piezas) assert.ok(pz.largo > 0 && (pz.ancho === undefined || pz.ancho > 0 || pz.material === 'pata70'), `${c.id} ${pz.nombre}`);
+    for (const plan of planTodas(d, { kerf: 4 })) {
+      assert.ok(!plan.avisos.some(a => /no cabe|más larga|No hay precio/.test(a)), `${c.id} ${plan.tienda.id}: ${plan.avisos}`);
+      assert.ok(plan.total > 0);
+    }
+    const f = ficha(c.plantilla, p, d, null);
+    assert.ok(f.herramientas.length >= 5 && f.horas >= 1, c.id);
+  }
+});
+
+test('caja, jardinera y panel: medidas coherentes', async () => {
+  const { caja, CAJA_DEFECTO, jardinera, JARDINERA_DEFECTO, panel, PANEL_DEFECTO } = await import('../js/model.js');
+  const c = caja(CAJA_DEFECTO);
+  const fondo = c.piezas.find(x => x.id === 'S');
+  assert.equal(fondo.largo, CAJA_DEFECTO.largo - 36);
+  assert.ok(c.herrajes.some(h => h.material === 'compas'));
+  const j = jardinera({ ...JARDINERA_DEFECTO, patas: 550 });
+  assert.equal(j.piezas.find(x => x.id === 'D').largo, 550 + JARDINERA_DEFECTO.alto);
+  const pn = panel(PANEL_DEFECTO);
+  assert.equal(pn.piezas.find(x => x.id === 'C').cantidad, PANEL_DEFECTO.filas);
+  assert.ok(pn.piezas.every(x => Math.min(x.largo, x.ancho) >= 230));
+});

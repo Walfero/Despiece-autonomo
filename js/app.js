@@ -1,7 +1,8 @@
-import { PLANTILLAS, MATERIALES, textoCantos } from './model.js?v=8';
-import { planTodas, mejorMezcla, euros } from './plan.js?v=8';
-import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=8';
-import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=8';
+import { PLANTILLAS, MATERIALES, textoCantos } from './model.js?v=9';
+import { planTodas, mejorMezcla, euros } from './plan.js?v=9';
+import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=9';
+import { CATALOGO, GRUPOS, porId, ficha, TEXTO_DIFICULTAD, textoHoras } from './catalogo.js?v=9';
+import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=9';
 
 const CLAVE = 'despiece:v1';
 const $ = s => document.querySelector(s);
@@ -149,10 +150,9 @@ function editorMedida() {
 
 function pintarDiseno() {
   const pl = plantilla();
-  $('#chips-plantilla').innerHTML = Object.entries(PLANTILLAS).map(([id, x]) =>
-    `<button type="button" role="radio" aria-checked="${id === estado.plantilla}" data-plantilla="${id}">${esc(x.nombre)}</button>`).join('');
   $('#titulo-proyecto').textContent = params().nombre;
-  $('#sub-proyecto').textContent = pl.sub;
+  $('#sub-proyecto').textContent = porId(params().catalogo)?.desc || pl.sub;
+  pintarFicha();
   pintarVista();
   $('#avisos').innerHTML = diseno.avisos.map(a => `<div class="aviso">${esc(a)}</div>`).join('');
   const p = params();
@@ -173,6 +173,53 @@ function pintarDiseno() {
   $('#resumen-diseno').innerHTML = `
     <div class="cifras">${cifras.map(([v, t]) => `<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('')}</div>
     <button type="button" class="btn" data-ir="compra">Ver la lista de la compra</button>`;
+}
+
+function pintarFicha() {
+  const f = ficha(estado.plantilla, params(), diseno, planActual());
+  const her = f.herramientas;
+  $('#ficha').innerHTML = `<div class="ficha-datos">
+      ${f.dificultad ? `<span class="dif d${f.dificultad}" title="Dificultad"><i></i><i></i><i></i> ${TEXTO_DIFICULTAD[f.dificultad]}</span>` : ''}
+      <span>⏱ ${esc(textoHoras(f.horas))}</span></div>
+    <details class="herramientas"><summary>Herramientas que necesitas (${her.length})</summary>
+      <ul>${her.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+      <p class="nota">Los cortes rectos los hace la tienda: no necesitas sierra para ellos.</p></details>`;
+}
+
+// ---------- Catálogo ----------
+const costeCatalogo = new Map();
+function costeDesde(c) {
+  const clave = c.id + JSON.stringify(estado.precios);
+  if (!costeCatalogo.has(clave)) {
+    const pl = PLANTILLAS[c.plantilla];
+    const d = pl.fn({ ...copia(pl.defecto), ...copia(c.params) });
+    costeCatalogo.set(clave, Math.min(...planTodas(d, { kerf: estado.kerf, precios: estado.precios }).map(p => p.total)));
+  }
+  return costeCatalogo.get(clave);
+}
+function pintarCatalogo() {
+  const actual = params().catalogo;
+  $('#lista-catalogo').innerHTML = GRUPOS.map(([g, titulo]) => `<h3>${esc(titulo)}</h3><div class="catalogo">` +
+    CATALOGO.filter(c => c.grupo === g).map(c => {
+      const pl = PLANTILLAS[c.plantilla];
+      const d = pl.fn({ ...copia(pl.defecto), ...copia(c.params) });
+      const fi = ficha(c.plantilla, { ...pl.defecto, ...c.params }, d, null);
+      return `<button type="button" class="ficha-cat${c.id === actual ? ' actual' : ''}" data-catalogo="${c.id}">
+        <span class="mini">${d.cajas.length ? vista3D(d.cajas, {}) : '<span class="mini-vacio">✎</span>'}</span>
+        <span class="txt"><b>${esc(c.nombre)}</b><small>${esc(c.desc)}</small>
+        <span class="meta">${fi.dificultad ? `<span class="dif d${fi.dificultad}"><i></i><i></i><i></i> ${TEXTO_DIFICULTAD[fi.dificultad]}</span>` : ''}
+        ${c.plantilla === 'medida' ? '' : `<span>desde ${euros(costeDesde(c)).replace(/,\d\d\s/, ' ')}</span>`}</span></span></button>`;
+    }).join('') + '</div>').join('');
+}
+function elegirCatalogo(id) {
+  const c = porId(id); if (!c) return;
+  const pl = PLANTILLAS[c.plantilla];
+  estado.plantilla = c.plantilla;
+  if (c.plantilla !== 'medida' || !estado.proyectos.medida?.lista?.length)
+    estado.proyectos[c.plantilla] = { ...copia(pl.defecto), ...copia(c.params), nombre: c.nombre };
+  estado.proyectos[c.plantilla].catalogo = c.id;
+  estado.abierto = null; resaltar = null;
+  $('#dlg-catalogo').close(); cambiado(); irA('diseno'); scrollTo(0, 0); aviso(c.nombre);
 }
 
 function pintarDespiece() {
@@ -418,6 +465,8 @@ document.addEventListener('click', async e => {
     catch { aviso('No se pudo copiar'); }
     return;
   }
+  if (t.id === 'btn-catalogo') { pintarCatalogo(); $('#dlg-catalogo').showModal(); $('#dlg-catalogo .actual')?.scrollIntoView({ block: 'center' }); return; }
+  if (t.dataset.catalogo) { elegirCatalogo(t.dataset.catalogo); return; }
   if (t.id === 'btn-proyectos') { pintarProyectos(); $('#dlg-proyectos').showModal(); return; }
   if (t.id === 'guardar-proyecto') { guardarProyecto(); return; }
   if (t.id === 'nuevo-proyecto') {
@@ -498,5 +547,5 @@ pintarTodo();
 irA('diseno');
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js?v=8').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=9').catch(() => {});
 }

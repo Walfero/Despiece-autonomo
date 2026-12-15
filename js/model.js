@@ -447,6 +447,149 @@ export function armario(p) {
     cifras: [[`${W / 10}×${H / 10}`, 'cm (ancho×alto)'], [`${n}`, n === 1 ? 'puerta' : 'puertas']] });
 }
 
+// ---------------- Caja o baúl ----------------
+export const CAJA_DEFECTO = { nombre: 'Baúl con tapa', tablero: 'ply18', largo: 800, fondo: 400, alto: 400, tapa: true, asas: true };
+export const PARAMS_CAJA = [
+  PARAM_TABLERO,
+  { k: 'largo', label: 'Largo', unidad: 'cm', min: 25, max: 150, paso: 1 },
+  { k: 'fondo', label: 'Fondo', unidad: 'cm', min: 20, max: 80, paso: 1 },
+  { k: 'alto', label: 'Alto (sin tapa)', unidad: 'cm', min: 10, max: 80, paso: 1 },
+  { k: 'tapa', label: 'Tapa con bisagras', tipo: 'bool',
+    ayuda: 'Lleva un compás con freno para que la tapa no se cierre de golpe.' },
+  { k: 'asas', label: 'Asas a los lados', tipo: 'bool' },
+];
+
+/** Caja: frente y trasera enteros, costados entre ellos, fondo entre los cuatro y tapa encima. */
+export function caja(p) {
+  const M = MATERIALES[p.tablero] ? p.tablero : 'ply18';
+  const T = MATERIALES[M].grosor;
+  const L = p.largo, F = p.fondo, H = p.alto;
+  const piezas = [], avisos = [], cajas = [];
+  const add = (id, nombre, material, dims, cantidad, nota, extra = {}) => piezas.push({ id, nombre, material, cantidad, nota, ...dims, ...extra });
+  const box = (x, y, z, dx, dy, dz, id) => cajas.push({ x, y, z, dx, dy, dz, id });
+  add('A', 'Frente y trasera', M, { largo: L, ancho: H }, 2, 'Enteros, de punta a punta. Tapan los cantos de los costados.', { rotate: true, cantos: { l: 1, a: 2 } });
+  add('B', 'Costado', M, { largo: F - 2 * T, ancho: H }, 2, 'Entre el frente y la trasera.', { rotate: true, cantos: { l: 1 } });
+  add('S', 'Fondo', M, { largo: L - 2 * T, ancho: F - 2 * T }, 1, 'Entre las cuatro paredes, atornillado desde fuera.', { rotate: true });
+  if (p.tapa) add('P', 'Tapa', M, { largo: L, ancho: F }, 1, 'Del tamaño exacto de la caja, a ras por todos los lados.', { rotate: true, cantos: { l: 2, a: 2 } });
+  box(0, 0, 0, L, T, H, 'A'); box(0, F - T, 0, L, T, H, 'A');
+  box(0, T, 0, T, F - 2 * T, H, 'B'); box(L - T, T, 0, T, F - 2 * T, H, 'B');
+  box(T, T, 0, L - 2 * T, F - 2 * T, T, 'S');
+  if (p.tapa) box(0, 0, H + 2, L, F, T, 'P');
+  const nBis = L > 900 ? 3 : 2;
+  const herrajes = [
+    { material: 'tornillo4x40', nombre: 'Tornillos 4×40 mm (esquinas y fondo)', cantidad: Math.ceil((4 * Math.max(3, Math.ceil(H / 120)) + 2 * (L + F) / 150) * 1.1) },
+    { material: 'cola', nombre: 'Cola blanca para madera', cantidad: 1 },
+  ];
+  if (p.tapa) {
+    herrajes.push({ material: 'bisagraLibro', nombre: `Bisagras de libro de 60 mm (${nBis} para la tapa)`, cantidad: nBis });
+    herrajes.push({ material: 'compas', nombre: 'Compás de tapa con freno', cantidad: L > 1000 ? 2 : 1 });
+    herrajes.push({ material: 'tornillo3x16', nombre: 'Tornillos 3×16 mm (bisagras y compás)', cantidad: nBis * 8 + 8 });
+    avisos.push('Si es para niños: pon siempre el compás con freno, para que la tapa no caiga sobre los dedos, y deja un hueco de ventilación (por ejemplo, 1 cm entre la tapa y la trasera, o dos agujeros de 2 cm).');
+  }
+  if (p.asas) herrajes.push({ material: 'asa', nombre: 'Asas de baúl (una en cada costado)', cantidad: 2 });
+  if (L > 1000 && T < 18) avisos.push('Con más de 1 m de largo y tablero de 16 mm el fondo puede ceder: atornilla un listón debajo, en el centro.');
+  const pasos = [
+    'Lija los cantos y marca en el frente y la trasera (A) dónde van los costados, a ras de cada punta.',
+    'Atornilla los costados (B) entre el frente y la trasera, con cola. Haz agujero guía y avellana para que no se abra el tablero.',
+    'Mete el fondo (S) dentro, a ras por abajo, y atorníllalo desde fuera cada 15 cm. Comprueba que las diagonales miden lo mismo.',
+    p.tapa ? `Coloca la tapa (P) encima, atornilla las ${nBis} bisagras por detrás y el compás en un costado, por dentro.` : null,
+    p.asas ? 'Atornilla un asa en el centro de cada costado, a unos 8 cm del borde de arriba.' : null,
+  ].filter(Boolean);
+  return anadirCantos({ piezas, herrajes, avisos, cajas, pasos,
+    cifras: [[`${L / 10}×${F / 10}×${H / 10}`, 'cm (largo×fondo×alto)'], [`${Math.round((L - 2 * T) * (F - 2 * T) * (H - T) / 1e6)}`, 'litros dentro']] });
+}
+
+// ---------------- Jardinera ----------------
+export const JARDINERA_DEFECTO = { nombre: 'Jardinera', tablero: 'pino18', largo: 1000, fondo: 400, alto: 350, patas: 0 };
+export const PARAMS_JARDINERA = [
+  { k: 'tablero', label: 'Material', tipo: 'select', opciones: OPCIONES_TABLERO.filter(o => o[0] === 'pino18' || o[0] === 'ply18') },
+  { k: 'largo', label: 'Largo', unidad: 'cm', min: 30, max: 200, paso: 1 },
+  { k: 'fondo', label: 'Fondo', unidad: 'cm', min: 20, max: 60, paso: 1 },
+  { k: 'alto', label: 'Alto del cajón', unidad: 'cm', min: 15, max: 60, paso: 1,
+    ayuda: 'Hierbas aromáticas y flores: 20-25 cm de tierra. Tomates o calabacines: 35-40 cm.' },
+  { k: 'patas', label: 'Patas (alto bajo el cajón)', unidad: 'cm', min: 0, max: 80, paso: 1,
+    ayuda: 'Con 50-60 cm de patas es un huerto urbano para trabajar sin agacharte. 0 = sin patas.' },
+];
+
+export function jardinera(p) {
+  const M = MATERIALES[p.tablero] ? p.tablero : 'pino18';
+  const T = MATERIALES[M].grosor;
+  const L = p.largo, F = p.fondo, H = p.alto, PT = p.patas;
+  const piezas = [], cajas = [];
+  const add = (id, nombre, material, dims, cantidad, nota, extra = {}) => piezas.push({ id, nombre, material, cantidad, nota, ...dims, ...extra });
+  const box = (x, y, z, dx, dy, dz, id) => cajas.push({ x, y, z, dx, dy, dz, id });
+  const avisos = ['Es para exterior: dale dos manos de lasur o aceite para exterior por todas las caras antes de montarla y forra el interior con lámina impermeable, dejando los agujeros del fondo libres.'];
+  if (L > 1200) avisos.push('Más de 1,2 m de largo: la tierra mojada empuja las paredes. Atornilla un listón de lado a lado por dentro, en el centro.');
+  if (PT && PT + H > 1100) avisos.push('Muy alta: comprueba que no se mueve y fíjala a la pared si hay viento.');
+  add('A', 'Frente y trasera', M, { largo: L, ancho: H }, 2, 'Enteros, de punta a punta.', { rotate: true });
+  add('B', 'Costado', M, { largo: F - 2 * T, ancho: H }, 2, 'Entre el frente y la trasera.', { rotate: true });
+  add('S', 'Fondo', M, { largo: L - 2 * T, ancho: F - 2 * T }, 1, 'Entre las paredes, 2 cm más alto que el borde para que no toque el suelo. Hazle agujeros de 10 mm cada 15 cm para que drene.', { rotate: true });
+  if (PT) add('D', 'Pata', 'trav45', { largo: PT + H }, 4, 'Por fuera de los costados, en las esquinas, de arriba abajo.');
+  const z0 = PT;
+  const xo = PT ? 45 : 0;
+  box(xo, 0, z0, L, T, H, 'A'); box(xo, F - T, z0, L, T, H, 'A');
+  box(xo, T, z0, T, F - 2 * T, H, 'B'); box(xo + L - T, T, z0, T, F - 2 * T, H, 'B');
+  box(xo + T, T, z0 + 20, L - 2 * T, F - 2 * T, T, 'S');
+  if (PT) for (const x of [0, xo + L]) for (const y of [T, F - T - 70]) box(x, y, 0, 45, 70, PT + H, 'D');
+  const area = (2 * L * H + 2 * F * H + L * F) * 2 / 1e6 + (PT ? 4 * (PT + H) * 0.23 / 1e3 : 0);
+  const herrajes = [
+    { material: 'tornilloInox', nombre: 'Tornillos 4×40 mm inoxidables o bicromatados (exterior)', cantidad: Math.ceil((4 * Math.max(3, Math.ceil(H / 100)) + 2 * (L + F) / 150 + (PT ? 16 : 0)) * 1.1) },
+    { material: 'lasur', nombre: `Lasur o aceite para exterior (${Math.ceil(area * 2 * 10) / 10} m² a dos manos)`, cantidad: Math.max(1, Math.ceil(area * 2 / 10)) },
+    { material: 'lamina', nombre: 'Lámina impermeable o geotextil para forrar por dentro', cantidad: 1 },
+  ];
+  const pasos = [
+    'Lija todas las piezas y dales la primera mano de lasur antes de montar, sobre todo en los cantos y el fondo.',
+    'Atornilla los costados (B) entre el frente y la trasera (A).',
+    'Taladra el fondo (S) con agujeros de 10 mm cada 15 cm y atorníllalo dentro, 2 cm por encima del borde de abajo.',
+    PT ? 'Atornilla las cuatro patas (D) por fuera de los costados, en las esquinas, con 4 tornillos cada una. Comprueba que no cojea.' : null,
+    'Da la segunda mano de lasur. Grapa la lámina por dentro, sin tapar los agujeros, y rellena con grava abajo y tierra encima.',
+  ].filter(Boolean);
+  return { piezas, herrajes, avisos, cajas, pasos,
+    cifras: [[`${L / 10}×${F / 10}`, 'cm'], [`${Math.round((L - 2 * T) * (F - 2 * T) * (H - T - 20) / 1e6)}`, 'litros de tierra']] };
+}
+
+// ---------------- Panel de herramientas ----------------
+export const PANEL_DEFECTO = { nombre: 'Panel de herramientas', tablero: 'ply18', ancho: 1200, alto: 800, filas: 4 };
+export const PARAMS_PANEL = [
+  { k: 'tablero', label: 'Material', tipo: 'select', opciones: OPCIONES_TABLERO.filter(o => o[0] === 'ply18').concat([['osb15', 'OSB 15 mm', 'El más barato. Aguanta menos peso en los listones: no cuelgues máquinas pesadas.']]) },
+  { k: 'ancho', label: 'Ancho', unidad: 'cm', min: 40, max: 244, paso: 1 },
+  { k: 'alto', label: 'Alto', unidad: 'cm', min: 40, max: 122, paso: 1 },
+  { k: 'filas', label: 'Filas de listones de cuelgue', unidad: 'ud', min: 1, max: 8, paso: 1,
+    ayuda: 'Listones cortados a 45° (sistema «french cleat»): cuelgas soportes y los cambias de sitio cuando quieras.' },
+];
+
+export function panel(p) {
+  const M = MATERIALES[p.tablero] ? p.tablero : 'ply18';
+  const T = MATERIALES[M].grosor;
+  const W = p.ancho, H = p.alto, n = p.filas;
+  const piezas = [], avisos = [], cajas = [];
+  const add = (id, nombre, material, dims, cantidad, nota, extra = {}) => piezas.push({ id, nombre, material, cantidad, nota, ...dims, ...extra });
+  const box = (x, y, z, dx, dy, dz, id) => cajas.push({ x, y, z, dx, dy, dz, id });
+  const TIRA = 230; // la tienda corta como mínimo 23 cm; en casa se parte en dos a 45°
+  const paso = Math.floor(H / n);
+  if (paso < 150) avisos.push(`Las filas quedan a ${Math.round(paso / 10)} cm: con menos de 15 cm no caben las herramientas. Quita alguna fila.`);
+  avisos.push('Los listones de cuelgue se cortan a 45° en casa: hace falta una sierra circular o de calar que incline la hoja a 45°.');
+  add('A', 'Panel', M, { largo: W, ancho: H }, 1, 'Va atornillado a la pared con tacos.', { rotate: true });
+  add('C', 'Tira para listones de cuelgue', M, { largo: W, ancho: TIRA }, n,
+    'Pídela de 23 cm de ancho. En casa pártela a lo largo por la mitad con la hoja a 45°: salen dos listones de unos 11 cm. Uno va al panel y el otro se trocea para hacer soportes de herramientas.', { rotate: true });
+  box(0, 0, 0, W, T, H, 'A');
+  for (let i = 0; i < n; i++) box(0, -T, Math.round(H - (i + 1) * paso + 10), W, T, 110, 'C');
+  const herrajes = [
+    { material: 'taco', nombre: 'Tacos de 8 mm con tornillo 5×60 para pared', cantidad: 2 * Math.max(2, Math.ceil(W / 400) + 1) },
+    { material: 'tornillo4x40', nombre: 'Tornillos 4×40 mm (listones al panel y soportes)', cantidad: Math.ceil(n * (Math.ceil(W / 150) + 1) * 1.2 + 20) },
+    { material: 'cola', nombre: 'Cola blanca para madera', cantidad: 1 },
+  ];
+  const pasos = [
+    'Corta cada tira (C) a lo largo por la mitad con la hoja inclinada a 45°. Sujétala bien con sargentos y usa una regla guía.',
+    `Atornilla un listón en cada fila, cada ${Math.round(paso / 10)} cm, con la cara inclinada hacia arriba y hacia la pared, con cola y un tornillo cada 15 cm.`,
+    'Presenta el panel (A) en la pared con un nivel, marca los agujeros y taladra con broca de pared de 8 mm. Antes, comprueba que no hay tubos ni cables.',
+    'Atornilla el panel con los tacos, uno en cada esquina y los demás repartidos.',
+    'Con los listones sobrantes haz los soportes: un trozo de listón con la inclinación hacia abajo y, pegado delante, lo que sujete cada herramienta.',
+  ];
+  return { piezas, herrajes, avisos, cajas, pasos,
+    cifras: [[`${W / 10}×${H / 10}`, 'cm'], [`${n}`, n === 1 ? 'fila de cuelgue' : 'filas de cuelgue']] };
+}
+
 export const PLANTILLAS = {
   banco: { nombre: 'Banco de trabajo', defecto: BANCO_DEFECTO, params: PARAMS_BANCO, fn: banco,
     sub: 'Banco con ruedas, tablero de contrachapado y balda de OSB. Cambia las medidas y se recalcula todo.' },
@@ -458,6 +601,12 @@ export const PLANTILLAS = {
     sub: 'Cuerpo y cajones con guías de bolas y frentes superpuestos.' },
   armario: { nombre: 'Armario', defecto: ARMARIO_DEFECTO, params: PARAMS_ARMARIO, fn: armario,
     sub: 'Armario con puertas de bisagra de cazoleta y baldas.' },
+  caja: { nombre: 'Caja o baúl', defecto: CAJA_DEFECTO, params: PARAMS_CAJA, fn: caja,
+    sub: 'Caja de cuatro paredes con fondo y tapa con bisagras. Para juguetes, herramientas o leña.' },
+  jardinera: { nombre: 'Jardinera', defecto: JARDINERA_DEFECTO, params: PARAMS_JARDINERA, fn: jardinera,
+    sub: 'Cajón de cultivo con fondo drenante, con o sin patas.' },
+  panel: { nombre: 'Panel de herramientas', defecto: PANEL_DEFECTO, params: PARAMS_PANEL, fn: panel,
+    sub: 'Panel de pared con listones a 45° para colgar y mover las herramientas.' },
   medida: { nombre: 'A medida', defecto: MEDIDA_DEFECTO, params: [], fn: aMedida,
     sub: 'Escribe tus propias piezas y calcula cortes y compra.' },
 };
