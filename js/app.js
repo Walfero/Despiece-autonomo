@@ -1,7 +1,7 @@
-import { PLANTILLAS, MATERIALES } from './model.js?v=4';
-import { planTodas, mejorMezcla, euros } from './plan.js?v=4';
-import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=4';
-import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=4';
+import { PLANTILLAS, MATERIALES } from './model.js?v=5';
+import { planTodas, mejorMezcla, euros } from './plan.js?v=5';
+import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=5';
+import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=5';
 
 const CLAVE = 'despiece:v1';
 const $ = s => document.querySelector(s);
@@ -26,6 +26,8 @@ function cargar() {
     precios: s.precios || {},
     comprado: s.comprado || {},
     kerf: s.kerf ?? 4,
+    guardados: Array.isArray(s.guardados) ? s.guardados : [],
+    abierto: s.abierto || null,
     tab: 'diseno',
   };
   leerEnlace(st);
@@ -60,8 +62,9 @@ function leerEnlace(st) {
   }
 }
 function guardar() {
-  const { plantilla, proyectos, tienda, precios, comprado, kerf } = estado;
-  try { localStorage.setItem(CLAVE, JSON.stringify({ plantilla, proyectos, tienda, precios, comprado, kerf })); } catch { /* modo privado */ }
+  const { plantilla, proyectos, tienda, precios, comprado, kerf, guardados, abierto } = estado;
+  try { localStorage.setItem(CLAVE, JSON.stringify({ plantilla, proyectos, tienda, precios, comprado, kerf, guardados, abierto })); }
+  catch { aviso('No se pudo guardar en este navegador'); }
 }
 const params = () => estado.proyectos[estado.plantilla];
 const plantilla = () => PLANTILLAS[estado.plantilla];
@@ -244,7 +247,7 @@ function pintarCortes() {
       <p class="nota">Lleva esta lista a la tienda o enséñala en el móvil. ${pl.cortes} cortes en total. ${esc(pl.tienda.corte.nota)}</p>
       <pre id="texto-cortes">${esc(textoCortes(pl))}</pre>
       <div class="botones"><button type="button" class="btn" id="copiar-cortes">Copiar lista</button>
-      <button type="button" class="btn-sec" id="imprimir">Imprimir</button></div>
+      <button type="button" class="btn-sec" id="imprimir">PDF</button></div>
     </div>`;
 }
 
@@ -286,9 +289,34 @@ function pintarCompra() {
     </div>
     <div class="total"><span>Total en ${esc(pl.tienda.nombre)}</span><b>${euros(pl.total)}</b></div>
   </div>
-  <div class="botones"><button type="button" class="btn" id="copiar-compra">Copiar lista de la compra</button></div>
+  <div class="botones"><button type="button" class="btn" id="copiar-compra">Copiar lista</button>
+    <button type="button" class="btn-sec" id="pdf">PDF del proyecto</button></div>
   <p class="nota">No incluye herramientas, lija, barniz ni transporte. Si el tablero no te cabe en el coche, los cortes en tienda lo solucionan.</p>
   ${Object.keys(estado.precios).length ? '<button type="button" class="btn-sec" id="reset-precios">Volver a los precios originales</button>' : ''}`;
+}
+
+// ---------- Proyectos guardados ----------
+const fecha = ms => new Date(ms).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+function pintarProyectos() {
+  $('#nombre-proyecto').value = params().nombre;
+  const abierto = estado.guardados.find(g => g.id === estado.abierto && g.plantilla === estado.plantilla);
+  $('#guardar-proyecto').textContent = 'Guardar';
+  const lista = [...estado.guardados].sort((a, b) => b.fecha - a.fecha);
+  $('#lista-proyectos').innerHTML = lista.length ? `<h3>Guardados</h3><ul class="proyectos">${lista.map(g => `
+    <li class="${g.id === estado.abierto ? 'actual' : ''}"><div><b>${esc(g.params.nombre)}</b>
+      <small>${esc(PLANTILLAS[g.plantilla]?.nombre || '')} · ${fecha(g.fecha)}${g.total != null ? ` · ${euros(g.total)}` : ''}</small></div>
+      <button type="button" class="btn-sec" data-abrir="${g.id}">Abrir</button>
+      <button type="button" class="borrar" data-borrar-proyecto="${g.id}" aria-label="Borrar ${esc(g.params.nombre)}">✕</button></li>`).join('')}</ul>`
+    : '<p class="nota">Aún no has guardado ningún proyecto.</p>';
+}
+function guardarProyecto() {
+  const nombre = $('#nombre-proyecto').value.trim() || PLANTILLAS[estado.plantilla].defecto.nombre;
+  params().nombre = nombre;
+  const snap = { plantilla: estado.plantilla, params: copia(params()), fecha: Date.now(), total: planActual().total };
+  const i = estado.guardados.findIndex(g => g.id === estado.abierto && g.plantilla === estado.plantilla);
+  if (i >= 0) estado.guardados[i] = { ...estado.guardados[i], ...snap };
+  else { const id = 'p' + Date.now().toString(36); estado.guardados.push({ id, ...snap }); estado.abierto = id; }
+  guardar(); pintarTodo(); pintarProyectos(); aviso('Proyecto guardado');
 }
 
 // ---------- Interacción ----------
@@ -375,6 +403,27 @@ document.addEventListener('click', async e => {
     catch { aviso('No se pudo copiar'); }
     return;
   }
+  if (t.id === 'btn-proyectos') { pintarProyectos(); $('#dlg-proyectos').showModal(); return; }
+  if (t.id === 'guardar-proyecto') { guardarProyecto(); return; }
+  if (t.id === 'nuevo-proyecto') {
+    estado.proyectos[estado.plantilla] = copia(plantilla().defecto); estado.abierto = null;
+    $('#dlg-proyectos').close(); cambiado(); aviso('Proyecto nuevo'); return;
+  }
+  if (t.dataset.abrir) {
+    const g = estado.guardados.find(x => x.id === t.dataset.abrir);
+    if (g && PLANTILLAS[g.plantilla]) {
+      estado.plantilla = g.plantilla; estado.proyectos[g.plantilla] = { ...copia(PLANTILLAS[g.plantilla].defecto), ...copia(g.params) };
+      estado.abierto = g.id; resaltar = null; $('#dlg-proyectos').close(); cambiado(); irA('diseno'); aviso(`Abierto: ${g.params.nombre}`);
+    }
+    return;
+  }
+  if (t.dataset.borrarProyecto) {
+    if (t.dataset.seguro !== '1') { t.dataset.seguro = '1'; t.textContent = '¿Borrar?'; t.classList.add('peligro'); return; }
+    estado.guardados = estado.guardados.filter(x => x.id !== t.dataset.borrarProyecto);
+    if (estado.abierto === t.dataset.borrarProyecto) estado.abierto = null;
+    guardar(); pintarProyectos(); aviso('Proyecto borrado'); return;
+  }
+  if (t.id === 'pdf') { imprimir(); return; }
   if (t.id === 'copiar-compra') {
     const pl = planActual();
     const txt = [`${params().nombre} · compra en ${pl.tienda.nombre}`, '',
@@ -384,7 +433,7 @@ document.addEventListener('click', async e => {
     try { await navigator.clipboard.writeText(txt); aviso('Lista copiada'); } catch { aviso('No se pudo copiar'); }
     return;
   }
-  if (t.id === 'imprimir') { window.print(); return; }
+  if (t.id === 'imprimir') { imprimir(); return; }
   if (t.id === 'btn-compartir') {
     const url = enlaceCompartir();
     const datos = { title: 'Despiece: ' + params().nombre, text: `Mi proyecto de carpintería: ${params().nombre.toLowerCase()}`, url };
@@ -412,6 +461,20 @@ document.addEventListener('change', e => {
 
 $('#form-params').addEventListener('submit', e => e.preventDefault());
 
+function imprimir() {
+  const pl = planActual();
+  $('#cabecera-informe').innerHTML = `<h1>${esc(params().nombre)}</h1>
+    <p>${esc(plantilla().nombre)} · ${fecha(Date.now())} · compra en ${esc(pl.tienda.nombre)}: <b>${euros(pl.total)}</b></p>
+    <p class="nota">Precios orientativos con IVA. Hecho con Despiece · ${esc(enlaceCompartir())}</p>`;
+  const cerrados = [...document.querySelectorAll('details:not([open])')];
+  cerrados.forEach(d => d.open = true);
+  window.addEventListener('afterprint', () => cerrados.forEach(d => d.open = false), { once: true });
+  window.print();
+}
+$('#nombre-proyecto').addEventListener('change', e => {
+  params().nombre = e.target.value.trim() || plantilla().defecto.nombre; cambiado();
+});
+
 window.addEventListener('hashchange', () => {
   leerEnlace(estado); pintarTodo();
 });
@@ -420,5 +483,5 @@ pintarTodo();
 irA('diseno');
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js?v=4').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=5').catch(() => {});
 }

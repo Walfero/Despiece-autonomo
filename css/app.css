@@ -157,12 +157,25 @@ pre { white-space: pre-wrap; background: #f6efe4; border-radius: 10px; padding: 
   .cifras { grid-template-columns: repeat(4, 1fr); }
 }
 @media print {
-  .cabecera, .pestanas, .chips, .btn, .btn-sec, .toast, #tab-diseno, #tab-despiece, #tab-compra { display: none !important; }
-  #tab-cortes { display: block !important; }
-  body { background: #fff; padding: 0; }
-  .tarjeta { border: 0; break-inside: avoid; }
-  details.cortes { display: block; }
+  @page { margin: 14mm; }
+  .cabecera, .pestanas, .chips, .btn, .btn-sec, .botones, .toast, #form-params, .quitar-resalte, dialog,
+  .linea input[type="checkbox"], .desc a, #tab-compra .nota:last-of-type, .sub { display: none !important; }
+  .tab[hidden] { display: block !important; }
+  .tab + .tab { break-before: page; }
+  .solo-impresion { display: block !important; padding: 0 14px; }
+  body { background: #fff; padding: 0; font-size: 12px; }
+  main { max-width: none; }
+  .tarjeta { border: 1px solid #ddd; break-inside: avoid; }
+  .vista3d { max-height: 220px; }
+  .editar-precio { border: 0; padding: 0; }
+  .comparativa .tienda { min-height: 0; }
   pre { max-height: none; }
+  #planos > .tarjeta:last-child, #tab-cortes > .tarjeta { display: none !important; }
+  .linea { grid-template-columns: 1fr auto; }
+  .linea > span:first-child { display: none; }
+  h2 { break-after: avoid; }
+  .pasos { break-inside: auto; }
+}
 }
 
 /* Plantillas y editor de piezas a medida */
@@ -178,3 +191,21 @@ pre { white-space: pre-wrap; background: #f6efe4; border-radius: 10px; padding: 
 .m-dims label { display: grid; gap: 2px; font-size: .78rem; color: var(--suave); }
 .m-dims label[hidden] { display: none; }
 .m-dims input { font: inherit; font-size: 16px; padding: 8px; border: 1px solid var(--linea); border-radius: 8px; width: 100%; min-width: 0; }
+
+/* Proyectos */
+.solo-impresion { display: none; }
+.acciones { display: flex; gap: 8px; }
+dialog { border: 0; border-radius: 18px; padding: 16px; width: min(560px, calc(100vw - 24px)); max-height: 85vh; background: var(--tarjeta); color: var(--tinta); }
+dialog::backdrop { background: #2b211880; }
+.dlg-cab { display: flex; justify-content: space-between; align-items: center; }
+.dlg-cab h2 { margin: 0; }
+.btn-icono.oscuro { color: var(--tinta); border-color: var(--linea); }
+.campo-nombre { display: grid; gap: 4px; margin-top: 12px; font-size: .85rem; color: var(--suave); }
+.campo-nombre input { font: inherit; font-size: 16px; color: var(--tinta); padding: 10px; border: 1px solid var(--linea); border-radius: 10px; }
+dialog h3 { font-size: .95rem; margin: 16px 0 6px; }
+.proyectos { list-style: none; margin: 0; padding: 0; }
+.proyectos li { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linea); }
+.proyectos li.actual b::after { content: " · abierto"; color: var(--ok); font-weight: 600; font-size: .8rem; }
+.proyectos small { display: block; color: var(--suave); font-size: .8rem; }
+.proyectos .btn-sec { margin: 0; }
+.borrar.peligro { width: auto; padding: 0 10px; color: #fff; background: #b3261e; border-color: #b3261e; }

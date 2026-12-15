@@ -10,14 +10,18 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icono.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icono-180.png">
-  <link rel="stylesheet" href="css/app.css?v=4">
+  <link rel="stylesheet" href="css/app.css?v=5">
 </head>
 <body>
   <header class="cabecera">
     <div class="marca"><img src="icono.svg" alt="" width="28" height="28"><span>Despiece</span></div>
-    <button id="btn-compartir" class="btn-icono" type="button" aria-label="Compartir el proyecto">Compartir</button>
+    <div class="acciones">
+      <button id="btn-proyectos" class="btn-icono" type="button">Proyectos</button>
+      <button id="btn-compartir" class="btn-icono" type="button" aria-label="Compartir el proyecto">Compartir</button>
+    </div>
   </header>
 
+  <div class="solo-impresion" id="cabecera-informe"></div>
   <main id="app">
     <section id="tab-diseno" class="tab" aria-labelledby="t-diseno">
       <div class="chips plantillas" id="chips-plantilla" role="radiogroup" aria-label="Tipo de mueble"></div>
@@ -67,7 +71,16 @@
     <button type="button" id="t-compra" data-tab="compra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2l2 11h11l2-8H7M9 20h.01M17 20h.01"/></svg>Compra <b id="total-tab"></b></button>
   </nav>
 
+  <dialog id="dlg-proyectos" aria-labelledby="dlg-tit">
+    <form method="dialog" class="dlg-cab"><h2 id="dlg-tit">Mis proyectos</h2><button class="btn-icono oscuro" value="cerrar" aria-label="Cerrar">✕</button></form>
+    <label class="campo-nombre"><span>Nombre del proyecto actual</span><input id="nombre-proyecto" maxlength="60" autocomplete="off"></label>
+    <div class="botones"><button type="button" class="btn" id="guardar-proyecto">Guardar</button>
+      <button type="button" class="btn-sec" id="nuevo-proyecto">Empezar uno nuevo</button></div>
+    <p class="nota">Se guardan en este móvil. Para pasarlos a otro, usa Compartir.</p>
+    <div id="lista-proyectos"></div>
+  </dialog>
+
   <div id="aviso-flotante" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="js/app.js?v=4"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>
