@@ -1,7 +1,7 @@
-import { PLANTILLAS, MATERIALES } from './model.js?v=6';
-import { planTodas, mejorMezcla, euros } from './plan.js?v=6';
-import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=6';
-import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=6';
+import { PLANTILLAS, MATERIALES } from './model.js?v=7';
+import { planTodas, mejorMezcla, euros } from './plan.js?v=7';
+import { TIENDAS, FECHA_PRECIOS, enlaceBusqueda } from './precios.js?v=7';
+import { vista3D, dibujoTablero, dibujoListon, colorPieza } from './dibujo.js?v=7';
 
 const CLAVE = 'despiece:v1';
 const $ = s => document.querySelector(s);
@@ -262,6 +262,7 @@ function pintarCompra() {
       <span class="nombre">${esc(p.tienda.nombre)}</span>
       <b>${euros(p.total)}</b>
       ${p.total === minTotal ? '<span class="sello barato">Más barato</span>' : `<small>+${euros(p.total - minTotal)}</small>`}
+      ${p.margen >= 1 ? `<small class="margen">±${Math.round(p.margen)} €</small>` : ''}
     </button>`).join('')}</div>
     ${mezcla.tiendas.length > 1 && ahorro >= 5 ? `<details class="tarjeta mezcla"><summary>Comprando en varias tiendas: <b>${euros(mezcla.total)}</b> (ahorras ${euros(ahorro)})</summary>
       <ul>${mezcla.elegidas.map(e => `<li><span>${esc(e.linea.nombre)} ×${e.linea.cantidad}</span><span>${esc(e.tienda.nombre)} · ${euros(e.linea.subtotal)}</span></li>`).join('')}</ul></details>` : ''}`;
@@ -288,6 +289,12 @@ function pintarCompra() {
       <b>${euros(pl.costeCortes)}</b></div>
     </div>
     <div class="total"><span>Total en ${esc(pl.tienda.nombre)}</span><b>${euros(pl.total)}</b></div>
+    <div class="fiabilidad">
+      <div class="barra-fiab" role="img" aria-label="${Math.round(100 * pl.seguro / (pl.total || 1))} % del total con precio visto en la web">
+        <span style="width:${(100 * pl.seguro / (pl.total || 1)).toFixed(1)}%"></span></div>
+      <p><b>${euros(pl.seguro)}</b> con precio visto en la web o puesto por ti.
+      ${pl.aprox >= 0.5 ? `<b>${euros(pl.aprox)}</b> es aproximado: el total puede ir de <b>${euros(pl.total - pl.margen)}</b> a <b>${euros(pl.total + pl.margen)}</b>.` : 'Todo el total está confirmado.'}</p>
+    </div>
   </div>
   <div class="botones"><button type="button" class="btn" id="copiar-compra">Copiar lista</button>
     <button type="button" class="btn-sec" id="pdf">PDF del proyecto</button></div>
@@ -483,5 +490,5 @@ pintarTodo();
 irA('diseno');
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js?v=6').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=7').catch(() => {});
 }

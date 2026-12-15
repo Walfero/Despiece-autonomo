@@ -3,6 +3,8 @@
 // Los precios cambian por tienda y por provincia: el usuario puede corregirlos en la app.
 
 export const FECHA_PRECIOS = 'diciembre 2026';
+// Margen que aplicamos a los precios aproximados para dar una horquilla del total.
+export const MARGEN_ESTIMADO = 0.2;
 
 export const TIENDAS = [
   {
@@ -77,7 +79,8 @@ export const PRODUCTOS = {
   },
   tornillo6x80: {
     leroy: { nombre: 'Tornillo madera 6×80 mm, caja de 50', unidades: 50, precio: 9.95, estado: 'estimado', q: 'tornillo madera 6x80' },
-    obramat: { nombre: 'Tornillo madera 6×80 mm, caja de 50', unidades: 50, precio: 7.95, estado: 'estimado', q: 'tornillo madera 6x80' },
+    obramat: { nombre: 'Tornillos para madera cincados 6×80 mm, caja de 100', unidades: 100, precio: 5.85, estado: 'web',
+      url: 'https://www.obramat.es/productos/tornillos-para-madera-cincados-6x80mm-100uds-10284813.html' },
     bricodepot: { nombre: 'Tornillo madera 6×80 mm, caja de 50', unidades: 50, precio: 7.50, estado: 'estimado', q: 'tornillo 6x80' },
   },
   tornillo4x40: {
@@ -124,8 +127,10 @@ export const PRODUCTOS = {
     bricodepot: { nombre: 'Tirador o pomo de mueble', unidades: 1, precio: 1.75, estado: 'estimado', q: 'tirador mueble' },
   },
   cola: {
-    leroy: { nombre: 'Cola blanca para madera 250 g', unidades: 1, precio: 4.95, estado: 'estimado', q: 'cola blanca madera' },
-    obramat: { nombre: 'Cola blanca para madera 250 g', unidades: 1, precio: 3.95, estado: 'estimado', q: 'cola blanca madera' },
+    leroy: { nombre: 'Cola blanca Ceys para madera 250 g', unidades: 1, precio: 3.39, estado: 'web',
+      url: 'https://www.leroymerlin.es/productos/cola-blanca-ceys-250-gr-para-madera-resiste-a-las-vibraciones-para-unir-materiales-17579142.html' },
+    obramat: { nombre: 'Cola blanca con autoaplicador 250 g', unidades: 1, precio: 1.95, estado: 'web',
+      url: 'https://www.obramat.es/productos/cola-blanca-con-autoaplicador-250g-10890264.html' },
     bricodepot: { nombre: 'Cola blanca para madera 250 g', unidades: 1, precio: 3.95, estado: 'estimado', q: 'cola blanca' },
   },
 };
