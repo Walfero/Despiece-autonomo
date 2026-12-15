@@ -121,13 +121,13 @@ export function packSheets(pieces, sheet, kerf = 4) {
     if (axis === 'x') {
       s.cuts.push({
         axis, pos, from, len: clip(length, sheet.h - from),
-        piece: { w: clip(region.w, sheet.w - region.x), h: clip(region.h, sheet.h - region.y) },
+        piece: { w: clip(region.w - kerf, sheet.w - region.x), h: clip(region.h - kerf, sheet.h - region.y) },
         offset: pos - region.x,
       });
     } else {
       s.cuts.push({
         axis, pos, from, len: clip(length, sheet.w - from),
-        piece: { w: clip(region.w, sheet.w - region.x), h: clip(region.h, sheet.h - region.y) },
+        piece: { w: clip(region.w - kerf, sheet.w - region.x), h: clip(region.h - kerf, sheet.h - region.y) },
         offset: pos - region.y,
       });
     }

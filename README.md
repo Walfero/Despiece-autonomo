@@ -9,7 +9,7 @@ Web app para el móvil que lleva a un aficionado a la carpintería de la idea de
 
 App: https://walfero.github.io/Despiece-autonomo/
 
-Primer mueble: banco de trabajo con ruedas (patas de pino 70×70, travesaños 45×70, tablero de contrachapado de 18 mm y balda de OSB). Todas las piezas son cortes rectos, para que se puedan hacer en la tienda.
+Muebles: banco de trabajo con ruedas (el caso de prueba: patas de pino 70×70, travesaños 45×70, tablero de contrachapado de 18 mm y balda de OSB), estantería y piezas a medida. Todas las piezas son cortes rectos, para que se puedan hacer en la tienda.
 
 ## Cómo está hecha
 
