@@ -63,6 +63,31 @@ export const PRODUCTOS = {
     bricodepot: { nombre: 'Tablero de OSB natural 250×125×1,5 cm', largo: 2500, ancho: 1250, precio: 28, estado: 'web',
       url: 'https://www.bricodepot.es/tablero-de-osb-natural-250-x-125-x-1-5-cm-8421468411849' },
   },
+  mel16: {
+    leroy: { nombre: 'Tablero aglomerado de melamina blanca 244×122 cm, 16 mm', largo: 2440, ancho: 1220, precio: 38.99, estado: 'web',
+      url: 'https://www.leroymerlin.es/productos/tablero-aglomerado-en-melamina-blanco-de-122x244x1-9cm-anchoxaltoxgrosor-10497095.html' },
+    obramat: { nombre: 'Tablero de melamina blanca 244×122×1,6 cm', largo: 2440, ancho: 1220, precio: 34.95, estado: 'estimado',
+      nota: 'En su web vimos la de roble a 43 €; la blanca suele ser algo más barata.', q: 'tablero melamina blanco 244x122x1,6' },
+    bricodepot: { nombre: 'Tablero de melamina blanca 244×122×1,6 cm', largo: 2440, ancho: 1220, precio: 32.95, estado: 'estimado', q: 'tablero melamina blanco 16 mm' },
+  },
+  mdf16: {
+    leroy: { nombre: 'Tablero MDF crudo 244×122 cm, 16 mm', largo: 2440, ancho: 1220, precio: 36.99, estado: 'estimado', q: 'tablero mdf 16mm 244x122' },
+    obramat: { nombre: 'Tablero MDF 244×122×1,6 cm', largo: 2440, ancho: 1220, precio: 31.26, estado: 'web',
+      url: 'https://www.obramat.es/productos/tablero-mdf-244x122x1-6cm-10360805.html' },
+    bricodepot: { nombre: 'Tablero de MDF natural 244×122×1,6 cm', largo: 2440, ancho: 1220, precio: 29.95, estado: 'estimado', q: 'tablero mdf 16 mm' },
+  },
+  pino18: {
+    leroy: { nombre: 'Tablero macizo de pino 60×240 cm, 18 mm', largo: 2400, ancho: 600, precio: 52.99, estado: 'web',
+      url: 'https://www.leroymerlin.es/productos/tablero-macizo-de-pino-de-60x240x1-8-cm-11551813.html' },
+    obramat: { nombre: 'Tablero de pino macizo alistonado 240×60 cm, 18 mm', largo: 2400, ancho: 600, precio: 45.95, estado: 'estimado', q: 'tablero pino macizo 240x60' },
+    bricodepot: { nombre: 'Tablero de pino macizo 240×60 cm, 18 mm', largo: 2400, ancho: 600, precio: 42.95, estado: 'estimado', q: 'tablero pino macizo 18 mm' },
+  },
+  canto: {
+    leroy: { nombre: 'Canto preencolado de melamina blanco 2,2 cm × 5 m', unidades: 5, unidadNombre: 'rollo', precio: 4.79, estado: 'web',
+      url: 'https://www.leroymerlin.es/productos/madera/tablas-y-tableros/cantos-para-tableros/' },
+    obramat: { nombre: 'Canto preencolado blanco 22 mm, rollo de 5 m', unidades: 5, unidadNombre: 'rollo', precio: 3.95, estado: 'estimado', q: 'canto preencolado blanco 22' },
+    bricodepot: { nombre: 'Canto preencolado blanco 22 mm, rollo de 5 m', unidades: 5, unidadNombre: 'rollo', precio: 3.50, estado: 'estimado', q: 'canto preencolado blanco' },
+  },
   ply3: {
     leroy: { nombre: 'Tablero contrachapado crudo 122×250 cm, 3 mm', largo: 2500, ancho: 1220, precio: 30.99, estado: 'web',
       url: 'https://www.leroymerlin.es/productos/tablero-de-contrachapado-crudo-122x250x1-cm-anchoxaltoxgrosor-18896535.html' },

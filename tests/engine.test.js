@@ -80,7 +80,7 @@ test('estantería: piezas y compra', () => {
 });
 
 test('estantería de tamaño máximo cabe en los tableros de todas las tiendas', () => {
-  const d = estanteria({ ...ESTANTERIA_DEFECTO, ancho: 1200, alto: 2440, fondo: 600 });
+  const d = estanteria({ ...ESTANTERIA_DEFECTO, tablero: 'ply18', ancho: 1200, alto: 2440, fondo: 600 });
   for (const p of planTodas(d, { kerf: 4 })) assert.equal(p.avisos.length, 0, p.avisos.join());
 });
 
@@ -111,7 +111,7 @@ test('mesa: sin ruedas ni balda, patas a la altura correcta', () => {
 
 import { cajonera, CAJONERA_DEFECTO, armario, ARMARIO_DEFECTO } from '../js/model.js';
 test('cajonera: cajas y guías cuadran con el hueco', () => {
-  const d = cajonera(CAJONERA_DEFECTO);
+  const d = cajonera({ ...CAJONERA_DEFECTO, tablero: 'ply18' });
   const by = Object.fromEntries(d.piezas.map(p => [p.id, p]));
   assert.equal(by.F.cantidad, 4);
   assert.equal(by.L.largo, 400); // guía de 40 cm en 45 cm de fondo
@@ -125,4 +125,20 @@ test('armario: bisagras según altura y aviso de puerta ancha', () => {
   const d = armario({ ...ARMARIO_DEFECTO, alto: 2000, puertas: 1, ancho: 800 });
   assert.equal(d.herrajes.find(h => h.material === 'bisagra').cantidad, 4);
   assert.ok(d.avisos.some(a => a.includes('descolg')));
+});
+
+test('melamina: añade canto en metros y respeta veta en pino', () => {
+  const d = cajonera({ ...CAJONERA_DEFECTO, tablero: 'mel16' });
+  const canto = d.herrajes.find(h => h.material === 'canto');
+  assert.ok(canto && canto.cantidad > 5 && canto.cantidad < 40, JSON.stringify(canto));
+  const dp = estanteria({ ...ESTANTERIA_DEFECTO, tablero: 'pino18' });
+  assert.ok(!dp.herrajes.some(h => h.material === 'canto'));
+  for (const p of planTodas(dp, { kerf: 4 })) {
+    const m = p.materiales.find(x => x.mat === 'pino18');
+    for (const t of m.tableros) for (const pl of t.placements) assert.equal(pl.rotated, false);
+    assert.equal(p.avisos.length, 0, p.avisos.join());
+  }
+  const dc = planTodas(d, { kerf: 4 })[0];
+  const linea = dc.lineas.find(l => l.mat === 'canto');
+  assert.equal(linea.cantidad, Math.ceil(canto.cantidad / 5));
 });
