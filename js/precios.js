@@ -151,6 +151,41 @@ export const PRODUCTOS = {
     obramat: { nombre: 'Tirador o pomo de mueble', unidades: 1, precio: 1.95, estado: 'estimado', q: 'tirador mueble' },
     bricodepot: { nombre: 'Tirador o pomo de mueble', unidades: 1, precio: 1.75, estado: 'estimado', q: 'tirador mueble' },
   },
+  bisagraLibro: {
+    leroy: { nombre: 'Bisagra de libro 60 mm, pack de 2', unidades: 2, precio: 2.99, estado: 'estimado', q: 'bisagra libro 60' },
+    obramat: { nombre: 'Bisagra de libro 60 mm, pack de 2', unidades: 2, precio: 1.95, estado: 'estimado', q: 'bisagra libro 60' },
+    bricodepot: { nombre: 'Bisagra de libro 60 mm, pack de 2', unidades: 2, precio: 1.95, estado: 'estimado', q: 'bisagra libro 60' },
+  },
+  compas: {
+    leroy: { nombre: 'Compás de tapa con freno', unidades: 1, precio: 7.99, estado: 'estimado', q: 'compas tapa freno' },
+    obramat: { nombre: 'Compás de tapa con freno', unidades: 1, precio: 5.95, estado: 'estimado', q: 'compas tapa freno' },
+    bricodepot: { nombre: 'Compás de tapa con freno', unidades: 1, precio: 5.49, estado: 'estimado', q: 'compas tapa freno' },
+  },
+  asa: {
+    leroy: { nombre: 'Asa de baúl', unidades: 1, precio: 5.99, estado: 'estimado', q: 'asa baul' },
+    obramat: { nombre: 'Asa de baúl', unidades: 1, precio: 4.50, estado: 'estimado', q: 'asa baul' },
+    bricodepot: { nombre: 'Asa de baúl', unidades: 1, precio: 3.95, estado: 'estimado', q: 'asa baul' },
+  },
+  taco: {
+    leroy: { nombre: 'Taco de nylon 8 mm con tornillo, bolsa de 10', unidades: 10, precio: 3.49, estado: 'estimado', q: 'taco nylon 8 tornillo' },
+    obramat: { nombre: 'Taco de nylon 8 mm con tornillo, bolsa de 10', unidades: 10, precio: 2.50, estado: 'estimado', q: 'taco nylon 8 tornillo' },
+    bricodepot: { nombre: 'Taco de nylon 8 mm con tornillo, bolsa de 10', unidades: 10, precio: 2.49, estado: 'estimado', q: 'taco nylon 8 tornillo' },
+  },
+  tornilloInox: {
+    leroy: { nombre: 'Tornillo madera 4×40 mm inoxidable, caja de 100', unidades: 100, precio: 8.99, estado: 'estimado', q: 'tornillo inoxidable 4x40' },
+    obramat: { nombre: 'Tornillo madera 4×40 mm inoxidable, caja de 100', unidades: 100, precio: 6.50, estado: 'estimado', q: 'tornillo inoxidable 4x40' },
+    bricodepot: { nombre: 'Tornillo madera 4×40 mm inoxidable, caja de 100', unidades: 100, precio: 6.95, estado: 'estimado', q: 'tornillo inoxidable 4x40' },
+  },
+  lasur: {
+    leroy: { nombre: 'Lasur para exterior 750 ml', unidades: 1, precio: 16.99, estado: 'estimado', q: 'lasur exterior 750' },
+    obramat: { nombre: 'Lasur para exterior 750 ml', unidades: 1, precio: 13.50, estado: 'estimado', q: 'lasur exterior 750' },
+    bricodepot: { nombre: 'Lasur para exterior 750 ml', unidades: 1, precio: 12.95, estado: 'estimado', q: 'lasur exterior 750' },
+  },
+  lamina: {
+    leroy: { nombre: 'Lámina impermeable o geotextil, rollo pequeño', unidades: 1, precio: 9.99, estado: 'estimado', q: 'geotextil rollo' },
+    obramat: { nombre: 'Lámina impermeable o geotextil, rollo pequeño', unidades: 1, precio: 7.50, estado: 'estimado', q: 'geotextil rollo' },
+    bricodepot: { nombre: 'Lámina impermeable o geotextil, rollo pequeño', unidades: 1, precio: 6.95, estado: 'estimado', q: 'geotextil rollo' },
+  },
   cola: {
     leroy: { nombre: 'Cola blanca Ceys para madera 250 g', unidades: 1, precio: 3.39, estado: 'web',
       url: 'https://www.leroymerlin.es/productos/cola-blanca-ceys-250-gr-para-madera-resiste-a-las-vibraciones-para-unir-materiales-17579142.html' },
