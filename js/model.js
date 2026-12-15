@@ -400,10 +400,10 @@ export const ARMARIO_DEFECTO = { nombre: 'Armario', tablero: 'mel16', alto: 900,
 export const PARAMS_ARMARIO = [
   PARAM_TABLERO,
   { k: 'alto', label: 'Alto', unidad: 'cm', min: 40, max: 240, paso: 1 },
-  { k: 'ancho', label: 'Ancho', unidad: 'cm', min: 30, max: 120, paso: 1,
-    ayuda: 'Puertas de más de 60 cm de ancho pesan y descuelgan: mejor 2 puertas.' },
+  { k: 'ancho', label: 'Ancho', unidad: 'cm', min: 30, max: 180, paso: 1,
+    ayuda: 'Puertas de más de 60 cm de ancho pesan y descuelgan. Con más de 90 cm por dentro se añade un separador central.' },
   { k: 'fondo', label: 'Fondo', unidad: 'cm', min: 20, max: 60, paso: 1 },
-  { k: 'puertas', label: 'Puertas', unidad: 'ud', min: 1, max: 2, paso: 1 },
+  { k: 'puertas', label: 'Puertas', unidad: 'ud', min: 1, max: 4, paso: 1 },
   { k: 'baldas', label: 'Baldas interiores', unidad: 'ud', min: 0, max: 8, paso: 1 },
   { k: 'zocalo', label: 'Zócalo (base a 7 cm del suelo)', tipo: 'bool' },
 ];
@@ -416,27 +416,41 @@ export function armario(p) {
   const n = p.puertas;
   const altoPuerta = H - Z - 2 * HOLGURA;
   const anchoPuerta = Math.floor((W - HOLGURA * (n + 1)) / n);
-  if (anchoPuerta > 600) avisos.push(`Cada puerta mide ${Math.round(anchoPuerta / 10)} cm de ancho: con más de 60 cm acaba descolgándose. Pon 2 puertas.`);
+  if (anchoPuerta > 600) avisos.push(`Cada puerta mide ${Math.round(anchoPuerta / 10)} cm de ancho: con más de 60 cm acaba descolgándose. ${n < 4 ? 'Pon más puertas.' : 'Baja el ancho.'}`);
   if (H > 1200) avisos.push('Fíjalo a la pared con escuadras antivuelco, sobre todo si hay niños en casa.');
   const fondoBalda = F - 20;
-  if (p.baldas) add('C', 'Balda', M, { largo: interior, ancho: fondoBalda }, p.baldas,
-    'Retranqueada 20 mm para que cierre la puerta. Fija o sobre soportes de balda.', { rotate: true, cantos: { l: 1 } });
+  // Separadores verticales: las puertas que se juntan en medio necesitan dónde colgarse,
+  // y una balda de más de 90 cm se comba.
+  const k = n >= 3 ? (n % 2 === 0 ? 1 : 2) : (interior > 900 ? 1 : 0);
+  const seccion = Math.floor((interior - k * T) / (k + 1));
+  if (seccion > 900) avisos.push(`Cada hueco mide ${Math.round(seccion / 10)} cm por dentro: las baldas de más de 90 cm se comban. Pon más puertas para que haya más separadores.`);
+  const altoInterior = H - Z - 2 * T;
+  if (k) add('M', 'Separador', M, { largo: altoInterior, ancho: F }, k,
+    'Vertical, entre la base y el techo. Divide el mueble y sostiene las baldas.', { rotate: true, cantos: { l: 1 } });
+  if (p.baldas) add('C', 'Balda', M, { largo: seccion, ancho: fondoBalda }, p.baldas * (k + 1),
+    `Retranqueada 20 mm para que cierre la puerta${k ? `, ${p.baldas} en cada hueco` : ''}. Fija o sobre soportes de balda.`, { rotate: true, cantos: { l: 1 } });
   add('P', 'Puerta', M, { largo: altoPuerta, ancho: anchoPuerta }, n,
     `Superpuesta: tapa los cantos del mueble, con ${HOLGURA} mm de holgura.`, { rotate: true, cantos: { l: 2, a: 2 } });
   const bisagrasPorPuerta = altoPuerta <= 900 ? 2 : altoPuerta <= 1600 ? 3 : 4;
-  const hueco = (H - Z - 2 * T - p.baldas * T) / (p.baldas + 1);
-  for (let i = 1; i <= p.baldas; i++) box(T, 20, Math.round(Z + T + i * hueco + (i - 1) * T), interior, fondoBalda, T, 'C');
+  const hueco = (altoInterior - p.baldas * T) / (p.baldas + 1);
+  for (let j = 0; j < k; j++) box(T + (j + 1) * seccion + j * T, 0, Z + T, T, F, altoInterior, 'M');
+  for (let j = 0; j <= k; j++) for (let i = 1; i <= p.baldas; i++)
+    box(T + j * (seccion + T), 20, Math.round(Z + T + i * hueco + (i - 1) * T), seccion, fondoBalda, T, 'C');
   for (let i = 0; i < n; i++) box(HOLGURA + i * (anchoPuerta + HOLGURA), -T - 2, Z + HOLGURA, anchoPuerta, T, altoPuerta, 'P');
+  const enSeparador = n >= 3 ? n - 2 : 0; // puertas que cuelgan de un separador
   const herrajes = [
-    { material: 'bisagra', nombre: `Bisagras de cazoleta 35 mm rectas (${bisagrasPorPuerta} por puerta)`, cantidad: bisagrasPorPuerta * n },
+    { material: 'bisagra', nombre: `Bisagras de cazoleta 35 mm rectas (${bisagrasPorPuerta} por puerta)`, cantidad: bisagrasPorPuerta * (n - enSeparador) },
     { material: 'tirador', nombre: 'Tiradores', cantidad: n },
     { material: 'tornillo4x50', nombre: 'Tornillos 4×50 mm (cuerpo y baldas)', cantidad: Math.ceil((4 * 3 + p.baldas * 6 + (p.zocalo ? 8 : 0)) * 1.1) },
     { material: 'tornillo3x16', nombre: 'Tornillos 3×16 mm (trasera y bisagras)', cantidad: Math.ceil((2 * (H + W)) / 150) + bisagrasPorPuerta * n * 4 },
     { material: 'cola', nombre: 'Cola blanca para madera', cantidad: 1 },
   ];
+  if (enSeparador) herrajes.splice(1, 0, { material: 'bisagra', nombre: `Bisagras de cazoleta 35 mm acodadas (semisuperpuestas) para las puertas que se juntan en el separador`, cantidad: bisagrasPorPuerta * enSeparador });
+  if (k) herrajes.find(h => h.material === 'tornillo4x50').cantidad += k * 8;
   if (H > 1200) herrajes.push({ material: 'escuadra', nombre: 'Escuadra antivuelco para pared', cantidad: 2 });
   const pasos = [
     'Monta el cuerpo: atornilla techo y base (B) entre los laterales (A) con cola y 3 tornillos de 4×50 por lado.',
+    k ? `Atornilla ${k === 1 ? 'el separador (M) en el centro' : 'los separadores (M) repartidos'}, desde arriba por el techo y desde abajo por la base. Comprueba con la escuadra que queda vertical.` : null,
     p.zocalo ? 'Atornilla los dos listones del zócalo (Z) bajo la base.' : null,
     p.baldas ? 'Coloca las baldas (C) retranqueadas 2 cm: fijas con tornillos o sobre soportes para poder moverlas.' : null,
     'Tumba el mueble boca abajo, comprueba las diagonales y atornilla la trasera (T).',
@@ -494,6 +508,7 @@ export function caja(p) {
     'Mete el fondo (S) dentro, a ras por abajo, y atorníllalo desde fuera cada 15 cm. Comprueba que las diagonales miden lo mismo.',
     p.tapa ? `Coloca la tapa (P) encima, atornilla las ${nBis} bisagras por detrás y el compás en un costado, por dentro.` : null,
     p.asas ? 'Atornilla un asa en el centro de cada costado, a unos 8 cm del borde de arriba.' : null,
+    p.tapa ? 'Redondea con lija las esquinas y los cantos de la tapa, sobre todo si es para niños.' : null,
   ].filter(Boolean);
   return anadirCantos({ piezas, herrajes, avisos, cajas, pasos,
     cifras: [[`${L / 10}×${F / 10}×${H / 10}`, 'cm (largo×fondo×alto)'], [`${Math.round((L - 2 * T) * (F - 2 * T) * (H - T) / 1e6)}`, 'litros dentro']] });
@@ -534,7 +549,7 @@ export function jardinera(p) {
   const area = (2 * L * H + 2 * F * H + L * F) * 2 / 1e6 + (PT ? 4 * (PT + H) * 0.23 / 1e3 : 0);
   const herrajes = [
     { material: 'tornilloInox', nombre: 'Tornillos 4×40 mm inoxidables o bicromatados (exterior)', cantidad: Math.ceil((4 * Math.max(3, Math.ceil(H / 100)) + 2 * (L + F) / 150 + (PT ? 16 : 0)) * 1.1) },
-    { material: 'lasur', nombre: `Lasur o aceite para exterior (${Math.ceil(area * 2 * 10) / 10} m² a dos manos)`, cantidad: Math.max(1, Math.ceil(area * 2 / 10)) },
+    { material: 'lasur', nombre: `Lasur o aceite para exterior, botes de 750 ml (${String(Math.ceil(area * 10) / 10).replace('.', ',')} m² a dos manos)`, cantidad: Math.max(1, Math.ceil(area * 2 / 10 / 0.75)) },
     { material: 'lamina', nombre: 'Lámina impermeable o geotextil para forrar por dentro', cantidad: 1 },
   ];
   const pasos = [

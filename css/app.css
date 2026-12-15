@@ -262,3 +262,4 @@ dialog h3 { font-size: .95rem; margin: 16px 0 6px; }
   .etiqueta small { color: #555; }
   .acabado, #transporte .nota { break-inside: avoid; }
 }
+.herramientas h4 { margin: 8px 0 0; font-size: .82rem; color: var(--suave); font-weight: 600; }
