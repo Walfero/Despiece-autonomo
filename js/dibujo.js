@@ -12,7 +12,7 @@ const sombra = (hex, f) => {
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
 /** Vista 3D (axonométrica) de un conjunto de cajas. Caras visibles: +x, -y, +z. */
-export function vista3D(cajas, { resaltar = null } = {}) {
+export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueble', decorativo = false } = {}) {
   const v = [0.75, -1, 0.75];
   const nv = Math.hypot(...v);
   const V = v.map(c => c / nv);
@@ -73,18 +73,20 @@ export function vista3D(cajas, { resaltar = null } = {}) {
   }
   const m = 30;
   const w = maxX - minX + 2 * m, h = maxY - minY + 2 * m;
-  return `<svg viewBox="${(minX - m).toFixed(0)} ${(minY - m).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" role="img" aria-label="Dibujo 3D del mueble" class="vista3d">${polys.join('')}</svg>`;
+  return `<svg viewBox="${(minX - m).toFixed(0)} ${(minY - m).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" ${decorativo ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${esc(etiqueta)}${resaltar ? `. Pieza ${esc(resaltar)} resaltada` : ''}"`} class="vista3d">${polys.join('')}</svg>`;
 }
 
 const PALETA = ['#f2d4a7', '#cfe3c4', '#f6c9b6', '#c9dbef', '#eadbb4', '#dccbe8', '#f0e1a0', '#c5e6e0'];
 const colorPieza = id => PALETA[(id.charCodeAt(0) - 65) % PALETA.length];
 
 /** Tablero con las piezas colocadas. Largo del tablero en horizontal. */
+let nPatron = 0;
 export function dibujoTablero(sheet, placements, { kerf = 4 } = {}) {
+  const pid = `rayado${++nPatron}`;
   const pad = 8;
   const W = sheet.w, H = sheet.h;
   const s = [];
-  s.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="url(#rayado)" stroke="#6b5640" stroke-width="6"/>`);
+  s.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="url(#${pid})" stroke="#6b5640" stroke-width="6"/>`);
   for (const p of placements) {
     const fs = Math.max(40, Math.min(150, Math.min(p.w, p.h) / 3));
     s.push(`<g><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${colorPieza(p.id)}" stroke="#6b5640" stroke-width="4"/>`);
@@ -98,8 +100,8 @@ export function dibujoTablero(sheet, placements, { kerf = 4 } = {}) {
       s.push(`<text x="${cx}" y="${cy + fs * 0.95}" font-size="${fs * 0.72}" text-anchor="middle" fill="#3b2b1a"${tr}>${dims}</text>`);
     s.push('</g>');
   }
-  return `<svg viewBox="${-pad} ${-pad} ${W + 2 * pad} ${H + 2 * pad}" class="tablero" role="img" aria-label="Plano de corte del tablero">
-  <defs><pattern id="rayado" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+  return `<svg viewBox="${-pad} ${-pad} ${W + 2 * pad} ${H + 2 * pad}" class="tablero" role="img" aria-label="Plano de corte: ${esc(placements.map(p => `${p.label} ${p.rotated ? p.h : p.w}×${p.rotated ? p.w : p.h} mm`).join(', '))}">
+  <defs><pattern id="${pid}" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
   <rect width="40" height="40" fill="#efe7da"/><line x1="0" y1="0" x2="0" y2="40" stroke="#d3c4ad" stroke-width="12"/></pattern></defs>
   ${s.join('')}</svg>`;
 }

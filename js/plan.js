@@ -1,7 +1,7 @@
 // De la lista de piezas a: plan de corte por material, lista de la compra y coste, por tienda.
-import { MATERIALES } from './model.js?v=11';
-import { packLinear, packSheets } from './pack.js?v=11';
-import { TIENDAS, PRODUCTOS, MARGEN_ESTIMADO } from './precios.js?v=11';
+import { MATERIALES } from './model.js?v=12';
+import { packLinear, packSheets } from './pack.js?v=12';
+import { TIENDAS, PRODUCTOS, MARGEN_ESTIMADO } from './precios.js?v=12';
 
 export const MIN_CORTE_TIENDA = 230; // Leroy Merlin: pieza mínima 23×23 cm
 
@@ -10,7 +10,7 @@ function unidades(piezas, material) {
   const out = [];
   for (const p of piezas.filter(x => x.material === material)) {
     for (let i = 1; i <= p.cantidad; i++) {
-      out.push({ id: p.id, label: p.cantidad > 1 ? `${p.id}${i}` : p.id, nombre: p.nombre,
+      out.push({ id: p.id, key: `${p.id}#${p.indice ?? ''}#${i}`, label: p.cantidad > 1 ? `${p.id}${i}` : p.id, nombre: p.nombre,
         len: p.largo, w: p.largo, h: p.ancho, rotate: MATERIALES[material].veta ? false : p.rotate });
     }
   }
@@ -24,7 +24,7 @@ function unidades(piezas, material) {
 export function usarRetales(piezas, info, retales, kerf) {
   let pend = piezas;
   const deRetal = [];
-  const lista = retales.flatMap(r => Array.from({ length: Math.max(1, Math.round(r.cantidad || 1)) }, () => r))
+  const lista = retales.flatMap(r => Array.from({ length: Math.min(100, Math.max(1, Math.round(r.cantidad || 1))) }, () => r))
     .filter(r => r.largo > 0 && (info.tipo === 'lineal' || r.ancho > 0))
     .sort((a, b) => b.largo * (b.ancho || 1) - a.largo * (a.ancho || 1));
   for (const r of lista) {
@@ -34,16 +34,16 @@ export function usarRetales(piezas, info, retales, kerf) {
       const b = res.bars[0];
       if (!b) continue;
       deRetal.push({ largo: r.largo, cortes: b.cuts, waste: r.largo - b.used });
-      const usadas = new Set(b.cuts.map(c => c.label));
-      pend = pend.filter(x => !usadas.has(x.label));
+      const usadas = new Set(b.cuts.map(c => c.key));
+      pend = pend.filter(x => !usadas.has(x.key));
     } else {
       const sheet = { w: r.largo, h: r.ancho };
       const res = packSheets(pend, sheet, kerf);
       const t = res.sheets[0];
       if (!t || !t.placements.length) continue;
       deRetal.push({ sheet, placements: t.placements, cuts: t.cuts, usedArea: t.usedArea });
-      const usadas = new Set(t.placements.map(x => x.label));
-      pend = pend.filter(x => !usadas.has(x.label));
+      const usadas = new Set(t.placements.map(x => x.key));
+      pend = pend.filter(x => !usadas.has(x.key));
     }
   }
   return { pend, deRetal };
