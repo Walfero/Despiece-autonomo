@@ -628,3 +628,14 @@ export const PLANTILLAS = {
   medida: { nombre: 'A medida', defecto: MEDIDA_DEFECTO, params: [], fn: aMedida,
     sub: 'Escribe tus propias piezas y calcula cortes y compra.' },
 };
+
+// Cada caja del dibujo lleva el material de su pieza (para pintarla como pino, contrachapado, melamina, OSB…)
+for (const pl of Object.values(PLANTILLAS)) {
+  const fn = pl.fn;
+  pl.fn = p => {
+    const d = fn(p);
+    const mat = Object.fromEntries((d.piezas || []).map(x => [x.id, x.material]));
+    for (const c of d.cajas || []) if (!c.mat) c.mat = c.id === 'R' ? 'rueda' : mat[c.id];
+    return d;
+  };
+}
