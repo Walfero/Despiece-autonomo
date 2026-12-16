@@ -1,5 +1,5 @@
 // Dibujos SVG: vista 3D del mueble, tableros y listones con sus cortes.
-import { perfil, ejesPlano } from './diseno.js?v=23';
+import { perfil, ejesPlano } from './diseno.js?v=24';
 
 const COLORES = {
   A: '#d6a86c', B: '#e3bf8a', C: '#e3bf8a', D: '#ecd3a4', E: '#c49a5c', R: '#55595e',
@@ -35,16 +35,11 @@ function tirador(c, midX, P, pt) {
 }
 
 /** Vetas (líneas suaves a lo largo de la pieza) o astillas de OSB sobre una cara visible. k: 0 arriba, 1 delante, 2 derecha. */
-function textura(c, k, ap, P, pt) {
+function textura(c, k, ap, P, pt, tex) {
   if (!ap.veta && !ap.astillas) return '';
-  const { x, y, z, dx, dy, dz } = c;
+  const { x, y, z } = c;
   // Ejes de la cara: [origen, eje u, eje v]
-  const caras = [
-    [[x, y, z + dz], [dx, 0, 0], [0, dy, 0]],
-    [[x, y, z], [dx, 0, 0], [0, 0, dz]],
-    [[x + dx, y, z], [0, dy, 0], [0, 0, dz]],
-  ];
-  let [o, u, v] = caras[k];
+  let [o, u, v] = tex;
   const lu = Math.hypot(...u), lv = Math.hypot(...v);
   if (Math.min(lu, lv) < 30) return '';
   if (lv > lu) [u, v] = [v, u];
@@ -68,8 +63,9 @@ function textura(c, k, ap, P, pt) {
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
 /** Proyección axonométrica común: V = dirección hacia la cámara, P(x,y,z) → [px, py]. */
-function camara() {
-  const v = [0.75, -1, 0.75];
+function camara(giro = 0) {
+  const a = Math.atan2(-1, 0.75) + giro;
+  const v = [1.25 * Math.cos(a), 1.25 * Math.sin(a), 0.75];
   const nv = Math.hypot(...v);
   const V = v.map(c => c / nv);
   let r = [-v[1], v[0], 0];
@@ -80,11 +76,16 @@ function camara() {
   return { V, P };
 }
 
+/** Cámara en uso: la cambia vista3D con su giro; las caras visibles dependen de ella. */
+let CAM = camara();
+
 const profundidad = (c, V) => (c.x + c.dx / 2) * V[0] + (c.y + c.dy / 2) * V[1] + (c.z + c.dz / 2) * V[2];
 
 /** Orden de pintado (índices de lejos a cerca): a delante de b si están separados en algún eje y a está más cerca de la cámara. */
 function ordenPintado(cajas, V) {
-  const detras = (a, b) => { // true si a está detrás de b
+  const sx = V[0] >= 0 ? 1 : -1, sy = V[1] < 0 ? 1 : -1; // de qué lado mira la cámara
+  const detras = (a0, b0) => { // true si a está detrás de b
+    const [a, b] = [a0, b0].map(c => ({ ...c, x: sx > 0 ? c.x : -c.x - c.dx, y: sy > 0 ? c.y : -c.y - c.dy }));
     if (a.x + a.dx <= b.x) return true;
     if (b.x + b.dx <= a.x) return false;
     if (a.y >= b.y + b.dy) return true;
@@ -118,18 +119,21 @@ function ordenPintado(cajas, V) {
 
 /** Las tres caras visibles (arriba, delante, derecha) de una caja, con su factor de luz. */
 const carasVisibles = c => (c.forma ? carasPrisma(c) : carasCaja(c));
-const carasCaja = ({ x, y, z, dx, dy, dz }) => [
-  { pts: [[x, y, z + dz], [x + dx, y, z + dz], [x + dx, y + dy, z + dz], [x, y + dy, z + dz]], f: 1.08 },
-  { pts: [[x, y, z], [x + dx, y, z], [x + dx, y, z + dz], [x, y, z + dz]], f: 0.92 },
-  { pts: [[x + dx, y, z], [x + dx, y + dy, z], [x + dx, y + dy, z + dz], [x + dx, y, z + dz]], f: 0.75 },
-];
+const carasCaja = ({ x, y, z, dx, dy, dz }) => {
+  const V = CAM.V, yc = V[1] < 0 ? y : y + dy, xc = V[0] >= 0 ? x + dx : x;
+  return [
+    { pts: [[x, y, z + dz], [x + dx, y, z + dz], [x + dx, y + dy, z + dz], [x, y + dy, z + dz]], f: 1.08, tex: [[x, y, z + dz], [dx, 0, 0], [0, dy, 0]] },
+    { pts: [[x, yc, z], [x + dx, yc, z], [x + dx, yc, z + dz], [x, yc, z + dz]], f: V[1] < 0 ? 0.92 : 0.8, tex: [[x, yc, z], [dx, 0, 0], [0, 0, dz]], delante: V[1] < 0 },
+    { pts: [[xc, y, z], [xc, y + dy, z], [xc, y + dy, z + dz], [xc, y, z + dz]], f: V[0] >= 0 ? 0.75 : 0.86, tex: [[xc, y, z], [0, dy, 0], [0, 0, dz]] },
+  ];
+};
 
 /**
  * Pieza con forma (diseño propio): el contorno de su cara extruido en su grosor. Se ven los cantos que miran a la cámara
  * (de lejos a cerca) y la cara de delante; con bisel, un reborde más claro en esa cara.
  */
 function carasPrisma(c) {
-  const V = camara().V, I = { x: 0, y: 1, z: 2 };
+  const V = CAM.V, I = { x: 0, y: 1, z: 2 };
   const { f, r, t, b } = c.forma, [u, v] = ejesPlano(t), U = c['d' + u], W = c['d' + v], G = c['d' + t];
   let pr = perfil(f, r, U, W);
   const area = pr.reduce((s, p, i) => { const q = pr[(i + 1) % pr.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
@@ -158,10 +162,11 @@ function carasPrisma(c) {
 }
 
 /** Vista 3D (axonométrica) de un conjunto de cajas. Caras visibles: +x, -y, +z. `resaltar` = id de pieza o lista de ids. */
-export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueble', decorativo = false } = {}) {
+export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueble', decorativo = false, giro = 0, indices = false } = {}) {
   const rs = Array.isArray(resaltar) ? (resaltar.length ? resaltar : null) : resaltar;
   const lista = rs ? [].concat(rs) : null;
-  const { V, P } = camara();
+  CAM = camara(giro);
+  const { V, P } = CAM;
   const n = cajas.length;
   const orden = ordenPintado(cajas, V);
 
@@ -173,7 +178,9 @@ export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueb
     const lo = k => Math.min(...cajas.map(c => c[k])), hi = k => Math.max(...cajas.map(c => c[k] + c['d' + k]));
     const [x0, x1, y0, y1, z0] = [lo('x'), hi('x'), lo('y'), hi('y'), lo('z')];
     const e = Math.max(x1 - x0, y1 - y0) * 0.04;
-    const pts = [[x0 - e, y0 + e, z0], [x1 + e * 2, y0 + e, z0], [x1 + e * 2, y1 + e * 3, z0], [x0 - e, y1 + e * 3, z0]].map(q => P(...q));
+    const sx = V[0] >= 0 ? 1 : -1, sy = V[1] < 0 ? 1 : -1; // la sombra cae hacia atrás y a la derecha de la vista
+    const pts = [[x0 - e, y0 + e, z0], [x1 + e * 2, y0 + e, z0], [x1 + e * 2, y1 + e * 3, z0], [x0 - e, y1 + e * 3, z0]]
+      .map(([qx, qy, qz]) => P(sx > 0 ? qx : x0 + x1 - qx, sy > 0 ? qy : y0 + y1 - qy, qz));
     polys.push(`<polygon points="${pts.map(pt).join(' ')}" fill="#2a2118" opacity="0.1"/>`);
   }
   const midX = n ? (Math.min(...cajas.map(c => c.x)) + Math.max(...cajas.map(c => c.x + c.dx))) / 2 : 0;
@@ -184,7 +191,7 @@ export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueb
     carasVisibles(c).forEach((cara, k) => {
       const pts = cara.pts.map(p => P(...p));
       for (const [px, py] of pts) { minX = Math.min(minX, px); maxX = Math.max(maxX, px); minY = Math.min(minY, py); maxY = Math.max(maxY, py); }
-      polys.push(`<g opacity="${op}"><polygon points="${pts.map(pt).join(' ')}" fill="${sombra(ap.color, cara.f)}" stroke="${sombra(ap.color, 0.5)}" stroke-width="1.4" stroke-linejoin="round"/>${cara.sin ? '' : textura(c, k, ap, P, pt)}${k === 1 && !cara.sin ? tirador(c, midX, P, pt) : ''}</g>`);
+      polys.push(`<g opacity="${op}"${indices ? ` data-pieza="${i}"` : ''}><polygon points="${pts.map(pt).join(' ')}" fill="${sombra(ap.color, cara.f)}" stroke="${sombra(ap.color, 0.5)}" stroke-width="1.4" stroke-linejoin="round"/>${cara.sin ? '' : textura(c, k, ap, P, pt, cara.tex)}${cara.delante && !('forma' in c) ? tirador(c, midX, P, pt) : ''}</g>`);
     });
   }
   // Medidas generales y número de piezas para quien no ve el dibujo
@@ -234,6 +241,13 @@ export function dibujoListon(stock, cuts) {
 }
 
 export { colorPieza };
+/** Paso de pantalla a planta: cuánto se mueve en x, y un arrastre de (sx, sy) unidades del dibujo con ese giro. */
+export function pantallaAPlanta(sx, sy, giro = 0) {
+  const { P } = camara(giro);
+  const [a, b] = P(1, 0, 0), [c, d] = P(0, 1, 0), det = a * d - b * c;
+  return det ? { x: (sx * d - sy * c) / det, y: (a * sy - b * sx) / det } : { x: 0, y: 0 };
+}
+export const pantallaAAltura = (sy, giro = 0) => -sy / -camara(giro).P(0, 0, 1)[1];
 
 /**
  * Esquema de un paso de montaje: lo ya montado en gris claro, las piezas nuevas en su color, separadas un poco
@@ -241,7 +255,8 @@ export { colorPieza };
  * fase = { nuevas, foco, visibles } (ver montaje.js); nombres = { id: nombre } para el texto alternativo.
  */
 export function vistaPaso(cajas, fase, { direccion, nombres = {}, numero = null, decorativo = false } = {}) {
-  const { V, P } = camara();
+  CAM = camara();
+  const { V, P } = CAM;
   const visibles = new Set(fase.visibles);
   const nuevas = new Set(fase.nuevas), foco = new Set(fase.foco);
   const montadas = cajas.filter(c => visibles.has(c.id) && !nuevas.has(c.id));
