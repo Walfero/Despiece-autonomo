@@ -1,7 +1,7 @@
 // Piezas de interfaz reutilizables (c-...). Todas devuelven html``.
-import { html, crudo, esc } from './dom.js?v=19';
-import { TEXTO_DIFICULTAD } from '../catalogo.js?v=19';
-import { HITOS } from '../rutas.js?v=19';
+import { html, crudo, esc } from './dom.js?v=20';
+import { TEXTO_DIFICULTAD } from '../catalogo.js?v=20';
+import { HITOS } from '../rutas.js?v=20';
 
 const ICONOS = {
   atras: '<path d="M15 5l-7 7 7 7"/>',
@@ -37,6 +37,9 @@ const ICONOS = {
   sinred: '<path d="M4 4l16 16M8.5 8.5A8 8 0 0 0 4 10.5M20 10.5a12 12 0 0 0-9-3.5M8 14a6 6 0 0 1 3-1.7M12 18h.01"/>',
   mueble: '<path d="M4 8h16v4H4zM6 12v8M18 12v8M4 8V5h16v3"/>',
   corazon: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  explorar: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  persona: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+  camara: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   gente: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5.5a3 3 0 0 1 0 5.5M18 14a6 6 0 0 1 3 6"/>',
 };
 export const icono = (n, clase = '') => crudo(`<svg class="c-icono ${esc(clase)}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONOS[n] || ''}</svg>`);
@@ -115,3 +118,16 @@ export function progresoHitos({ hitos, actual, hrefs }) {
   })}</ol>`;
 }
 
+
+/** Barra de pestañas de las pantallas principales (Explorar, Plantillas, Subir, Mis proyectos, Perfil). */
+const TABS = [['explorar', '#/', 'explorar', 'Explorar'], ['plantillas', '#/catalogo', 'mueble', 'Plantillas'], ['subir', '#/subir', 'mas', 'Subir'],
+  ['proyectos', '#/proyectos', 'carpeta', 'Proyectos'], ['perfil', '#/perfil/yo', 'persona', 'Perfil']];
+export const barraTabs = activa => html`<nav class="c-tabs" aria-label="Secciones">${TABS.map(([id, href, ic, t]) =>
+  html`<a class="c-tabs__item${id === 'subir' ? ' c-tabs__item--subir' : ''}" href="${href}" ${id === activa ? crudo('aria-current="page"') : ''}>${icono(ic)}<span>${t}</span></a>`)}</nav>`;
+
+/** Avatar: inicial del nombre sobre un color estable sacado del propio nombre. */
+export function avatar(nombre, clase = '') {
+  const n = String(nombre || '?');
+  let h = 0; for (const c of n) h = (h * 31 + c.codePointAt(0)) % 360;
+  return html`<span class="c-avatar ${clase}" style="--tono:${h}" aria-hidden="true">${(n.trim()[0] || '?').toUpperCase()}</span>`;
+}

@@ -1,12 +1,12 @@
 // Catálogo: las ideas, con búsqueda por texto y filtros.
-import { html, $ } from '../dom.js?v=19';
-import { chips, vacio, boton, icono } from '../componentes.js?v=19';
-import { st, cambiar } from '../store.js?v=19';
-import { CATALOGO, GRUPOS } from '../../catalogo.js?v=19';
-import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=19';
-import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=19';
-import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=19';
-import { tarjetaIdea, rellenarPrecios } from './comun.js?v=19';
+import { html, $ } from '../dom.js?v=20';
+import { chips, vacio, boton, icono, barraTabs } from '../componentes.js?v=20';
+import { st, cambiar } from '../store.js?v=20';
+import { CATALOGO, GRUPOS } from '../../catalogo.js?v=20';
+import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=20';
+import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=20';
+import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=20';
+import { tarjetaIdea, rellenarPrecios } from './comun.js?v=20';
 
 const datos = c => {
   const info = costeDesdeCalculado(c, { precios: st.precios, kerf: st.kerf });
@@ -73,8 +73,10 @@ const zonas = {
 const repintar = () => { const r = $('[data-zona="resultados"]'); rellenarPrecios(r); calcularPendientes(); };
 let t;
 export default {
+  pie: () => barraTabs('plantillas'),
+  clasePie: 'c-pie-accion--tabs',
   titulo: () => 'Ideas para construir',
-  cabecera: () => html`<div class="c-cabecera__fila"><a class="c-cabecera__atras" href="#/" aria-label="Volver al inicio">${icono('atras')}</a><span class="c-cabecera__titulo">Catálogo</span></div>`,
+  cabecera: () => html`<div class="c-cabecera__fila"><a class="c-cabecera__atras" href="#/" aria-label="Volver a Explorar">${icono('atras')}</a><span class="c-cabecera__titulo">Plantillas</span></div>`,
   pintar: () => html`<div class="p-catalogo">
     <h1 class="c-titulo-pantalla">Ideas para construir</h1>
     <p class="c-nota">Elige una idea y luego cambia las medidas y el material a tu gusto. El precio es el de la tienda más barata.</p>

@@ -1,24 +1,37 @@
-// Comunidad: proyectos que publican otros aficionados. Se ven, se les da me gusta y se copian para hacerlos.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=19';
-import { icono, boton, vacio } from '../componentes.js?v=19';
-import { cambiar } from '../store.js?v=19';
-import { ir } from '../nav.js?v=19';
-import { vista3D } from '../../dibujo.js?v=19';
-import { PLANTILLAS } from '../../model.js?v=19';
-import { listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre } from '../../comunidad.js?v=19';
+// Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=20';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=20';
+import { repintar } from '../store.js?v=20';
+import { ir } from '../nav.js?v=20';
+import { vista3D } from '../../dibujo.js?v=20';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=20';
+import { tarjetaRetomar } from './inicio.js?v=20';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre } from '../../comunidad.js?v=20';
 
+const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
-const m = { orden: 'recientes', lista: null, error: '', cargando: false, detalle: new Map(), gustan: null, pedidoDetalle: '', coms: new Map(), perfiles: new Map(), enviando: false };
+const m = { orden: 'parati', cat: 'todo', q: '', lista: null, fin: false, error: '', cargando: false, detalle: new Map(), gustan: null, pedidoDetalle: '', coms: new Map(), perfiles: new Map(), enviando: false, pop: '' };
 const sinRed = e => (navigator.onLine === false ? 'Sin conexión: la comunidad necesita internet.' : e.message);
+const refrescar = (z = ['rejilla']) => repintar(z);
 
-async function cargarLista() {
-  if (m.cargando) return;
+/** «Para ti»: lo que gusta y se copia, sin enterrar lo nuevo. */
+const puntos = p => (1 + p.me_gusta * 3 + p.copias * 4 + p.comentarios * 2 + (p.fotos.length ? 3 : 0)) / Math.pow((Date.now() - p.creado) / 36e5 + 2, 0.7);
+
+async function cargarMas() {
+  if (m.cargando || m.fin) return;
   m.cargando = true; m.error = '';
-  try { [m.lista, m.gustan] = await Promise.all([listar({ orden: m.orden }), m.gustan || misMeGusta()]); }
-  catch (e) { m.error = sinRed(e); }
+  try {
+    const [nuevos, g] = await Promise.all([listar({ orden: m.orden === 'populares' ? 'populares' : 'recientes', limite: POR_PAGINA, desde: m.lista?.length || 0 }), m.gustan || misMeGusta()]);
+    m.gustan = g;
+    if (m.orden === 'parati') nuevos.sort((a, b) => puntos(b) - puntos(a));
+    const vistos = new Set((m.lista || []).map(p => p.id));
+    m.lista = [...(m.lista || []), ...nuevos.filter(p => !vistos.has(p.id))];
+    m.fin = nuevos.length < POR_PAGINA;
+  } catch (e) { m.error = sinRed(e); if (!m.lista) m.lista = []; m.fin = true; }
   m.cargando = false;
-  cambiar(() => {}, { zonas: ['contenido'] });
+  refrescar();
 }
+const reiniciarLista = () => { m.lista = null; m.fin = false; };
 
 async function cargarDetalle(id) {
   if (m.pedidoDetalle === id) return;
@@ -29,7 +42,7 @@ async function cargarDetalle(id) {
     m.detalle.set(id, p || 'no');
     m.coms.set(id, cs);
   } catch (e) { m.error = sinRed(e); m.pedidoDetalle = ''; }
-  cambiar(() => {}, { zonas: 'todo' });
+  repintar('todo');
 }
 
 const dibujo = (p, decorativo = true) => {
@@ -42,36 +55,63 @@ const imagen = (p, decorativo = true) => (p.foto
   : dibujo(p, decorativo));
 const autorEnlace = (id, nombre) => (id ? html`<a class="c-enlace" href="#/perfil/${id}">${nombre}</a>` : nombre);
 const marcaEjemplo = p => (p.ejemplo ? html` <span class="c-etiqueta">Ejemplo</span>` : '');
-const coste = p => (p.coste != null ? html`<span class="c-dato">${icono('carro')}<span>≈ ${euros0(p.coste)}</span></span>` : '');
-const contadores = p => html`<span class="c-dato">${icono('corazon')}<span>${p.me_gusta}<span class="sr-only"> me gusta</span></span></span>
-  <span class="c-dato">${icono('copiar')}<span>${p.copias}<span class="sr-only"> lo han hecho</span></span></span>
-  <span class="c-dato">${icono('lista')}<span>${p.comentarios}<span class="sr-only"> comentarios</span></span></span>`;
+const nombreCat = id => CATEGORIAS.find(c => c[0] === id)?.[1] || 'Otros';
 
+function botonGusta(p, clase = 'c-post__gusta') {
+  const g = !!m.gustan?.has(p.id);
+  return html`<button type="button" class="${clase}${m.pop === p.id ? ' es-pop' : ''}" data-accion="com-gusta" data-id="${p.id}" aria-pressed="${g}" aria-label="${g ? 'Quitar me gusta' : 'Me gusta'}: ${p.titulo}">${icono('corazon')}<span>${p.me_gusta}</span></button>`;
+}
+
+/** Tarjeta del feed: la foto manda; título, autor y precio encima. */
 function tarjeta(p) {
-  return html`<li><a class="c-tarjeta c-tarjeta--idea" href="#/comunidad/${p.id}">
-    <span class="c-tarjeta__mini${p.foto ? ' c-tarjeta__mini--foto' : ''}">${imagen(p)}</span>
-    <span class="c-tarjeta__cuerpo">
-      <b class="c-tarjeta__titulo">${p.titulo}</b>${marcaEjemplo(p)}
-      <small class="c-tarjeta__desc">de ${p.autor_nombre} · ${PLANTILLAS[p.plantilla].nombre}</small>
-      <span class="c-tarjeta__meta">${coste(p)}${contadores(p)}</span>
-    </span></a></li>`;
+  return html`<li class="c-post${p.foto ? '' : ' c-post--dibujo'}">
+    <a class="c-post__enlace" href="#/comunidad/${p.id}">
+      <span class="c-post__img">${imagen(p)}</span>
+      ${p.coste != null ? html`<span class="c-post__precio">≈ ${euros0(p.coste)}</span>` : ''}
+      <span class="c-post__pie"><b class="c-post__titulo">${p.titulo}</b>
+        <span class="c-post__autor">${avatar(p.autor_nombre, 'c-avatar--s')}<span>${p.autor_nombre}</span>${marcaEjemplo(p)}</span></span>
+    </a>${botonGusta(p)}</li>`;
 }
 
-function listaHtml() {
+// ---------- Explorar ----------
+const sinAcentos = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function filtrada() {
+  const q = sinAcentos(m.q.trim());
+  return (m.lista || []).filter(p => (m.cat === 'todo' || p.categoria === m.cat)
+    && (!q || sinAcentos(`${p.titulo} ${p.descripcion} ${p.autor_nombre} ${PLANTILLAS[p.plantilla].nombre}`).includes(q)));
+}
+function rejillaHtml() {
+  if (!m.lista) return html`<ul class="c-feed c-feed--cargando" aria-hidden="true">${[1, 2, 3, 4].map(() => html`<li class="c-post c-post--hueco"></li>`)}</ul><p class="sr-only" role="status">Cargando proyectos…</p>`;
+  const l = filtrada();
+  if (m.error && !l.length) return vacio({ titulo: 'No se pudo cargar la comunidad', texto: m.error, accion: boton({ texto: 'Reintentar', tipo: 'primario', accion: 'com-reintentar' }) });
+  if (!l.length && m.fin) return vacio({ titulo: m.q || m.cat !== 'todo' ? 'Nada por aquí todavía' : 'Aún no hay proyectos publicados',
+    texto: m.q || m.cat !== 'todo' ? 'Prueba con otra palabra u otro tipo. O sube el tuyo y sé el primero.' : 'Sube el tuyo: unas fotos y sus piezas bastan.',
+    accion: boton({ texto: 'Subir proyecto', tipo: 'primario', href: '#/subir', icono: 'mas' }) });
+  return html`<ul class="c-feed">${l.map(tarjeta)}</ul>
+    ${m.fin ? html`<p class="c-feed__fin">Has llegado al final. ${crudo('<a class="c-enlace" href="#/subir">Sube el tuyo</a>')} y que te vean.</p>`
+      : html`<div class="c-feed__mas" data-centinela>${m.cargando ? html`<p class="c-nota" role="status">Cargando más…</p>` : boton({ texto: 'Ver más', tipo: 'texto', accion: 'com-mas' })}</div>`}`;
+}
+function filtrosHtml() {
+  const chip = (accion, id, t, on) => html`<button type="button" class="c-chip" aria-pressed="${String(on)}" data-accion="${accion}" data-id="${id}" data-foco="${accion}-${id}">${t}</button>`;
+  return html`<div class="c-chips c-chips--fila" role="group" aria-label="Tipo de mueble">${chip('com-cat', 'todo', 'Todo', m.cat === 'todo')}${CATEGORIAS.map(([id, t]) => chip('com-cat', id, t, m.cat === id))}</div>
+    <div class="c-chips c-chips--orden" role="group" aria-label="Ordenar">${chip('com-orden', 'parati', 'Para ti', m.orden === 'parati')}${chip('com-orden', 'recientes', 'Recientes', m.orden === 'recientes')}${chip('com-orden', 'populares', 'Más gustados', m.orden === 'populares')}</div>`;
+}
+function explorarHtml() {
   const s = sesion();
-  const chip = (id, t) => html`<button type="button" class="c-chip" aria-pressed="${String(m.orden === id)}" data-accion="com-orden" data-id="${id}">${t}</button>`;
-  const cuerpo = m.error ? vacio({ titulo: 'No se pudo cargar la comunidad', texto: m.error, accion: boton({ texto: 'Reintentar', tipo: 'primario', accion: 'com-reintentar' }) })
-    : !m.lista ? html`<p class="c-nota" role="status">Cargando proyectos…</p>`
-    : !m.lista.length ? vacio({ titulo: 'Aún no hay proyectos publicados', texto: 'Sé el primero: abre uno de tus proyectos y, en su menú, pulsa «Publicar en la comunidad».', accion: boton({ texto: 'Ver las ideas', tipo: 'primario', href: '#/catalogo' }) })
-    : html`<ul class="c-rejilla c-rejilla--comunidad">${m.lista.map(tarjeta)}</ul>`;
-  return html`<div class="c-chips" role="group" aria-label="Ordenar">${chip('recientes', 'Recientes')}${chip('populares', 'Más gustados')}</div>
-    ${cuerpo}
-    <p class="c-nota">${s ? html`Has entrado como ${s.email}. <button type="button" class="c-enlace c-enlace--boton" data-accion="com-salir">Salir</button>` : 'Para publicar, comentar o dar me gusta, entra con tu correo: botón de arriba a la derecha.'}</p>`;
+  return html`${tarjetaRetomar({ compacta: true })}
+    ${s ? '' : html`<section class="c-portada" aria-labelledby="h-portada"><h2 id="h-portada">Muebles hechos por aficionados como tú</h2>
+      <p>Mira lo que hace la gente, dale a me gusta y copia el que te guste: te llevas sus piezas, la lista de la compra y el precio de hoy.</p>
+      <div class="c-botones">${boton({ texto: 'Subir mi proyecto', tipo: 'primario', href: '#/subir', icono: 'camara' })}${boton({ texto: 'Entrar', tipo: 'secundario', accion: 'com-entrar' })}</div></section>`}
+    <div class="c-buscador"><label class="sr-only" for="exp-q">Buscar proyectos</label>${icono('buscar')}
+      <input id="exp-q" class="c-input" type="search" placeholder="Buscar: banco, estantería, pino…" value="${m.q}" data-entrada="com-buscar" autocomplete="off" enterkeyhint="search"></div>
+    <div data-zona="filtros">${filtrosHtml()}</div>
+    <div data-zona="rejilla">${rejillaHtml()}</div>`;
 }
 
+// ---------- Ficha ----------
 function comentarioHtml(c, s) {
   return html`<li class="c-comentario${c.hecho ? ' c-comentario--hecho' : ''}">
-    <p class="c-comentario__cab">${autorEnlace(c.autor, c.autor_nombre)}${c.hecho ? html` <span class="c-etiqueta c-etiqueta--ok">${icono('check')}<span>Lo ha hecho</span></span>` : ''} <small>${c.creado ? fechaCorta(c.creado) : ''}</small></p>
+    <p class="c-comentario__cab">${avatar(c.autor_nombre, 'c-avatar--s')}${autorEnlace(c.autor, c.autor_nombre)}${c.hecho ? html` <span class="c-etiqueta c-etiqueta--ok">${icono('check')}<span>Lo ha hecho</span></span>` : ''} <small>${c.creado ? fechaCorta(c.creado) : ''}</small></p>
     <p class="c-comentario__texto">${c.texto}</p>
     ${c.foto ? html`<img class="c-foto c-foto--comentario" src="${urlFoto(c.foto)}" alt="Foto de ${c.autor_nombre}" loading="lazy" decoding="async">` : ''}
     ${s && s.usuario === c.autor ? boton({ texto: 'Borrar', tipo: 'texto', accion: 'com-borrar-comentario', datos: { id: c.id }, icono: 'papelera', extra: 'aria-label="Borrar mi comentario"' }) : ''}</li>`;
@@ -79,8 +119,11 @@ function comentarioHtml(c, s) {
 
 function comentariosHtml(p) {
   const s = sesion(), cs = m.coms.get(p.id) || [];
-  const hechos = cs.filter(c => c.hecho).length;
-  return html`<section class="c-bloque" aria-labelledby="h-coms"><h2 id="h-coms" class="c-bloque__titulo">Comentarios${cs.length ? ` (${cs.length})` : ''}${hechos ? ` · ${hechos} lo han hecho` : ''}</h2>
+  const hechos = cs.filter(c => c.hecho && c.foto);
+  return html`<section class="c-comentarios-sec" aria-labelledby="h-coms">
+    ${hechos.length ? html`<h2 class="c-bloque__titulo">Lo han hecho (${hechos.length})</h2>
+      <ul class="c-hechos">${hechos.map(c => html`<li><img class="c-foto" src="${urlFoto(c.foto)}" alt="Versión de ${c.autor_nombre}" loading="lazy" decoding="async"><small>${c.autor_nombre}</small></li>`)}</ul>` : ''}
+    <h2 id="h-coms" class="c-bloque__titulo">Comentarios (${cs.length})</h2>
     ${cs.length ? html`<ul class="c-comentarios">${cs.map(c => comentarioHtml(c, s))}</ul>` : html`<p class="c-nota">Aún no hay comentarios. ¿Lo has hecho? Cuéntalo y sube una foto.</p>`}
     ${s ? html`<form class="c-form-comentario" data-envio="com-comentar" data-id="${p.id}">
         <label class="c-campo__label" for="com-texto">Tu comentario</label>
@@ -93,115 +136,171 @@ function comentariosHtml(p) {
   </section>`;
 }
 
+function piezasHtml(d) {
+  if (!d?.piezas.length) return '';
+  const medida = x => (x.ancho ? `${x.largo} × ${x.ancho}` : `${x.largo}`);
+  return html`<details class="c-detalle c-detalle--tarjeta"><summary><span>Lista de piezas (${d.piezas.reduce((t, x) => t + x.cantidad, 0)})</span></summary>
+    <table class="c-tabla-piezas"><thead><tr><th scope="col">Pieza</th><th scope="col">mm</th><th scope="col">Uds.</th></tr></thead>
+    <tbody>${d.piezas.map(x => html`<tr><th scope="row">${x.nombre}<small>${MATERIALES[x.material]?.nombre || ''}</small></th><td>${medida(x)}</td><td>${x.cantidad}</td></tr>`)}</tbody></table></details>`;
+}
+
+function galeriaHtml(p) {
+  if (!p.fotos.length) return html`<figure class="c-vista" data-galeria="${p.id}">${dibujo(p, false)}</figure>`;
+  return html`<div class="c-galeria" data-galeria="${p.id}" role="group" aria-label="Fotos de ${p.titulo}" tabindex="0">
+    ${p.fotos.map((f, i) => html`<img class="c-galeria__foto" src="${urlFoto(f)}" alt="Foto ${i + 1} de ${p.fotos.length} de ${p.titulo}" ${i ? crudo('loading="lazy"') : ''} decoding="async">`)}</div>
+    ${p.fotos.length > 1 ? html`<p class="c-galeria__n" aria-hidden="true">${p.fotos.map((_, i) => html`<span${i ? '' : crudo(' class="on"')}></span>`)}</p>` : ''}`;
+}
+
 function detalleHtml(id) {
   const p = m.detalle.get(id);
   if (m.error) return vacio({ titulo: 'No se pudo cargar el proyecto', texto: m.error, accion: boton({ texto: 'Reintentar', tipo: 'primario', accion: 'com-reintentar' }) });
   if (!p) return html`<p class="c-nota" role="status">Cargando proyecto…</p>`;
-  if (p === 'no') return vacio({ titulo: 'Ese proyecto ya no está', texto: 'Puede que su autor lo haya quitado.', accion: boton({ texto: 'Ver la comunidad', tipo: 'primario', href: '#/comunidad' }) });
+  if (p === 'no') return vacio({ titulo: 'Ese proyecto ya no está', texto: 'Puede que su autor lo haya quitado.', accion: boton({ texto: 'Explorar', tipo: 'primario', href: '#/' }) });
   const d = disenoPublicado(p), s = sesion();
-  const gusta = !!m.gustan?.has(p.id);
   const mio = !!s && s.usuario === p.autor;
-  const nPiezas = d ? d.piezas.reduce((t, x) => t + x.cantidad, 0) : 0;
   return html`<article class="p-publicado">
-    <p class="c-nota">${marcaEjemplo(p)} de ${autorEnlace(p.autor, html`<b>${p.autor_nombre}</b>`)}${p.creado ? ` · ${fechaCorta(p.creado)}` : ''} · ${PLANTILLAS[p.plantilla].nombre}</p>
-    <figure class="c-vista${p.foto ? ' c-vista--foto' : ''}">${imagen(p, false)}</figure>
+    <p class="c-autor">${avatar(p.autor_nombre)}<span><b>${autorEnlace(p.autor, p.autor_nombre)}</b>${marcaEjemplo(p)}<small>${p.creado ? fechaCorta(p.creado) : ''} · ${nombreCat(p.categoria)}</small></span></p>
+    ${galeriaHtml(p)}
+    <div class="c-acciones-post">
+      ${botonGusta(p, 'c-boton-gusta')}
+      <a class="c-boton-gusta" href="#h-coms">${icono('lista')}<span>${p.comentarios}<span class="sr-only"> comentarios</span></span></a>
+      <span class="c-boton-gusta c-boton-gusta--dato">${icono('copiar')}<span>${p.copias}<span class="sr-only"> lo han copiado</span></span></span>
+      <button type="button" class="c-boton-gusta" data-accion="com-compartir" data-id="${p.id}" aria-label="Compartir">${icono('compartir')}</button>
+    </div>
     ${p.foto && d?.cajas.length ? html`<details class="c-detalle c-detalle--tarjeta"><summary><span>Ver el dibujo 3D</span></summary><figure class="c-vista">${dibujo(p, false)}</figure></details>` : ''}
-    ${mio ? html`<label class="c-boton c-boton--secundario c-boton--archivo">${icono('mas')}<span>${p.foto ? 'Cambiar la foto' : 'Añadir foto del mueble terminado'}</span>
+    ${mio ? html`<label class="c-boton c-boton--secundario c-boton--archivo">${icono('camara')}<span>${p.foto ? 'Cambiar la foto principal' : 'Añadir foto del mueble terminado'}</span>
       <input type="file" accept="image/*" class="sr-only" data-cambio="com-foto-proyecto" data-id="${p.id}"></label>` : ''}
     ${p.descripcion ? html`<p class="p-publicado__texto">${p.descripcion}</p>` : ''}
     <dl class="c-cifras c-cifras--4">
-      ${p.coste != null ? html`<div><dt>coste al publicarlo</dt><dd>≈ ${euros0(p.coste)}</dd></div>` : ''}
-      <div><dt>piezas</dt><dd>${nPiezas}</dd></div>
-      <div><dt>me gusta</dt><dd>${p.me_gusta}</dd></div>
-      <div><dt>lo han copiado</dt><dd>${p.copias}</dd></div>
+      ${p.coste != null ? html`<div><dt>material</dt><dd>≈ ${euros0(p.coste)}</dd></div>` : ''}
+      <div><dt>piezas</dt><dd>${d ? d.piezas.reduce((t, x) => t + x.cantidad, 0) : 0}</dd></div>
+      <div><dt>tipo</dt><dd>${PLANTILLAS[p.plantilla].nombre}</dd></div>
     </dl>
-    <div class="c-botones">
-      ${boton({ texto: gusta ? 'Te gusta' : 'Me gusta', tipo: 'secundario', accion: 'com-gusta', datos: { id: p.id }, icono: 'corazon', extra: `aria-pressed="${gusta}"` })}
-      ${boton({ texto: 'Compartir', tipo: 'texto', accion: 'com-compartir', datos: { id: p.id }, icono: 'compartir' })}
-      ${mio ? boton({ texto: 'Quitar de la comunidad', tipo: 'texto', accion: 'com-borrar', datos: { id: p.id }, icono: 'papelera' }) : ''}
-    </div>
+    ${piezasHtml(d)}
     <p class="c-nota">«Hacer este proyecto» lo abre en tu app con sus medidas: puedes cambiarlas, ver la lista de la compra con los precios de hoy y guardarlo.</p>
+    ${mio ? boton({ texto: 'Quitar de la comunidad', tipo: 'texto', accion: 'com-borrar', datos: { id: p.id }, icono: 'papelera' }) : ''}
     ${comentariosHtml(p)}
   </article>`;
 }
 
 // ---------- Perfil ----------
+const idPerfil = ctx => (ctx.ruta.id === 'yo' ? sesion()?.usuario || '' : ctx.ruta.id);
 async function cargarPerfil(id) {
-  if (m.perfiles.has(id)) return;
+  if (!id || m.perfiles.has(id)) return;
   m.perfiles.set(id, 'cargando');
   try {
-    const [pf, lista] = await Promise.all([perfil(id).catch(() => null), listar({ autor: id })]);
+    const [pf, lista, g] = await Promise.all([perfil(id).catch(() => null), listar({ autor: id }), m.gustan || misMeGusta()]);
+    m.gustan = g;
     m.perfiles.set(id, { pf, lista });
   } catch (e) { m.perfiles.set(id, { error: sinRed(e) }); }
-  cambiar(() => {}, { zonas: 'todo' });
+  repintar('todo');
 }
 
 function perfilHtml(id) {
+  if (!id) return vacio({ titulo: 'Tu perfil', texto: 'Entra con tu correo para subir proyectos, dar me gusta y comentar. No hace falta contraseña.', accion: boton({ texto: 'Entrar con mi correo', tipo: 'primario', accion: 'com-entrar' }) });
   const x = m.perfiles.get(id), s = sesion(), mio = !!s && s.usuario === id;
   if (!x || x === 'cargando') return html`<p class="c-nota" role="status">Cargando perfil…</p>`;
   if (x.error) return vacio({ titulo: 'No se pudo cargar el perfil', texto: x.error });
   const nombre = x.pf?.nombre || x.lista[0]?.autor_nombre || 'Aficionado';
   const gustos = x.lista.reduce((t, p) => t + p.me_gusta, 0), copias = x.lista.reduce((t, p) => t + p.copias, 0);
-  return html`<p class="c-nota">${x.pf?.bio || (mio ? 'Cuenta algo de ti: qué haces, con qué herramientas, dónde.' : '')}</p>
+  return html`<div class="c-perfil">${avatar(nombre, 'c-avatar--l')}
+      <p class="c-perfil__bio">${x.pf?.bio || (mio ? 'Cuenta algo de ti: qué haces, con qué herramientas, dónde.' : '')}</p></div>
     <dl class="c-cifras c-cifras--4"><div><dt>proyectos</dt><dd>${x.lista.length}</dd></div><div><dt>me gusta</dt><dd>${gustos}</dd></div><div><dt>los han copiado</dt><dd>${copias}</dd></div></dl>
-    ${mio ? html`<form class="c-form-hoja" data-envio="com-perfil">
+    ${mio ? html`<div class="c-botones">${boton({ texto: 'Subir proyecto', tipo: 'primario', href: '#/subir', icono: 'mas' })}</div>
+      <details class="c-detalle c-detalle--tarjeta"${x.pf ? '' : crudo(' open')}><summary><span>Editar perfil</span></summary><form class="c-form-hoja" data-envio="com-perfil">
         <label class="c-campo__label" for="pf-nombre">Tu nombre en la comunidad</label>
         <input id="pf-nombre" name="nombre" class="c-input" maxlength="40" required value="${nombre}">
         <label class="c-campo__label" for="pf-bio">Sobre ti</label>
         <textarea id="pf-bio" name="bio" class="c-input" rows="3" maxlength="300">${x.pf?.bio || ''}</textarea>
         <div class="c-botones">${crudo('<button type="submit" class="c-boton c-boton--secundario"><span>Guardar perfil</span></button>')}
-        ${crudo('<button type="button" class="c-boton c-boton--texto" data-accion="com-salir"><span>Salir</span></button>')}</div></form>` : ''}
-    <h2 class="c-bloque__titulo">${mio ? 'Tus proyectos publicados' : `Proyectos de ${nombre}`}</h2>
-    ${x.lista.length ? html`<ul class="c-rejilla c-rejilla--comunidad">${x.lista.map(tarjeta)}</ul>` : html`<p class="c-nota">${mio ? 'Aún no has publicado ninguno: abre un proyecto y, en su menú, «Publicar en la comunidad».' : 'Aún no ha publicado ninguno.'}</p>`}`;
+        ${crudo('<button type="button" class="c-boton c-boton--texto" data-accion="com-salir"><span>Salir</span></button>')}</div></form></details>` : ''}
+    <h2 class="c-bloque__titulo">${mio ? 'Tus proyectos' : `Proyectos de ${nombre}`}</h2>
+    ${x.lista.length ? html`<ul class="c-feed">${x.lista.map(tarjeta)}</ul>` : html`<p class="c-nota">${mio ? 'Aún no has subido ninguno. Con unas fotos y sus piezas basta.' : 'Aún no ha subido ninguno.'}</p>`}`;
 }
 
 export { tarjeta, imagen };
+/** La pantalla de subir avisa de que hay algo nuevo: el feed y los perfiles se vuelven a pedir. */
+export const hayNuevo = () => { m.lista = null; m.fin = false; m.perfiles.clear(); };
 
-const esPerfil = ctx => ctx.ruta.vista === 'perfil';
+const modo = ctx => (ctx.ruta.vista === 'perfil' ? 'perfil' : ctx.ruta.id ? 'ficha' : 'explorar');
 const nombrePerfil = id => { const x = m.perfiles.get(id); return x && x !== 'cargando' && !x.error ? (x.pf?.nombre || x.lista[0]?.autor_nombre || 'Aficionado') : 'Perfil'; };
-const contenido = ctx => (esPerfil(ctx) ? perfilHtml(ctx.ruta.id) : ctx.ruta.id ? detalleHtml(ctx.ruta.id) : listaHtml());
+const contenido = ctx => ({ perfil: () => perfilHtml(idPerfil(ctx)), ficha: () => detalleHtml(ctx.ruta.id), explorar: explorarHtml }[modo(ctx)]());
 
+/** Me gusta en todas las copias del proyecto que hay en memoria. */
+function ponerGusta(id, n) {
+  for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
+}
+async function gustar(id, { soloPoner = false } = {}) {
+  if (!sesion()) { (await import('../globales.js?v=20')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!m.gustan) m.gustan = new Set();
+  if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
+  try {
+    const n = Number(await alternarMeGusta(id)) || 0;
+    if (m.gustan.has(id)) m.gustan.delete(id); else { m.gustan.add(id); m.pop = id; }
+    ponerGusta(id, n);
+    repintar('todo');
+    setTimeout(() => { m.pop = ''; }, 700);
+  } catch (e) { toast(e.message); }
+}
+
+let observador = null;
 export default {
-  titulo: ctx => (esPerfil(ctx) ? nombrePerfil(ctx.ruta.id) : ctx.ruta.id ? 'Proyecto de la comunidad' : 'Comunidad'),
+  titulo: ctx => ({ perfil: () => nombrePerfil(idPerfil(ctx)), ficha: () => 'Proyecto de la comunidad', explorar: () => 'Explorar' }[modo(ctx)]()),
   cabecera: ctx => {
-    const atras = ctx.ruta.id ? '#/comunidad' : '#/';
-    const s = sesion();
-    return html`<div class="c-cabecera__fila"><a class="c-cabecera__atras" href="${atras}" aria-label="${ctx.ruta.id ? 'Volver a la comunidad' : 'Volver al inicio'}">${icono('atras')}</a><span class="c-cabecera__titulo">Comunidad</span>
-      ${s ? html`<a class="c-cabecera__menu" href="#/perfil/${s.usuario}" aria-label="Mi perfil">${icono('gente')}</a>` : html`<button type="button" class="c-cabecera__menu" data-accion="com-entrar" aria-label="Entrar en la comunidad">${icono('gente')}</button>`}</div>`;
+    if (modo(ctx) === 'explorar') return html`<div class="c-cabecera__fila"><span class="c-marca"><img src="icono.svg" alt="" width="28" height="28"><span><b>Despiece</b><small>Muebles hechos por la gente</small></span></span>
+      <button type="button" class="c-cabecera__menu" data-accion="abrir-tema" aria-haspopup="dialog" aria-label="Apariencia: claro u oscuro" data-foco="abrir-tema">${icono('luna')}</button></div>`;
+    return html`<div class="c-cabecera__fila"><a class="c-cabecera__atras" href="#/" aria-label="Volver a Explorar">${icono('atras')}</a><span class="c-cabecera__titulo">${modo(ctx) === 'perfil' ? 'Perfil' : 'Proyecto'}</span></div>`;
   },
   pintar: ctx => {
-    const p = ctx.ruta.id && !esPerfil(ctx) ? m.detalle.get(ctx.ruta.id) : null;
-    const titulo = esPerfil(ctx) ? nombrePerfil(ctx.ruta.id) : ctx.ruta.id ? (p && p !== 'no' ? p.titulo : 'Proyecto de la comunidad') : 'Comunidad';
-    return html`<div class="p-comunidad">
-      <h1 class="c-titulo-pantalla">${titulo}</h1>
-      ${ctx.ruta.id ? '' : html`<p class="c-nota">Proyectos que han hecho otros aficionados, con su despiece y su lista de la compra. Copia el que te guste y ajústalo a tu espacio.</p>`}
+    const k = modo(ctx), p = k === 'ficha' ? m.detalle.get(ctx.ruta.id) : null;
+    const titulo = k === 'perfil' ? nombrePerfil(idPerfil(ctx)) : k === 'ficha' ? (p && p !== 'no' ? p.titulo : 'Proyecto de la comunidad') : 'Explorar';
+    return html`<div class="p-comunidad p-comunidad--${k}">
+      <h1 class="c-titulo-pantalla${k === 'explorar' ? ' sr-only' : ''}">${titulo}</h1>
       <div data-zona="contenido">${contenido(ctx)}</div></div>`;
   },
   pie: ctx => {
-    if (esPerfil(ctx)) return '';
-    const p = ctx.ruta.id ? m.detalle.get(ctx.ruta.id) : null;
+    const k = modo(ctx);
+    if (k !== 'ficha') return barraTabs(k === 'explorar' ? 'explorar' : ctx.ruta.id === 'yo' || ctx.ruta.id === sesion()?.usuario ? 'perfil' : '');
+    const p = m.detalle.get(ctx.ruta.id);
     if (!p || p === 'no') return '';
     return html`<div class="c-pie-accion__botones">${boton({ texto: 'Hacer este proyecto', tipo: 'primario', accion: 'com-copiar', datos: { id: p.id }, icono: 'copiar', bloque: true })}</div>`;
   },
-  zonas: { contenido },
+  get clasePie() { return location.hash.startsWith('#/comunidad/') ? '' : 'c-pie-accion--tabs'; },
+  zonas: { contenido, rejilla: () => rejillaHtml(), filtros: () => filtrosHtml() },
   montar: (raiz, ctx) => {
-    if (ctx.ruta.query?.includes('entrado=1')) {
-      history.replaceState(null, '', '#/comunidad'); ctx.ruta.query = ''; m.gustan = null;
-      toast('Has entrado. Ya puedes publicar, comentar y dar me gusta.');
+    if (ctx.ruta.entrado) { ctx.ruta.entrado = false; m.gustan = null; hayNuevo(); toast('Has entrado. Ya puedes subir proyectos, comentar y dar me gusta.'); }
+    const k = modo(ctx);
+    if (k === 'perfil') cargarPerfil(idPerfil(ctx));
+    else if (k === 'ficha') { if (!m.detalle.has(ctx.ruta.id)) cargarDetalle(ctx.ruta.id); }
+    else if (!m.lista && !m.cargando) cargarMas();
+    // Scroll infinito: al acercarse al final se pide la página siguiente
+    observador?.disconnect();
+    const c = raiz.querySelector('[data-centinela]');
+    if (c && 'IntersectionObserver' in window) { observador = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) cargarMas(); }, { rootMargin: '600px' }); observador.observe(c); }
+    // Doble toque en la foto: me gusta. Deslizar: los puntos siguen a la foto.
+    const g = raiz.querySelector('[data-galeria]');
+    if (g && !g.dataset.dt) {
+      g.dataset.dt = '1';
+      g.addEventListener('dblclick', () => gustar(g.dataset.galeria, { soloPoner: true }));
+      g.addEventListener('scroll', () => {
+        const i = Math.round(g.scrollLeft / Math.max(1, g.clientWidth));
+        g.nextElementSibling?.querySelectorAll('span').forEach((s, j) => s.classList.toggle('on', j === i));
+      }, { passive: true });
     }
-    if (esPerfil(ctx)) cargarPerfil(ctx.ruta.id);
-    else if (ctx.ruta.id) { if (!m.detalle.has(ctx.ruta.id)) cargarDetalle(ctx.ruta.id); }
-    else if (!m.lista && !m.error) cargarLista();
   },
+  desmontar: () => { observador?.disconnect(); observador = null; },
   acciones: {
-    'com-orden': el => { if (m.orden === el.dataset.id) return; m.orden = el.dataset.id; m.lista = null; cambiar(() => {}, { zonas: ['contenido'] }); cargarLista(); },
-    'com-reintentar': () => { m.error = ''; m.lista = null; m.pedidoDetalle = ''; m.detalle.clear(); cambiar(() => {}, { zonas: 'todo' }); },
-    'com-salir': () => { salir(); m.gustan = new Set(); toast('Has salido de la comunidad'); ir('#/comunidad'); },
+    'com-orden': el => { if (m.orden === el.dataset.id) return; m.orden = el.dataset.id; reiniciarLista(); refrescar(['filtros', 'rejilla']); cargarMas(); },
+    'com-cat': el => { m.cat = el.dataset.id; refrescar(['filtros', 'rejilla']); if (!m.fin && filtrada().length < 8) cargarMas(); },
+    'com-buscar': el => { m.q = el.value.slice(0, 60); refrescar(); },
+    'com-mas': () => cargarMas(),
+    'com-reintentar': () => { m.error = ''; reiniciarLista(); m.pedidoDetalle = ''; m.detalle.clear(); repintar('todo'); },
+    'com-salir': () => { salir(); m.gustan = new Set(); m.perfiles.clear(); toast('Has salido de la comunidad'); ir('#/'); },
     'com-comentar': async form => {
       if (m.enviando) return;
       const id = form.dataset.id, f = form.elements, texto = String(f.texto.value).trim().slice(0, 500);
       if (!texto) { toast('Escribe algo'); return; }
-      m.enviando = true; cambiar(() => {}, { zonas: ['contenido'] });
+      m.enviando = true; repintar(['contenido']);
       try {
         const foto = f.foto.files[0] ? await subirFoto(f.foto.files[0]) : null;
         const c = await comentar({ proyecto: id, texto, hecho: f.hecho.checked, foto, autor_nombre: (await miNombre()) || 'Aficionado' });
@@ -209,13 +308,13 @@ export default {
         const p = m.detalle.get(id); if (p && p !== 'no') p.comentarios++;
         toast('Comentario publicado');
       } catch (e) { toast(e.message); }
-      m.enviando = false; cambiar(() => {}, { zonas: ['contenido'] });
+      m.enviando = false; repintar(['contenido']);
     },
     'com-borrar-comentario': async el => {
       try {
         await borrarComentario(el.dataset.id);
         for (const [k, cs] of m.coms) m.coms.set(k, cs.filter(c => c.id !== el.dataset.id));
-        toast('Comentario borrado'); cambiar(() => {}, { zonas: ['contenido'] });
+        toast('Comentario borrado'); repintar(['contenido']);
       } catch (e) { toast(e.message); }
     },
     'com-foto-proyecto': async el => {
@@ -224,8 +323,8 @@ export default {
         toast('Subiendo foto…');
         const ruta = await subirFoto(archivo);
         await ponerFotoProyecto(el.dataset.id, ruta);
-        const p = m.detalle.get(el.dataset.id); if (p && p !== 'no') p.foto = ruta;
-        m.lista = null; toast('Foto puesta'); cambiar(() => {}, { zonas: 'todo' });
+        const p = m.detalle.get(el.dataset.id); if (p && p !== 'no') { p.foto = ruta; p.fotos = [ruta, ...p.fotos.filter(f => f !== ruta)]; }
+        hayNuevo(); toast('Foto puesta'); repintar('todo');
       } catch (e) { toast(e.message); }
     },
     'com-perfil': async form => {
@@ -233,7 +332,7 @@ export default {
         const pf = await guardarPerfil({ nombre: form.elements.nombre.value, bio: form.elements.bio.value });
         try { localStorage.setItem('despiece:autor', pf.nombre); } catch { /* sin almacén */ }
         const x = m.perfiles.get(pf.id); if (x && x.lista) x.pf = pf;
-        toast('Perfil guardado'); cambiar(() => {}, { zonas: 'todo' });
+        toast('Perfil guardado'); repintar('todo');
       } catch (e) { toast(e.message); }
     },
     'com-compartir': async el => {
@@ -241,18 +340,7 @@ export default {
       if (navigator.share) { try { await navigator.share({ title: 'Despiece', url }); } catch { /* cancelado */ } return; }
       try { await navigator.clipboard.writeText(url); toast('Enlace copiado'); } catch { toast(url); }
     },
-    'com-gusta': async el => {
-      if (!sesion()) { toast('Para dar me gusta, entra con tu correo: botón de arriba a la derecha.'); return; }
-      const id = el.dataset.id, p = m.detalle.get(id);
-      try {
-        const n = await alternarMeGusta(id);
-        if (!m.gustan) m.gustan = new Set();
-        if (m.gustan.has(id)) m.gustan.delete(id); else m.gustan.add(id);
-        if (p && p !== 'no') p.me_gusta = Number(n) || 0;
-        m.lista = null; // el orden por me gusta cambia
-        cambiar(() => {}, { zonas: ['contenido'] });
-      } catch (e) { toast(e.message); }
-    },
+    'com-gusta': el => gustar(el.dataset.id),
     'com-copiar': el => {
       const p = m.detalle.get(el.dataset.id);
       if (!p || p === 'no') return;
@@ -261,7 +349,7 @@ export default {
       ir(`#/p/ses/elegir?${p.enlace}`);
     },
     'com-borrar': async el => {
-      try { await borrarPublicado(el.dataset.id); m.detalle.delete(el.dataset.id); m.lista = null; toast('Proyecto quitado de la comunidad'); ir('#/comunidad'); }
+      try { await borrarPublicado(el.dataset.id); m.detalle.delete(el.dataset.id); hayNuevo(); toast('Proyecto quitado de la comunidad'); ir('#/'); }
       catch (e) { toast(e.message); }
     },
   },

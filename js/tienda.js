@@ -1,6 +1,6 @@
 // Listas para la compra y el mostrador de corte (puro, sin DOM).
-import { MATERIALES } from './model.js?v=19';
-import { euros } from './plan.js?v=19';
+import { MATERIALES } from './model.js?v=20';
+import { euros } from './plan.js?v=20';
 
 export const SECCIONES = ['Tableros', 'Listones', 'Herrajes', 'Tornillería', 'Ruedas', 'Cantos', 'Acabado'];
 

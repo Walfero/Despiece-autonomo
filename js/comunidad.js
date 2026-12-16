@@ -1,8 +1,13 @@
 // Comunidad: proyectos publicados por los usuarios en Supabase (REST, sin librerías).
 // La clave es la pública ("publishable"): solo deja hacer lo que permiten las reglas de la base de datos.
-import { estadoVacio } from './estado.js?v=19';
-import { leerEnlace } from './enlace.js?v=19';
-import { PLANTILLAS } from './model.js?v=19';
+import { estadoVacio } from './estado.js?v=20';
+import { leerEnlace } from './enlace.js?v=20';
+import { PLANTILLAS } from './model.js?v=20';
+import { porId, CATALOGO } from './catalogo.js?v=20';
+
+export const CATEGORIAS = [['taller', 'Taller'], ['casa', 'Casa'], ['exterior', 'Exterior'], ['ninos', 'Niños'], ['otros', 'Otros']];
+const GRUPO_A_CAT = { taller: 'taller', casa: 'casa', exterior: 'exterior' };
+const catValida = c => CATEGORIAS.some(x => x[0] === c);
 
 export const SUPABASE = 'https://jfsjqrvsueoemqvagche.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_3JuA9nREBJ2S1DFqGdk_KA_hV_xKM6U';
@@ -66,10 +71,11 @@ async function api(camino, { method = 'GET', body, auth = false } = {}) {
 /** select=* trae las columnas que haya: sirve aunque falte ejecutar red-social.sql o ejemplos.sql. */
 const proyectosApi = filtro => api(`proyectos?select=*${filtro}`);
 /** orden: 'recientes' | 'populares'. */
-export async function listar({ orden = 'recientes', autor = '', limite = 60 } = {}) {
+export async function listar({ orden = 'recientes', autor = '', limite = 60, desde = 0 } = {}) {
   const o = orden === 'populares' ? 'me_gusta.desc,copias.desc,creado.desc' : 'creado.desc';
   const f = autor && UUID.test(autor) ? `&autor=eq.${autor}` : '';
-  return (await proyectosApi(`&order=${o}${f}&limit=${Math.min(60, limite)}`)).map(limpiarPublicado).filter(Boolean);
+  const d = Number.isInteger(desde) && desde > 0 ? `&offset=${desde}` : '';
+  return (await proyectosApi(`&order=${o}${f}&limit=${Math.min(60, limite)}${d}`)).map(limpiarPublicado).filter(Boolean);
 }
 export async function obtener(id) {
   if (!UUID.test(id)) return null;
@@ -80,8 +86,14 @@ export async function misMeGusta() {
   if (!sesion()) return new Set();
   try { return new Set((await api('me_gusta?select=proyecto', { auth: true })).map(x => x.proyecto)); } catch { return new Set(); }
 }
-export async function publicar({ titulo, descripcion, autor_nombre, enlace, plantilla, coste }) {
-  const [r] = await api('proyectos', { method: 'POST', auth: true, body: { titulo, descripcion, autor_nombre, enlace, plantilla, coste } });
+export async function publicar({ titulo, descripcion, autor_nombre, enlace, plantilla, coste, fotos = [], categoria = null }) {
+  const base = { titulo, descripcion, autor_nombre, enlace, plantilla, coste };
+  let r;
+  try { [r] = await api('proyectos', { method: 'POST', auth: true, body: { ...base, fotos, categoria, foto: fotos[0] || null } }); }
+  catch (e) { // la base de datos aún sin columnas fotos/categoría: se publica con una sola foto
+    if (!/error 400/.test(e.message)) throw e;
+    [r] = await api('proyectos', { method: 'POST', auth: true, body: fotos[0] ? { ...base, foto: fotos[0] } : base });
+  }
   return limpiarPublicado(r);
 }
 export const alternarMeGusta = id => api('rpc/alternar_me_gusta', { method: 'POST', auth: true, body: { p: id } });
@@ -100,13 +112,18 @@ export function limpiarPublicado(x) {
     id: x.id, autor: String(x.autor || ''), ejemplo: x.ejemplo === true || !x.autor, autor_nombre: String(x.autor_nombre || 'Anónimo').slice(0, 40),
     titulo: String(x.titulo || '').slice(0, 80), descripcion: String(x.descripcion || '').slice(0, 1000),
     plantilla: tmp.plantilla, enlace, coste: Number.isFinite(coste) ? coste : null,
-    me_gusta: n(x.me_gusta), copias: n(x.copias), comentarios: n(x.comentarios), foto: rutaFoto(x.foto), creado: Date.parse(x.creado) || 0,
+    me_gusta: n(x.me_gusta), copias: n(x.copias), comentarios: n(x.comentarios), creado: Date.parse(x.creado) || 0,
+    ...fotosDe(x), categoria: catValida(x.categoria) ? x.categoria : GRUPO_A_CAT[(porId(new URLSearchParams(enlace).get('c')) || CATALOGO.find(c => c.plantilla === tmp.plantilla))?.grupo] || 'otros',
   };
 }
 
 // ---------- Fotos ----------
 const RUTA_FOTO = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|webp)$/;
 const rutaFoto = f => (typeof f === 'string' && RUTA_FOTO.test(f) ? f : null);
+function fotosDe(x) {
+  const fotos = [...new Set([x.foto, ...(Array.isArray(x.fotos) ? x.fotos : [])].map(rutaFoto).filter(Boolean))].slice(0, 6);
+  return { fotos, foto: fotos[0] || null };
+}
 export const urlFoto = ruta => (rutaFoto(ruta) ? `${SUPABASE}/storage/v1/object/public/fotos/${ruta}` : '');
 
 /** Reduce la foto (lado mayor 1400 px, JPEG) y la sube a la carpeta del usuario. Devuelve su ruta. */

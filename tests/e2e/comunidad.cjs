@@ -26,33 +26,62 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
     return r.fulfill({ status: 200, body: JSON.stringify(db) });
   });
   const ok = (c, t) => { if (!c) { console.log('FALLO', t); process.exitCode = 1; } else console.log('ok', t); };
-  await p.goto('http://localhost:8123/#/comunidad'); await p.waitForSelector('.c-rejilla--comunidad');
-  ok(await p.locator('.c-rejilla--comunidad li').count() === 2, 'lista filtra el enlace malo');
-  ok(await p.locator('.c-rejilla--comunidad li:has-text("Zapatero de ejemplo") .c-etiqueta:has-text("Ejemplo")').count() === 1, 'ejemplo marcado');
+  const posts = () => p.locator('.c-feed .c-post:not(.c-post--hueco)');
+  await p.goto('http://localhost:8123/#/comunidad'); await p.waitForSelector('.c-feed .c-post__enlace');
+  ok(p.url().endsWith('#/'), 'la comunidad es la portada');
+  ok(await posts().count() === 2, 'lista filtra el enlace malo');
+  ok(await p.locator('.c-post:has-text("Zapatero de ejemplo") .c-etiqueta:has-text("Ejemplo")').count() === 1, 'ejemplo marcado');
+  ok(await p.locator('.c-tabs [aria-current="page"]:has-text("Explorar")').count() === 1, 'pestañas abajo');
+  await p.fill('#exp-q', 'zapat'); await p.waitForTimeout(200); ok(await posts().count() === 1, 'buscador');
+  await p.fill('#exp-q', ''); await p.click('[data-accion="com-cat"][data-id="taller"]'); await p.waitForTimeout(200);
+  ok(await posts().count() === 1 && await p.locator('.c-post:has-text("Banco de Pepe")').count() === 1, 'filtro por tipo');
+  await p.click('[data-accion="com-cat"][data-id="todo"]');
   await p.click('text=Zapatero de ejemplo'); await p.waitForSelector('.p-publicado');
   ok(await p.locator('.p-publicado a[href^="#/perfil/"]').count() === 0, 'ejemplo sin perfil');
-  await p.goBack(); await p.waitForSelector('.c-rejilla--comunidad');
+  ok(await p.locator('.c-tabla-piezas tbody tr').count() > 0, 'ficha con lista de piezas');
+  await p.goBack(); await p.waitForSelector('.c-feed .c-post__enlace');
   ok((await p.content()).includes('Pepe &lt;b&gt;x&lt;/b&gt;'), 'nombre escapado');
   await p.screenshot({ path: '/tmp/esq/com-lista.png' });
+  await p.click('[data-accion="com-gusta"] >> nth=0'); await p.waitForSelector('#com-email'); ok(true, 'me gusta sin sesión pide entrar');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   await p.click('text=Banco de Pepe'); await p.waitForSelector('.p-publicado');
   await p.screenshot({ path: '/tmp/esq/com-detalle.png' });
   await p.click('button:has-text("Hacer este proyecto")'); await p.waitForURL(/#\/p\/ses\/elegir/); await p.waitForSelector('h1');
   ok(/largo=1400/.test(p.url()), 'copia abre el proyecto con sus medidas'); ok(log.some(x => x.includes('contar_copia')), 'cuenta la copia');
-  // publicar sin sesión → correo
-  await p.click('[data-accion="menu-proyecto"]'); await p.click('text=Publicar en la comunidad');
+  // publicar sin sesión → pantalla de subir → correo
+  await p.click('[data-accion="menu-proyecto"]'); await p.click('text=Publicar en la comunidad'); await p.waitForURL(/#\/subir/);
+  await p.click('button:has-text("Entrar con mi correo")');
   await p.fill('#com-email', 'a@b.es'); await p.click('text=Enviarme el enlace'); await p.waitForSelector('text=Te hemos mandado un correo');
   ok(log.some(x => x.includes('/auth/v1/otp')), 'pide enlace');
   // vuelta del correo
   const jwt = 'x.' + Buffer.from(JSON.stringify({ sub: YO, email: 'a@b.es' })).toString('base64url') + '.y';
   await p.goto("about:blank"); await p.goto(`http://localhost:8123/#access_token=${jwt}&refresh_token=r&expires_in=3600&token_type=bearer&type=magiclink`);
-  await p.waitForSelector('text=Has entrado como a@b.es'); ok(!p.url().includes('access_token'), 'token fuera de la URL');
-  await p.goto('http://localhost:8123/#/p/ses/elegir'); await p.waitForSelector('h1');
-  await p.click('[data-accion="menu-proyecto"]'); await p.click('text=Publicar en la comunidad');
-  await p.fill('#com-autor', 'Yo'); await p.click('button:has-text("Publicar")'); await p.waitForURL(/comunidad\/3333/); await p.waitForSelector('.p-publicado');
-  ok(await p.locator('text=Quitar de la comunidad').count() === 1, 'publicado y es mío');
-  await p.click('[data-accion="com-gusta"]'); await p.waitForTimeout(300); ok(log.some(x => x.includes('alternar_me_gusta')), 'me gusta');
-  // comentar con «Lo he hecho» y foto
+  await p.waitForSelector('text=Has entrado'); ok(!p.url().includes('access_token'), 'token fuera de la URL');
+  // subir uno de mis proyectos
   const png = await p.screenshot({ clip: { x: 0, y: 0, width: 40, height: 30 } });
+  await p.goto('http://localhost:8123/#/p/ses/elegir'); await p.waitForSelector('h1');
+  await p.click('[data-accion="menu-proyecto"]'); await p.click('text=Publicar en la comunidad'); await p.waitForSelector('#sub-proyecto');
+  await p.setInputFiles('[data-cambio="sub-fotos"]', [{ name: 'a.png', mimeType: 'image/png', buffer: png }, { name: 'b.png', mimeType: 'image/png', buffer: png }]);
+  await p.waitForSelector('.c-subir-fotos img >> nth=1');
+  await p.fill('#sub-titulo', 'Mi banco'); await p.fill('#sub-autor', 'Yo');
+  await p.screenshot({ path: '/tmp/esq/com-subir.png', fullPage: true });
+  await p.click('button:has-text("Publicar")'); await p.waitForURL(/comunidad\/3333/); await p.waitForSelector('.p-publicado');
+  const env = JSON.parse(log.filter(x => x.startsWith('POST /rest/v1/proyectos')).length && db[0] ? JSON.stringify(db[0]) : '{}');
+  ok(env.fotos?.length === 2 && /^t=banco/.test(env.enlace) && env.categoria, 'sube fotos, piezas y tipo');
+  ok(await p.locator('text=Quitar de la comunidad').count() === 1, 'publicado y es mío');
+  ok(await p.locator('.c-galeria img').count() === 2, 'galería');
+  // subir escribiendo las piezas
+  await p.goto('http://localhost:8123/#/subir'); await p.waitForSelector('[data-fila="0"]');
+  await p.fill('[data-fila="0"] [name="nombre"]', 'Lado'); await p.fill('[data-fila="0"] [name="largo"]', '60'); await p.fill('[data-fila="0"] [name="ancho"]', '40');
+  await p.waitForSelector('.c-subir-coste'); ok(true, 'calcula el precio al escribir');
+  await p.click('button:has-text("Añadir pieza")'); ok(await p.inputValue('[data-fila="0"] [name="nombre"]') === 'Lado', 'añadir pieza no borra lo escrito');
+  await p.setInputFiles('[data-cambio="sub-fotos"]', { name: 'a.png', mimeType: 'image/png', buffer: png });
+  await p.fill('#sub-titulo', 'Caja libre'); if (await p.locator('#sub-autor').count()) await p.fill('#sub-autor', 'Yo');
+  await p.click('button:has-text("Publicar")'); await p.waitForURL(/comunidad\/3333/);
+  ok(/^t=medida/.test(db[0].enlace) && db[0].plantilla === 'medida', 'proyecto con piezas libres');
+  await p.goto('http://localhost:8123/#/comunidad/33333333-3333-4333-8333-333333333333'); await p.waitForSelector('.p-publicado');
+  await p.click('.c-acciones-post [data-accion="com-gusta"]'); await p.waitForTimeout(300); ok(log.some(x => x.includes('alternar_me_gusta')), 'me gusta');
+  // comentar con «Lo he hecho» y foto
   await p.fill('#com-texto', 'Me quedó genial'); await p.check('input[name="hecho"]');
   await p.setInputFiles('#com-foto-c', { name: 'f.png', mimeType: 'image/png', buffer: png });
   await p.click('button:has-text("Comentar")'); await p.waitForSelector('.c-comentario');
@@ -60,14 +89,14 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
   ok(await p.locator('text=Lo ha hecho').count() === 1, 'comentario «lo ha hecho»');
   // foto del proyecto por el autor
   await p.setInputFiles('[data-cambio="com-foto-proyecto"]', { name: 'f.png', mimeType: 'image/png', buffer: png });
-  await p.waitForSelector('.c-vista--foto img'); ok(log.some(x => x.startsWith('PATCH')), 'pone foto al proyecto');
-  // perfil
-  await p.click('.c-cabecera [aria-label="Mi perfil"]'); await p.waitForSelector('#pf-nombre');
+  await p.waitForTimeout(500); ok(log.some(x => x.startsWith('PATCH')), 'pone foto al proyecto');
+  // perfil desde la pestaña
+  await p.goto('http://localhost:8123/#/'); await p.waitForSelector('.c-tabs');
+  await p.click('.c-tabs >> text=Perfil'); await p.waitForSelector('#pf-nombre');
   await p.fill('#pf-bio', 'Carpintero de domingo'); await p.click('text=Guardar perfil'); await p.waitForTimeout(300);
   ok(log.some(x => x.startsWith('POST /rest/v1/perfiles')), 'guarda perfil');
   await p.screenshot({ path: '/tmp/esq/com-perfil.png' });
-  // portada con lo último
-  await p.goto('http://localhost:8123/#/'); await p.waitForSelector('[data-zona="feed"] .c-rejilla--comunidad', { timeout: 8000 });
-  ok(true, 'portada muestra la comunidad'); await p.screenshot({ path: '/tmp/esq/com-inicio.png' });
+  await p.goto('http://localhost:8123/#/'); await p.waitForSelector('.c-feed .c-post__enlace');
+  await p.screenshot({ path: '/tmp/esq/com-inicio.png' });
   console.log('errores', errs); ok(!errs.length, 'sin errores'); await b.close();
 })();

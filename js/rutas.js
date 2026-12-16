@@ -35,6 +35,7 @@ export function parseRuta(hash) {
   const [v, id, extra, ...resto] = seg;
   if (resto.length) return inicioConAviso();
   if ((v === 'catalogo' || v === 'proyectos') && seg.length === 1) return { vista: v };
+  if (v === 'subir' && seg.length === 1) return { vista: 'subir', query };
   if (v === 'perfil' && idValido(id) && extra === undefined) return { vista: 'perfil', id };
   if (v === 'comunidad') {
     if (seg.length === 1) return { vista: 'comunidad' };
@@ -60,6 +61,7 @@ export function construirRuta(r) {
   switch (r.vista) {
     case 'catalogo': return '#/catalogo';
     case 'proyectos': return '#/proyectos';
+    case 'subir': return '#/subir';
     case 'perfil': return idValido(r.id) ? `#/perfil/${r.id}` : '#/comunidad';
     case 'comunidad': return r.id && idValido(r.id) ? `#/comunidad/${r.id}` : '#/comunidad';
     case 'proyecto':
