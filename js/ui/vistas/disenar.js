@@ -1,14 +1,15 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, poner } from '../dom.js?v=25';
-import { icono, boton } from '../componentes.js?v=25';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=25';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=25';
-import { MATERIALES } from '../../model.js?v=25';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=25';
-import { idActual, marcarHito } from '../../acciones.js?v=25';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar } from '../../diseno.js?v=25';
+import { html, crudo, euros0, toast, poner } from '../dom.js?v=26';
+import { icono, boton } from '../componentes.js?v=26';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=26';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=26';
+import { MATERIALES } from '../../model.js?v=26';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=26';
+import { idActual, marcarHito } from '../../acciones.js?v=26';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar } from '../../diseno.js?v=26';
 
 let sel = 0;
+const historia = []; // diseños anteriores para deshacer (los últimos 30)
 let giro = 0, enAltura = false, iman = true; // vista 3D: giro de la cámara y qué hace arrastrar la pieza elegida
 const ZONAS = ['dis3d', 'dispiezas', 'dispanel'];
 let borrada = null; // { p, i } para deshacer
@@ -19,6 +20,7 @@ const cm = mm => Math.round(mm) / 10;
 
 /** Aplica un cambio al diseño y deja las medidas totales iguales a lo dibujado (así estirar no mueve nada). */
 function editar(f, zonas = 'todo') {
+  const antes = JSON.stringify(dis()), selAntes = sel;
   cambiar(s => {
     const p = s.proyectos.diseno;
     f(p.dis, p);
@@ -26,6 +28,7 @@ function editar(f, zonas = 'todo') {
     Object.assign(p, medidasTotales(p.dis));
     sel = Math.max(0, Math.min(sel, p.dis.length - 1));
   }, { zonas, proyecto: true });
+  if (JSON.stringify(dis()) !== antes) { historia.push({ dis: antes, sel: selAntes }); if (historia.length > 30) historia.shift(); repintar(['dis3d']); }
 }
 /** Si se cambiaron las medidas totales en Elegir, el estirado pasa a ser el dibujo. */
 function fijarEstirado() {
@@ -48,7 +51,7 @@ function piezasDelProyecto() {
 function empezar(lista, nombre) {
   const d = limpiarDis(lista);
   if (!d.length) { toast('Ese proyecto no tiene piezas que se puedan editar'); return; }
-  sel = 0;
+  sel = 0; historia.length = 0;
   cambiar(s => {
     s.plantilla = 'diseno';
     s.proyectos.diseno = proyectoDe('diseno', { nombre, dis: d, ...medidasTotales(d) });
@@ -74,17 +77,18 @@ function inicios() {
 /** SVG del diseño con la pieza elegida resaltada; cada pieza lleva su índice para poder tocarla. */
 function svg3D(lista = dis()) {
   const cajas = disenoPropio({ dis: lista, ...medidasTotales(lista) }).cajas.map((c, i) => (i === sel ? { ...c, id: '•' } : c));
-  return vista3D(cajas, { resaltar: cajas.length > 1 ? '•' : null, giro, indices: true, etiqueta: `Dibujo 3D de ${st.proyectos.diseno.nombre}, girado ${Math.round(((giro * 180 / Math.PI) % 360 + 360) % 360)}°` });
+  return vista3D(cajas, { resaltar: cajas.length > 1 ? '•' : null, giro, indices: true, atenuar: 0.6, textoResalte: lista[sel] ? `Elegida: ${lista[sel].n}` : '', etiqueta: `Dibujo 3D de ${st.proyectos.diseno.nombre}, girado ${Math.round(((giro * 180 / Math.PI) % 360 + 360) % 360)}°` });
 }
 function dibujo() {
   return html`<div class="c-dis-3d">
     <div class="c-dis-3d__lienzo">${crudo(svg3D())}</div>
-    <p class="c-dis-3d__ayuda">Arrastra para girar · toca una pieza para elegirla · arrastra la elegida para moverla${iman ? ': se encaja sola en los cantos de las demás' : ''}</p>
+    <p class="c-dis-3d__ayuda">Arrastra: girar · Toca: elegir · Arrastra la elegida: mover</p>
     <div class="c-dis-3d__barra">
-      <button type="button" class="c-boton c-boton--secundario c-boton--icono" data-accion="dis-girar" data-dir="-1" data-foco="dis-girar-i" aria-label="Girar a la izquierda">${icono('atras')}</button>
-      <span class="c-dis-3d__modos"><button type="button" class="c-chip" aria-pressed="${enAltura ? 'true' : 'false'}" data-accion="dis-altura" data-foco="dis-altura"><span class="c-chip__texto">En altura</span></button>
-      <button type="button" class="c-chip" aria-pressed="${iman ? 'true' : 'false'}" data-accion="dis-iman" data-foco="dis-iman"><span class="c-chip__texto">Encajar</span></button></span>
-      <button type="button" class="c-boton c-boton--secundario c-boton--icono" data-accion="dis-girar" data-dir="1" data-foco="dis-girar-d" aria-label="Girar a la derecha">${icono('adelante')}</button>
+      <button type="button" class="c-boton c-boton--secundario c-boton--icono" data-accion="dis-girar" data-dir="-1" data-foco="dis-girar-i" aria-label="Girar la vista a la izquierda">${icono('atras')}</button>
+      <button type="button" class="c-chip" aria-pressed="${enAltura ? 'true' : 'false'}" data-accion="dis-altura" data-foco="dis-altura"><span class="c-chip__texto">En altura</span></button>
+      <button type="button" class="c-chip" aria-pressed="${iman ? 'true' : 'false'}" data-accion="dis-iman" data-foco="dis-iman"><span class="c-chip__texto">Encajar</span></button>
+      <button type="button" class="c-boton c-boton--secundario c-boton--icono" data-accion="dis-girar" data-dir="1" data-foco="dis-girar-d" aria-label="Girar la vista a la derecha">${icono('adelante')}</button>
+      <button type="button" class="c-boton c-boton--secundario c-boton--icono" data-accion="dis-deshacer" data-foco="dis-deshacer" ${historia.length ? '' : 'disabled'} aria-label="Deshacer el último cambio">${icono('deshacer')}</button>
     </div></div>`;
 }
 
@@ -168,7 +172,8 @@ function panel() {
     <div class="c-campo"><label class="c-campo__label" for="dis-mat">Material</label>
       <select id="dis-mat" class="c-input" data-cambio="dis-mat">${Object.entries(MATERIALES).map(([k, m]) => html`<option value="${k}" ${k === p.m ? 'selected' : ''}>${m.nombre}</option>`)}</select></div>
     <h3 class="c-dis-sub">Colocación</h3>
-    <div class="c-chips" role="group" aria-label="Colocación">${(lineal ? ORIENT_LISTON : ORIENT_TABLERO).map(([k, t]) => html`<button type="button" class="c-chip" aria-pressed="${k === p.t ? 'true' : 'false'}" data-accion="dis-orient" data-id="${k}" data-foco="dis-orient-${k}"><span class="c-chip__texto">${t}</span></button>`)}</div>
+    <div class="c-chips" role="group" aria-label="Colocación">${(lineal ? ORIENT_LISTON : ORIENT_TABLERO).map(([k, t]) => html`<button type="button" class="c-chip" aria-pressed="${k === p.t ? 'true' : 'false'}" data-accion="dis-orient" data-id="${k}" data-foco="dis-orient-${k}"><span class="c-chip__texto">${t}</span></button>`)}
+      ${lineal ? '' : html`<button type="button" class="c-chip" data-accion="dis-rotar" data-foco="dis-rotar"><span class="c-chip__texto">Girar 90°</span></button>`}</div>
     <h3 class="c-dis-sub">Medidas</h3>
     ${medidas.map(k => paso({ k, label: lineal ? 'Largo' : NOMBRE_MEDIDA[k], valor: cm(p[k]), min: 1, max: 400 }))}
     <h3 class="c-dis-sub">Posición</h3>
@@ -225,6 +230,15 @@ export default {
     'dis-otro': () => { location.hash = '#/disenar?nuevo=1'; },
     'dis-seguir': () => { location.hash = rutaProyecto(idActual(st), 'piezas'); },
     'dis-girar': el => { giro += Number(el.dataset.dir) * Math.PI / 4; repintar(['dis3d']); },
+    'dis-deshacer': () => {
+      const h = historia.pop(); if (!h) return;
+      cambiar(s => { const p = s.proyectos.diseno; p.dis = limpiarDis(JSON.parse(h.dis)); Object.assign(p, medidasTotales(p.dis)); sel = Math.min(h.sel, p.dis.length - 1); }, { zonas: ZONAS, proyecto: true });
+      toast('Deshecho');
+    },
+    'dis-rotar': () => editar(d => {
+      const p = d[sel]; if (!p || esLineal(p.m)) return;
+      const [u, v] = ejesPlano(p.t); [p['d' + u], p['d' + v]] = [p['d' + v], p['d' + u]];
+    }, ZONAS),
     'dis-altura': () => { enAltura = !enAltura; repintar(['dis3d']); },
     'dis-iman': () => { iman = !iman; repintar(['dis3d']); toast(iman ? 'Las piezas se encajan solas al moverlas' : 'Movimiento libre: no se encajan'); },
     'dis-sel': el => { sel = Number(el.dataset.i) || 0; repintar(ZONAS); },
