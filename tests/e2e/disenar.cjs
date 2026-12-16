@@ -46,6 +46,10 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
     const { x: cx, y: cy } = await punto(2);
     await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx + 40, cy + 20, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(200);
     ok(await p.inputValue('#dis-x') !== x0 || await p.inputValue('#dis-y') !== y0, 'arrastrar la pieza elegida la mueve: ' + x0 + ',' + y0 + ' → ' + await p.inputValue('#dis-x') + ',' + await p.inputValue('#dis-y'));
+    { const x1 = await p.inputValue('#dis-x'); await p.click('[data-accion=dis-deshacer]'); await p.waitForTimeout(150);
+      ok(await p.inputValue('#dis-x') !== x1 || await p.inputValue('#dis-y') !== '0', 'deshacer devuelve la pieza'); }
+    { await p.click('[data-accion=dis-sel][data-i="2"]'); const a = await p.inputValue('#dis-dx'), b2 = await p.inputValue('#dis-dy'); await p.click('[data-accion=dis-rotar]'); await p.waitForTimeout(100);
+      ok(await p.inputValue('#dis-dx') === b2 && await p.inputValue('#dis-dy') === a, 'girar 90° cambia ancho por fondo'); }
     await p.click('[data-accion=dis-iman]'); ok(await p.getAttribute('[data-accion=dis-iman]', 'aria-pressed') === 'false', 'se puede quitar el encaje');
     await p.click('[data-accion=dis-iman]');
     await p.screenshot({ path: S + 'gestos.png' }); }

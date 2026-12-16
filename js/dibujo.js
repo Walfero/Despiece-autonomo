@@ -1,5 +1,5 @@
 // Dibujos SVG: vista 3D del mueble, tableros y listones con sus cortes.
-import { perfil, ejesPlano } from './diseno.js?v=25';
+import { perfil, ejesPlano } from './diseno.js?v=26';
 
 const COLORES = {
   A: '#d6a86c', B: '#e3bf8a', C: '#e3bf8a', D: '#ecd3a4', E: '#c49a5c', R: '#55595e',
@@ -162,7 +162,7 @@ function carasPrisma(c) {
 }
 
 /** Vista 3D (axonométrica) de un conjunto de cajas. Caras visibles: +x, -y, +z. `resaltar` = id de pieza o lista de ids. */
-export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueble', decorativo = false, giro = 0, indices = false } = {}) {
+export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueble', decorativo = false, giro = 0, indices = false, atenuar = 0.25, textoResalte = '' } = {}) {
   const rs = Array.isArray(resaltar) ? (resaltar.length ? resaltar : null) : resaltar;
   const lista = rs ? [].concat(rs) : null;
   CAM = camara(giro);
@@ -187,11 +187,11 @@ export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueb
   for (const i of orden) {
     const c = cajas[i];
     const ap = aspecto(c);
-    const op = lista && !lista.includes(c.id) ? 0.25 : 1;
+    const op = lista && !lista.includes(c.id) ? atenuar : 1, marcada = lista && atenuar > 0.25 && lista.includes(c.id);
     carasVisibles(c).forEach((cara, k) => {
       const pts = cara.pts.map(p => P(...p));
       for (const [px, py] of pts) { minX = Math.min(minX, px); maxX = Math.max(maxX, px); minY = Math.min(minY, py); maxY = Math.max(maxY, py); }
-      polys.push(`<g opacity="${op}"${indices ? ` data-pieza="${i}"` : ''}><polygon points="${pts.map(pt).join(' ')}" fill="${sombra(ap.color, cara.f)}" stroke="${sombra(ap.color, 0.5)}" stroke-width="1.4" stroke-linejoin="round"/>${cara.sin ? '' : textura(c, k, ap, P, pt, cara.tex)}${cara.delante && !('forma' in c) ? tirador(c, midX, P, pt) : ''}</g>`);
+      polys.push(`<g opacity="${op}"${indices ? ` data-pieza="${i}"` : ''}><polygon points="${pts.map(pt).join(' ')}" fill="${sombra(ap.color, cara.f)}" stroke="${marcada ? '#c2410c' : sombra(ap.color, 0.5)}" stroke-width="${marcada ? 4 : 1.4}" stroke-linejoin="round"/>${cara.sin ? '' : textura(c, k, ap, P, pt, cara.tex)}${cara.delante && !('forma' in c) ? tirador(c, midX, P, pt) : ''}</g>`);
     });
   }
   // Medidas generales y número de piezas para quien no ve el dibujo
@@ -199,7 +199,7 @@ export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueb
   const medidas = cajas.length ? `. Mide ${[ext('x', 'dx'), ext('y', 'dy'), ext('z', 'dz')].map(v => Math.round(v / 10)).join(' × ')} cm (ancho, fondo, alto) y tiene ${n} ${n === 1 ? 'pieza' : 'piezas'}` : '';
   const m = 30;
   const w = maxX - minX + 2 * m, h = maxY - minY + 2 * m;
-  return `<svg viewBox="${(minX - m).toFixed(0)} ${(minY - m).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" ${decorativo ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${esc(etiqueta)}${medidas}${lista ? `. ${lista.length > 1 ? 'Piezas' : 'Pieza'} ${esc(lista.join(', '))} resaltada${lista.length > 1 ? 's' : ''}` : ''}"`} class="vista3d">${polys.join('')}</svg>`;
+  return `<svg viewBox="${(minX - m).toFixed(0)} ${(minY - m).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" ${decorativo ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${esc(etiqueta)}${medidas}${textoResalte ? `. ${esc(textoResalte)}` : lista ? `. ${lista.length > 1 ? 'Piezas' : 'Pieza'} ${esc(lista.join(', '))} resaltada${lista.length > 1 ? 's' : ''}` : ''}"`} class="vista3d">${polys.join('')}</svg>`;
 }
 
 const PALETA = ['#f2d4a7', '#cfe3c4', '#f6c9b6', '#c9dbef', '#eadbb4', '#dccbe8', '#f0e1a0', '#c5e6e0'];

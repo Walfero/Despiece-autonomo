@@ -313,7 +313,7 @@
 .c-dis-3d { background: var(--superficie-2); border-radius: var(--r-m); padding: var(--e2); position: sticky; top: 64px; z-index: 2; box-shadow: 0 6px 14px -10px rgba(42, 33, 24, .5); }
 .c-dis-3d__lienzo { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .c-dis-3d__lienzo:active { cursor: grabbing; }
-.c-dis-3d__lienzo svg { display: block; width: 100%; height: 30vh; }
+.c-dis-3d__lienzo svg { display: block; width: 100%; height: 26vh; }
 .c-dis-3d__lienzo [data-pieza] { cursor: pointer; }
 .c-dis-3d__ayuda { margin: 2px 0 var(--e2); font-size: var(--t-xs); color: var(--tinta-2); text-align: center; }
 .c-dis-3d__barra { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); }
@@ -323,4 +323,7 @@
 .c-dis-anadir > .c-chips { margin-top: var(--e2); }
 .c-dis-panel { display: grid; gap: var(--e3); background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-m); padding: var(--e3); }
 .c-dis-sub { margin: var(--e2) 0 0; font-size: var(--t-s, 0.95rem); color: var(--tinta-2); text-transform: uppercase; letter-spacing: .04em; }
-.c-dis-3d__modos { display: flex; gap: var(--e2); }
+.c-dis-3d__modos { display: flex; gap: 6px; }
+.c-dis-3d__barra .c-chip { padding-inline: 6px; flex: 1; justify-content: center; gap: 4px; font-size: .88rem; white-space: nowrap; min-width: 0; }
+.c-dis-3d__barra .c-boton--icono { width: 44px; min-width: 44px; min-height: 44px; height: 44px; }
+.c-dis-3d__barra [disabled] { opacity: .4; }
