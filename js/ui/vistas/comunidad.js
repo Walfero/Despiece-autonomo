@@ -1,12 +1,12 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=22';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=22';
-import { repintar } from '../store.js?v=22';
-import { ir } from '../nav.js?v=22';
-import { vista3D } from '../../dibujo.js?v=22';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=22';
-import { tarjetaRetomar } from './inicio.js?v=22';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre } from '../../comunidad.js?v=22';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=23';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=23';
+import { repintar } from '../store.js?v=23';
+import { ir } from '../nav.js?v=23';
+import { vista3D } from '../../dibujo.js?v=23';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=23';
+import { tarjetaRetomar } from './inicio.js?v=23';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre } from '../../comunidad.js?v=23';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
@@ -53,7 +53,10 @@ const dibujo = (p, decorativo = true) => {
 const imagen = (p, decorativo = true) => (p.foto
   ? html`<img class="c-foto" src="${urlFoto(p.foto)}" alt="${decorativo ? '' : `Foto de ${p.titulo}`}" loading="lazy" decoding="async">`
   : dibujo(p, decorativo));
-const autorEnlace = (id, nombre) => (id ? html`<a class="c-enlace" href="#/perfil/${id}">${nombre}</a>` : nombre);
+// Los ejemplos no tienen cuenta: su perfil es «Taller Despiece», que junta todos los ejemplos.
+export const TALLER = 'taller';
+const PERFIL_TALLER = { nombre: 'Taller Despiece (ejemplos)', bio: 'La cuenta del equipo de Despiece. Aquí van proyectos de ejemplo para que veas lo que se puede hacer: cópialos y cámbialos a tu gusto.' };
+const autorEnlace = (id, nombre, ejemplo = false) => (id || ejemplo ? html`<a class="c-enlace" href="#/perfil/${id || TALLER}">${ejemplo && !id ? PERFIL_TALLER.nombre : nombre}</a>` : nombre);
 const marcaEjemplo = p => (p.ejemplo ? html` <span class="c-etiqueta">Ejemplo</span>` : '');
 const nombreCat = id => CATEGORIAS.find(c => c[0] === id)?.[1] || 'Otros';
 
@@ -159,7 +162,7 @@ function detalleHtml(id) {
   const d = disenoPublicado(p), s = sesion();
   const mio = !!s && s.usuario === p.autor;
   return html`<article class="p-publicado">
-    <p class="c-autor">${avatar(p.autor_nombre)}<span><b>${autorEnlace(p.autor, p.autor_nombre)}</b>${marcaEjemplo(p)}<small>${p.creado ? fechaCorta(p.creado) : ''} · ${nombreCat(p.categoria)}</small></span></p>
+    <p class="c-autor">${avatar(p.autor_nombre)}<span><b>${autorEnlace(p.autor, p.autor_nombre, p.ejemplo)}</b>${marcaEjemplo(p)}<small>${p.creado ? fechaCorta(p.creado) : ''} · ${nombreCat(p.categoria)}</small></span></p>
     ${galeriaHtml(p)}
     <div class="c-acciones-post">
       ${botonGusta(p, 'c-boton-gusta')}
@@ -189,7 +192,8 @@ async function cargarPerfil(id) {
   if (!id || m.perfiles.has(id)) return;
   m.perfiles.set(id, 'cargando');
   try {
-    const [pf, lista, g] = await Promise.all([perfil(id).catch(() => null), listar({ autor: id }), m.gustan || misMeGusta()]);
+    const taller = id === TALLER;
+    const [pf, lista, g] = await Promise.all([taller ? PERFIL_TALLER : perfil(id).catch(() => null), taller ? listar({ ejemplo: true }) : listar({ autor: id }), m.gustan || misMeGusta()]);
     m.gustan = g;
     m.perfiles.set(id, { pf, lista });
   } catch (e) { m.perfiles.set(id, { error: sinRed(e) }); }
@@ -231,7 +235,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=22')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=23')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {

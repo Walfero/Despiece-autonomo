@@ -1,9 +1,9 @@
 // Comunidad: proyectos publicados por los usuarios en Supabase (REST, sin librerías).
 // La clave es la pública ("publishable"): solo deja hacer lo que permiten las reglas de la base de datos.
-import { estadoVacio } from './estado.js?v=22';
-import { leerEnlace } from './enlace.js?v=22';
-import { PLANTILLAS } from './model.js?v=22';
-import { porId, CATALOGO } from './catalogo.js?v=22';
+import { estadoVacio } from './estado.js?v=23';
+import { leerEnlace } from './enlace.js?v=23';
+import { PLANTILLAS } from './model.js?v=23';
+import { porId, CATALOGO } from './catalogo.js?v=23';
 
 export const CATEGORIAS = [['taller', 'Taller'], ['casa', 'Casa'], ['exterior', 'Exterior'], ['ninos', 'Niños'], ['otros', 'Otros']];
 const GRUPO_A_CAT = { taller: 'taller', casa: 'casa', exterior: 'exterior' };
@@ -71,9 +71,9 @@ async function api(camino, { method = 'GET', body, auth = false } = {}) {
 /** select=* trae las columnas que haya: sirve aunque falte ejecutar red-social.sql o ejemplos.sql. */
 const proyectosApi = filtro => api(`proyectos?select=*${filtro}`);
 /** orden: 'recientes' | 'populares'. */
-export async function listar({ orden = 'recientes', autor = '', limite = 60, desde = 0 } = {}) {
+export async function listar({ orden = 'recientes', autor = '', ejemplo = false, limite = 60, desde = 0 } = {}) {
   const o = orden === 'populares' ? 'me_gusta.desc,copias.desc,creado.desc' : 'creado.desc';
-  const f = autor && UUID.test(autor) ? `&autor=eq.${autor}` : '';
+  const f = ejemplo ? '&ejemplo=is.true' : autor && UUID.test(autor) ? `&autor=eq.${autor}` : '';
   const d = Number.isInteger(desde) && desde > 0 ? `&offset=${desde}` : '';
   return (await proyectosApi(`&order=${o}${f}&limit=${Math.min(60, limite)}${d}`)).map(limpiarPublicado).filter(Boolean);
 }
