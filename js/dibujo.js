@@ -11,10 +11,8 @@ const sombra = (hex, f) => {
 };
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
-/** Vista 3D (axonométrica) de un conjunto de cajas. Caras visibles: +x, -y, +z. `resaltar` = id de pieza o lista de ids. */
-export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueble', decorativo = false } = {}) {
-  const rs = Array.isArray(resaltar) ? (resaltar.length ? resaltar : null) : resaltar;
-  const lista = rs ? [].concat(rs) : null;
+/** Proyección axonométrica común: V = dirección hacia la cámara, P(x,y,z) → [px, py]. */
+function camara() {
   const v = [0.75, -1, 0.75];
   const nv = Math.hypot(...v);
   const V = v.map(c => c / nv);
@@ -23,8 +21,13 @@ export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueb
   let u = [V[1] * r[2] - V[2] * r[1], V[2] * r[0] - V[0] * r[2], V[0] * r[1] - V[1] * r[0]];
   if (u[2] < 0) u = u.map(c => -c);
   const P = (x, y, z) => [x * r[0] + y * r[1] + z * r[2], -(x * u[0] + y * u[1] + z * u[2])];
+  return { V, P };
+}
 
-  // Orden de pintado: a delante de b si están separados en algún eje y a está más cerca de la cámara.
+const profundidad = (c, V) => (c.x + c.dx / 2) * V[0] + (c.y + c.dy / 2) * V[1] + (c.z + c.dz / 2) * V[2];
+
+/** Orden de pintado (índices de lejos a cerca): a delante de b si están separados en algún eje y a está más cerca de la cámara. */
+function ordenPintado(cajas, V) {
   const detras = (a, b) => { // true si a está detrás de b
     if (a.x + a.dx <= b.x) return true;
     if (b.x + b.dx <= a.x) return false;
@@ -39,7 +42,7 @@ export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueb
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     if (i !== j && detras(cajas[i], cajas[j]) === true) { sale[i].push(j); entra[j]++; }
   }
-  const prof = c => (c.x + c.dx / 2) * V[0] + (c.y + c.dy / 2) * V[1] + (c.z + c.dz / 2) * V[2];
+  const prof = c => profundidad(c, V);
   const orden = [];
   const listos = cajas.map((_, i) => i).filter(i => entra[i] === 0);
   while (orden.length < n) {
@@ -54,6 +57,23 @@ export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueb
     orden.push(i);
     for (const j of sale[i]) if (--entra[j] === 0) listos.push(j);
   }
+  return orden;
+}
+
+/** Las tres caras visibles (arriba, delante, derecha) de una caja, con su factor de luz. */
+const carasVisibles = ({ x, y, z, dx, dy, dz }) => [
+  { pts: [[x, y, z + dz], [x + dx, y, z + dz], [x + dx, y + dy, z + dz], [x, y + dy, z + dz]], f: 1.08 },
+  { pts: [[x, y, z], [x + dx, y, z], [x + dx, y, z + dz], [x, y, z + dz]], f: 0.92 },
+  { pts: [[x + dx, y, z], [x + dx, y + dy, z], [x + dx, y + dy, z + dz], [x + dx, y, z + dz]], f: 0.75 },
+];
+
+/** Vista 3D (axonométrica) de un conjunto de cajas. Caras visibles: +x, -y, +z. `resaltar` = id de pieza o lista de ids. */
+export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueble', decorativo = false } = {}) {
+  const rs = Array.isArray(resaltar) ? (resaltar.length ? resaltar : null) : resaltar;
+  const lista = rs ? [].concat(rs) : null;
+  const { V, P } = camara();
+  const n = cajas.length;
+  const orden = ordenPintado(cajas, V);
 
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   const polys = [];
@@ -120,3 +140,77 @@ export function dibujoListon(stock, cuts) {
 }
 
 export { colorPieza };
+
+/**
+ * Esquema de un paso de montaje: lo ya montado en gris claro, las piezas nuevas en su color, separadas un poco
+ * con una flecha hasta su sitio (marcado con línea discontinua), y una etiqueta con la letra de cada pieza del paso.
+ * fase = { nuevas, foco, visibles } (ver montaje.js); nombres = { id: nombre } para el texto alternativo.
+ */
+export function vistaPaso(cajas, fase, { direccion, nombres = {}, numero = null, decorativo = false } = {}) {
+  const { V, P } = camara();
+  const visibles = new Set(fase.visibles);
+  const nuevas = new Set(fase.nuevas), foco = new Set(fase.foco);
+  const montadas = cajas.filter(c => visibles.has(c.id) && !nuevas.has(c.id));
+  const todas = cajas.filter(c => visibles.has(c.id));
+  if (!todas.length) return '';
+  const ext = k => Math.max(...cajas.map(c => c[k] + c['d' + k])) - Math.min(...cajas.map(c => c[k]));
+  const grande = Math.max(ext('x'), ext('y'), ext('z'));
+  // Piezas nuevas separadas de su sitio
+  const dibujadas = todas.map(c => {
+    if (!nuevas.has(c.id) || !direccion) return { c, d: c };
+    const dir = direccion(c, montadas);
+    if (!dir) return { c, d: c };
+    const dist = Math.max(120, grande * 0.22, c['d' + dir.eje] * 0.6);
+    return { c, d: { ...c, [dir.eje]: c[dir.eje] + dir.signo * dist }, movida: true };
+  });
+  const orden = ordenPintado(dibujadas.map(x => x.d), V);
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const caja = pts => { for (const [px, py] of pts) { minX = Math.min(minX, px); maxX = Math.max(maxX, px); minY = Math.min(minY, py); maxY = Math.max(maxY, py); } };
+  const pt = p => p.map(n => n.toFixed(1)).join(',');
+  const polys = [], huecos = [], flechas = [];
+  for (const k of orden) {
+    const { c, d } = dibujadas[k];
+    const activa = nuevas.has(c.id) || foco.has(c.id);
+    const base = activa ? colorPieza(c.id) : '#e9e4dc';
+    const trazo = activa ? '#3b2b1a' : '#a99f91';
+    for (const cara of carasVisibles(d)) {
+      const pts = cara.pts.map(p => P(...p)); caja(pts);
+      polys.push(`<polygon points="${pts.map(pt).join(' ')}" fill="${sombra(base, cara.f)}" stroke="${trazo}" stroke-width="${activa ? 3 : 1.5}" stroke-linejoin="round"/>`);
+    }
+  }
+  for (const { c, d, movida } of dibujadas) {
+    if (!movida) continue;
+    for (const cara of carasVisibles(c)) { const pts = cara.pts.map(p => P(...p)); caja(pts); huecos.push(`<polygon points="${pts.map(pt).join(' ')}"/>`); }
+    const centro = b => P(b.x + b.dx / 2, b.y + b.dy / 2, b.z + b.dz / 2);
+    flechas.push(`<line x1="${pt(centro(d)).replace(',', '" y1="')}" x2="${pt(centro(c)).replace(',', '" y2="')}"/>`);
+  }
+  // Una etiqueta por pieza del paso, sobre la caja más cercana a la cámara
+  const w0 = maxX - minX, h0 = maxY - minY;
+  const rad = Math.max(w0, h0) * 0.04;
+  const etiquetas = [];
+  for (const id of [...nuevas, ...foco]) {
+    const deId = dibujadas.filter(x => x.c.id === id);
+    if (!deId.length) continue;
+    const { d } = deId.reduce((a, b) => (profundidad(b.d, V) > profundidad(a.d, V) ? b : a));
+    const [ex, ey] = P(d.x + d.dx / 2, d.y + d.dy / 2, d.z + d.dz);
+    etiquetas.push(`<g class="vista-paso__etiqueta"><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${rad.toFixed(1)}" fill="${colorPieza(id)}" stroke="#3b2b1a" stroke-width="${(rad * 0.12).toFixed(1)}"/><text x="${ex.toFixed(1)}" y="${(ey + rad * 0.36).toFixed(1)}" font-size="${(rad * (id.length > 1 ? 0.8 : 1.05)).toFixed(1)}" text-anchor="middle" font-weight="700" fill="#2a2118">${esc(id)}</text></g>`);
+    caja([[ex - rad, ey - rad], [ex + rad, ey + rad]]);
+  }
+  const m = Math.max(w0, h0) * 0.05;
+  const w = maxX - minX + 2 * m, h = maxY - minY + 2 * m;
+  const flecha = Math.max(w, h) * 0.012;
+  const nombre = id => (nombres[id] ? `${nombres[id]} (${id})` : `pieza ${id}`);
+  const lista = ids => ids.map(nombre).join(', ');
+  const texto = [numero ? `Esquema del paso ${numero}` : 'Esquema del paso',
+    fase.nuevas.length ? `se añade ${lista(fase.nuevas)}${dibujadas.some(x => x.movida) ? ', con una flecha hasta su sitio' : ''}` : '',
+    fase.foco.length ? `se trabaja en ${lista(fase.foco)}` : '',
+    !fase.nuevas.length && !fase.foco.length ? 'el mueble tal como está en este momento' : '',
+    montadas.length && fase.nuevas.length ? 'lo ya montado en gris' : ''].filter(Boolean).join('; ');
+  const mid = `fl${++nPatron}`;
+  return `<svg viewBox="${(minX - m).toFixed(0)} ${(minY - m).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" class="vista3d vista-paso" ${decorativo ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${esc(texto)}"`}>
+  <defs><marker id="${mid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="${(flecha * 0.9).toFixed(1)}" markerHeight="${(flecha * 0.9).toFixed(1)}" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c4421f"/></marker></defs>
+  ${polys.join('')}
+  <g fill="none" stroke="#c4421f" stroke-width="${(flecha * 0.28).toFixed(1)}" stroke-dasharray="${(flecha * 0.9).toFixed(1)} ${(flecha * 0.6).toFixed(1)}" stroke-linejoin="round">${huecos.join('')}</g>
+  <g stroke="#c4421f" stroke-width="${(flecha * 0.35).toFixed(1)}" marker-end="url(#${mid})">${flechas.join('')}</g>
+  ${etiquetas.join('')}</svg>`;
+}

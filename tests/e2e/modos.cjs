@@ -80,7 +80,7 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
       const piezas = await p.locator('.p-taller__piezas .c-pieza-paso').count(); const abiertoTodas = await p.locator('details.c-detalle summary:has-text("todo el mueble")').count();
       resumen.push(`${i + 1}:${piezas || (abiertoTodas ? 'todas' : 0)}`);
       if (i === 0 || i === 1) { await toques(SEL, 56, `${nombre} paso ${i + 1}`); await p.screenshot({ path: S + `taller-${nombre}-${i + 1}.png` }); }
-      ok(/resaltad/.test(await p.getAttribute('.vista3d', 'aria-label').catch(() => '') || '') || piezas === 0, `${nombre}: 3D con piezas resaltadas en paso ${i + 1}`);
+      ok(/Esquema del paso/.test(await p.getAttribute('.vista3d', 'aria-label').catch(() => '') || '') || piezas === 0, `${nombre}: esquema del paso ${i + 1}`);
       await p.locator('#paso-hecho').check();
       if (i === 2) { await p.reload(); await p.waitForTimeout(400); ok((await txt(p, 'h1')).includes('Paso 3') && await p.locator('#paso-hecho:checked').count() === 1, nombre + ': recarga en el paso 3 con el paso marcado'); }
       await p.click('#pie .c-boton--primario'); await p.waitForTimeout(250);
