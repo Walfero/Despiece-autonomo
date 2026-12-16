@@ -157,3 +157,6 @@
   .c-pie-accion:not(.c-pie-accion--modo) .c-pie-accion__total { padding: 0; }
   .c-pie-accion:not(.c-pie-accion--modo) .c-pie-accion__botones { width: auto; }
 }
+.c-rejilla--comunidad { list-style: none; padding: 0; margin: var(--e3) 0; }
+.p-publicado__texto { white-space: pre-line; font-size: var(--t-m); margin: var(--e3) 0; }
+.c-enlace--boton { background: none; border: 0; padding: 0; min-height: var(--toque); font: inherit; color: var(--lapiz-texto); text-decoration: underline; cursor: pointer; }

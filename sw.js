@@ -1,15 +1,15 @@
 // Funciona sin conexión (en la tienda a veces no hay cobertura).
-const CACHE = 'despiece-v15';
+const CACHE = 'despiece-v16';
 const ARCHIVOS = ['./', 'index.html',
   'css/tokens.css', 'css/base.css', 'css/componentes.css', 'css/pantallas.css', 'css/modos.css', 'css/impresion.css',
   'js/tema.js', 'js/arranque.js', 'js/app.js',
   'js/model.js', 'js/plan.js', 'js/pack.js', 'js/precios.js', 'js/dibujo.js', 'js/catalogo.js', 'js/extras.js',
-  'js/estado.js', 'js/filtros.js', 'js/enlace.js', 'js/rutas.js', 'js/calculo.js', 'js/acciones.js', 'js/tienda.js', 'js/taller.js', 'js/montaje.js',
+  'js/estado.js', 'js/filtros.js', 'js/enlace.js', 'js/rutas.js', 'js/calculo.js', 'js/acciones.js', 'js/tienda.js', 'js/taller.js', 'js/montaje.js', 'js/comunidad.js',
   'js/ui/dom.js', 'js/ui/almacen.js', 'js/ui/store.js', 'js/ui/nav.js', 'js/ui/router.js', 'js/ui/globales.js',
   'js/ui/componentes.js', 'js/ui/imprimir.js', 'js/ui/wake.js', 'js/ui/apariencia.js',
   'js/ui/vistas/comun.js', 'js/ui/vistas/comun-proyecto.js', 'js/ui/vistas/inicio.js', 'js/ui/vistas/catalogo.js', 'js/ui/vistas/proyectos.js',
   'js/ui/vistas/proyecto.js', 'js/ui/vistas/elegir.js', 'js/ui/vistas/piezas.js', 'js/ui/vistas/compra.js',
-  'js/ui/vistas/cortes.js', 'js/ui/vistas/montar.js', 'js/ui/vistas/modo-comun.js', 'js/ui/vistas/tienda.js', 'js/ui/vistas/taller.js',
+  'js/ui/vistas/cortes.js', 'js/ui/vistas/montar.js', 'js/ui/vistas/modo-comun.js', 'js/ui/vistas/tienda.js', 'js/ui/vistas/taller.js', 'js/ui/vistas/comunidad.js',
   'icono.svg', 'icono-180.png', 'icono-192.png', 'icono-512.png', 'manifest.webmanifest'];
 // Las copias se guardan SIN el ?v=N: así hay una sola por archivo y la más reciente siempre gana (sin copias viejas que se cuelen sin conexión).
 const clave = url => { const u = new URL(url, self.location.href); u.search = ''; u.hash = ''; return u.href; };
