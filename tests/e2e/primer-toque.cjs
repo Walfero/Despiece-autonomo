@@ -1,3 +1,4 @@
+require('./_red.cjs');
 // Regresión: escribir un valor fuera de rango y tocar un chip no debe perder el primer toque.
 const { chromium, devices } = require('playwright');
 const B = 'http://localhost:8123/';

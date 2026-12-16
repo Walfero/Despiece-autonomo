@@ -1,8 +1,8 @@
 // Comunidad: proyectos publicados por los usuarios en Supabase (REST, sin librerías).
 // La clave es la pública ("publishable"): solo deja hacer lo que permiten las reglas de la base de datos.
-import { estadoVacio } from './estado.js?v=16';
-import { leerEnlace } from './enlace.js?v=16';
-import { PLANTILLAS } from './model.js?v=16';
+import { estadoVacio } from './estado.js?v=17';
+import { leerEnlace } from './enlace.js?v=17';
+import { PLANTILLAS } from './model.js?v=17';
 
 export const SUPABASE = 'https://jfsjqrvsueoemqvagche.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_3JuA9nREBJ2S1DFqGdk_KA_hV_xKM6U';
@@ -63,11 +63,12 @@ async function api(camino, { method = 'GET', body, auth = false } = {}) {
   return r.status === 204 ? null : r.json();
 }
 
-const CAMPOS = 'id,autor,autor_nombre,titulo,descripcion,plantilla,enlace,coste,me_gusta,copias,creado';
+const CAMPOS = 'id,autor,autor_nombre,titulo,descripcion,plantilla,enlace,coste,me_gusta,copias,comentarios,foto,creado';
 /** orden: 'recientes' | 'populares'. */
-export async function listar({ orden = 'recientes' } = {}) {
+export async function listar({ orden = 'recientes', autor = '', limite = 60 } = {}) {
   const o = orden === 'populares' ? 'me_gusta.desc,copias.desc,creado.desc' : 'creado.desc';
-  return (await api(`proyectos?select=${CAMPOS}&order=${o}&limit=60`)).map(limpiarPublicado).filter(Boolean);
+  const f = autor && UUID.test(autor) ? `&autor=eq.${autor}` : '';
+  return (await api(`proyectos?select=${CAMPOS}&order=${o}${f}&limit=${Math.min(60, limite)}`)).map(limpiarPublicado).filter(Boolean);
 }
 export async function obtener(id) {
   if (!UUID.test(id)) return null;
@@ -98,13 +99,76 @@ export function limpiarPublicado(x) {
     id: x.id, autor: String(x.autor || ''), autor_nombre: String(x.autor_nombre || 'Anónimo').slice(0, 40),
     titulo: String(x.titulo || '').slice(0, 80), descripcion: String(x.descripcion || '').slice(0, 1000),
     plantilla: tmp.plantilla, enlace, coste: Number.isFinite(coste) ? coste : null,
-    me_gusta: n(x.me_gusta), copias: n(x.copias), creado: Date.parse(x.creado) || 0,
+    me_gusta: n(x.me_gusta), copias: n(x.copias), comentarios: n(x.comentarios), foto: rutaFoto(x.foto), creado: Date.parse(x.creado) || 0,
   };
 }
+
+// ---------- Fotos ----------
+const RUTA_FOTO = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|webp)$/;
+const rutaFoto = f => (typeof f === 'string' && RUTA_FOTO.test(f) ? f : null);
+export const urlFoto = ruta => (rutaFoto(ruta) ? `${SUPABASE}/storage/v1/object/public/fotos/${ruta}` : '');
+
+/** Reduce la foto (lado mayor 1400 px, JPEG) y la sube a la carpeta del usuario. Devuelve su ruta. */
+export async function subirFoto(archivo) {
+  if (!archivo || !/^image\//.test(archivo.type)) throw new Error('Elige una foto.');
+  const t = await token(), s = sesion();
+  if (!t || !s) throw new Error('Tienes que entrar con tu correo.');
+  const img = await createImageBitmap(archivo);
+  const k = Math.min(1, 1400 / Math.max(img.width, img.height));
+  const lienzo = document.createElement('canvas');
+  lienzo.width = Math.round(img.width * k); lienzo.height = Math.round(img.height * k);
+  lienzo.getContext('2d').drawImage(img, 0, 0, lienzo.width, lienzo.height);
+  const blob = await new Promise(res => lienzo.toBlob(res, 'image/jpeg', 0.82));
+  if (!blob || blob.size > 2 * 1024 * 1024) throw new Error('La foto es demasiado grande.');
+  const ruta = `${s.usuario}/${crypto.randomUUID()}.jpg`;
+  const r = await fetch(`${SUPABASE}/storage/v1/object/fotos/${ruta}`, { method: 'POST',
+    headers: { apikey: CLAVE_PUBLICA, Authorization: `Bearer ${t}`, 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }, body: blob });
+  if (!r.ok) throw new Error(`No se pudo subir la foto (error ${r.status}).`);
+  return ruta;
+}
+
+export const ponerFotoProyecto = (id, foto) => (UUID.test(id) ? api(`proyectos?id=eq.${id}`, { method: 'PATCH', auth: true, body: { foto } }) : Promise.reject(new Error('id')));
+
+// ---------- Perfiles ----------
+const limpiarPerfil = x => (x && UUID.test(String(x.id)) ? { id: x.id, nombre: String(x.nombre || '').slice(0, 40), bio: String(x.bio || '').slice(0, 300), creado: Date.parse(x.creado) || 0 } : null);
+export async function perfil(id) {
+  if (!UUID.test(String(id))) return null;
+  const r = await api(`perfiles?select=id,nombre,bio,creado&id=eq.${id}`);
+  return r.length ? limpiarPerfil(r[0]) : null;
+}
+export async function guardarPerfil({ nombre, bio = '' }) {
+  const s = sesion(); if (!s) throw new Error('Tienes que entrar con tu correo.');
+  const t = await token();
+  const r = await fetch(`${SUPABASE}/rest/v1/perfiles?on_conflict=id`, { method: 'POST',
+    headers: { apikey: CLAVE_PUBLICA, Authorization: `Bearer ${t}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify({ id: s.usuario, nombre: String(nombre).trim().slice(0, 40), bio: String(bio).trim().slice(0, 300) }) });
+  if (!r.ok) throw new Error(`No se pudo guardar el perfil (error ${r.status}).`);
+  return limpiarPerfil((await r.json())[0]);
+}
+
+// ---------- Comentarios y «Lo he hecho» ----------
+const limpiarComentario = x => (x && UUID.test(String(x.id)) ? { id: x.id, autor: String(x.autor || ''), autor_nombre: String(x.autor_nombre || 'Anónimo').slice(0, 40),
+  texto: String(x.texto || '').slice(0, 500), hecho: x.hecho === true, foto: rutaFoto(x.foto), creado: Date.parse(x.creado) || 0 } : null);
+export async function comentarios(proyecto) {
+  if (!UUID.test(proyecto)) return [];
+  return (await api(`comentarios?select=id,autor,autor_nombre,texto,hecho,foto,creado&proyecto=eq.${proyecto}&order=creado.asc&limit=200`)).map(limpiarComentario).filter(Boolean);
+}
+export async function comentar({ proyecto, texto, hecho = false, foto = null, autor_nombre }) {
+  const [r] = await api('comentarios', { method: 'POST', auth: true, body: { proyecto, texto, hecho, foto, autor_nombre } });
+  return limpiarComentario(r);
+}
+export const borrarComentario = id => (UUID.test(id) ? api(`comentarios?id=eq.${id}`, { method: 'DELETE', auth: true }) : Promise.reject(new Error('id')));
 
 /** Diseño (piezas, cajas del dibujo, pasos) del proyecto publicado, calculado a partir de su enlace. */
 export function disenoPublicado(p) {
   const tmp = estadoVacio();
   if (!leerEnlace(tmp, p.enlace)) return null;
   return PLANTILLAS[tmp.plantilla].fn(tmp.proyectos[tmp.plantilla]);
+}
+
+/** Nombre público del usuario: el de su perfil o, si aún no tiene, el último que escribió en este móvil. */
+export async function miNombre() {
+  const s = sesion(); if (!s) return '';
+  try { const p = await perfil(s.usuario); if (p?.nombre) return p.nombre; } catch { /* sin perfiles aún */ }
+  try { return localStorage.getItem('despiece:autor') || ''; } catch { return ''; }
 }

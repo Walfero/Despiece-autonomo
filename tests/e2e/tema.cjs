@@ -1,3 +1,4 @@
+require('./_red.cjs');
 // Tema claro/oscuro/auto en todas las pantallas: cambio desde Apariencia, sin parpadeo al recargar, contraste de texto ≥ 4,5:1 (3:1 en texto grande).
 const { chromium, devices } = require('playwright');
 const B = 'http://localhost:8123/', S = '/home/user/gan/shots/s2-';

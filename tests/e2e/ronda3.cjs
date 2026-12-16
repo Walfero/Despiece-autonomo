@@ -1,3 +1,4 @@
+require('./_red.cjs');
 // Ronda 3: retomar el taller, coste por guardado, fechas, taller en un toque, filtros con contador, herramientas,
 // enlace compartido con otra tienda elegida, maquetación (cromo fijo y dos columnas en escritorio).
 const { chromium, devices } = require('playwright'); const fs = require('fs');

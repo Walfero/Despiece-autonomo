@@ -1,3 +1,4 @@
+require('./_red.cjs');
 const { chromium, devices } = require('playwright'); const fs = require('fs');
 const B = 'http://localhost:8123/', S = '/home/user/gan/shots/s1-';
 const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' ').trim();
@@ -6,7 +7,7 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   const ctx = await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, permissions: ['clipboard-read', 'clipboard-write'] });
   const p = await ctx.newPage(); p.setDefaultTimeout(8000); const errs = [];
   p.on('pageerror', e => errs.push('PAGE ' + e.message)); p.on('console', m => ['error', 'warning'].includes(m.type()) && errs.push(m.text()));
-  p.on('request', r => { if (!r.url().startsWith(B) && !r.url().startsWith('data:')) errs.push('RED EXTERNA ' + r.url()); });
+  p.on('request', r => { if (!r.url().startsWith(B) && !r.url().startsWith('data:') && !r.url().startsWith('https://jfsjqrvsueoemqvagche.supabase.co/')) errs.push('RED EXTERNA ' + r.url()); });
   await p.goto(B); await p.waitForTimeout(500); ok(/Despiece/.test(await p.title()), 'carga inicio');
   // migración v12 real
   const fx = fs.readFileSync('/home/user/Despiece-autonomo/tests/fixtures/v12.json', 'utf8');

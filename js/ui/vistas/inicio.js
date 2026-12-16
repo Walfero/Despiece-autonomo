@@ -1,14 +1,14 @@
 // Inicio: retomar el proyecto en curso, mis proyectos y unas ideas para empezar.
-import { html, crudo, euros0, fechaCorta } from '../dom.js?v=16';
-import { icono, boton } from '../componentes.js?v=16';
-import { st, calc, plan, rutaProyecto } from '../store.js?v=16';
-import { CATALOGO } from '../../catalogo.js?v=16';
-import { idActual, retomarTaller } from '../../acciones.js?v=16';
-import { previaCatalogo, costeDesdeInfo, costeGuardado } from '../../calculo.js?v=16';
-import { HITOS, construirRuta } from '../../rutas.js?v=16';
-import { PLANTILLAS } from '../../model.js?v=16';
-import { vista3D } from '../../dibujo.js?v=16';
-import { tarjetaIdea, rellenarPrecios } from './comun.js?v=16';
+import { html, crudo, euros0, fechaCorta } from '../dom.js?v=17';
+import { icono, boton } from '../componentes.js?v=17';
+import { st, calc, plan, rutaProyecto, cambiar } from '../store.js?v=17';
+import { CATALOGO } from '../../catalogo.js?v=17';
+import { idActual, retomarTaller } from '../../acciones.js?v=17';
+import { previaCatalogo, costeDesdeInfo, costeGuardado } from '../../calculo.js?v=17';
+import { HITOS, construirRuta } from '../../rutas.js?v=17';
+import { PLANTILLAS } from '../../model.js?v=17';
+import { vista3D } from '../../dibujo.js?v=17';
+import { tarjetaIdea, rellenarPrecios } from './comun.js?v=17';
 
 /** Nombre del hito en el que está un proyecto y cuántos lleva hechos. */
 export function etapaDe(id) {
@@ -75,6 +75,28 @@ function misProyectos() {
       <span class="c-tarjeta__meta">${costeFila(g)}${etapaDe(g.id).nombre ? html`<span class="c-dato">Paso: ${etapaDe(g.id).nombre}</span>` : ''}</span></a></li>`)}</ul></section>`;
 }
 
+// Lo último publicado: se descarga cuando la portada ya está pintada (la red no frena la primera carga)
+const feed = { lista: null, error: false, pedido: false, tarjeta: null, t: 0 };
+function feedHtml() {
+  if (feed.error) return html`<p class="c-nota">No hemos podido cargar la comunidad. <a class="c-enlace" href="#/comunidad">Probar otra vez</a></p>`;
+  if (!feed.lista) return html`<p class="c-nota" role="status">Cargando lo último…</p>`;
+  if (!feed.lista.length) return html`<p class="c-nota">Aún no hay proyectos publicados. Sé el primero: abre un proyecto y, en su menú, «Publicar en la comunidad».</p>`;
+  return html`<ul class="c-rejilla c-rejilla--comunidad">${feed.lista.map(feed.tarjeta)}</ul>`;
+}
+function cargarFeed() {
+  if (feed.pedido && Date.now() - feed.t < 30000) return;
+  feed.t = Date.now();
+  feed.pedido = true;
+  (window.requestIdleCallback || (f => setTimeout(f, 200)))(async () => {
+    try {
+      const [{ listar }, vc] = await Promise.all([import('../../comunidad.js?v=17'), import('./comunidad.js?v=17')]);
+      feed.tarjeta = vc.tarjeta;
+      feed.lista = await listar({ limite: 4 });
+    } catch { feed.error = true; feed.pedido = false; }
+    cambiar(() => {}, { zonas: ['feed'] });
+  }, { timeout: 1500 });
+}
+
 const bienvenida = () => html`<section class="c-bienvenida" aria-labelledby="h-bienvenida">
   <h2 id="h-bienvenida" class="c-bienvenida__titulo">Del plano al mueble, sin equivocarte en la compra ni en los cortes</h2>
   <p>Elige una idea, ajusta las medidas y la app te dice qué comprar, cuánto cuesta y cómo cortarlo.</p>
@@ -93,12 +115,12 @@ export default {
     return html`<div class="p-inicio">
       <h1 class="c-titulo-pantalla">${nuevo ? 'Bienvenido a tu cuaderno de taller' : '¿Qué vas a hacer hoy?'}</h1>
       ${nuevo ? bienvenida() : ''}
+      <section class="c-seccion" aria-labelledby="h-com">
+        <div class="c-seccion__cab"><h2 id="h-com">Lo último de la comunidad</h2><a class="c-enlace" href="#/comunidad">Ver todo</a></div>
+        <div data-zona="feed">${feedHtml()}</div>
+      </section>
       ${tarjetaRetomar()}
       ${misProyectos()}
-      <section class="c-seccion">
-        <a class="c-tarjeta c-tarjeta--libre" href="#/comunidad"><span class="c-tarjeta__mini">${icono('gente', 'c-icono--grande')}</span>
-          <span class="c-tarjeta__cuerpo"><b class="c-tarjeta__titulo">Comunidad</b><small>Proyectos de otros aficionados, listos para copiar y hacer. Publica también los tuyos.</small></span></a>
-      </section>
       <section class="c-seccion" aria-labelledby="h-facil">
         <div class="c-seccion__cab"><h2 id="h-facil">Empieza fácil</h2><a class="c-enlace" href="#/catalogo">Ver las ${CATALOGO.length} ideas</a></div>
         <p class="c-nota">Proyectos fáciles y por menos de 100 €, sin herramientas raras.</p>
@@ -110,6 +132,7 @@ export default {
       </section>
     </div>`;
   },
-  montar: raiz => { rellenarPrecios(raiz); },
+  montar: raiz => { rellenarPrecios(raiz); cargarFeed(); },
+  zonas: { feed: () => feedHtml() },
   acciones: {},
 };

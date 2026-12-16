@@ -1,3 +1,4 @@
+require('./_red.cjs');
 const { chromium, devices } = require('playwright');
 const B = 'http://localhost:8123/';
 (async () => {

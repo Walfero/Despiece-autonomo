@@ -1,3 +1,4 @@
+require('./_red.cjs');
 // Sprint 2: modo tienda (compra + mostrador, offline) y modo taller (banco con ruedas y cajonera), con pantalla encendida simulada.
 const { chromium, devices } = require('playwright');
 const B = 'http://localhost:8123/', S = '/home/user/gan/shots/s2-';
@@ -12,7 +13,7 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   });
   const p = await ctx.newPage(); p.setDefaultTimeout(8000); const errs = [];
   p.on('pageerror', e => errs.push('PAGE ' + e.message)); p.on('console', m => ['error', 'warning'].includes(m.type()) && errs.push(m.text()));
-  p.on('request', r => { if (!r.url().startsWith(B) && !r.url().startsWith('data:')) errs.push('RED EXTERNA ' + r.url()); });
+  p.on('request', r => { if (!r.url().startsWith(B) && !r.url().startsWith('data:') && !r.url().startsWith('https://jfsjqrvsueoemqvagche.supabase.co/')) errs.push('RED EXTERNA ' + r.url()); });
   const idea = async id => { await p.goto(B + '#/catalogo'); await p.click(`[data-accion=elegir-idea][data-id=${id}]`); await p.waitForTimeout(250); };
   const toques = async (sel, min, nombre) => {
     const r = await p.evaluate(({ sel, min }) => [...document.querySelectorAll(sel)].filter(e => e.offsetParent !== null && !e.disabled).map(e => { const r = e.getBoundingClientRect(); return { t: e.tagName + '.' + (e.className || '').toString().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) }; }).filter(x => x.h < min || x.w < min), { sel, min });
