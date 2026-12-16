@@ -1,11 +1,11 @@
 // Comunidad: proyectos que publican otros aficionados. Se ven, se les da me gusta y se copian para hacerlos.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=17';
-import { icono, boton, vacio } from '../componentes.js?v=17';
-import { cambiar } from '../store.js?v=17';
-import { ir } from '../nav.js?v=17';
-import { vista3D } from '../../dibujo.js?v=17';
-import { PLANTILLAS } from '../../model.js?v=17';
-import { listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre } from '../../comunidad.js?v=17';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=18';
+import { icono, boton, vacio } from '../componentes.js?v=18';
+import { cambiar } from '../store.js?v=18';
+import { ir } from '../nav.js?v=18';
+import { vista3D } from '../../dibujo.js?v=18';
+import { PLANTILLAS } from '../../model.js?v=18';
+import { listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre } from '../../comunidad.js?v=18';
 
 // Lo descargado se guarda mientras dura la visita
 const m = { orden: 'recientes', lista: null, error: '', cargando: false, detalle: new Map(), gustan: null, pedidoDetalle: '', coms: new Map(), perfiles: new Map(), enviando: false };
