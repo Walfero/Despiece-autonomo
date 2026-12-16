@@ -10,25 +10,29 @@
   var raiz = document.documentElement;
   raiz.setAttribute('data-tema', oscuro ? 'oscuro' : 'claro');
   raiz.setAttribute('data-tema-pref', pref);
+  raiz.setAttribute('data-js', '1'); // con JavaScript: el CSS enseña el "Preparando…" de arranque (sin él no tendría sentido)
 })();
 
 // Ruta inicial (script clásico, antes del primer pintado): deja en <html data-ruta> la pantalla que se va a abrir, para que el
 // título real de esa pantalla (ya escrito en index.html) se vea con el primer pintado, y pide ya los módulos de esa pantalla
 // para que no lleguen en cascada tras la primera.
 (function () {
-  var h = location.hash, ruta = '', m;
-  var uno = function (r) { return /^#\/p\/[A-Za-z0-9_-]{1,40}(\/(elegir|piezas|compra|cortes|montar))?(\?|$)/.exec(r); };
+  var h = location.hash, ruta = '', m, s = null;
+  try { s = JSON.parse(localStorage.getItem('despiece:v1') || 'null'); } catch (e) { s = null; }
+  var uno = function (r) { return /^#\/p\/([A-Za-z0-9_-]{1,40})(\/(elegir|piezas|compra|cortes|montar))?(\?|$)/.exec(r); };
   if (h === '' || h === '#' || h === '#/') {
     var nuevo = true;
-    try {
-      var s = JSON.parse(localStorage.getItem('despiece:v1') || 'null');
-      if (s && typeof s === 'object') {
-        // Con datos de una versión anterior (sin "version") no se arriesga: se tratan como de alguien que ya usa la app
-        nuevo = s.version != null && !(s.guardados && s.guardados.length) && !(s.progreso && s.progreso.ses) && !s.abierto;
-      }
-    } catch (e) { nuevo = true; }
+    if (s && typeof s === 'object') {
+      // Con datos de una versión anterior (sin "version") no se arriesga: se tratan como de alguien que ya usa la app
+      nuevo = s.version != null && !(s.guardados && s.guardados.length) && !(s.progreso && s.progreso.ses) && !s.abierto && !(s.comprado && Object.keys(s.comprado).length);
+    }
     ruta = nuevo ? 'inicio-nuevo' : 'inicio';
-  } else if ((m = uno(h))) ruta = m[2] || 'elegir';
+  } else if ((m = uno(h))) {
+    // Un proyecto que no existe lleva al inicio con un aviso: no se enseña un título que luego cambia
+    var existe = m[1] === 'ses' || (s && s.guardados && s.guardados.some(function (g) { return g && g.id === m[1]; }));
+    if (existe) ruta = m[3] || 'elegir';
+  }
+  if (ruta) { /* ya resuelta */ }
   else if (/^#\/catalogo\/?$/.test(h)) ruta = 'catalogo';
   else if (/^#\/proyectos\/?$/.test(h)) ruta = 'proyectos';
   else if (/^#[^\/]/.test(h) && /(^|&)(t|l)=/.test(h.slice(1))) ruta = 'elegir';

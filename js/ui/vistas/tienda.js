@@ -40,7 +40,7 @@ function listaCompraHtml() {
   return html`${lista.grupos.map(g => html`<section class="c-modo-grupo" aria-labelledby="g-${g.seccion}">
       <h2 class="c-modo-grupo__titulo" id="g-${g.seccion}">${g.seccion}</h2>
       <ul class="c-modo-lista">${g.lineas.map(l => filaCheck({
-        marcado: l.hecho, cambio: 'compra-hecho', datos: { mat: l.mat }, nombreAccesible: `Ya en el carro: ${l.cantidad} ${unidadTexto(l)} ${l.nombre}`,
+        marcado: l.hecho, cambio: 'compra-hecho', datos: { mat: l.mat }, prefijo: 'Ya en el carro:',
         cuerpo: html`<span class="c-modo-cant">${l.cantidad}<small>${unidadTexto(l)}</small></span>
           <span class="c-modo-nombre">${l.nombre}<small><b class="c-modo-importe">${euros(l.subtotal)}</b>${l.cantidad > 1 ? ` (${euros(l.precio)} cada uno)` : ''} ${etiquetaPrecio(l.estado)}</small></span>` }))}</ul></section>`)}
     ${pl.cortes ? html`<p class="c-modo-info">${icono('corte')}<span><b>${pl.cortes} cortes en tienda</b> (${euros(pl.costeCortes)}). ${pl.tienda.corte.nota} Pásate por el mostrador con la lista de cortes.</span></p>` : ''}
@@ -56,7 +56,7 @@ function listaMostradorHtml() {
       <h2 class="c-modo-grupo__titulo" id="m-${gi}">${g.titulo}</h2>
       <p class="c-modo-piezas"><b>Piezas:</b> ${g.piezas.map(p => `${p.label} ${p.h ? `${p.w}×${p.h}` : p.w}`).join(' · ')}</p>
       <ul class="c-modo-lista">${g.cortes.map(c => filaCheck({
-        marcado: hechos[c.clave] === true, cambio: 'corte-hecho', datos: { clave: c.clave }, nombreAccesible: `Corte hecho: ${c.texto}`,
+        marcado: hechos[c.clave] === true, cambio: 'corte-hecho', datos: { clave: c.clave }, prefijo: 'Corte hecho:',
         cuerpo: html`<span class="c-modo-cant">${c.n}</span><span class="c-modo-nombre">${c.texto}</span>` }))}</ul></section>`)}
     <div class="c-botones">${boton({ texto: 'Copiar lista', tipo: 'secundario', accion: 'copiar-mostrador', icono: 'copiar' })}
       ${boton({ texto: 'PDF / imprimir', tipo: 'secundario', accion: 'pdf', icono: 'imprimir' })}</div>`;

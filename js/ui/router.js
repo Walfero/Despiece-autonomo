@@ -5,10 +5,10 @@ import { abrirGuardado, idActual, marcarHito, progresoDe, ponerEtapa } from '../
 import { progresoVacio } from '../estado.js?v=13';
 import { st, cambiar, suscribir, mem, rutaCanonica } from './store.js?v=13';
 import { poner, ponerSiCambia, ponerRetocando, trasElToque, $, $$, anunciar, enfocarTitulo, toast, claveFoco, enfocarClave } from './dom.js?v=13';
-import { EVENTO_RUTA, fijarRutaActual, iniciarNav } from './nav.js?v=13';
+import { EVENTO_RUTA, fijarRutaActual, iniciarNav, cerrarHojaYa } from './nav.js?v=13';
 import inicio from './vistas/inicio.js?v=13';
 
-let vista = null, ruta = null, primera = true;
+let vista = null, ruta = null, primera = true, cargandoVista = null;
 let elApp, elCab, elPie;
 const ctx = () => ({ ruta });
 
@@ -94,7 +94,8 @@ function precargar(vista) {
 }
 
 function medirPie() {
-  const h = elPie.hidden ? 0 : elPie.offsetHeight;
+  // Con el pie estático (pantallas bajas) no hay que reservar sitio: va a continuación del contenido
+  const h = elPie.hidden || getComputedStyle(elPie).position === 'static' ? 0 : elPie.offsetHeight;
   document.documentElement.style.setProperty('--pie', `${h}px`);
 }
 
@@ -110,16 +111,25 @@ function pintarMarco() {
   medirPie();
 }
 
+/** ¿Es la misma pantalla que ya se ve (solo cambia el proyecto abierto o el paso del taller)? Entonces no se mueve el foco ni se vuelve arriba. */
+const mismaPantalla = (a, b) => !!a && !!b && a.vista === b.vista && (a.vista === 'taller' || (a.etapa === b.etapa && a.pestana === b.pestana));
+
 let pedido = 0;
 async function mostrar(r, aviso) {
   const mio = ++pedido;
   let nueva;
+  elApp.setAttribute('aria-busy', 'true');
+  clearTimeout(cargandoVista);
+  if (!primera) cargandoVista = setTimeout(() => anunciar('Cargando…'), 500);
   try { nueva = await vistaPara(r); } catch (e) {
     console.error(e);
     nueva = inicio; r = { vista: 'inicio' }; aviso = 'No hemos podido cargar esa pantalla. Comprueba la conexión e inténtalo de nuevo.';
     if (location.hash !== '#/') history.replaceState(history.state, '', '#/');
   }
   if (mio !== pedido) return; // mientras cargaba se pidió otra pantalla
+  clearTimeout(cargandoVista);
+  elApp.removeAttribute('aria-busy');
+  const igual = mismaPantalla(ruta, r), clave = igual ? claveFoco(document.activeElement) : '', y = window.scrollY;
   vista?.desmontar?.();
   vista = nueva; ruta = r; fijarRutaActual(r);
   mem.resaltar = null; mem.renombrando = null;
@@ -128,8 +138,12 @@ async function mostrar(r, aviso) {
   poner(elApp, vista.pintar(ctx()));
   const titulo = vista.titulo(ctx());
   document.title = `${titulo} · Despiece`;
-  window.scrollTo(0, 0);
-  if (!primera) { enfocarTitulo(); anunciar(titulo); }
+  if (igual && r.vista !== 'taller') window.scrollTo(0, y); else window.scrollTo(0, 0);
+  // Pantalla nueva: el foco va al título (que el lector lee solo). Misma pantalla: el foco se queda donde estaba.
+  if (!primera) {
+    if (igual) { if (!enfocarClave(document, clave)) enfocarTitulo(); if (r.vista === 'taller') anunciar(titulo, { primero: true }); }
+    else enfocarTitulo();
+  }
   vista.montar?.(elApp, ctx());
   if (r.vista === 'proyecto') cambiar(s => { s.ui.ultimaRuta = `#/p/${idActual(s)}/${r.etapa}`; }, { notificar: false });
   if (aviso) toast(aviso, { ms: 5000 });
@@ -138,6 +152,7 @@ async function mostrar(r, aviso) {
 }
 
 function navegar() {
+  cerrarHojaYa(); // una hoja abierta no puede quedarse colgada de una pantalla que ya no está
   const r = resolver(location.hash);
   if (r.canonico && r.canonico !== location.hash) history.replaceState(history.state, '', r.canonico);
   mostrar(r.ruta, r.aviso);
@@ -180,21 +195,25 @@ function refrescar(zonas) {
 function sincronizarUrl() {
   if (ruta?.vista !== 'proyecto') return;
   const h = rutaCanonica(idActual(st), ruta.etapa);
-  if (location.hash !== h) history.replaceState(history.state, '', h);
+  if (location.hash !== h) { try { history.replaceState(history.state, '', h); } catch { /* el navegador limita los cambios de URL: no pasa nada */ } }
 }
 
 // ---------- Eventos: un solo oyente por tipo ----------
 // Las acciones de todas las pantallas (menú, compartir, guardar…) se descargan en cuanto Inicio está pintado
 let globales = null, cargandoGlobales = null;
-const cargarGlobales = () => (cargandoGlobales ||= import('./globales.js?v=13').then(m => { globales = m.default; return globales; }));
+const cargarGlobales = () => (cargandoGlobales ||= import('./globales.js?v=13').then(m => { globales = m.default; return globales; })
+  .catch(e => { cargandoGlobales = null; throw e; })); // si falla la descarga, la próxima vez se vuelve a intentar
 const buscar = nombre => vista?.acciones?.[nombre] || globales?.[nombre];
 function despachar(atributo, ev) {
   const el = ev.target instanceof Element ? ev.target.closest(`[data-${atributo}]`) : null;
   if (!el) return;
+  if (el.getAttribute('aria-disabled') === 'true') return;
   const f = buscar(el.dataset[atributo]);
   if (!f) {
     // Si el toque llega antes de que estén cargadas, se espera a que lleguen y se repite una vez
-    if (!globales) cargarGlobales().then(() => { if (buscar(el.dataset[atributo])) despachar(atributo, ev); }).catch(() => {});
+    // (solo si el botón sigue en la página y no se ha cambiado de pantalla mientras tanto)
+    const r0 = ruta;
+    if (!globales) cargarGlobales().then(() => { if (el.isConnected && ruta === r0 && buscar(el.dataset[atributo])) despachar(atributo, ev); }).catch(() => {});
     return;
   }
   const ejecutar = () => {

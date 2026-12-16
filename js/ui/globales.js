@@ -57,7 +57,7 @@ export default {
     ${item('duplicar-actual', 'duplicar', 'Duplicar proyecto')}
     ${item('abrir-tema-menu', 'luna', 'Apariencia: claro u oscuro')}
     ${item('nuevo', 'nuevo', 'Empezar otro proyecto')}
-    <li><a class="c-hoja__item" href="#/proyectos">${icono('carpeta')}<span>Mis proyectos</span></a></li></ul>` }),
+    ${item('ver-proyectos', 'carpeta', 'Mis proyectos')}</ul>` }),
   'renombrar-proyecto': () => abrirHoja({ titulo: 'Nombre del proyecto', cuerpo: html`<form data-envio="renombrar-guardar" class="c-form-hoja">
     <label class="c-campo__label" for="nombre-proyecto-inp">Nombre</label>
     <input id="nombre-proyecto-inp" name="nombre" class="c-input" maxlength="60" value="${paramsDe(st).nombre}" autocomplete="off" autofocus>
@@ -87,5 +87,6 @@ export default {
     ir(rutaProyecto(id, etapaActual()), { reemplazar: true });
   }),
   nuevo: () => cerrarHoja(() => ir('#/catalogo')),
+  'ver-proyectos': () => cerrarHoja(() => ir('#/proyectos')),
   terminar,
 };

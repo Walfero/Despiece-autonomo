@@ -1,5 +1,5 @@
 // Mis proyectos: abrir, duplicar, renombrar y borrar (con deshacer).
-import { html, fechaCorta, euros0, toast, enfocarClave } from '../dom.js?v=13';
+import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc } from '../dom.js?v=13';
 import { icono, boton, vacio } from '../componentes.js?v=13';
 import { st, cambiar, mem, rutaProyecto } from '../store.js?v=13';
 import { PLANTILLAS } from '../../model.js?v=13';
@@ -20,10 +20,10 @@ function fila(g) {
     </div>
     <div class="c-tarjeta__acciones">
       ${edita ? boton({ texto: 'Listo', tipo: 'primario', accion: 'renombrar-ok', datos: { id: g.id }, foco: `ok-${g.id}` })
-        : html`${boton({ texto: 'Abrir', tipo: 'secundario', href: rutaProyecto(g.id, e.etapa || 'elegir') })}
-        ${boton({ texto: 'Duplicar', tipo: 'texto', accion: 'duplicar', datos: { id: g.id }, icono: 'duplicar', foco: `dup-${g.id}` })}
-        ${boton({ texto: 'Renombrar', tipo: 'texto', accion: 'renombrar', datos: { id: g.id }, icono: 'lapiz', foco: `ren-${g.id}` })}
-        ${boton({ texto: 'Borrar', tipo: 'texto', accion: 'borrar', datos: { id: g.id }, icono: 'papelera', foco: `bor-${g.id}` })}`}
+        : html`${boton({ texto: 'Abrir', tipo: 'secundario', href: rutaProyecto(g.id, e.etapa || 'elegir'), extra: `aria-label="Abrir ${esc(g.params.nombre)}"` })}
+        ${boton({ texto: 'Duplicar', tipo: 'texto', accion: 'duplicar', datos: { id: g.id }, icono: 'duplicar', foco: `dup-${g.id}`, extra: `aria-label="Duplicar ${esc(g.params.nombre)}"` })}
+        ${boton({ texto: 'Renombrar', tipo: 'texto', accion: 'renombrar', datos: { id: g.id }, icono: 'lapiz', foco: `ren-${g.id}`, extra: `aria-label="Renombrar ${esc(g.params.nombre)}"` })}
+        ${boton({ texto: 'Borrar', tipo: 'texto', accion: 'borrar', datos: { id: g.id }, icono: 'papelera', foco: `bor-${g.id}`, extra: `aria-label="Borrar ${esc(g.params.nombre)}"` })}`}
     </div></li>`;
 }
 
@@ -69,8 +69,13 @@ export default {
     borrar: el => {
       const rec = cambiar(s => borrar(s, el.dataset.id), { zonas: ['lista'] });
       if (!rec) return;
-      toast(`Borrado: ${rec.g.params.nombre}`, { accion: 'Deshacer', ms: 6000,
-        alAccion: () => { cambiar(s => deshacerBorrado(s, rec), { zonas: ['lista'] }); toast('Proyecto recuperado'); } });
+      // El botón que se pulsó desaparece con su fila: el foco pasa a "Deshacer" (el aviso dura 10 s y espera mientras tenga el foco)
+      toast(`Borrado: ${rec.g.params.nombre}`, { accion: 'Deshacer', enfocar: true,
+        alAccion: () => {
+          cambiar(s => deshacerBorrado(s, rec), { zonas: ['lista'] });
+          toast('Proyecto recuperado');
+          if (!enfocarClave(document, `abrir-${rec.g.id}`)) enfocarTitulo();
+        } });
     },
   },
 };

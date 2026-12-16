@@ -1,7 +1,7 @@
 // Piezas de interfaz reutilizables (c-...). Todas devuelven html``.
 import { html, crudo, esc } from './dom.js?v=13';
 import { TEXTO_DIFICULTAD } from '../catalogo.js?v=13';
-import { NOMBRE_ETAPA, HITOS } from '../rutas.js?v=13';
+import { HITOS } from '../rutas.js?v=13';
 
 const ICONOS = {
   atras: '<path d="M15 5l-7 7 7 7"/>',
@@ -46,7 +46,7 @@ export function boton({ texto, tipo = 'secundario', accion = '', datos = {}, hre
   const contenido = html`${ic ? icono(ic) : ''}<span>${texto}</span>`;
   const f = foco ? ` data-foco="${esc(foco)}"` : '';
   if (href) return crudo(`<a class="${clases}" href="${esc(href)}"${d}${f} ${extra}>${contenido}</a>`);
-  return crudo(`<button type="button" class="${clases}"${accion ? ` data-accion="${esc(accion)}"` : ''}${d}${f}${deshabilitado ? ' disabled' : ''} ${extra}>${contenido}</button>`);
+  return crudo(`<button type="button" class="${clases}"${accion ? ` data-accion="${esc(accion)}"` : ''}${d}${f}${deshabilitado ? ' aria-disabled="true"' : ''} ${extra}>${contenido}</button>`);
 }
 
 /** Grupo de chips con aria-pressed. items: [{id, texto, pulsado, sub?, muestra?}] */
@@ -107,10 +107,9 @@ export function vacio({ titulo, texto = '', accion = '' }) {
 export function progresoHitos({ hitos, actual, hrefs }) {
   return html`<ol class="c-progreso__lista">${HITOS.map((h, i) => {
     const estado = h.id === actual ? 'actual' : hitos[h.id] ? 'hecho' : 'pendiente';
-    return html`<li class="c-progreso__hito c-progreso__hito--${estado}" ${h.id === actual ? crudo('aria-current="step"') : ''}>
-      <a href="${hrefs[h.etapa]}" data-hito="${h.id}"><span class="c-progreso__num" aria-hidden="true">${estado === 'hecho' ? icono('check') : i + 1}</span>
+    return html`<li class="c-progreso__hito c-progreso__hito--${estado}">
+      <a href="${hrefs[h.etapa]}" data-hito="${h.id}" ${h.id === actual ? crudo('aria-current="step"') : ''}><span class="c-progreso__num" aria-hidden="true">${estado === 'hecho' ? icono('check') : i + 1}</span>
       <span class="c-progreso__nombre">${h.nombre}</span><span class="sr-only">${estado === 'hecho' ? ', hecho' : estado === 'actual' ? ', paso actual' : ''}</span></a></li>`;
   })}</ol>`;
 }
 
-export const nombreEtapa = e => NOMBRE_ETAPA[e] || e;

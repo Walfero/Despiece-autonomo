@@ -34,7 +34,7 @@ export function contenidoRetales() {
         <label class="c-campo-mini" data-ancho ${MATERIALES[r.material]?.tipo === 'lineal' ? 'hidden' : ''}><span>Ancho (mm)</span><input data-cambio="retal" data-f="ancho" type="number" inputmode="numeric" min="1" max="10000" value="${r.ancho || ''}"></label>
         <label class="c-campo-mini"><span>Cantidad</span><input data-cambio="retal" data-f="cantidad" type="number" inputmode="numeric" min="1" max="100" value="${r.cantidad || 1}"></label>
       </div>
-      ${boton({ texto: 'Quitar', tipo: 'texto', accion: 'quitar-retal', datos: { i }, icono: 'papelera', foco: `quitar-retal-${i}` })}
+      ${boton({ texto: 'Quitar', tipo: 'texto', accion: 'quitar-retal', datos: { i }, icono: 'papelera', foco: `quitar-retal-${i}`, extra: `aria-label="Quitar retal ${i + 1}"` })}
     </fieldset>`)}
     ${boton({ texto: st.retales.length ? 'Añadir otro retal' : 'Añadir un retal', tipo: 'secundario', accion: 'anadir-retal', icono: 'mas', foco: 'anadir-retal' })}`;
 }
@@ -58,7 +58,12 @@ export function accionesRetales(zonas) {
       const filas = $$('[data-zona="retales"] .c-fila--retal');
       filas[filas.length - 1]?.querySelector('input')?.focus();
     },
-    'quitar-retal': el => { cambiar(s => quitarRetal(s, Number(el.dataset.i)), { ...opts, zonas: [...zonas, 'retales'] }); },
+    'quitar-retal': el => {
+      const i = Number(el.dataset.i);
+      cambiar(s => quitarRetal(s, i), { ...opts, zonas: [...zonas, 'retales'] });
+      const botones = $$('[data-zona="retales"] [data-accion="quitar-retal"]');
+      (botones[i] || botones[botones.length - 1] || document.querySelector('[data-foco="anadir-retal"]'))?.focus();
+    },
     retal: el => {
       const fila = el.closest('[data-r]'), i = Number(fila.dataset.r), f = el.dataset.f;
       cambiar(s => ponerRetal(s, i, f, el.value), opts);

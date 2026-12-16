@@ -92,7 +92,7 @@
 .c-stepper__boton:first-child { border-radius: calc(var(--r-m) - 2px) 0 0 calc(var(--r-m) - 2px); }
 .c-stepper__boton:last-of-type { border-radius: 0 calc(var(--r-m) - 2px) calc(var(--r-m) - 2px) 0; }
 .c-stepper__boton:active { background: var(--linea); }
-.c-stepper__input { width: 72px; height: 48px; border: 0; background: transparent; text-align: right; font-weight: 700; font-size: var(--t-l); -moz-appearance: textfield; appearance: textfield; padding: 0 var(--e1); }
+.c-stepper__input { width: 6.5ch; min-width: 6.5ch; height: 48px; border: 0; background: transparent; text-align: right; font-weight: 700; font-size: var(--t-l); -moz-appearance: textfield; appearance: textfield; padding: 0 var(--e1); }
 .c-stepper__input::-webkit-outer-spin-button, .c-stepper__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .c-stepper__input:focus-visible { outline: none; }
 .c-stepper__unidad { color: var(--tinta-2); padding: 0 var(--e2) 0 var(--e1); font-size: var(--t-s); min-width: 36px; }
@@ -244,12 +244,43 @@ select { padding-right: var(--e2); }
   transform: translate(-50%, 16px); opacity: 0; display: flex; align-items: center; gap: var(--e3);
   width: max-content; max-width: calc(100vw - var(--e5)); padding: var(--e2) var(--e4); border-radius: var(--r-m);
   background: var(--sel-fondo); color: var(--sel-texto); box-shadow: var(--sombra); font-size: var(--t-s);
-  transition: opacity var(--transicion), transform var(--transicion);
+  transition: opacity var(--transicion), transform var(--transicion); pointer-events: none;
 }
-.c-toast--ver { opacity: 1; transform: translate(-50%, 0); }
+.c-toast--ver { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+/* Sin aviso: el contenedor sigue en el árbol de accesibilidad pero no ocupa nada */
+.c-toast:empty { padding: 0; box-shadow: none; }
 .c-toast .c-boton--texto { color: var(--sel-texto); text-decoration: underline; min-height: var(--toque); }
 .c-toast .c-boton--texto:hover { background: var(--superficie-2); }
 
 .c-campo__aviso { margin: var(--e1) 0 0; padding: var(--e2) var(--e3); background: var(--aviso-fondo); color: var(--aviso); border-left: 4px solid var(--aviso); border-radius: var(--r-s); font-size: var(--t-s); font-weight: 600; }
 .c-aviso .c-detalle { margin: var(--e1) 0 0; }
 .c-aviso .c-detalle summary { min-height: var(--toque); }
+
+/* ---------- Pantallas estrechas y texto grande ---------- */
+/* El nombre de la medida va encima del selector (no al lado) para que nada se corte con el texto al 200 % */
+@media (max-width: 420px) {
+  .c-campo { grid-template-columns: minmax(0, 1fr); }
+  .c-campo .c-stepper { justify-self: start; max-width: 100%; }
+}
+
+/* Pantallas bajas (móvil en horizontal): el pie deja de ser fijo para no comerse el contenido */
+@media (max-height: 520px) {
+  .c-pie-accion { position: static; box-shadow: none; padding: var(--e3) var(--e4) calc(var(--e3) + env(safe-area-inset-bottom)); margin-top: var(--e3); border-top: 1px solid var(--linea); }
+  main { padding-bottom: var(--e5); }
+}
+
+/* Donde el desbordado recorta, el anillo de foco va por dentro */
+.c-piezas :focus-visible, .c-modo-lista :focus-visible { outline-offset: -3px; }
+
+/* Colores forzados (alto contraste de Windows y similares): el interruptor y la casilla se dibujan con colores del sistema */
+@media (forced-colors: active) {
+  .c-interruptor__input { forced-color-adjust: none; background: Canvas; border: 2px solid ButtonText; }
+  .c-interruptor__input::after { background: ButtonText; }
+  .c-interruptor__input:checked { background: Highlight; border-color: Highlight; }
+  .c-interruptor__input:checked::after { background: HighlightText; }
+  .c-check { forced-color-adjust: none; }
+  .c-check::before { border-color: ButtonText; background: Canvas; }
+  .c-check:checked::before { background: Highlight; border-color: Highlight; }
+  .c-check:checked::after { background: HighlightText; }
+  .c-chip[aria-pressed="true"], .c-boton--primario { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+}

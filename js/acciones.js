@@ -147,12 +147,6 @@ export function elegirCatalogo(st, id) {
   st.progreso.ses = progresoVacio();
   return true;
 }
-/** Proyecto nuevo de la plantilla actual con las medidas del ejemplo. */
-export function nuevoProyecto(st) {
-  st.proyectos[st.plantilla] = copia(plantillaDe(st).defecto);
-  st.abierto = null;
-  st.progreso.ses = progresoVacio();
-}
 
 function nuevoId(st) {
   let id;

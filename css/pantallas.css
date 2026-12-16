@@ -123,7 +123,7 @@
 [data-tema="oscuro"] .tablero { filter: brightness(0.82); }
 
 /* Arranque: lo que se ve mientras llegan los módulos de la primera pantalla */
-.c-arranque { margin: var(--e7) 0; text-align: center; font-family: var(--fuente-titulo); font-size: var(--t-xl); color: var(--tinta-2); }
+.c-arranque { margin: var(--e7) 0; text-align: center; font-family: var(--fuente-texto); font-size: var(--t-xl); color: var(--tinta-2); }
 
 /* Herramientas: casilla "Tengo" en cada una */
 .c-nota--faltan { color: var(--aviso); font-weight: 600; }

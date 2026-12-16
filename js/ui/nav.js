@@ -23,14 +23,20 @@ const dlg = () => document.getElementById('hoja');
 export function abrirHoja({ titulo, cuerpo, alCerrar = null, ancha = false }) {
   const d = dlg();
   if (!d) return;
-  if (hojaAbierta) cerrarDialogo();
+  // Si ya hay una hoja abierta se cambia su contenido: sigue habiendo una sola entrada de historial (Atrás la cierra de una vez)
+  const yaAbierta = hojaAbierta;
+  const anterior = yaAbierta ? alCerrarHoja : null;
   poner(document.getElementById('hoja-tit'), html`${titulo}`);
   poner(document.getElementById('hoja-cuerpo'), cuerpo);
   d.classList.toggle('c-hoja--ancha', ancha);
   alCerrarHoja = alCerrar;
-  history.pushState({ hoja: 1 }, '', location.href);
-  hojaAbierta = true;
-  if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  if (!yaAbierta) {
+    history.pushState({ hoja: 1 }, '', location.href);
+    hojaAbierta = true;
+    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  }
+  if (yaAbierta) (d.querySelector('#hoja-cuerpo [autofocus]') || d.querySelector('#hoja-cuerpo button, #hoja-cuerpo a, #hoja-cuerpo input'))?.focus();
+  anterior?.();
 }
 function cerrarDialogo() {
   const d = dlg();
@@ -44,7 +50,13 @@ export function cerrarHoja(luego) {
   pendiente = luego || null;
   history.back();
 }
-export const hayHoja = () => hojaAbierta;
+/** Cierra la hoja ahora mismo, sin tocar el historial (para cuando la ruta cambia por otro camino). */
+export function cerrarHojaYa() {
+  if (!hojaAbierta) return;
+  pendiente = null;
+  cerrarDialogo();
+  // La entrada de historial de la hoja queda atrás; al volver a ella no hay nada que cerrar
+}
 
 export function iniciarNav() {
   if (history.state && history.state.hoja) history.replaceState(null, '', location.href);

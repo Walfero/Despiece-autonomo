@@ -1,5 +1,5 @@
 // Etapa 1-2: elegir material y ajustar las medidas.
-import { html, crudo, euros0, toast, $$ } from '../dom.js?v=13';
+import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=13';
 import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=13';
 import { st, cambiar, calc, plan, mem } from '../store.js?v=13';
 import { precioPorMaterial } from '../../calculo.js?v=13';
@@ -59,7 +59,7 @@ function editorFilas() {
       return html`<fieldset class="c-fila" data-i="${i}">
         <legend class="c-fila__cab"><span class="c-letra" style="background:${colorPieza(letraPieza(i))}">${letraPieza(i)}</span>
           <input class="c-input c-fila__nombre" data-cambio="fila" data-f="nombre" value="${x.nombre}" placeholder="Nombre de la pieza" aria-label="Nombre de la pieza ${letraPieza(i)}" maxlength="60">
-          ${boton({ texto: 'Quitar', tipo: 'texto', accion: 'quitar-fila', datos: { i }, icono: 'papelera', foco: `quitar-fila-${i}` })}</legend>
+          ${boton({ texto: 'Quitar', tipo: 'texto', accion: 'quitar-fila', datos: { i }, icono: 'papelera', foco: `quitar-fila-${i}`, extra: `aria-label="Quitar pieza ${esc(x.nombre || letraPieza(i))}"` })}</legend>
         <label class="c-campo-mini c-campo-mini--ancho"><span>Material</span>
           <select data-cambio="fila" data-f="material">${mats.map(([k, m]) => html`<option value="${k}" ${k === x.material ? 'selected' : ''}>${m.nombre}</option>`)}</select></label>
         <div class="c-fila__medidas">
@@ -99,7 +99,8 @@ function guardadoPara(d, valor) {
 }
 
 /** Cambia una medida, la guarda y repinta solo lo que depende de ella. */
-function aplicarParam(k, valor, input) {
+let tAnuncioParam;
+function aplicarParam(k, valor, input, { anuncio = false } = {}) {
   const yaMarcado = progresoDe(st).hitos.ajustar;
   const r = cambiar(s => { marcarHito(s, 'ajustar'); return ponerParam(s, k, valor); }, { zonas: yaMarcado ? ZONAS_VIVAS : [...ZONAS_VIVAS, 'cabecera'], proyecto: true });
   if (input && r.valor !== null && input.type === 'number') input.value = r.valor;
@@ -107,11 +108,25 @@ function aplicarParam(k, valor, input) {
   const campo = document.querySelector(`.c-campo[data-k="${k}"]`);
   if (campo) {
     campo.querySelector('.c-campo__aviso')?.remove();
+    const inp = campo.querySelector('input');
+    const base = (inp?.getAttribute('aria-describedby') || '').split(' ').filter(x => x && x !== `p-${k}-av`);
     if (r.aviso) {
       const nodo = document.createElement('p');
-      nodo.className = 'c-campo__aviso'; nodo.setAttribute('role', 'alert'); nodo.textContent = r.aviso;
+      nodo.className = 'c-campo__aviso'; nodo.id = `p-${k}-av`; nodo.setAttribute('role', 'alert'); nodo.textContent = r.aviso;
       campo.appendChild(nodo);
+      base.push(nodo.id);
     }
+    inp?.setAttribute('aria-describedby', base.join(' '));
+  }
+  // Quien no ve la pantalla oye el valor que ha quedado y cómo cambia el total (esperando a que deje de tocar)
+  if (anuncio) {
+    window.clearTimeout(tAnuncioParam);
+    tAnuncioParam = window.setTimeout(() => {
+      const d = plantillaDe(st).params.find(x => x.k === k);
+      if (!d) return;
+      const v = paramsDe(st)[k], mostrado = d.unidad === 'cm' ? v / 10 : v;
+      anunciar(`${d.label}: ${String(mostrado).replace('.', ',')} ${d.unidad}. Total ${euros0(plan().total)}.`);
+    }, 700);
   }
   const p = paramsDe(st);
   for (const el of $$('[data-si]')) if (el.dataset.si) el.hidden = !p[el.dataset.si];
@@ -138,12 +153,12 @@ export default {
       <section class="c-resumen" aria-label="Resumen" data-zona="resumen">${resumenHtml()}</section></div>`;
   },
   zonas,
-  desmontar: () => window.clearTimeout(tParam),
+  desmontar: () => { window.clearTimeout(tParam); window.clearTimeout(tAnuncioParam); },
   acciones: {
     paso: el => {
       const d = plantillaDe(st).params.find(x => x.k === el.dataset.k);
       const inp = document.getElementById(`p-${d.k}`);
-      aplicarParam(d.k, Number(inp.value) + d.paso * Number(el.dataset.dir), inp);
+      aplicarParam(d.k, Number(inp.value) + d.paso * Number(el.dataset.dir), inp, { anuncio: true });
     },
     // Al escribir se aplica en cuanto el número es válido (sin tocar el campo); al salir se ajusta a los límites.
     param: (el, ev) => {
@@ -157,7 +172,7 @@ export default {
       }
       window.clearTimeout(tParam);
       if (nuevo !== null && nuevo === paramsDe(st)[d.k] && Number(el.value) === (d.unidad === 'cm' ? nuevo / 10 : nuevo)) return;
-      aplicarParam(d.k, el.value, el);
+      aplicarParam(d.k, el.value, el, { anuncio: true });
     },
     'param-bool': el => aplicarParam(el.dataset.k, el.checked, el),
     material: el => { cambiar(s => ponerParam(s, 'tablero', el.dataset.id), { zonas: ZONAS_VIVAS, proyecto: true }); },
@@ -169,7 +184,13 @@ export default {
       cambiar(s => anadirFila(s), { zonas: [...ZONAS_VIVAS, 'filas'], proyecto: true });
       const filas = $$('.c-fila'); filas[filas.length - 1]?.querySelector('input')?.focus();
     },
-    'quitar-fila': el => cambiar(s => quitarFila(s, Number(el.dataset.i)), { zonas: [...ZONAS_VIVAS, 'filas'], proyecto: true }),
+    'quitar-fila': el => {
+      const i = Number(el.dataset.i);
+      cambiar(s => quitarFila(s, i), { zonas: [...ZONAS_VIVAS, 'filas'], proyecto: true });
+      // El botón desaparece con su fila: el foco pasa a la fila siguiente (o a la anterior, o a "Añadir pieza")
+      const botones = $$('[data-accion="quitar-fila"]');
+      (botones[i] || botones[botones.length - 1] || $('[data-foco="anadir-fila"]'))?.focus();
+    },
     fila: el => {
       const fila = el.closest('[data-i]'), i = Number(fila.dataset.i), f = el.dataset.f;
       cambiar(s => ponerFila(s, i, f, el.value), { zonas: ZONAS_VIVAS, proyecto: true });
@@ -177,7 +198,7 @@ export default {
       if (el.tagName === 'INPUT') el.value = f === 'nombre' ? x.nombre : (x[f] || (f === 'cantidad' ? 1 : ''));
       if (f === 'material') fila.querySelector('[data-ancho]').hidden = MATERIALES[x.material]?.tipo === 'lineal';
     },
-    'quitar-resalte': () => { mem.resaltar = null; cambiar(() => {}, { zonas: ['vista3d'] }); },
+    'quitar-resalte': () => { mem.resaltar = null; cambiar(() => {}, { zonas: ['vista3d'] }); anunciar('Resalte quitado'); enfocarTitulo(); },
     'alternar-herr': el => { mem.herrAbierto = !el.parentElement.open; },
     ...accionesHerramientas(['ficha']),
   },

@@ -1,5 +1,5 @@
 // Etapa 4: comparar tiendas, acabado, precios editables y lista de la compra.
-import { html, toast, invalidar } from '../dom.js?v=13';
+import { html, toast, invalidar, enfocarClave } from '../dom.js?v=13';
 import { icono, boton, chips, etiqueta, etiquetaPrecio } from '../componentes.js?v=13';
 import { st, cambiar, calc, plan } from '../store.js?v=13';
 import { construirRuta } from '../../rutas.js?v=13';
@@ -59,11 +59,11 @@ function lista() {
       const estado = prod.editado ? 'tuyo' : prod.estado === 'web' ? 'web' : 'aprox';
       const nombrePrecio = `${euros(prod.precio)}, ${prod.editado ? 'precio puesto por ti' : prod.estado === 'web' ? 'precio visto en la web' : 'precio aproximado'}. Cambiar precio de ${l.nombre}`;
       return html`<li class="c-linea${comp[l.mat] ? ' c-linea--hecha' : ''}">
-        <input type="checkbox" class="c-check" data-cambio="comprado" data-mat="${l.mat}" ${comp[l.mat] ? 'checked' : ''} aria-label="Ya lo tengo: ${l.nombre}" title="Ya lo tengo">
+        <input type="checkbox" class="c-check" data-cambio="comprado" data-mat="${l.mat}" ${comp[l.mat] ? 'checked' : ''} aria-label="Ya lo tengo: ${l.cantidad} ${unidadTexto(l)} ${l.nombre}" title="Ya lo tengo">
         <div class="c-linea__desc"><b>${l.cantidad} ${unidadTexto(l)} ${l.nombre}</b>
           ${l.necesita && l.unidad !== 'ud' ? html`<small>Necesitas ${l.necesita} ${l.necesitaUnidad}.</small>` : ''}
           ${prod.nota ? html`<small>${prod.nota}</small>` : ''}
-          <a class="c-enlace" href="${url}" target="_blank" rel="noopener">${prod.url ? 'Ver en la web' : 'Buscar en la web'}</a></div>
+          <a class="c-enlace" href="${url}" target="_blank" rel="noopener">${prod.url ? 'Ver en la web' : 'Buscar en la web'}<span class="sr-only"> ${prod.nombre || l.nombre} (abre en pestaña nueva)</span></a></div>
         <div class="c-linea__precio">
           <button type="button" class="c-precio" data-accion="editar-precio" data-mat="${l.mat}" data-nombre="${l.nombre}" data-foco="precio-${l.mat}" aria-label="${nombrePrecio}">${euros(prod.precio)}</button>
           ${etiquetaPrecio(estado)}<b>${euros(l.subtotal)}</b></div></li>`;
@@ -96,16 +96,30 @@ function editarPrecio(btn) {
   inp.setAttribute('aria-label', `Nuevo precio en euros de ${btn.dataset.nombre || ''}`);
   invalidar(btn.closest('[data-zona]'));
   btn.replaceWith(inp); inp.focus(); inp.select();
-  let hecho = false;
+  let hecho = false, avisado = false;
   const fin = () => {
-    if (hecho) return; hecho = true;
-    const v = Number(String(inp.value).replace(',', '.'));
+    if (hecho) return;
+    const texto = String(inp.value).trim(), v = Number(texto.replace(',', '.'));
+    const valido = texto !== '' && Number.isFinite(v) && v >= 0 && v < 100000;
+    // Un precio que no vale se explica junto al campo y se da otra oportunidad (si se sale otra vez, se descarta)
+    if (!inp.dataset.cancelar && !valido && !avisado) {
+      avisado = true;
+      const msg = document.createElement('p');
+      msg.className = 'c-campo__aviso'; msg.id = 'precio-error'; msg.setAttribute('role', 'alert');
+      msg.textContent = 'Escribe un precio válido en euros, por ejemplo 12,50.';
+      inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', 'precio-error');
+      inp.after(msg);
+      inp.addEventListener('blur', fin, { once: true });
+      setTimeout(() => inp.focus(), 0);
+      return;
+    }
+    hecho = true;
     let guardado = false;
-    if (!inp.dataset.cancelar && Number.isFinite(v) && v >= 0 && v < 100000 && v !== actual) {
+    if (!inp.dataset.cancelar && valido && v !== actual) {
       cambiar(s => ponerPrecio(s, pl.tienda.id, mat, v), opts); guardado = true;
     } else cambiar(() => {}, opts);
     if (guardado) toast('Precio guardado en este móvil');
-    document.querySelector(`.c-precio[data-mat="${mat}"]`)?.focus();
+    enfocarClave(document, `precio-${mat}`);
   };
   inp.addEventListener('blur', fin, { once: true });
   inp.addEventListener('keydown', ev => {

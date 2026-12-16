@@ -36,8 +36,8 @@ function hecho(ctx) {
   const { t, i } = situacion(ctx);
   const marcado = t.pasos[i] === true;
   return html`<label class="c-hecho${marcado ? ' c-hecho--si' : ''}">
-    ${crudo(`<input id="paso-hecho" type="checkbox" class="c-check c-check--grande" data-cambio="paso-hecho"${marcado ? ' checked' : ''} aria-label="Paso ${i + 1} hecho">`)}
-    <span class="c-hecho__texto">${marcado ? 'Paso hecho' : 'Marcar como hecho'}</span></label>`;
+    ${crudo(`<input id="paso-hecho" type="checkbox" class="c-check c-check--grande" data-cambio="paso-hecho"${marcado ? ' checked' : ''}>`)}
+    <span class="c-hecho__texto">${marcado ? 'Paso hecho' : 'Marcar como hecho'}<span class="sr-only">, paso ${i + 1}</span></span></label>`;
 }
 
 function piezasPaso(ctx) {
@@ -71,8 +71,8 @@ function acciones2(ctx) {
 }
 
 const tamanos = () => html`<div class="c-letra-ajuste" role="group" aria-label="Tamaño de la letra">
-  <button type="button" class="c-boton c-boton--secundario c-boton--cuadrado" data-accion="letra-menos" ${st.ui.letraTaller <= 0 ? 'disabled' : ''} data-foco="letra-menos">A−<span class="sr-only">, letra más pequeña</span></button>
-  <button type="button" class="c-boton c-boton--secundario c-boton--cuadrado" data-accion="letra-mas" ${st.ui.letraTaller >= 2 ? 'disabled' : ''} data-foco="letra-mas">A+<span class="sr-only">, letra más grande</span></button></div>`;
+  <button type="button" class="c-boton c-boton--secundario c-boton--cuadrado" data-accion="letra-menos" ${st.ui.letraTaller <= 0 ? crudo('aria-disabled="true"') : ''} data-foco="letra-menos">A−<span class="sr-only">, letra más pequeña</span></button>
+  <button type="button" class="c-boton c-boton--secundario c-boton--cuadrado" data-accion="letra-mas" ${st.ui.letraTaller >= 2 ? crudo('aria-disabled="true"') : ''} data-foco="letra-mas">A+<span class="sr-only">, letra más grande</span></button></div>`;
 
 // ---------- Pantallas ----------
 function pasoHtml(ctx, s) {
@@ -168,15 +168,16 @@ export const taller = {
       const ya = s.t.pasos[actual] === true;
       cambiar(x => marcarPaso(x, actual, true), { notificar: false });
       ir(rutaPaso(Number(el.dataset.i)), { reemplazar: true });
-      if (!ya) toast(actual === s.n - 1 ? 'Último paso hecho' : `Paso ${actual + 1} hecho`, { ms: 4000, accion: 'Deshacer',
-        alAccion: () => { cambiar(x => marcarPaso(x, actual, false), { notificar: false }); ir(rutaPaso(actual), { reemplazar: true }); } });
+      // El aviso va después de que se anuncie el paso nuevo ("Paso 2 de 8"), para que el lector los diga en ese orden
+      if (!ya) setTimeout(() => toast(actual === s.n - 1 ? 'Último paso hecho' : `Paso ${actual + 1} hecho`, { accion: 'Deshacer',
+        alAccion: () => { cambiar(x => marcarPaso(x, actual, false), { notificar: false }); ir(rutaPaso(actual), { reemplazar: true }); } }), 0);
     },
     'ir-paso': el => cerrarHoja(() => ir(rutaPaso(Number(el.dataset.i)), { reemplazar: true })),
     'hoja-piezas': (el, ev, ctx) => {
       const s = situacion(ctx);
       const c = cuentaPiezas(s.check, s.t.piezas);
       abrirHoja({ titulo: 'Piezas que tengo', alCerrar: volverHoja, cuerpo: html`<p class="c-nota" id="tengo-cuenta" role="status">Tengo ${c.tengo} de ${c.total}. Marca cada pieza cuando la tengas cortada y a mano.</p>
-        <ul class="c-modo-lista">${s.check.map(p => filaCheck({ marcado: (s.t.piezas[p.id] || 0) >= p.cantidad, cambio: 'pieza-tengo', datos: { id: p.id, cantidad: p.cantidad }, nombreAccesible: `Tengo ${p.nombre}, ${p.cantidad} ${p.cantidad === 1 ? 'unidad' : 'unidades'}`,
+        <ul class="c-modo-lista">${s.check.map(p => filaCheck({ marcado: (s.t.piezas[p.id] || 0) >= p.cantidad, cambio: 'pieza-tengo', datos: { id: p.id, cantidad: p.cantidad }, prefijo: 'Tengo:',
           cuerpo: html`${letra(p.id)}<span class="c-modo-nombre">${p.nombre}${p.cantidad > 1 ? html` <span class="c-pieza__cant">×${p.cantidad}</span>` : ''}<small>${p.medida}</small></span>` }))}</ul>` });
     },
     'pieza-tengo': (el, ev, ctx) => {

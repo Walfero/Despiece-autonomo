@@ -42,3 +42,10 @@ html[data-ruta="piezas"] [data-e="piezas"], html[data-ruta="compra"] [data-e="co
 html[data-ruta="montar"] [data-e="montar"], html[data-ruta="catalogo"] [data-e="catalogo"], html[data-ruta="proyectos"] [data-e="proyectos"] { display: block; }
 .c-estatico__texto { margin: 0 0 var(--e4); color: var(--tinta-2); }
 html[data-ruta] .c-arranque { margin: var(--e4) 0; font-size: var(--t-m, 1rem); }
+/* Sin JavaScript no se prepara nada: el aviso de arranque no se enseña (el aviso de <noscript> ya lo explica) */
+html:not([data-js]) .c-arranque { display: none; }
+
+/* Rutas de proyecto: se reserva el hueco de la cabecera (con el progreso) y del pie antes de que lleguen, para que la página no salte */
+html[data-ruta="elegir"], html[data-ruta="piezas"], html[data-ruta="compra"], html[data-ruta="cortes"], html[data-ruta="montar"] { --pie: 96px; }
+@media (min-width: 1024px) { html[data-ruta="elegir"], html[data-ruta="piezas"], html[data-ruta="compra"], html[data-ruta="cortes"], html[data-ruta="montar"] { --pie: 65px; --alto-cab-proyecto: 113px; } }
+html[data-ruta="elegir"] #cabecera, html[data-ruta="piezas"] #cabecera, html[data-ruta="compra"] #cabecera, html[data-ruta="cortes"] #cabecera, html[data-ruta="montar"] #cabecera { min-height: calc(var(--alto-cab-proyecto, 112px) + env(safe-area-inset-top)); }

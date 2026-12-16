@@ -1,5 +1,5 @@
 // Etapa 3: revisar las piezas, herrajes, retales y pasos de montaje.
-import { html, mm } from '../dom.js?v=13';
+import { html, mm, anunciar, enfocarClave, enfocarTitulo } from '../dom.js?v=13';
 import { icono, boton } from '../componentes.js?v=13';
 import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=13';
 import { MATERIALES, textoCantos } from '../../model.js?v=13';
@@ -59,11 +59,19 @@ export default {
     resaltar: el => {
       mem.resaltar = mem.resaltar === el.dataset.id ? null : el.dataset.id;
       cambiar(() => {}, { zonas: ['vista3d', 'lista'] });
+      const pz = calc().diseno.piezas.find(x => x.id === el.dataset.id);
+      anunciar(mem.resaltar ? `Pieza ${el.dataset.id}${pz ? `, ${pz.nombre}` : ''}, resaltada en el dibujo` : 'Resalte quitado');
       // Si el dibujo no es fijo y ha quedado fuera de la pantalla, se acerca para que se vea qué pieza es
       const fig = document.querySelector('.c-vista--mini');
-      if (mem.resaltar && fig && fig.getBoundingClientRect().bottom < 0) fig.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const sinMovimiento = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (mem.resaltar && fig && fig.getBoundingClientRect().bottom < 0) fig.scrollIntoView({ block: 'nearest', behavior: sinMovimiento ? 'auto' : 'smooth' });
     },
-    'quitar-resalte': () => { mem.resaltar = null; cambiar(() => {}, { zonas: ['vista3d', 'lista'] }); },
+    'quitar-resalte': () => {
+      const id = mem.resaltar; mem.resaltar = null;
+      cambiar(() => {}, { zonas: ['vista3d', 'lista'] });
+      anunciar('Resalte quitado');
+      if (!enfocarClave(document, `pieza-${id}`)) enfocarTitulo();
+    },
     ...accionesRetales(['retales-casa']),
   },
 };

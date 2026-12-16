@@ -11,8 +11,15 @@ const ARCHIVOS = ['./', 'index.html',
   'js/ui/vistas/proyecto.js', 'js/ui/vistas/elegir.js', 'js/ui/vistas/piezas.js', 'js/ui/vistas/compra.js',
   'js/ui/vistas/cortes.js', 'js/ui/vistas/montar.js', 'js/ui/vistas/modo-comun.js', 'js/ui/vistas/tienda.js', 'js/ui/vistas/taller.js',
   'icono.svg', 'icono-180.png', 'icono-192.png', 'icono-512.png', 'manifest.webmanifest'];
+// Las copias se guardan SIN el ?v=N: así hay una sola por archivo y la más reciente siempre gana (sin copias viejas que se cuelen sin conexión).
+const clave = url => { const u = new URL(url, self.location.href); u.search = ''; u.hash = ''; return u.href; };
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  // cache: 'reload' salta la caché HTTP (GitHub Pages guarda 10 min): se precachea lo que hay en el servidor ahora mismo
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ARCHIVOS.map(async u => {
+    const r = await fetch(new Request(u, { cache: 'reload' }));
+    if (!r.ok) throw new Error(`${u}: ${r.status}`);
+    await c.put(clave(r.url || u), r);
+  }))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
@@ -25,8 +32,8 @@ self.addEventListener('fetch', e => {
     // Solo guardamos respuestas buenas: un 404 o la página de un wifi de tienda no deben pisar la copia buena
     if (r.ok && r.type === 'basic' && r.status === 200) {
       const copia = r.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copia)).catch(() => {});
+      caches.open(CACHE).then(c => c.put(clave(e.request.url), copia)).catch(() => {});
     }
     return r;
-  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+  }).catch(() => caches.match(clave(e.request.url))));
 });

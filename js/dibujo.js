@@ -73,9 +73,12 @@ export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueb
       polys.push(`<polygon points="${pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')}" fill="${sombra(base, cara.f)}" stroke="#5b4630" stroke-width="2" stroke-linejoin="round" opacity="${op}"/>`);
     }
   }
+  // Medidas generales y número de piezas para quien no ve el dibujo
+  const ext = (k, d) => Math.max(...cajas.map(c => c[k] + c[d])) - Math.min(...cajas.map(c => c[k]));
+  const medidas = cajas.length ? `. Mide ${[ext('x', 'dx'), ext('y', 'dy'), ext('z', 'dz')].map(v => Math.round(v / 10)).join(' × ')} cm (ancho, fondo, alto) y tiene ${n} ${n === 1 ? 'pieza' : 'piezas'}` : '';
   const m = 30;
   const w = maxX - minX + 2 * m, h = maxY - minY + 2 * m;
-  return `<svg viewBox="${(minX - m).toFixed(0)} ${(minY - m).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" ${decorativo ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${esc(etiqueta)}${lista ? `. ${lista.length > 1 ? 'Piezas' : 'Pieza'} ${esc(lista.join(', '))} resaltada${lista.length > 1 ? 's' : ''}` : ''}"`} class="vista3d">${polys.join('')}</svg>`;
+  return `<svg viewBox="${(minX - m).toFixed(0)} ${(minY - m).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" ${decorativo ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${esc(etiqueta)}${medidas}${lista ? `. ${lista.length > 1 ? 'Piezas' : 'Pieza'} ${esc(lista.join(', '))} resaltada${lista.length > 1 ? 's' : ''}` : ''}"`} class="vista3d">${polys.join('')}</svg>`;
 }
 
 const PALETA = ['#f2d4a7', '#cfe3c4', '#f6c9b6', '#c9dbef', '#eadbb4', '#dccbe8', '#f0e1a0', '#c5e6e0'];

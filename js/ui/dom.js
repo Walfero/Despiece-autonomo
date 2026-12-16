@@ -83,36 +83,63 @@ export const invalidar = el => { if (el) ultimo.set(el, null); };
 export const euros0 = n => euros(n).replace(/,\d\d\s/, ' ');
 export const fechaCorta = ms => new Date(ms).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 export const mm = n => `${Math.round(n)}`;
-export const coma = (n, d = 2) => n.toFixed(d).replace('.', ',');
 
 // ---------- Avisos ----------
-let tAnuncio;
-export function anunciar(txt) {
+// Cola de avisos para lectores de pantalla: uno detrás de otro (si no, el segundo pisa al primero) y la región se vacía al terminar.
+const cola = [];
+let tAnuncio = null;
+function siguienteAnuncio() {
   const el = $('#anuncio');
-  if (!el) return;
+  if (!el || !cola.length) { tAnuncio = null; if (el) el.textContent = ''; return; }
   el.textContent = '';
-  clearTimeout(tAnuncio);
-  tAnuncio = setTimeout(() => { el.textContent = txt; }, 60);
+  const txt = cola.shift();
+  tAnuncio = setTimeout(() => {
+    el.textContent = txt;
+    tAnuncio = setTimeout(siguienteAnuncio, Math.min(4000, 1200 + txt.length * 40));
+  }, 60);
+}
+/** Anuncia un texto. Si llegan varios a la vez, `primero` pasa por delante (p. ej. el título de la pantalla nueva antes que un aviso). */
+export function anunciar(txt, { primero = false } = {}) {
+  if (!txt || !$('#anuncio')) return;
+  if (primero) cola.unshift(txt); else if (cola[cola.length - 1] !== txt) cola.push(txt);
+  if (cola.length > 4) cola.length = 4;
+  if (tAnuncio === null) tAnuncio = setTimeout(siguienteAnuncio, 250); // un momento para juntar los avisos de una misma acción
 }
 
-let tToast, alAccionToast = null;
-export function toast(txt, { accion = '', alAccion = null, ms } = {}) {
+// El aviso (toast) está siempre en el árbol de accesibilidad (solo se oculta con opacidad): el texto se escribe con él ya presente
+// y además se anuncia por la cola. Los avisos con acción duran al menos 10 s, se paran con el ratón o el foco y Esc los cierra.
+let tToast, alAccionToast = null, escuchandoToast = false;
+const armarToast = ms => { clearTimeout(tToast); tToast = setTimeout(ocultarToast, ms); };
+export function toast(txt, { accion = '', alAccion = null, ms, enfocar = false } = {}) {
   const el = $('#toast');
   if (!el) return;
-  clearTimeout(tToast);
   alAccionToast = alAccion;
-  el.hidden = true;
   poner(el, html`<span>${txt}</span>${accion ? html`<button type="button" class="c-boton c-boton--texto" data-toast="1">${accion}</button>` : ''}`);
-  requestAnimationFrame(() => { el.hidden = false; el.classList.add('c-toast--ver'); });
-  tToast = setTimeout(ocultarToast, ms || (accion ? 6000 : 3500));
+  el.classList.add('c-toast--ver');
+  if (!escuchandoToast) {
+    escuchandoToast = true;
+    const parar = () => clearTimeout(tToast), seguir = () => { if (el.classList.contains('c-toast--ver')) armarToast(4000); };
+    el.addEventListener('mouseenter', parar); el.addEventListener('mouseleave', () => { if (!el.contains(document.activeElement)) seguir(); });
+    el.addEventListener('focusin', parar); el.addEventListener('focusout', ev => { if (!el.contains(ev.relatedTarget)) seguir(); });
+  }
+  anunciar(accion ? `${txt}. Hay un botón ${accion}.` : txt);
+  armarToast(Math.max(ms || 0, accion ? 10000 : 3500));
+  if (enfocar && accion) el.querySelector('button')?.focus({ preventScroll: true });
 }
 export function ocultarToast() {
   const el = $('#toast');
   if (!el) return;
-  el.classList.remove('c-toast--ver'); el.hidden = true; alAccionToast = null;
+  clearTimeout(tToast);
+  const teniaFoco = el.contains(document.activeElement);
+  el.classList.remove('c-toast--ver'); alAccionToast = null;
+  poner(el, '');
+  if (teniaFoco) enfocarTitulo();
 }
 document.addEventListener('click', ev => {
   if (ev.target.closest?.('#toast [data-toast]')) { const f = alAccionToast; ocultarToast(); f?.(); }
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && $('#toast')?.classList.contains('c-toast--ver') && !document.querySelector('dialog[open]')) ocultarToast();
 });
 
 export function enfocarTitulo() {
@@ -122,7 +149,8 @@ export function enfocarTitulo() {
 /** Foco por data-foco (o id) para recuperarlo tras repintar una zona. */
 export const claveFoco = el => el?.dataset?.foco || el?.id || '';
 export function enfocarClave(raiz, clave) {
-  if (!clave) return;
+  if (!clave) return false;
   const el = raiz.querySelector(`[data-foco="${CSS.escape(clave)}"]`) || raiz.querySelector(`#${CSS.escape(clave)}`);
   el?.focus({ preventScroll: true });
+  return !!el;
 }
