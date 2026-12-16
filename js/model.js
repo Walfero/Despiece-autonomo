@@ -1,5 +1,6 @@
 // Plantillas de muebles: de unos pocos parámetros a una lista de piezas.
 // Medidas en mm. Ejes del modelo 3D: x = largo, y = fondo, z = alto.
+import { disenoPropio } from './diseno.js?v=21';
 
 export const MATERIALES = {
   pata70: { tipo: 'lineal', nombre: 'Listón pino 70×70 mm', seccion: [70, 70], kgm: 2.4 },
@@ -608,6 +609,22 @@ export function panel(p) {
     cifras: [[`${W / 10}×${H / 10}`, 'cm'], [`${n}`, n === 1 ? 'fila de cuelgue' : 'filas de cuelgue']] };
 }
 
+// ---------------- Diseño propio (js/diseno.js) ----------------
+// Es INICIOS.caja de diseno.js ya limpio (aquí escrito tal cual: diseno.js importa este módulo y no se le puede llamar al cargar)
+export const DISENO_DEFECTO = { nombre: 'Mi diseño', ancho: 800, fondo: 400, alto: 818, dis: [
+  { n: 'Lateral', m: 'ply18', t: 'x', x: 0, y: 0, z: 0, dx: 18, dy: 400, dz: 800, f: 'recta', r: 0, b: 0 },
+  { n: 'Lateral', m: 'ply18', t: 'x', x: 782, y: 0, z: 0, dx: 18, dy: 400, dz: 800, f: 'recta', r: 0, b: 0 },
+  { n: 'Base', m: 'ply18', t: 'z', x: 18, y: 0, z: 0, dx: 764, dy: 400, dz: 18, f: 'recta', r: 0, b: 0 },
+  { n: 'Tapa', m: 'ply18', t: 'z', x: 0, y: 0, z: 800, dx: 800, dy: 400, dz: 18, f: 'redondeada', r: 30, b: 0 },
+  { n: 'Balda', m: 'ply18', t: 'z', x: 18, y: 0, z: 400, dx: 764, dy: 382, dz: 18, f: 'recta', r: 0, b: 0 },
+  { n: 'Trasera', m: 'ply3', t: 'y', x: 18, y: 397, z: 18, dx: 764, dy: 3, dz: 782, f: 'recta', r: 0, b: 0 },
+] };
+export const PARAMS_DISENO = [
+  { k: 'ancho', label: 'Ancho total', unidad: 'cm', min: 5, max: 400, paso: 1 },
+  { k: 'fondo', label: 'Fondo total', unidad: 'cm', min: 1, max: 400, paso: 1 },
+  { k: 'alto', label: 'Alto total', unidad: 'cm', min: 1, max: 400, paso: 1, ayuda: 'Al cambiar las medidas, las piezas largas se estiran y las demás se recolocan.' },
+];
+
 export const PLANTILLAS = {
   banco: { nombre: 'Banco de trabajo', defecto: BANCO_DEFECTO, params: PARAMS_BANCO, fn: banco,
     sub: 'Banco con ruedas, tablero de contrachapado y balda de OSB. Cambia las medidas y se recalcula todo.' },
@@ -627,6 +644,8 @@ export const PLANTILLAS = {
     sub: 'Panel de pared con listones a 45° para colgar y mover las herramientas.' },
   medida: { nombre: 'A medida', defecto: MEDIDA_DEFECTO, params: [], fn: aMedida,
     sub: 'Escribe tus propias piezas y calcula cortes y compra.' },
+  diseno: { nombre: 'Diseño propio', defecto: DISENO_DEFECTO, params: PARAMS_DISENO, fn: disenoPropio,
+    sub: 'Diseñado pieza a pieza. Cambia el ancho, el fondo o el alto y las piezas se estiran solas.' },
 };
 
 // Cada caja del dibujo lleva el material de su pieza (para pintarla como pino, contrachapado, melamina, OSB…)

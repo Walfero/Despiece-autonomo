@@ -1,12 +1,12 @@
 // Catálogo: las ideas, con búsqueda por texto y filtros.
-import { html, $ } from '../dom.js?v=20';
-import { chips, vacio, boton, icono, barraTabs } from '../componentes.js?v=20';
-import { st, cambiar } from '../store.js?v=20';
-import { CATALOGO, GRUPOS } from '../../catalogo.js?v=20';
-import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=20';
-import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=20';
-import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=20';
-import { tarjetaIdea, rellenarPrecios } from './comun.js?v=20';
+import { html, $ } from '../dom.js?v=21';
+import { chips, vacio, boton, icono, barraTabs } from '../componentes.js?v=21';
+import { st, cambiar } from '../store.js?v=21';
+import { CATALOGO, GRUPOS } from '../../catalogo.js?v=21';
+import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=21';
+import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=21';
+import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=21';
+import { tarjetaIdea, rellenarPrecios } from './comun.js?v=21';
 
 const datos = c => {
   const info = costeDesdeCalculado(c, { precios: st.precios, kerf: st.kerf });
@@ -80,6 +80,7 @@ export default {
   pintar: () => html`<div class="p-catalogo">
     <h1 class="c-titulo-pantalla">Ideas para construir</h1>
     <p class="c-nota">Elige una idea y luego cambia las medidas y el material a tu gusto. El precio es el de la tienda más barata.</p>
+    <a class="c-disena" href="#/disenar">${icono('lapiz')}<span><b>Diseña el tuyo</b><small>Pieza a pieza, con esquinas redondas, arcos y biseles. Despiece y precio al momento.</small></span>${icono('adelante')}</a>
     <div class="c-buscador"><label for="buscar" class="sr-only">Buscar ideas por nombre</label>${icono('buscar')}
       <input id="buscar" type="search" inputmode="search" placeholder="Buscar: mesa, baúl, jardinera…" value="${st.ui.filtros.q}" data-cambio="buscar" data-entrada="buscar" autocomplete="off" maxlength="40"></div>
     <div data-zona="filtros">${zonas.filtros()}</div>

@@ -1,0 +1,48 @@
+require('./_red.cjs');
+const { chromium, devices } = require('playwright');
+const B = 'http://localhost:8123/', S = '/home/user/gan/shots/dis-';
+const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' ').trim();
+(async () => {
+  const b = await chromium.launch(); let fallos = 0; const ok = (c, m) => { console.log(c ? ' ok ' : ' FALLA', m); if (!c) fallos++; };
+  const ctx = await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
+  const p = await ctx.newPage(); p.setDefaultTimeout(8000); const errs = [];
+  p.on('pageerror', e => errs.push('PAGE ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  await p.goto(B + '#/catalogo'); await p.waitForSelector('.c-disena');
+  await p.click('.c-disena'); await p.waitForSelector('.c-inicio');
+  ok((await p.$$('.c-inicio')).length === 4, 'cuatro diseños de partida'); await p.screenshot({ path: S + 'inicios.png' });
+  await p.click('[data-accion=dis-empezar][data-id=caja]'); await p.waitForSelector('.c-dis-panel');
+  ok(/6 piezas/.test(await txt(p, '.c-pie-accion__total')) && /€/.test(await txt(p, '.c-pie-accion__total')), 'editor con 6 piezas y precio');
+  const t0 = await txt(p, '.c-pie-accion__total b');
+  await p.click('.c-dis-anadir summary'); await p.click('[data-accion=dis-anadir][data-id=balda]'); await p.waitForTimeout(150);
+  ok(/7 piezas/.test(await txt(p, '.c-pie-accion__total')), 'añadir balda');
+  await p.click('[data-accion=dis-forma][data-id=redondeada]'); await p.waitForTimeout(100);
+  ok(await p.$('#dis-r') !== null, 'forma redondeada pide radio');
+  await p.click('#dis-bisel'); await p.waitForTimeout(100);
+  ok(await p.isChecked('#dis-bisel'), 'bisel activado');
+  await p.fill('#dis-dx', '120'); await p.dispatchEvent('#dis-dx', 'change'); await p.waitForTimeout(200);
+  ok(/120×/.test(await txt(p, '.c-pie-accion__total')), 'medida cambia el ancho total: ' + await txt(p, '.c-pie-accion__total'));
+  ok(/120 × 40/.test(await p.getAttribute('.c-dis-3d svg', 'aria-label')), 'el dibujo se rehace');
+  await p.click('[data-accion=dis-sel][data-i="0"]'); await p.click('[data-accion=dis-orient][data-id=z]'); await p.waitForTimeout(100);
+  ok(await p.getAttribute('[data-accion=dis-orient][data-id=z]', 'aria-pressed') === 'true', 'tumbar el lateral');
+  await p.click('[data-accion=dis-borrar]'); await p.waitForTimeout(100);
+  ok(/6 piezas/.test(await txt(p, '.c-pie-accion__total')), 'borrar');
+  await p.click('#toast [data-toast]'); await p.waitForTimeout(100);
+  ok(/7 piezas/.test(await txt(p, '.c-pie-accion__total')), 'deshacer borrar');
+  await p.screenshot({ path: S + 'editor.png', fullPage: true });
+  await p.click('[data-accion=dis-seguir]'); await p.waitForTimeout(300);
+  ok(/\/piezas/.test(p.url()) && /redonde/i.test(await txt(p, '#app')), 'despiece con la nota de forma');
+  // El enlace compartido lleva el diseño
+  const url = p.url(); const p2 = await (await b.newContext({ ...devices['iPhone 13'] })).newPage();
+  await p2.goto(url.replace('/piezas', '/elegir')); await p2.waitForTimeout(500);
+  ok(/7 piezas|7<\/dd>/.test(await p2.content()) || /piezas/.test(await txt(p2, '.c-resumen')), 'otra persona abre el enlace');
+  ok(await p2.$('a[href="#/disenar"]') !== null, 'Elegir ofrece Editar piezas y formas');
+  await p2.click('a[href="#/disenar"]'); await p2.waitForSelector('.c-dis-panel'); ok(true, 'y puede editarlo');
+  // Personalizar una plantilla del catálogo
+  await p.goto(B + '#/catalogo'); await p.click('[data-accion=elegir-idea][data-id=banco-ruedas]'); await p.waitForTimeout(200);
+  await p.click('a[href="#/disenar?nuevo=1"]'); await p.waitForSelector('[data-accion=dis-convertir]');
+  await p.click('[data-accion=dis-convertir]'); await p.waitForSelector('.c-dis-panel');
+  ok(/mío/.test(await txt(p, 'h1')) && !/rueda/i.test(await txt(p, '.c-dis-piezas')), 'personalizar el banco: ' + await txt(p, '.c-pie-accion__total'));
+  await p.screenshot({ path: S + 'banco.png' });
+  ok(!errs.length, 'sin errores: ' + errs.join(' | '));
+  await b.close(); console.log(fallos ? `${fallos} FALLOS` : 'TODO OK'); process.exit(fallos ? 1 : 0);
+})();

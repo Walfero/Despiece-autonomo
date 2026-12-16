@@ -299,3 +299,21 @@
 .c-chips--orden .c-chip { background: transparent; border-color: transparent; color: var(--tinta-2); }
 .c-chips--orden .c-chip[aria-pressed="true"] { background: transparent; color: var(--lapiz-texto); border-color: transparent; text-decoration: underline 3px; text-underline-offset: 8px; }
 .c-check[type="radio"] { border-radius: 50%; }
+
+/* ---------- Diseñar ---------- */
+.c-disena { display: flex; align-items: center; gap: var(--e3); padding: var(--e3); margin: 0 0 var(--e4); border-radius: var(--r-m); background: var(--superficie); border: 1.5px dashed var(--linea-fuerte); color: var(--tinta); text-decoration: none; min-height: 56px; }
+.c-disena > span { flex: 1; display: grid; gap: 2px; }
+.c-disena small { color: var(--tinta-2); font-size: var(--t-xs); }
+.c-inicios { list-style: none; margin: var(--e3) 0 var(--e4); padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); }
+.c-inicio { width: 100%; display: grid; gap: var(--e2); padding: var(--e3); background: var(--superficie); color: var(--tinta); border: 1px solid var(--linea); border-radius: var(--r-m); font: inherit; font-weight: 600; text-align: center; cursor: pointer; min-height: 56px; }
+.c-inicio:hover { border-color: var(--linea-fuerte); }
+.c-inicio__dibujo { display: grid; place-items: center; height: 110px; background: var(--superficie-2); border-radius: var(--r-s); overflow: hidden; }
+.c-inicio__dibujo svg { width: 100%; height: 100%; }
+.c-vista--disenar { display: grid; gap: var(--e3); padding-bottom: var(--e5, 32px); }
+.c-dis-3d { background: var(--superficie-2); border-radius: var(--r-m); padding: var(--e2); }
+.c-dis-3d svg { display: block; width: 100%; max-height: 42vh; }
+.c-dis-piezas { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--e1, 4px); scrollbar-width: thin; }
+.c-dis-piezas .c-chip { flex: none; }
+.c-dis-anadir > .c-chips { margin-top: var(--e2); }
+.c-dis-panel { display: grid; gap: var(--e3); background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-m); padding: var(--e3); }
+.c-dis-sub { margin: var(--e2) 0 0; font-size: var(--t-s, 0.95rem); color: var(--tinta-2); text-transform: uppercase; letter-spacing: .04em; }

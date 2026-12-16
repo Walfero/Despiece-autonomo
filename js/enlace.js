@@ -1,9 +1,10 @@
 // Enlaces compartibles (puro, sin DOM). Formato v12, que no cambia:
 //   #t=plantilla&c=catalogo&n=nombre&param=valor  (+ d=JSON en "a medida")  y los viejos #l=... (solo banco).
-import { PLANTILLAS } from './model.js?v=20';
-import { porId } from './catalogo.js?v=20';
-import { tiene, limpiar, copia } from './estado.js?v=20';
-import { esEnlaceV12 } from './rutas.js?v=20';
+import { PLANTILLAS } from './model.js?v=21';
+import { porId } from './catalogo.js?v=21';
+import { tiene, limpiar, copia } from './estado.js?v=21';
+import { esEnlaceV12 } from './rutas.js?v=21';
+import { compactar, expandir } from './diseno.js?v=21';
 
 export { esEnlaceV12 };
 
@@ -49,6 +50,9 @@ export function leerEnlace(st, texto) {
       if (Array.isArray(lista)) p.lista = lista.slice(0, 60).filter(Array.isArray).map(x => ({ nombre: x[0], material: x[1], largo: x[2], ancho: x[3], cantidad: x[4] }));
     } catch { /* enlace roto */ }
   }
+  if (t === 'diseno' && h.has('d')) {
+    try { const dis = expandir(JSON.parse(h.get('d'))); if (dis.length) p.dis = dis; } catch { /* enlace roto */ }
+  }
   limpiar(pl, p);
   st.tienda = null; // la tienda elegida antes en este móvil no cuenta: se vuelve a la más barata
   return true;
@@ -62,6 +66,7 @@ export function hashActual(st) {
   if (p.nombre && p.nombre !== pl.defecto.nombre) h.set('n', p.nombre);
   for (const d of pl.params) h.set(d.k, d.tipo === 'bool' ? (p[d.k] ? 1 : 0) : p[d.k]);
   if (st.plantilla === 'medida') h.set('d', JSON.stringify(p.lista.map(x => [x.nombre, x.material, x.largo, x.ancho, x.cantidad])));
+  if (st.plantilla === 'diseno') h.set('d', JSON.stringify(compactar(p.dis)));
   return h.toString();
 }
 
