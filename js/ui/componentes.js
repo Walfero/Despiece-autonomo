@@ -1,10 +1,12 @@
 // Piezas de interfaz reutilizables (c-...). Todas devuelven html``.
-import { html, crudo, esc } from './dom.js?v=26';
-import { TEXTO_DIFICULTAD } from '../catalogo.js?v=26';
-import { HITOS } from '../rutas.js?v=26';
+import { html, crudo, esc } from './dom.js?v=27';
+import { TEXTO_DIFICULTAD } from '../catalogo.js?v=27';
+import { HITOS } from '../rutas.js?v=27';
 
 const ICONOS = {
   atras: '<path d="M15 5l-7 7 7 7"/>',
+  campana: '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/>',
+  marcador: '<path d="M6 3h12v18l-6-4-6 4z"/>',
   deshacer: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
   adelante: '<path d="M9 5l7 7-7 7"/>',
   menu: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
