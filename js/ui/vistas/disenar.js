@@ -1,15 +1,15 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, poner } from '../dom.js?v=24';
-import { icono, boton } from '../componentes.js?v=24';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=24';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=24';
-import { MATERIALES } from '../../model.js?v=24';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=24';
-import { idActual, marcarHito } from '../../acciones.js?v=24';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva } from '../../diseno.js?v=24';
+import { html, crudo, euros0, toast, poner } from '../dom.js?v=25';
+import { icono, boton } from '../componentes.js?v=25';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=25';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=25';
+import { MATERIALES } from '../../model.js?v=25';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=25';
+import { idActual, marcarHito } from '../../acciones.js?v=25';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar } from '../../diseno.js?v=25';
 
 let sel = 0;
-let giro = 0, enAltura = false; // vista 3D: giro de la cámara y qué hace arrastrar la pieza elegida
+let giro = 0, enAltura = false, iman = true; // vista 3D: giro de la cámara y qué hace arrastrar la pieza elegida
 const ZONAS = ['dis3d', 'dispiezas', 'dispanel'];
 let borrada = null; // { p, i } para deshacer
 const esLineal = m => MATERIALES[m]?.tipo === 'lineal';
@@ -79,10 +79,11 @@ function svg3D(lista = dis()) {
 function dibujo() {
   return html`<div class="c-dis-3d">
     <div class="c-dis-3d__lienzo">${crudo(svg3D())}</div>
-    <p class="c-dis-3d__ayuda">Arrastra para girar · toca una pieza para elegirla · arrastra la elegida para moverla</p>
+    <p class="c-dis-3d__ayuda">Arrastra para girar · toca una pieza para elegirla · arrastra la elegida para moverla${iman ? ': se encaja sola en los cantos de las demás' : ''}</p>
     <div class="c-dis-3d__barra">
       <button type="button" class="c-boton c-boton--secundario c-boton--icono" data-accion="dis-girar" data-dir="-1" data-foco="dis-girar-i" aria-label="Girar a la izquierda">${icono('atras')}</button>
-      <button type="button" class="c-chip" aria-pressed="${enAltura ? 'true' : 'false'}" data-accion="dis-altura" data-foco="dis-altura"><span class="c-chip__texto">Mover en altura</span></button>
+      <span class="c-dis-3d__modos"><button type="button" class="c-chip" aria-pressed="${enAltura ? 'true' : 'false'}" data-accion="dis-altura" data-foco="dis-altura"><span class="c-chip__texto">En altura</span></button>
+      <button type="button" class="c-chip" aria-pressed="${iman ? 'true' : 'false'}" data-accion="dis-iman" data-foco="dis-iman"><span class="c-chip__texto">Encajar</span></button></span>
       <button type="button" class="c-boton c-boton--secundario c-boton--icono" data-accion="dis-girar" data-dir="1" data-foco="dis-girar-d" aria-label="Girar a la derecha">${icono('adelante')}</button>
     </div></div>`;
 }
@@ -116,6 +117,7 @@ function alMover(ev) {
   const p = { ...p0 };
   if (enAltura) p.z = Math.round((p0.z + pantallaAAltura(dy * gesto.escala, giro)) / 10) * 10;
   else { const d = pantallaAPlanta(dx * gesto.escala, dy * gesto.escala, giro); p.x = Math.round((p0.x + d.x) / 10) * 10; p.y = Math.round((p0.y + d.y) / 10) * 10; }
+  if (iman) Object.assign(p, encajar(p, dis().filter((_, k) => k !== sel), enAltura ? ['z'] : ['x', 'y'], 40 * Math.max(1, gesto.escala / 3)).pieza);
   gesto.lista = dis().map((x, k) => (k === sel ? p : x));
   pintarLienzo(gesto.lista);
 }
@@ -224,6 +226,7 @@ export default {
     'dis-seguir': () => { location.hash = rutaProyecto(idActual(st), 'piezas'); },
     'dis-girar': el => { giro += Number(el.dataset.dir) * Math.PI / 4; repintar(['dis3d']); },
     'dis-altura': () => { enAltura = !enAltura; repintar(['dis3d']); },
+    'dis-iman': () => { iman = !iman; repintar(['dis3d']); toast(iman ? 'Las piezas se encajan solas al moverlas' : 'Movimiento libre: no se encajan'); },
     'dis-sel': el => { sel = Number(el.dataset.i) || 0; repintar(ZONAS); },
     'dis-anadir': el => {
       if (dis().length >= MAX_PIEZAS) { toast(`Máximo ${MAX_PIEZAS} piezas`); return; }
@@ -255,7 +258,11 @@ export default {
     'dis-paso': el => {
       const k = el.dataset.k, dir = Number(el.dataset.dir), p = dis()[sel]; if (!p) return;
       const salto = k === 'r' ? 5 : 10;
-      editar(d => mueve(d, k, Math.max(k[0] === 'd' ? 10 : -5000, p[k] + dir * salto)), ZONAS);
+      editar(d => {
+        mueve(d, k, Math.max(k[0] === 'd' ? 10 : -5000, p[k] + dir * salto));
+        // Con el imán, mover con − / + se detiene en el canto de otra pieza al pasar por él
+        if (iman && 'xyz'.includes(k) && d[sel]) { const r = encajar(d[sel], d.filter((_, j) => j !== sel), [k], salto - 1); if (Math.sign(r.pieza[k] - p[k]) === dir) d[sel][k] = r.pieza[k]; }
+      }, ZONAS);
     },
     'dis-num': el => {
       const v = Number(String(el.value).replace(',', '.'));

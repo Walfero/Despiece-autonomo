@@ -1,7 +1,7 @@
 // Diseño propio (puro, sin DOM): piezas colocadas en 3D con forma y bisel, que se estiran al cambiar las medidas totales.
 // Pieza: { n nombre, m material, t eje (grosor del tablero o largo del listón: 'x'|'y'|'z'), x,y,z esquina, dx,dy,dz tamaño (mm),
 //          f forma ('recta'|'redondeada'|'chaflan'|'arco'|'curva'), r tamaño de la forma (mm), b canto biselado (0|1) }
-import { MATERIALES, letraPieza } from './model.js?v=24';
+import { MATERIALES, letraPieza } from './model.js?v=25';
 
 export const FORMAS = [
   ['recta', 'Recta', 'Rectangular, como sale de la tienda.'],
@@ -207,3 +207,20 @@ export const INICIOS = {
 const CAMPOS = ['n', 'm', 't', 'x', 'y', 'z', 'dx', 'dy', 'dz', 'f', 'r', 'b'];
 export const compactar = dis => dis.map(p => CAMPOS.map(k => p[k]));
 export const expandir = filas => (Array.isArray(filas) ? filas.slice(0, MAX_PIEZAS).filter(Array.isArray).map(f => limpiarPieza(Object.fromEntries(CAMPOS.map((k, i) => [k, f[i]])))) : []);
+
+// ---------- Encajar (imán) ----------
+/**
+ * Acerca una pieza a las demás: en cada eje pedido, si un canto suyo queda a menos de `umbral` mm de un canto de otra pieza
+ * (o del suelo en z), se pega a él. Devuelve la pieza nueva y en qué ejes encajó. No cambia medidas.
+ */
+export function encajar(p, otras, ejes = EJES, umbral = 40) {
+  const q = { ...p }, pegado = [];
+  for (const k of ejes) {
+    const d = 'd' + k, bordes = otras.flatMap(o => [o[k], o[k] + o[d]]);
+    if (k === 'z') bordes.push(0);
+    let mejor = null;
+    for (const b of bordes) for (const mov of [b - p[k], b - (p[k] + p[d])]) if (Math.abs(mov) <= umbral && (mejor === null || Math.abs(mov) < Math.abs(mejor))) mejor = mov;
+    if (mejor !== null) { q[k] = p[k] + mejor; pegado.push(k); }
+  }
+  return { pieza: q, pegado };
+}

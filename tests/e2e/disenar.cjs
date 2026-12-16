@@ -46,6 +46,8 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
     const { x: cx, y: cy } = await punto(2);
     await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx + 40, cy + 20, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(200);
     ok(await p.inputValue('#dis-x') !== x0 || await p.inputValue('#dis-y') !== y0, 'arrastrar la pieza elegida la mueve: ' + x0 + ',' + y0 + ' → ' + await p.inputValue('#dis-x') + ',' + await p.inputValue('#dis-y'));
+    await p.click('[data-accion=dis-iman]'); ok(await p.getAttribute('[data-accion=dis-iman]', 'aria-pressed') === 'false', 'se puede quitar el encaje');
+    await p.click('[data-accion=dis-iman]');
     await p.screenshot({ path: S + 'gestos.png' }); }
   await p.screenshot({ path: S + 'editor.png', fullPage: true });
   await p.click('[data-accion=dis-seguir]'); await p.waitForTimeout(300);
