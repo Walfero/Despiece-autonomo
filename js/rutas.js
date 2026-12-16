@@ -1,4 +1,4 @@
-// Rutas por hash (puro, sin DOM): '#/', '#/catalogo', '#/proyectos', '#/p/<id>/<etapa>[?query]',
+// Rutas por hash (puro, sin DOM): '#/', '#/catalogo', '#/proyectos', '#/comunidad[/<id>]', '#/p/<id>/<etapa>[?query]',
 // '#/tienda/<id>[/compra|mostrador]', '#/taller/<id>[/<paso>]. Los enlaces de la v12 ('#t=...', '#l=...') se detectan aparte.
 
 export const ETAPAS = ['elegir', 'piezas', 'compra', 'cortes', 'montar'];
@@ -35,6 +35,10 @@ export function parseRuta(hash) {
   const [v, id, extra, ...resto] = seg;
   if (resto.length) return inicioConAviso();
   if ((v === 'catalogo' || v === 'proyectos') && seg.length === 1) return { vista: v };
+  if (v === 'comunidad') {
+    if (seg.length === 1) return { vista: 'comunidad' };
+    if (idValido(id) && extra === undefined) return { vista: 'comunidad', id };
+  }
   if (v === 'p' && idValido(id)) {
     const etapa = extra === undefined ? 'elegir' : extra;
     return ETAPAS.includes(etapa) ? { vista: 'proyecto', id, etapa, query } : inicioConAviso();
@@ -55,6 +59,7 @@ export function construirRuta(r) {
   switch (r.vista) {
     case 'catalogo': return '#/catalogo';
     case 'proyectos': return '#/proyectos';
+    case 'comunidad': return r.id && idValido(r.id) ? `#/comunidad/${r.id}` : '#/comunidad';
     case 'proyecto':
       if (!idValido(r.id)) return '#/';
       return `#/p/${r.id}/${ETAPAS.includes(r.etapa) ? r.etapa : 'elegir'}${r.query ? '?' + r.query : ''}`;
