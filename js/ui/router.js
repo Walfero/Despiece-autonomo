@@ -1,12 +1,12 @@
 // Router por hash: resuelve la ruta (incluidos los enlaces de la v12), pinta la pantalla y reparte los eventos.
-import { parseRuta } from '../rutas.js?v=21';
-import { leerEnlace, hashActual } from '../enlace.js?v=21';
-import { abrirGuardado, idActual, marcarHito, progresoDe, ponerEtapa } from '../acciones.js?v=21';
-import { progresoVacio } from '../estado.js?v=21';
-import { st, cambiar, suscribir, mem, rutaCanonica } from './store.js?v=21';
-import { poner, ponerSiCambia, ponerRetocando, trasElToque, $, $$, anunciar, enfocarTitulo, toast, claveFoco, enfocarClave } from './dom.js?v=21';
-import { EVENTO_RUTA, fijarRutaActual, iniciarNav, cerrarHojaYa } from './nav.js?v=21';
-import inicio from './vistas/inicio.js?v=21';
+import { parseRuta } from '../rutas.js?v=22';
+import { leerEnlace, hashActual } from '../enlace.js?v=22';
+import { abrirGuardado, idActual, marcarHito, progresoDe, ponerEtapa } from '../acciones.js?v=22';
+import { progresoVacio } from '../estado.js?v=22';
+import { st, cambiar, suscribir, mem, rutaCanonica } from './store.js?v=22';
+import { poner, ponerSiCambia, ponerRetocando, trasElToque, $, $$, anunciar, enfocarTitulo, toast, claveFoco, enfocarClave } from './dom.js?v=22';
+import { EVENTO_RUTA, fijarRutaActual, iniciarNav, cerrarHojaYa } from './nav.js?v=22';
+import inicio from './vistas/inicio.js?v=22';
 
 let vista = null, ruta = null, primera = true, cargandoVista = null;
 let elApp, elCab, elPie;
@@ -69,14 +69,14 @@ function cargarCss(href) {
 /** Cada pantalla (salvo Inicio) se descarga la primera vez que se entra: así la primera carga es mínima. */
 async function vistaPara(r) {
   switch (r.vista) {
-    case 'catalogo': return (await import('./vistas/catalogo.js?v=21')).default;
-    case 'proyectos': return (await import('./vistas/proyectos.js?v=21')).default;
-    case 'subir': return (await import('./vistas/subir.js?v=21')).default;
-    case 'disenar': return (await import('./vistas/disenar.js?v=21')).default;
-    case 'proyecto': return (await import('./vistas/proyecto.js?v=21')).vistaEtapa(r.etapa);
-    case 'tienda': { const [m] = await Promise.all([import('./vistas/tienda.js?v=21'), cargarCss('css/modos.css?v=21')]); return m.tienda; }
-    case 'taller': { const [m] = await Promise.all([import('./vistas/taller.js?v=21'), cargarCss('css/modos.css?v=21')]); return m.taller; }
-    default: return (await import('./vistas/comunidad.js?v=21')).default; // inicio, comunidad y perfil
+    case 'catalogo': return (await import('./vistas/catalogo.js?v=22')).default;
+    case 'proyectos': return (await import('./vistas/proyectos.js?v=22')).default;
+    case 'subir': return (await import('./vistas/subir.js?v=22')).default;
+    case 'disenar': return (await import('./vistas/disenar.js?v=22')).default;
+    case 'proyecto': return (await import('./vistas/proyecto.js?v=22')).vistaEtapa(r.etapa);
+    case 'tienda': { const [m] = await Promise.all([import('./vistas/tienda.js?v=22'), cargarCss('css/modos.css?v=22')]); return m.tienda; }
+    case 'taller': { const [m] = await Promise.all([import('./vistas/taller.js?v=22'), cargarCss('css/modos.css?v=22')]); return m.taller; }
+    default: return (await import('./vistas/comunidad.js?v=22')).default; // inicio, comunidad y perfil
   }
 }
 
@@ -91,7 +91,7 @@ function precargar(vista) {
   (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => {
     for (const n of lista) {
       const l = document.createElement('link');
-      l.rel = 'modulepreload'; l.href = new URL(`${n}.js?v=21`, import.meta.url).href;
+      l.rel = 'modulepreload'; l.href = new URL(`${n}.js?v=22`, import.meta.url).href;
       document.head.appendChild(l);
     }
   }, { timeout: 2500 });
@@ -205,7 +205,7 @@ function sincronizarUrl() {
 // ---------- Eventos: un solo oyente por tipo ----------
 // Las acciones de todas las pantallas (menú, compartir, guardar…) se descargan en cuanto Inicio está pintado
 let globales = null, cargandoGlobales = null;
-const cargarGlobales = () => (cargandoGlobales ||= import('./globales.js?v=21').then(m => { globales = m.default; return globales; })
+const cargarGlobales = () => (cargandoGlobales ||= import('./globales.js?v=22').then(m => { globales = m.default; return globales; })
   .catch(e => { cargandoGlobales = null; throw e; })); // si falla la descarga, la próxima vez se vuelve a intentar
 const buscar = nombre => vista?.acciones?.[nombre] || globales?.[nombre];
 function despachar(atributo, ev) {
@@ -229,6 +229,35 @@ function despachar(atributo, ev) {
   if (atributo === 'cambio' && ev.type === 'change') trasElToque(ejecutar); else ejecutar();
 }
 
+/** Mantener pulsado un botón − / + repite el paso, cada vez más rápido. El botón se busca de nuevo en cada
+ *  repetición porque la zona se repinta; al soltar se anula el clic final para no sumar uno de más. */
+function iniciarMantener() {
+  let t = null, repetido = false;
+  const parar = () => { clearTimeout(t); t = null; };
+  document.addEventListener('pointerdown', ev => {
+    const b = ev.target instanceof Element ? ev.target.closest('.c-stepper__boton') : null;
+    if (!b || (ev.button ?? 0) !== 0) return;
+    const sel = `.c-stepper__boton[data-accion="${b.dataset.accion}"][data-k="${b.dataset.k}"][data-dir="${b.dataset.dir}"]`;
+    parar(); repetido = false;
+    const espera = 100; let n = 0;
+    const tic = () => {
+      const el = document.querySelector(sel);
+      if (!el || el.disabled) { parar(); return; }
+      repetido = true; el.click(); n++;
+      t = setTimeout(tic, n > 8 ? 40 : espera);
+    };
+    t = setTimeout(tic, 450);
+  });
+  for (const tipo of ['pointerup', 'pointercancel', 'blur']) (tipo === 'blur' ? window : document).addEventListener(tipo, parar);
+  document.addEventListener('pointermove', ev => { if (t && ev.pointerType !== 'mouse' && !document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.c-stepper__boton')) parar(); });
+  // El clic que llega al soltar tras repetir no cuenta (fase de captura: antes que el oyente general)
+  document.addEventListener('click', ev => {
+    if (repetido && ev.isTrusted && ev.target instanceof Element && ev.target.closest('.c-stepper__boton')) { ev.stopImmediatePropagation(); ev.preventDefault(); }
+    if (ev.isTrusted) repetido = false;
+  }, true);
+  document.addEventListener('contextmenu', ev => { if (ev.target instanceof Element && ev.target.closest('.c-stepper__boton')) ev.preventDefault(); });
+}
+
 export function iniciar() {
   elApp = $('#app'); elCab = $('#cabecera'); elPie = $('#pie');
   history.scrollRestoration = 'manual';
@@ -237,6 +266,7 @@ export function iniciar() {
   window.addEventListener('hashchange', navegar);
   window.addEventListener(EVENTO_RUTA, navegar);
   document.addEventListener('click', ev => despachar('accion', ev));
+  iniciarMantener();
   document.addEventListener('change', ev => despachar('cambio', ev));
   document.addEventListener('input', ev => despachar('entrada', ev));
   document.addEventListener('keydown', ev => despachar('tecla', ev));

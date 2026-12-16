@@ -1,12 +1,12 @@
 // Piezas compartidas por las etapas del proyecto: zonas, 3D, retales, planos de corte y herramientas.
-import { html, crudo, esc, poner, $$ } from '../dom.js?v=21';
-import { icono, boton } from '../componentes.js?v=21';
-import { vista3D, dibujoTablero, dibujoListon } from '../../dibujo.js?v=21';
-import { frase } from '../../tienda.js?v=21';
-import { MATERIALES } from '../../model.js?v=21';
-import { anadirRetal, quitarRetal, ponerRetal, ponerHerramienta } from '../../acciones.js?v=21';
-import { claveHerramienta, herramientasFaltan } from '../../filtros.js?v=21';
-import { st, cambiar, calc, mem } from '../store.js?v=21';
+import { html, crudo, esc, poner, $$ } from '../dom.js?v=22';
+import { icono, boton } from '../componentes.js?v=22';
+import { vista3D, dibujoTablero, dibujoListon } from '../../dibujo.js?v=22';
+import { frase } from '../../tienda.js?v=22';
+import { MATERIALES } from '../../model.js?v=22';
+import { anadirRetal, quitarRetal, ponerRetal, ponerHerramienta } from '../../acciones.js?v=22';
+import { claveHerramienta, herramientasFaltan } from '../../filtros.js?v=22';
+import { st, cambiar, calc, mem } from '../store.js?v=22';
 
 /** Marca una zona repintable: el contenido sale de zonas[nombre](ctx). */
 export function zona(zonas, nombre, ctx, { clase = '', tag = 'div', atributos = '' } = {}) {

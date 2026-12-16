@@ -22,6 +22,10 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   await p.fill('#dis-dx', '120'); await p.dispatchEvent('#dis-dx', 'change'); await p.waitForTimeout(200);
   ok(/120×/.test(await txt(p, '.c-pie-accion__total')), 'medida cambia el ancho total: ' + await txt(p, '.c-pie-accion__total'));
   ok(/120 × 40/.test(await p.getAttribute('.c-dis-3d svg', 'aria-label')), 'el dibujo se rehace');
+  { await p.locator('#dis-dy').scrollIntoViewIfNeeded(); const a = Number(await p.inputValue('#dis-dy'));
+    const bb = await p.locator('[data-accion=dis-paso][data-k=dy][data-dir="1"]').boundingBox();
+    await p.mouse.move(bb.x + 20, bb.y + 20); await p.mouse.down(); await p.waitForTimeout(1200); await p.mouse.up(); await p.waitForTimeout(300);
+    const d = Number(await p.inputValue('#dis-dy')) - a; ok(d >= 6, 'mantener pulsado + sigue sumando: +' + d + ' cm'); }
   await p.click('[data-accion=dis-sel][data-i="0"]'); await p.click('[data-accion=dis-orient][data-id=z]'); await p.waitForTimeout(100);
   ok(await p.getAttribute('[data-accion=dis-orient][data-id=z]', 'aria-pressed') === 'true', 'tumbar el lateral');
   await p.click('[data-accion=dis-borrar]'); await p.waitForTimeout(100);
