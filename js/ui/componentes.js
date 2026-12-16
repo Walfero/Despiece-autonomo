@@ -32,6 +32,9 @@ const ICONOS = {
   papelera: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
   nuevo: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9 14h6"/>',
   taller: '<path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6"/>',
+  luna: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  sol: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  sinred: '<path d="M4 4l16 16M8.5 8.5A8 8 0 0 0 4 10.5M20 10.5a12 12 0 0 0-9-3.5M8 14a6 6 0 0 1 3-1.7M12 18h.01"/>',
   mueble: '<path d="M4 8h16v4H4zM6 12v8M18 12v8M4 8V5h16v3"/>',
 };
 export const icono = (n, clase = '') => crudo(`<svg class="c-icono ${esc(clase)}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONOS[n] || ''}</svg>`);

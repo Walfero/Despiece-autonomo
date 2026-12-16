@@ -74,3 +74,5 @@ export function costeDesdeInfo(c, { precios = {}, kerf = 4 } = {}) {
   return r;
 }
 export const costeDesde = (c, opts) => costeDesdeInfo(c, opts).total;
+/** Lo que ya se sabe del precio "desde" de una idea, o null si aún no se ha calculado (no calcula nada). */
+export const costeDesdeCalculado = (c, { precios = {}, kerf = 4 } = {}) => memoDesde.get(c.id + JSON.stringify([precios, kerf])) || null;

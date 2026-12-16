@@ -80,6 +80,48 @@ export function marcarComprado(st, tiendaId, mat, valor) {
   st.comprado[tiendaId] = { ...pr.tienda.compra[tiendaId] };
 }
 
+/** Cortes ya hechos en el mostrador. Valen solo para esta firma de cortes; si el plan cambia, empiezan de cero. */
+export function cortesHechos(st, firma, id = idActual(st)) {
+  const c = st.progreso[id]?.tienda.cortes;
+  return c && c.firma === firma ? c.hechos : {};
+}
+export function marcarCorte(st, firma, clave, valor, id = idActual(st)) {
+  if (typeof clave !== 'string' || !/^[A-Za-z0-9_.#:-]{1,60}$/.test(clave)) return;
+  const c = progresoDe(st, id).tienda.cortes;
+  if (c.firma !== firma) { c.firma = firma; c.hechos = {}; }
+  if (valor) c.hechos[clave] = true; else delete c.hechos[clave];
+}
+
+// ---------- Modo taller ----------
+export const tallerDe = (st, id = idActual(st)) => progresoDe(st, id).taller;
+export function marcarPaso(st, i, valor, id = idActual(st)) {
+  if (!Number.isInteger(i) || i < 0 || i > 499) return;
+  const t = tallerDe(st, id);
+  if (valor) t.pasos[i] = true; else delete t.pasos[i];
+}
+export function ponerPasoTaller(st, i, id = idActual(st)) {
+  if (Number.isInteger(i) && i >= 0 && i <= 500) tallerDe(st, id).paso = i;
+}
+/** El usuario dice cuántas unidades de la pieza `letra` tiene ya (0 = ninguna). */
+export function ponerPiezaTengo(st, letra, n, id = idActual(st)) {
+  if (typeof letra !== 'string' || !/^[A-Z]{1,2}$/.test(letra)) return;
+  const t = tallerDe(st, id);
+  n = Math.max(0, Math.min(500, Math.round(Number(n) || 0)));
+  if (n) t.piezas[letra] = n; else delete t.piezas[letra];
+}
+export function terminarTaller(st, id = idActual(st)) { tallerDe(st, id).fin = true; marcarHito(st, 'montar', id); }
+export function ponerNotaTaller(st, texto, id = idActual(st)) {
+  const nota = String(texto || '').slice(0, 500);
+  const t = tallerDe(st, id);
+  if (nota) t.nota = nota; else delete t.nota;
+  const g = st.guardados.find(x => x.id === id);
+  if (g) { if (nota) g.nota = nota; else delete g.nota; }
+}
+export function reiniciarTaller(st, id = idActual(st)) {
+  const t = tallerDe(st, id);
+  t.paso = 0; t.pasos = {}; delete t.fin;
+}
+
 // ---------- Etapas ----------
 export function marcarHito(st, hito, id = idActual(st)) {
   if (HITOS.some(h => h.id === hito)) progresoDe(st, id).hitos[hito] = true;
@@ -181,6 +223,7 @@ export function deshacerBorrado(st, rec) {
 
 // ---------- Interfaz ----------
 export function ponerTema(st, tema) { if (['auto', 'claro', 'oscuro'].includes(tema)) st.ui.tema = tema; }
+export function ponerLetraTaller(st, n) { st.ui.letraTaller = Math.max(0, Math.min(2, Math.round(Number(n)) || 0)); }
 export function ponerFiltros(st, cambios) {
   const f = st.ui.filtros;
   for (const k of ['grupo', 'dificultad', 'sinExtra', 'barato', 'q']) if (k in cambios) f[k] = cambios[k];

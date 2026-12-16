@@ -1,11 +1,13 @@
 // Acciones que valen en cualquier pantalla: elegir idea, menú del proyecto, guardar, compartir, imprimir.
-import { html, crudo, toast, $ } from './dom.js?v=13';
+import { html, crudo, toast, poner, $ } from './dom.js?v=13';
 import { icono, boton } from './componentes.js?v=13';
 import { st, cambiar, plan, mem, rutaProyecto } from './store.js?v=13';
 import { ir, abrirHoja, cerrarHoja, rutaActual } from './nav.js?v=13';
 import { imprimirProyecto, imprimirEtiquetas } from './imprimir.js?v=13';
 import { elegirCatalogo, guardarProyecto, marcarHito, paramsDe, plantillaDe } from '../acciones.js?v=13';
 import { enlaceCompartir } from '../enlace.js?v=13';
+import { ponerTema } from '../acciones.js?v=13';
+import { aplicarTema } from './apariencia.js?v=13';
 
 const etapaActual = () => rutaActual().etapa || 'elegir';
 const enlace = () => enlaceCompartir(st, location.origin + location.pathname);
@@ -35,6 +37,11 @@ async function compartir() {
   }
 }
 
+const OPCIONES_TEMA = [['auto', 'Automático', 'Sigue al móvil: claro de día y oscuro de noche'], ['claro', 'Claro', 'Fondo de papel, el más legible a la luz del día'], ['oscuro', 'Oscuro', 'Menos deslumbrante en un taller con poca luz']];
+const cuerpoTema = () => html`<div class="c-opciones-tema" role="group" aria-label="Apariencia">${OPCIONES_TEMA.map(([id, t, ayuda]) => html`
+  <button type="button" class="c-opcion-tema" aria-pressed="${String(st.ui.tema === id)}" data-accion="tema" data-id="${id}" data-foco="tema-${id}">
+    <span class="c-opcion-tema__texto"><b>${t}</b><small>${ayuda}</small></span></button>`)}</div>`;
+
 const item = (accion, ic, texto, extra = '') => html`<li><button type="button" class="c-hoja__item" data-accion="${accion}">${icono(ic)}<span>${texto}</span>${extra}</button></li>`;
 
 export default {
@@ -49,6 +56,7 @@ export default {
     ${item('pdf', 'imprimir', 'Descargar PDF del proyecto')}
     ${item('etiquetas', 'imprimir', 'Imprimir etiquetas de las piezas')}
     ${item('duplicar-actual', 'duplicar', 'Duplicar proyecto')}
+    ${item('abrir-tema-menu', 'luna', 'Apariencia: claro u oscuro')}
     ${item('nuevo', 'nuevo', 'Empezar otro proyecto')}
     <li><a class="c-hoja__item" href="#/proyectos">${icono('carpeta')}<span>Mis proyectos</span></a></li></ul>` }),
   'renombrar-proyecto': () => abrirHoja({ titulo: 'Nombre del proyecto', cuerpo: html`<form data-envio="renombrar-guardar" class="c-form-hoja">
@@ -59,6 +67,14 @@ export default {
     const nombre = String(form.elements.nombre.value).trim().slice(0, 60) || plantillaDe(st).defecto.nombre;
     cambiar(s => { paramsDe(s).nombre = nombre; }, { zonas: ['cabecera'], proyecto: true });
     cerrarHoja();
+  },
+  'abrir-tema': () => abrirHoja({ titulo: 'Apariencia', cuerpo: cuerpoTema() }),
+  'abrir-tema-menu': () => cerrarHoja(() => abrirHoja({ titulo: 'Apariencia', cuerpo: cuerpoTema() })),
+  tema: el => {
+    cambiar(s => ponerTema(s, el.dataset.id), { zonas: [] });
+    aplicarTema(st.ui.tema);
+    poner($('#hoja-cuerpo'), cuerpoTema());
+    $(`#hoja-cuerpo [data-foco="tema-${st.ui.tema}"]`)?.focus();
   },
   'cerrar-hoja': () => cerrarHoja(),
   guardar: () => cerrarHoja(guardar),

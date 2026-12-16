@@ -84,8 +84,8 @@
 .c-liston { margin: 0 0 var(--e3); }
 .c-liston__tit { display: flex; justify-content: space-between; gap: var(--e3); font-weight: 600; font-size: var(--t-s); margin-bottom: var(--e1); }
 .c-liston__tit span { color: var(--tinta-2); font-weight: 400; }
-.liston { position: relative; height: 40px; background: var(--superficie-2); border: 2px solid var(--marca-2); border-radius: var(--r-s); overflow: hidden; }
-.trozo { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; font-weight: 800; font-size: var(--t-xs); border-right: 2px solid var(--marca-2); color: var(--marca); }
+.liston { position: relative; height: 40px; background: var(--superficie-2); border: 2px solid var(--linea-fuerte); border-radius: var(--r-s); overflow: hidden; }
+.trozo { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; font-weight: 800; font-size: var(--t-xs); border-right: 2px solid var(--linea-fuerte); color: var(--marca); }
 .c-retales-usados { border: 2px dashed var(--ok); border-radius: var(--r-m); padding: var(--e3); margin: var(--e2) 0 var(--e3); }
 .c-retales-usados h4 { font-family: var(--fuente-texto); font-size: var(--t-s); color: var(--ok); margin-bottom: var(--e2); }
 .c-resumen-cortes { font-size: var(--t-s); color: var(--tinta-2); }
@@ -99,12 +99,12 @@
 @media (min-width: 720px) {
   .c-progreso__resumen { display: none; }
   .c-progreso__panel[hidden] { display: block !important; }
-  .c-progreso__panel { background: transparent; color: var(--papel); border: 0; }
+  .c-progreso__panel { background: transparent; color: var(--cab-texto); border: 0; }
   .c-progreso__lista { display: flex; gap: var(--e4); padding: 0 var(--e4) var(--e2); }
-  .c-progreso__hito a { color: var(--papel); }
-  .c-progreso__num { border-color: var(--papel); }
-  .c-progreso__hito--hecho .c-progreso__num { background: var(--ok); border-color: var(--ok); }
-  .c-progreso__hito--actual .c-progreso__num { background: var(--papel); color: var(--marca); border-color: var(--papel); }
+  .c-progreso__hito a { color: var(--cab-texto); }
+  .c-progreso__num { border-color: var(--cab-texto); }
+  .c-progreso__hito--hecho .c-progreso__num { background: var(--ok); border-color: var(--ok); color: var(--sobre-ok); }
+  .c-progreso__hito--actual .c-progreso__num { background: var(--cab-texto); color: var(--cab-fondo); border-color: var(--cab-texto); }
   .c-tarjeta--fila { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 }
 @media (min-width: 960px) {
@@ -115,3 +115,6 @@
   .c-retomar { grid-template-columns: 1fr; }
   .c-tiendas { grid-template-columns: 1fr; }
 }
+
+/* Tema oscuro: los dibujos de tablero son claros; se atenúan para que no deslumbren */
+[data-tema="oscuro"] .tablero { filter: brightness(0.82); }

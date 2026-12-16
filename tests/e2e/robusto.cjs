@@ -7,7 +7,7 @@ const B = 'http://localhost:8123/';
   let dialogos = 0; p.on('dialog', d => { dialogos++; d.dismiss(); });
   const casos = ['#t=constructor', '#t=estanteria&alto=9999999&ancho=-5', '#t=banco&largo=1e7', '#t=medida&d=' + encodeURIComponent(JSON.stringify([['a', 'ply18', 500, 500, 50000], ['b', '__proto__', 100, 100, 1], ['c', 'pata70', 3000, 0, 2]])),
     '#t=armario&puertas=99', '#t=caja&n=' + encodeURIComponent('<img src=x onerror=alert(1)><script>alert(2)</script>'), '#t=medida&d=' + encodeURIComponent(JSON.stringify(Array.from({ length: 5000 }, (_, i) => ['p' + i, 'ply18', 100, 100, 1]))),
-    '#t=__proto__&__proto__=1', '#/p/../..', '#/p/<script>/elegir', '#/nada', '#/p/ses/volar', '#/p/zzz/compra', '#/tienda/nada', '#/taller/ses/abc', '#l=999999&f=-3&ru=1', '#t=estanteria&c=%3Cb%3E', '#%E0%A4%A', '#/p/ses/elegir?t=banco&largo=NaN&alto=%00'];
+    '#t=__proto__&__proto__=1', '#/p/../..', '#/p/<script>/elegir', '#/nada', '#/p/ses/volar', '#/p/zzz/compra', '#/tienda/nada', '#/taller/ses/abc', '#/taller/ses/999', '#/taller/ses/-1', '#/tienda/ses/otra', '#/tienda/ses/mostrador?x=<script>alert(1)</script>', '#/taller/%3Cimg%3E/1', '#l=999999&f=-3&ru=1', '#t=estanteria&c=%3Cb%3E', '#%E0%A4%A', '#/p/ses/elegir?t=banco&largo=NaN&alto=%00'];
   for (const h of casos) {
     await p.goto(B + h); await p.reload(); await p.waitForTimeout(350);
     const titulo = (await p.textContent('h1').catch(() => null)) || '(sin h1)';

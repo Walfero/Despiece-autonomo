@@ -2,8 +2,9 @@
 import { html, toast } from '../dom.js?v=13';
 import { icono, boton, chips } from '../componentes.js?v=13';
 import { st, cambiar, calc, plan } from '../store.js?v=13';
+import { construirRuta } from '../../rutas.js?v=13';
 import { euros } from '../../plan.js?v=13';
-import { ponerTienda, ponerKerf, paramsDe } from '../../acciones.js?v=13';
+import { ponerTienda, ponerKerf, paramsDe, idActual } from '../../acciones.js?v=13';
 import { textoMostrador } from '../../tienda.js?v=13';
 import { bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, bloquesPlano } from './comun.js?v=13';
 import { imprimirProyecto } from '../imprimir.js?v=13';
@@ -27,7 +28,8 @@ const zonas = {
       <p class="c-nota">Lleva esta lista a la tienda o enséñala en el móvil. ${pl.cortes} cortes en total. ${pl.tienda.corte.nota}</p>
       <pre class="c-texto" id="texto-cortes" tabindex="0" aria-label="Lista de cortes">${textoMostrador(pl, paramsDe(st).nombre)}</pre>
       <div class="c-botones">${boton({ texto: 'Copiar lista', tipo: 'secundario', accion: 'copiar-cortes', icono: 'copiar' })}
-        ${boton({ texto: 'PDF', tipo: 'secundario', accion: 'pdf', icono: 'imprimir' })}</div>`;
+        ${boton({ texto: 'PDF', tipo: 'secundario', accion: 'pdf', icono: 'imprimir' })}
+        ${boton({ texto: 'Abrir en modo tienda', tipo: 'secundario', href: construirRuta({ vista: 'tienda', id: idActual(st), pestana: 'mostrador' }), icono: 'carro' })}</div>`;
   },
 };
 

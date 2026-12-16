@@ -80,7 +80,8 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   await p.reload(); await p.waitForTimeout(600); ok(/Despiece/.test(await p.title()) && (await txt(p, '#app')).length > 50, 'offline: recarga inicio');
   await p.goto(B + '#/p/ses/cortes'); await p.reload(); await p.waitForTimeout(500); ok(/Corta/.test(await txt(p, 'h1')), 'offline: proyecto/cortes'); await ctx.setOffline(false);
   // pantallas del placeholder
-  await p.goto(B + '#/tienda/ses'); await p.screenshot({ path: S + 'tienda-pendiente.png' }); await p.goto(B + '#/taller/ses'); await p.screenshot({ path: S + 'taller-pendiente.png' });
+  await p.goto(B + '#/tienda/ses'); await p.waitForTimeout(300); ok(/Qué comprar/.test(await txt(p, 'h1')) && (await p.$$('.c-modo-fila')).length > 3, 'modo tienda abre con su lista');
+  await p.goto(B + '#/taller/ses'); await p.waitForTimeout(300); ok(/Paso 1 de/.test(await txt(p, 'h1')), 'modo taller abre en el paso 1');
   // escritorio
   const d = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }); const dp = await d.newPage(); await dp.goto(B + '#/catalogo'); await dp.waitForTimeout(600); await dp.screenshot({ path: S + 'escritorio-catalogo.png' });
   await dp.click('[data-accion=elegir-idea][data-id=libreria]'); await dp.waitForTimeout(300); await dp.screenshot({ path: S + 'escritorio-elegir.png' });

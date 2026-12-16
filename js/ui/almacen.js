@@ -17,7 +17,10 @@ export function leer() {
 }
 export function escribir(obj) {
   memoria = obj;
-  try { localStorage.setItem(CLAVE, JSON.stringify(obj)); estadoAlmacen.lleno = false; return true; }
+  let texto;
+  try { texto = JSON.stringify(obj); } catch { estadoAlmacen.lleno = true; return false; }
+  try { localStorage.setItem(CLAVE, texto); estadoAlmacen.lleno = false; return true; } catch { /* sin acceso o sin sitio: se prueba soltando la copia de seguridad */ }
+  try { localStorage.removeItem(CLAVE + ':copia'); localStorage.setItem(CLAVE, texto); estadoAlmacen.lleno = false; return true; }
   catch { estadoAlmacen.lleno = true; return false; }
 }
 export const enMemoria = () => memoria;

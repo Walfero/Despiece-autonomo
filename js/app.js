@@ -1,8 +1,10 @@
 // Arranque: estado → pantalla → service worker.
 import { iniciar } from './ui/router.js?v=13';
-import { avisoInicial } from './ui/store.js?v=13';
+import { avisoInicial, st } from './ui/store.js?v=13';
+import { iniciarTema } from './ui/apariencia.js?v=13';
 import { toast } from './ui/dom.js?v=13';
 
+iniciarTema(st.ui.tema);
 iniciar();
 if (avisoInicial) toast(avisoInicial, { ms: 7000 });
 

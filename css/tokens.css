@@ -15,13 +15,20 @@
   --lapiz-accion-osc: #a8360f;
   --lapiz-texto: #a8360f;
   --sobre-lapiz: #ffffff;
-  --ok: #2f7d4f;
+  --ok: #276c44;
   --ok-fondo: #e3f1e8;
   --aviso: #a15c00;
   --aviso-fondo: #fff1d6;
   --error: #b3261e;
   --error-fondo: #fde7e5;
   --foco: #0b5fff;
+  --sobre-ok: #ffffff;
+  /* cabecera y selección: en claro son marrón oscuro con texto de papel; en oscuro se invierten */
+  --cab-fondo: var(--marca);
+  --cab-texto: var(--papel);
+  --cab-fondo-2: var(--marca-2);
+  --sel-fondo: var(--marca);
+  --sel-texto: var(--papel);
   --velo: rgb(42 33 24 / 0.5);
   --sombra: 0 1px 2px rgb(42 33 24 / 0.12), 0 4px 12px rgb(42 33 24 / 0.08);
 
@@ -57,13 +64,14 @@
   --r-pill: 999px;
 
   --toque: 44px;
+  --toque-grande: 56px;
   --ancho: 720px;
   --ancho-ancho: 960px;
   --transicion: 180ms ease-out;
   color-scheme: light;
 }
 
-/* Tema oscuro: los valores ya están definidos; la pantalla de ajustes que lo activa llega en la siguiente versión. */
+/* Tema oscuro (lo pone js/tema.js antes del primer pintado y se cambia desde Apariencia). */
 [data-tema="oscuro"] {
   --papel: #17120d;
   --superficie: #221b14;
@@ -84,6 +92,21 @@
   --error: #ff8a80;
   --error-fondo: #3d1a17;
   --foco: #8ab4ff;
+  --sobre-ok: #17120d;
+  --cab-fondo: #2d251b;
+  --cab-texto: #f3ebdd;
+  --cab-fondo-2: #43382a;
+  --sel-fondo: #f3ebdd;
+  --sel-texto: #17120d;
+  --velo: rgb(0 0 0 / 0.65);
   --sombra: none;
   color-scheme: dark;
+}
+
+/* Al imprimir siempre se usa el papel claro, aunque la pantalla esté en oscuro. */
+@media print {
+  [data-tema="oscuro"] {
+    --papel: #ffffff; --superficie: #ffffff; --superficie-2: #efe8da; --tinta: #000000; --tinta-2: #3d3226; --linea: #d9cfbc; --linea-fuerte: #8a7a68;
+    --lapiz-texto: #a8360f; --ok: #2f7d4f; --ok-fondo: #e3f1e8; --aviso: #a15c00; --aviso-fondo: #fff1d6; --error: #b3261e; --error-fondo: #fde7e5; color-scheme: light;
+  }
 }

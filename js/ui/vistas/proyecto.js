@@ -4,7 +4,7 @@ import { icono, boton, progresoHitos, etiqueta } from '../componentes.js?v=13';
 import { st, plan, cambiar, rutaProyecto } from '../store.js?v=13';
 import { ir } from '../nav.js?v=13';
 import { terminar } from '../globales.js?v=13';
-import { ETAPAS, HITOS } from '../../rutas.js?v=13';
+import { ETAPAS, HITOS, construirRuta } from '../../rutas.js?v=13';
 import { idActual, marcarHito, progresoDe } from '../../acciones.js?v=13';
 import { PLANTILLAS } from '../../model.js?v=13';
 import elegir from './elegir.js?v=13';
@@ -15,6 +15,7 @@ import montar from './montar.js?v=13';
 
 const ETAPA_VISTAS = { elegir, piezas, compra, cortes, montar };
 const SIGUIENTE = { elegir: 'Piezas', piezas: 'Comprar', compra: 'Cortar', cortes: 'Montar', montar: '' };
+const rutaTaller = id => construirRuta({ vista: 'taller', id });
 
 /** Hito actual de cada pantalla (Elegir y Ajustar comparten pantalla: aquí se ajusta). */
 const hitoDe = etapa => (etapa === 'elegir' ? 'ajustar' : HITOS.find(h => h.etapa === etapa).id);
@@ -54,7 +55,8 @@ function pie(ctx) {
   return html`<div class="c-pie-accion__total" data-zona="pie-total">${pieTotal()}</div>
     <div class="c-pie-accion__botones">
       ${ant ? boton({ texto: 'Anterior', tipo: 'secundario', href: rutaProyecto(id, ant), icono: 'atras' }) : ''}
-      ${boton({ texto: sig ? `Siguiente: ${sig}` : 'Guardar y terminar', tipo: 'primario', accion: 'siguiente', icono: sig ? 'adelante' : 'check', foco: 'siguiente' })}
+      ${sig ? boton({ texto: `Siguiente: ${sig}`, tipo: 'primario', accion: 'siguiente', icono: 'adelante', foco: 'siguiente' })
+        : boton({ texto: 'Empezar a montar', tipo: 'primario', href: rutaTaller(id), icono: 'taller', foco: 'empezar-taller' })}
     </div>`;
 }
 

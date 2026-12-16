@@ -1,10 +1,12 @@
-// Etapa 6: resumen para montar. El modo taller (paso a paso) llega en la siguiente versión.
+// Etapa 6: resumen para montar y entrada al modo taller (paso a paso).
 import { html } from '../dom.js?v=13';
 import { icono, boton } from '../componentes.js?v=13';
 import { st, calc, plan } from '../store.js?v=13';
+import { construirRuta } from '../../rutas.js?v=13';
+import { progresoTaller } from '../../taller.js?v=13';
 import { ficha, textoHoras } from '../../catalogo.js?v=13';
 import { pesoMueble, kgTexto } from '../../extras.js?v=13';
-import { paramsDe } from '../../acciones.js?v=13';
+import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=13';
 
 /** Espacio que ocupa el mueble montado, en cm (ancho × fondo × alto). */
 function espacio(diseno) {
@@ -20,8 +22,13 @@ export default {
     const { diseno } = calc();
     const f = ficha(st.plantilla, paramsDe(st), diseno, plan());
     const nPiezas = diseno.piezas.reduce((s, x) => s + x.cantidad, 0);
+    const n = diseno.pasos.length, t = tallerDe(st), pr = progresoTaller(t, n);
+    const empezado = pr.hechos > 0 || t.paso > 0;
     return html`<h1 class="c-titulo-pantalla">Monta</h1>
       <p class="c-nota">Ya tienes lo necesario. Esto es lo que te espera el día de montar.</p>
+      ${n ? html`<section class="c-cta-modo" aria-labelledby="h-taller"><h2 id="h-taller" class="c-cta-modo__titulo">El día de montar</h2>
+        <p>Los ${n} pasos uno a uno, con letra grande, las piezas de cada paso y la pantalla siempre encendida.</p>
+        ${boton({ texto: pr.terminado ? 'Ver el montaje terminado' : empezado ? `Continuar el montaje (paso ${Math.min(t.paso + 1, n)} de ${n})` : 'Empezar a montar (modo taller)', tipo: 'secundario', href: construirRuta({ vista: 'taller', id: idActual(st) }), icono: 'taller', bloque: true })}</section>` : ''}
       <dl class="c-cifras c-cifras--4">
         <div><dt>tiempo estimado</dt><dd>${textoHoras(f.horas)}</dd></div>
         <div><dt>piezas en total</dt><dd>${nPiezas}</dd></div>
@@ -35,7 +42,10 @@ export default {
         <ol class="c-pasos">${diseno.pasos.map(t => html`<li>${t}</li>`)}</ol></section>` : ''}
       <section class="c-bloque" aria-labelledby="h-sal"><h2 id="h-sal" class="c-bloque__titulo">Antes de empezar</h2>
         <div class="c-botones">${boton({ texto: 'Imprimir etiquetas', tipo: 'secundario', accion: 'etiquetas', icono: 'imprimir' })}
-          ${boton({ texto: 'PDF del proyecto', tipo: 'secundario', accion: 'pdf', icono: 'imprimir' })}</div></section>`;
+          ${boton({ texto: 'PDF del proyecto', tipo: 'secundario', accion: 'pdf', icono: 'imprimir' })}</div></section>
+      <section class="c-bloque" aria-labelledby="h-fin"><h2 id="h-fin" class="c-bloque__titulo">Cuando termines</h2>
+        <p class="c-nota">Guarda el proyecto en Mis proyectos para volver a él cuando quieras.</p>
+        ${boton({ texto: 'Guardar y terminar', tipo: 'texto', accion: 'terminar', icono: 'check' })}</section>`;
   },
   zonas: {},
   acciones: {},

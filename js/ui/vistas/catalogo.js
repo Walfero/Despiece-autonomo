@@ -3,23 +3,46 @@ import { html, $ } from '../dom.js?v=13';
 import { chips, vacio, boton, icono } from '../componentes.js?v=13';
 import { st, cambiar } from '../store.js?v=13';
 import { CATALOGO, GRUPOS } from '../../catalogo.js?v=13';
-import { previaCatalogo, costeDesdeInfo } from '../../calculo.js?v=13';
+import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=13';
 import { ponerFiltros, quitarFiltros } from '../../acciones.js?v=13';
 import { tarjetaIdea, rellenarPrecios } from './comun.js?v=13';
 
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
+/** Ideas que cumplen los filtros. Con "Menos de 100 €" solo cuenta las que ya tienen el precio calculado; el resto va en `pendientes`. */
 export function filtrar() {
   const f = st.ui.filtros;
   const q = norm(f.q.trim());
-  return CATALOGO.filter(c => {
+  const pendientes = [];
+  const lista = CATALOGO.filter(c => {
     if (f.grupo !== 'todo' && c.grupo !== f.grupo) return false;
     if (q && !norm(`${c.nombre} ${c.desc}`).includes(q)) return false;
     const { ficha } = previaCatalogo(c);
     if (f.dificultad && ficha.dificultad !== f.dificultad) return false;
     if (f.sinExtra && (c.plantilla === 'medida' || ficha.extra.length)) return false;
-    if (f.barato && (c.plantilla === 'medida' || costeDesdeInfo(c, { precios: st.precios, kerf: st.kerf }).total >= 100)) return false;
+    if (f.barato) {
+      if (c.plantilla === 'medida') return false;
+      const info = costeDesdeCalculado(c, { precios: st.precios, kerf: st.kerf });
+      if (!info) { pendientes.push(c); return false; }
+      if (info.total >= 100) return false;
+    }
     return true;
+  });
+  return { lista, pendientes };
+}
+
+/** Calcula los precios que faltan de 3 en 3 cuando el navegador está libre, y repinta los resultados al acabar cada tanda. */
+let tCalculo = 0;
+const idle = f => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 200 }) : setTimeout(f, 16));
+const frenar = () => { if (tCalculo) { (typeof cancelIdleCallback === 'function' ? cancelIdleCallback : clearTimeout)(tCalculo); tCalculo = 0; } };
+function calcularPendientes() {
+  frenar();
+  const { pendientes } = filtrar();
+  if (!pendientes.length) return;
+  tCalculo = idle(() => {
+    tCalculo = 0;
+    for (const c of pendientes.slice(0, 3)) costeDesdeInfo(c, { precios: st.precios, kerf: st.kerf });
+    cambiar(() => {}, { zonas: ['resultados'] }); // al repintar, montar() sigue con la siguiente tanda
   });
 }
 
@@ -34,16 +57,17 @@ const zonas = {
       <button type="button" class="c-chip" aria-pressed="${String(f.barato)}" data-accion="filtro-barato" data-foco="barato"><span class="c-chip__texto">Menos de 100 €</span></button></div>`;
   },
   resultados: () => {
-    const lista = filtrar();
+    const { lista, pendientes } = filtrar();
     const f = st.ui.filtros;
+    if (!lista.length && pendientes.length) return html`<p class="c-nota" role="status">Calculando precios de ${pendientes.length} ${pendientes.length === 1 ? 'idea' : 'ideas'}…</p>`;
     if (!lista.length) return vacio({ titulo: 'No hay ideas con esos filtros', texto: 'Prueba con otra palabra o quita algún filtro.', accion: boton({ texto: 'Quitar filtros', tipo: 'primario', accion: 'quitar-filtros' }) });
     const porGrupo = f.grupo === 'todo' ? GRUPOS.map(([g, t]) => [t, lista.filter(c => c.grupo === g)]).filter(([, l]) => l.length) : [[null, lista]];
-    return html`<p class="c-nota" role="status">${lista.length} ${lista.length === 1 ? 'idea' : 'ideas'}</p>
+    return html`<p class="c-nota" role="status">${lista.length} ${lista.length === 1 ? 'idea' : 'ideas'}${pendientes.length ? ` · calculando precios de ${pendientes.length} más…` : ''}</p>
       ${porGrupo.map(([titulo, l]) => html`${titulo ? html`<h2 class="c-grupo-titulo">${titulo}</h2>` : ''}<div class="c-rejilla">${l.map(c => tarjetaIdea(c, { actual: false }))}</div>`)}`;
   },
 };
 
-const repintar = () => { const r = $('[data-zona="resultados"]'); rellenarPrecios(r); };
+const repintar = () => { const r = $('[data-zona="resultados"]'); rellenarPrecios(r); calcularPendientes(); };
 let t;
 export default {
   titulo: () => 'Ideas para construir',
@@ -70,5 +94,5 @@ export default {
       if (ev.type === 'input') t = setTimeout(hacer, 250); else hacer();
     },
   },
-  desmontar: () => clearTimeout(t),
+  desmontar: () => { clearTimeout(t); frenar(); },
 };

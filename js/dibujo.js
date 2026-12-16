@@ -11,8 +11,10 @@ const sombra = (hex, f) => {
 };
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
-/** Vista 3D (axonométrica) de un conjunto de cajas. Caras visibles: +x, -y, +z. */
+/** Vista 3D (axonométrica) de un conjunto de cajas. Caras visibles: +x, -y, +z. `resaltar` = id de pieza o lista de ids. */
 export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueble', decorativo = false } = {}) {
+  const rs = Array.isArray(resaltar) ? (resaltar.length ? resaltar : null) : resaltar;
+  const lista = rs ? [].concat(rs) : null;
   const v = [0.75, -1, 0.75];
   const nv = Math.hypot(...v);
   const V = v.map(c => c / nv);
@@ -64,7 +66,7 @@ export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueb
       { pts: [[x, y, z], [x + dx, y, z], [x + dx, y, z + dz], [x, y, z + dz]], f: 0.92 },                  // delante
       { pts: [[x + dx, y, z], [x + dx, y + dy, z], [x + dx, y + dy, z + dz], [x + dx, y, z + dz]], f: 0.75 }, // derecha
     ];
-    const op = resaltar && c.id !== resaltar ? 0.25 : 1;
+    const op = lista && !lista.includes(c.id) ? 0.25 : 1;
     for (const cara of caras) {
       const pts = cara.pts.map(p => P(...p));
       for (const [px, py] of pts) { minX = Math.min(minX, px); maxX = Math.max(maxX, px); minY = Math.min(minY, py); maxY = Math.max(maxY, py); }
@@ -73,7 +75,7 @@ export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueb
   }
   const m = 30;
   const w = maxX - minX + 2 * m, h = maxY - minY + 2 * m;
-  return `<svg viewBox="${(minX - m).toFixed(0)} ${(minY - m).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" ${decorativo ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${esc(etiqueta)}${resaltar ? `. Pieza ${esc(resaltar)} resaltada` : ''}"`} class="vista3d">${polys.join('')}</svg>`;
+  return `<svg viewBox="${(minX - m).toFixed(0)} ${(minY - m).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" ${decorativo ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${esc(etiqueta)}${lista ? `. ${lista.length > 1 ? 'Piezas' : 'Pieza'} ${esc(lista.join(', '))} resaltada${lista.length > 1 ? 's' : ''}` : ''}"`} class="vista3d">${polys.join('')}</svg>`;
 }
 
 const PALETA = ['#f2d4a7', '#cfe3c4', '#f6c9b6', '#c9dbef', '#eadbb4', '#dccbe8', '#f0e1a0', '#c5e6e0'];

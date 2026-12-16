@@ -116,7 +116,7 @@ export default {
       <figure class="c-vista" data-zona="vista3d">${contenido3D()}</figure>
       <div class="c-ficha" data-zona="ficha">${fichaHtml()}</div>
       <div data-zona="avisos">${avisosHtml()}</div>
-      <section class="c-bloque c-bloque--material" data-zona="material" aria-labelledby="h-material">${materialHtml()}</section>
+      <section class="c-bloque c-bloque--material" data-zona="material" data-retocar aria-labelledby="h-material">${materialHtml()}</section>
       <section class="c-bloque" aria-labelledby="h-medidas">
         <h2 class="c-bloque__titulo" id="h-medidas">${st.plantilla === 'medida' ? 'Tus piezas' : 'Medidas'}</h2>
         <div class="c-medidas" ${st.plantilla === 'medida' ? crudo('data-zona="filas"') : ''}>${medidasHtml()}</div>

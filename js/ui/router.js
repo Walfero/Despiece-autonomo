@@ -4,14 +4,15 @@ import { leerEnlace, hashActual } from '../enlace.js?v=13';
 import { abrirGuardado, idActual, marcarHito, progresoDe, ponerEtapa } from '../acciones.js?v=13';
 import { progresoVacio } from '../estado.js?v=13';
 import { st, cambiar, suscribir, mem, rutaCanonica } from './store.js?v=13';
-import { poner, ponerSiCambia, $, $$, anunciar, enfocarTitulo, toast, claveFoco, enfocarClave } from './dom.js?v=13';
+import { poner, ponerSiCambia, ponerRetocando, trasElToque, $, $$, anunciar, enfocarTitulo, toast, claveFoco, enfocarClave } from './dom.js?v=13';
 import { EVENTO_RUTA, fijarRutaActual, iniciarNav } from './nav.js?v=13';
 import globales from './globales.js?v=13';
 import inicio from './vistas/inicio.js?v=13';
 import catalogo from './vistas/catalogo.js?v=13';
 import proyectos from './vistas/proyectos.js?v=13';
 import { vistaEtapa } from './vistas/proyecto.js?v=13';
-import { tienda, taller } from './vistas/modos.js?v=13';
+import { tienda } from './vistas/tienda.js?v=13';
+import { taller } from './vistas/taller.js?v=13';
 
 let vista = null, ruta = null, primera = true;
 let elApp, elCab, elPie;
@@ -73,9 +74,12 @@ function medirPie() {
 function pintarMarco() {
   poner(elCab, vista.cabecera ? vista.cabecera(ctx()) : '');
   elCab.hidden = !vista.cabecera;
-  poner(elPie, vista.pie ? vista.pie(ctx()) : '');
-  elPie.hidden = !vista.pie;
-  document.body.classList.toggle('con-pie', !!vista.pie);
+  const pie = vista.pie ? vista.pie(ctx()) : '';
+  const hayPie = String(pie) !== '';
+  poner(elPie, pie);
+  elPie.hidden = !hayPie;
+  elPie.className = `c-pie-accion${vista.clasePie ? ' ' + vista.clasePie : ''}`;
+  document.body.classList.toggle('con-pie', hayPie);
   medirPie();
 }
 
@@ -83,6 +87,7 @@ function mostrar(r, aviso) {
   vista?.desmontar?.();
   vista = vistaPara(r); ruta = r; fijarRutaActual(r);
   mem.resaltar = null; mem.renombrando = null;
+  document.body.classList.toggle('modo-uso', r.vista === 'tienda' || r.vista === 'taller');
   pintarMarco();
   poner(elApp, vista.pintar(ctx()));
   const titulo = vista.titulo(ctx());
@@ -120,7 +125,8 @@ function refrescar(zonas) {
     for (const el of $$(`[data-zona="${nombre}"]`, elApp)) {
       const act = document.activeElement;
       const clave = el.contains(act) ? claveFoco(act) : '';
-      if (ponerSiCambia(el, f(ctx())) && clave) enfocarClave(el, clave);
+      const pintar = el.hasAttribute('data-retocar') ? ponerRetocando : ponerSiCambia;
+      if (pintar(el, f(ctx())) && clave) enfocarClave(el, clave);
     }
   }
   if (lista.has('cabecera') && vista.cabecera) {
@@ -143,10 +149,13 @@ function despachar(atributo, ev) {
   if (!el) return;
   const f = buscar(el.dataset[atributo]);
   if (!f) return;
-  try {
-    const r = f(el, ev, ctx());
-    if (r && typeof r.catch === 'function') r.catch(e => console.error(e));
-  } catch (e) { console.error(e); }
+  const ejecutar = () => {
+    try {
+      const r = f(el, ev, ctx());
+      if (r && typeof r.catch === 'function') r.catch(e => console.error(e));
+    } catch (e) { console.error(e); }
+  };
+  if (atributo === 'cambio' && ev.type === 'change') trasElToque(ejecutar); else ejecutar();
 }
 
 export function iniciar() {

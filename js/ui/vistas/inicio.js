@@ -5,7 +5,7 @@ import { st, calc, plan, rutaProyecto } from '../store.js?v=13';
 import { CATALOGO } from '../../catalogo.js?v=13';
 import { idActual } from '../../acciones.js?v=13';
 import { previaCatalogo, costeDesdeInfo } from '../../calculo.js?v=13';
-import { HITOS } from '../../rutas.js?v=13';
+import { HITOS, construirRuta } from '../../rutas.js?v=13';
 import { PLANTILLAS } from '../../model.js?v=13';
 import { vista3D } from '../../dibujo.js?v=13';
 import { tarjetaIdea, rellenarPrecios } from './comun.js?v=13';
@@ -24,6 +24,13 @@ function destacadas() {
   return (baratas.length >= 6 ? baratas : [...baratas, ...faciles.filter(c => !baratas.includes(c))]).slice(0, 6);
 }
 
+/** Entrada directa al modo tienda o taller si el proyecto va por esa fase. */
+function atajo(id, etapa) {
+  if (etapa === 'compra' || etapa === 'cortes') return boton({ texto: etapa === 'cortes' ? 'Lista para el mostrador' : 'Ir de compras', tipo: 'secundario', href: construirRuta({ vista: 'tienda', id, pestana: etapa === 'cortes' ? 'mostrador' : 'compra' }), icono: 'carro', bloque: true });
+  if (etapa === 'montar') return boton({ texto: 'Empezar a montar', tipo: 'secundario', href: construirRuta({ vista: 'taller', id }), icono: 'taller', bloque: true });
+  return '';
+}
+
 function tarjetaRetomar() {
   const id = idActual(st);
   const tiene = st.progreso[id] || st.abierto;
@@ -40,6 +47,7 @@ function tarjetaRetomar() {
       <p class="c-retomar__estado">Vas por: <b>${e.nombre}</b> · ${euros0(pl.total)}</p>
       <div class="c-barra" role="img" aria-label="${e.hechos} de ${HITOS.length} pasos hechos"><span style="width:${Math.round(100 * e.hechos / HITOS.length)}%"></span></div>
       ${boton({ texto: 'Continuar', tipo: 'primario', href: rutaProyecto(id, e.etapa || 'elegir'), icono: 'adelante', bloque: true })}
+      ${atajo(id, e.etapa)}
     </div></section>`;
 }
 
@@ -65,7 +73,8 @@ const bienvenida = () => html`<section class="c-bienvenida" aria-labelledby="h-b
 
 export default {
   titulo: () => 'Inicio',
-  cabecera: () => html`<div class="c-cabecera__fila"><span class="c-marca"><img src="icono.svg" alt="" width="28" height="28"><span><b>Despiece</b><small>Del plano al mueble</small></span></span></div>`,
+  cabecera: () => html`<div class="c-cabecera__fila"><span class="c-marca"><img src="icono.svg" alt="" width="28" height="28"><span><b>Despiece</b><small>Del plano al mueble</small></span></span>
+    <button type="button" class="c-cabecera__menu" data-accion="abrir-tema" aria-haspopup="dialog" aria-label="Apariencia: claro u oscuro" data-foco="abrir-tema">${icono('luna')}</button></div>`,
   pintar: () => {
     const nuevo = !st.guardados.length && !st.progreso.ses && !st.abierto;
     return html`<div class="p-inicio">

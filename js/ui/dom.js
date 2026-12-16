@@ -31,6 +31,52 @@ export function ponerSiCambia(el, contenido) {
   if (ultimo.get(el) === t) return false;
   el.innerHTML = t; ultimo.set(el, t); return true;
 }
+/**
+ * Como ponerSiCambia(), pero actualiza el DOM existente en lugar de sustituirlo: los botones siguen siendo los mismos.
+ * Así un repintado a mitad de un toque (p. ej. al salir de un campo para tocar un chip) no se come el toque.
+ */
+export function ponerRetocando(el, contenido) {
+  const t = texto(contenido);
+  if (ultimo.get(el) === t) return false;
+  const plantilla = document.createElement('template');
+  plantilla.innerHTML = t;
+  retocar(el, plantilla.content);
+  ultimo.set(el, t);
+  return true;
+}
+function retocar(destino, origen) {
+  const a = [...destino.childNodes], b = [...origen.childNodes];
+  for (let i = 0; i < b.length; i++) {
+    const n = b[i], v = a[i];
+    if (!v) { destino.appendChild(n); continue; }
+    if (v.nodeType !== n.nodeType || v.nodeName !== n.nodeName) { destino.replaceChild(n, v); continue; }
+    if (n.nodeType === 3 || n.nodeType === 8) { if (v.nodeValue !== n.nodeValue) v.nodeValue = n.nodeValue; continue; }
+    for (const at of [...v.attributes]) if (!n.hasAttribute(at.name)) v.removeAttribute(at.name);
+    for (const at of n.attributes) if (v.getAttribute(at.name) !== at.value) v.setAttribute(at.name, at.value);
+    if (v.nodeName === 'svg' || n.nodeName === 'svg') { if (v.innerHTML !== n.innerHTML) v.innerHTML = n.innerHTML; continue; }
+    retocar(v, n);
+  }
+  for (let i = a.length - 1; i >= b.length; i--) destino.removeChild(a[i]);
+}
+// ---------- Toques a medias ----------
+// Al tocar un botón estando en un campo, el campo pierde el foco (y lanza su "change") ANTES de que llegue el clic.
+// Si ese cambio repinta la pantalla, el botón se mueve o se sustituye y el toque se pierde. Aquí se espera al clic.
+let punteroAbajo = false, tPuntero;
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', () => { punteroAbajo = true; clearTimeout(tPuntero); tPuntero = setTimeout(() => { punteroAbajo = false; }, 600); }, true);
+  document.addEventListener('click', () => { punteroAbajo = false; clearTimeout(tPuntero); }, true);
+  document.addEventListener('pointercancel', () => { punteroAbajo = false; }, true);
+}
+/** Ejecuta `f` ya, o justo después del clic si hay un toque en marcha (con un tope por si el clic no llega). */
+export function trasElToque(f) {
+  if (!punteroAbajo) { f(); return; }
+  let hecho = false;
+  const una = () => { if (hecho) return; hecho = true; document.removeEventListener('click', alClic); clearTimeout(t); f(); };
+  const alClic = () => setTimeout(una, 0);
+  const t = setTimeout(una, 700);
+  document.addEventListener('click', alClic, { once: true });
+}
+
 /** Avisa de que alguien cambió el DOM de este elemento a mano: la próxima vez se repinta sí o sí. */
 export const invalidar = el => { if (el) ultimo.set(el, null); };
 

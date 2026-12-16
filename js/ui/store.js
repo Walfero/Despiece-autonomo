@@ -25,7 +25,8 @@ export const plan = () => planActual(st);
 let avisadoGuardado = false;
 export function persistir() {
   if (almacen.escribir(serializar(st, crudo))) { avisadoGuardado = false; return; }
-  if (!avisadoGuardado) {
+  // Si ya avisamos al arrancar de que no se puede guardar, no se repite el aviso
+  if (!avisadoGuardado && !almacen.estadoAlmacen.bloqueado) {
     avisadoGuardado = true;
     toast('No se pudo guardar en este navegador. Tu trabajo sigue aquí hasta que cierres la página.', { ms: 6000 });
   }

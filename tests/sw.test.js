@@ -34,9 +34,9 @@ test('no hay innerHTML ni eval fuera de dom.js', () => {
   }
 });
 
-test('index.html: sin scripts remotos, con CSP y cinco hojas de estilo', () => {
+test('index.html: sin scripts remotos, con CSP y seis hojas de estilo', () => {
   const h = leer('index.html');
   assert.doesNotMatch(h, /https?:\/\/[^"']*\.(js|css)/);
   assert.match(h, /Content-Security-Policy/);
-  assert.equal((h.match(/rel="stylesheet"/g) || []).length, 5);
+  assert.equal((h.match(/rel="stylesheet"/g) || []).length, 6);
 });

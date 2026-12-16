@@ -2,10 +2,11 @@
 import { html, toast, invalidar } from '../dom.js?v=13';
 import { icono, boton, chips, etiqueta, etiquetaPrecio } from '../componentes.js?v=13';
 import { st, cambiar, calc, plan } from '../store.js?v=13';
+import { construirRuta } from '../../rutas.js?v=13';
 import { euros } from '../../plan.js?v=13';
 import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=13';
 import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=13';
-import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe } from '../../acciones.js?v=13';
+import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=13';
 import { enlaceCompartir } from '../../enlace.js?v=13';
 import { textoCompra, unidadTexto } from '../../tienda.js?v=13';
 import { imprimirProyecto } from '../imprimir.js?v=13';
@@ -118,7 +119,10 @@ export default {
     <div data-zona="comparativa">${comparativa()}</div>
     <section class="c-bloque" data-zona="acabado" aria-labelledby="h-acabado">${acabado()}</section>
     <section class="c-bloque c-bloque--compra" aria-label="Lista de la compra" data-zona="lista">${lista()}</section>
-    <section class="c-bloque" data-zona="transporte">${transporteHtml()}</section>`,
+    <section class="c-bloque" data-zona="transporte">${transporteHtml()}</section>
+    <section class="c-cta-modo" aria-labelledby="h-ir-tienda"><h2 id="h-ir-tienda" class="c-cta-modo__titulo">Cuando vayas a la tienda</h2>
+      <p>La lista en letra grande para ir marcando lo que metes en el carro, y los cortes para el mostrador. Funciona sin cobertura.</p>
+      ${boton({ texto: 'Ir de compras (modo tienda)', tipo: 'secundario', href: construirRuta({ vista: 'tienda', id: idActual(st), pestana: 'compra' }), icono: 'carro', bloque: true })}</section>`,
   zonas,
   acciones: {
     tienda: el => cambiar(s => ponerTienda(s, el.dataset.id), opts),
