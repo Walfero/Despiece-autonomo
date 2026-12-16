@@ -1,16 +1,16 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=26';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=26';
-import { repintar } from '../store.js?v=26';
-import { ir } from '../nav.js?v=26';
-import { vista3D } from '../../dibujo.js?v=26';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=26';
-import { tarjetaRetomar } from './inicio.js?v=26';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre } from '../../comunidad.js?v=26';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=27';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=27';
+import { repintar } from '../store.js?v=27';
+import { ir } from '../nav.js?v=27';
+import { vista3D } from '../../dibujo.js?v=27';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=27';
+import { tarjetaRetomar } from './inicio.js?v=27';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds } from '../../comunidad.js?v=27';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
-const m = { orden: 'parati', cat: 'todo', q: '', lista: null, fin: false, error: '', cargando: false, detalle: new Map(), gustan: null, pedidoDetalle: '', coms: new Map(), perfiles: new Map(), enviando: false, pop: '' };
+const m = { orden: 'parati', cat: 'todo', q: '', lista: null, fin: false, error: '', cargando: false, detalle: new Map(), gustan: null, pedidoDetalle: '', coms: new Map(), perfiles: new Map(), enviando: false, pop: '', sigo: null, avisos: null, guardados: null };
 const sinRed = e => (navigator.onLine === false ? 'Sin conexión: la comunidad necesita internet.' : e.message);
 const refrescar = (z = ['rejilla']) => repintar(z);
 
@@ -21,7 +21,10 @@ async function cargarMas() {
   if (m.cargando || m.fin) return;
   m.cargando = true; m.error = '';
   try {
-    const [nuevos, g] = await Promise.all([listar({ orden: m.orden === 'populares' ? 'populares' : 'recientes', limite: POR_PAGINA, desde: m.lista?.length || 0 }), m.gustan || misMeGusta()]);
+    if (!m.sigo) m.sigo = await siguiendo();
+    const desde = m.lista?.length || 0;
+    const [nuevos, g] = await Promise.all([m.orden === 'siguiendo' ? listarSiguiendo(m.sigo, { limite: POR_PAGINA, desde })
+      : listar({ orden: m.orden === 'populares' ? 'populares' : 'recientes', limite: POR_PAGINA, desde }), m.gustan || misMeGusta()]);
     m.gustan = g;
     if (m.orden === 'parati') nuevos.sort((a, b) => puntos(b) - puntos(a));
     const vistos = new Set((m.lista || []).map(p => p.id));
@@ -87,6 +90,8 @@ function rejillaHtml() {
   if (!m.lista) return html`<ul class="c-feed c-feed--cargando" aria-hidden="true">${[1, 2, 3, 4].map(() => html`<li class="c-post c-post--hueco"></li>`)}</ul><p class="sr-only" role="status">Cargando proyectos…</p>`;
   const l = filtrada();
   if (m.error && !l.length) return vacio({ titulo: 'No se pudo cargar la comunidad', texto: m.error, accion: boton({ texto: 'Reintentar', tipo: 'primario', accion: 'com-reintentar' }) });
+  if (!l.length && m.fin && m.orden === 'siguiendo') return vacio({ titulo: m.sigo?.size ? 'La gente que sigues aún no ha subido nada' : 'Aún no sigues a nadie',
+    texto: 'Entra en el perfil de alguien cuyos muebles te gusten y pulsa «Seguir». Aquí verás lo nuevo que suba.', accion: boton({ texto: 'Ver lo más gustado', tipo: 'primario', accion: 'com-orden', datos: { id: 'populares' } }) });
   if (!l.length && m.fin) return vacio({ titulo: m.q || m.cat !== 'todo' ? 'Nada por aquí todavía' : 'Aún no hay proyectos publicados',
     texto: m.q || m.cat !== 'todo' ? 'Prueba con otra palabra u otro tipo. O sube el tuyo y sé el primero.' : 'Sube el tuyo: unas fotos y sus piezas bastan.',
     accion: boton({ texto: 'Subir proyecto', tipo: 'primario', href: '#/subir', icono: 'mas' }) });
@@ -97,7 +102,7 @@ function rejillaHtml() {
 function filtrosHtml() {
   const chip = (accion, id, t, on) => html`<button type="button" class="c-chip" aria-pressed="${String(on)}" data-accion="${accion}" data-id="${id}" data-foco="${accion}-${id}">${t}</button>`;
   return html`<div class="c-chips c-chips--fila" role="group" aria-label="Tipo de mueble">${chip('com-cat', 'todo', 'Todo', m.cat === 'todo')}${CATEGORIAS.map(([id, t]) => chip('com-cat', id, t, m.cat === id))}</div>
-    <div class="c-chips c-chips--orden" role="group" aria-label="Ordenar">${chip('com-orden', 'parati', 'Para ti', m.orden === 'parati')}${chip('com-orden', 'recientes', 'Recientes', m.orden === 'recientes')}${chip('com-orden', 'populares', 'Más gustados', m.orden === 'populares')}</div>`;
+    <div class="c-chips c-chips--orden" role="group" aria-label="Ordenar">${chip('com-orden', 'parati', 'Para ti', m.orden === 'parati')}${sesion() ? chip('com-orden', 'siguiendo', 'Siguiendo', m.orden === 'siguiendo') : ''}${chip('com-orden', 'recientes', 'Recientes', m.orden === 'recientes')}${chip('com-orden', 'populares', 'Más gustados', m.orden === 'populares')}</div>`;
 }
 function explorarHtml() {
   const s = sesion();
@@ -168,6 +173,7 @@ function detalleHtml(id) {
       ${botonGusta(p, 'c-boton-gusta')}
       <a class="c-boton-gusta" href="#h-coms">${icono('lista')}<span>${p.comentarios}<span class="sr-only"> comentarios</span></span></a>
       <span class="c-boton-gusta c-boton-gusta--dato">${icono('copiar')}<span>${p.copias}<span class="sr-only"> lo han copiado</span></span></span>
+      <button type="button" class="c-boton-gusta" data-accion="com-guardar" data-id="${p.id}" aria-pressed="${guardadosCom().includes(p.id) ? 'true' : 'false'}" aria-label="Guardar para más tarde" data-foco="com-guardar">${icono('marcador')}</button>
       <button type="button" class="c-boton-gusta" data-accion="com-compartir" data-id="${p.id}" aria-label="Compartir">${icono('compartir')}</button>
     </div>
     ${p.foto && d?.cajas.length ? html`<details class="c-detalle c-detalle--tarjeta"><summary><span>Ver el dibujo 3D</span></summary><figure class="c-vista">${dibujo(p, false)}</figure></details>` : ''}
@@ -193,15 +199,20 @@ async function cargarPerfil(id) {
   m.perfiles.set(id, 'cargando');
   try {
     const taller = id === TALLER;
-    const [pf, lista, g] = await Promise.all([taller ? PERFIL_TALLER : perfil(id).catch(() => null), taller ? listar({ ejemplo: true }) : listar({ autor: id }), m.gustan || misMeGusta()]);
-    m.gustan = g;
-    m.perfiles.set(id, { pf, lista });
+    const yo = sesion()?.usuario === id;
+    const [pf, lista, g, cifras, sigo, avs, gds] = await Promise.all([taller ? PERFIL_TALLER : perfil(id).catch(() => null), taller ? listar({ ejemplo: true }) : listar({ autor: id }), m.gustan || misMeGusta(),
+      taller ? null : cifrasSeguir(id), m.sigo || siguiendo(), yo ? avisos().catch(() => []) : null, listarIds(guardadosCom()).catch(() => [])]);
+    m.gustan = g; m.sigo = sigo; if (avs) m.avisos = avs; m.guardados = gds;
+    m.perfiles.set(id, { pf, lista, cifras });
   } catch (e) { m.perfiles.set(id, { error: sinRed(e) }); }
   repintar('todo');
 }
 
 function perfilHtml(id) {
-  if (!id) return vacio({ titulo: 'Tu perfil', texto: 'Entra con tu correo para subir proyectos, dar me gusta y comentar. No hace falta contraseña.', accion: boton({ texto: 'Entrar con mi correo', tipo: 'primario', accion: 'com-entrar' }) });
+  if (!id) {
+    if (!m.guardados) listarIds(guardadosCom()).then(l => { m.guardados = l; repintar('todo'); }).catch(() => { m.guardados = []; });
+    return html`${vacio({ titulo: 'Tu perfil', texto: 'Entra con tu correo para subir proyectos, seguir a otros, dar me gusta y comentar. No hace falta contraseña.', accion: boton({ texto: 'Entrar con mi correo', tipo: 'primario', accion: 'com-entrar' }) })}${guardadosHtml()}`;
+  }
   const x = m.perfiles.get(id), s = sesion(), mio = !!s && s.usuario === id;
   if (!x || x === 'cargando') return html`<p class="c-nota" role="status">Cargando perfil…</p>`;
   if (x.error) return vacio({ titulo: 'No se pudo cargar el perfil', texto: x.error });
@@ -209,7 +220,10 @@ function perfilHtml(id) {
   const gustos = x.lista.reduce((t, p) => t + p.me_gusta, 0), copias = x.lista.reduce((t, p) => t + p.copias, 0);
   return html`<div class="c-perfil">${avatar(nombre, 'c-avatar--l')}
       <p class="c-perfil__bio">${x.pf?.bio || (mio ? 'Cuenta algo de ti: qué haces, con qué herramientas, dónde.' : '')}</p></div>
-    <dl class="c-cifras c-cifras--4"><div><dt>proyectos</dt><dd>${x.lista.length}</dd></div><div><dt>me gusta</dt><dd>${gustos}</dd></div><div><dt>los han copiado</dt><dd>${copias}</dd></div></dl>
+    <dl class="c-cifras c-cifras--4"><div><dt>proyectos</dt><dd>${x.lista.length}</dd></div>${x.cifras ? html`<div><dt>seguidores</dt><dd>${x.cifras.seguidores}</dd></div>` : ''}<div><dt>me gusta</dt><dd>${gustos}</dd></div><div><dt>los han copiado</dt><dd>${copias}</dd></div></dl>
+    ${!mio && x.cifras ? html`<div class="c-botones">${m.sigo?.has(id) ? boton({ texto: 'Siguiendo', tipo: 'secundario', accion: 'com-seguir', datos: { id }, icono: 'check', foco: 'com-seguir' })
+      : boton({ texto: 'Seguir', tipo: 'primario', accion: 'com-seguir', datos: { id }, icono: 'mas', foco: 'com-seguir' })}</div>` : ''}
+    ${mio ? avisosHtml() : ''}
     ${mio ? html`<div class="c-botones">${boton({ texto: 'Subir proyecto', tipo: 'primario', href: '#/subir', icono: 'mas' })}</div>
       <details class="c-detalle c-detalle--tarjeta"${x.pf ? '' : crudo(' open')}><summary><span>Editar perfil</span></summary><form class="c-form-hoja" data-envio="com-perfil">
         <label class="c-campo__label" for="pf-nombre">Tu nombre en la comunidad</label>
@@ -219,8 +233,34 @@ function perfilHtml(id) {
         <div class="c-botones">${crudo('<button type="submit" class="c-boton c-boton--secundario"><span>Guardar perfil</span></button>')}
         ${crudo('<button type="button" class="c-boton c-boton--texto" data-accion="com-salir"><span>Salir</span></button>')}</div></form></details>` : ''}
     <h2 class="c-bloque__titulo">${mio ? 'Tus proyectos' : `Proyectos de ${nombre}`}</h2>
-    ${x.lista.length ? html`<ul class="c-feed">${x.lista.map(tarjeta)}</ul>` : html`<p class="c-nota">${mio ? 'Aún no has subido ninguno. Con unas fotos y sus piezas basta.' : 'Aún no ha subido ninguno.'}</p>`}`;
+    ${x.lista.length ? html`<ul class="c-feed">${x.lista.map(tarjeta)}</ul>` : html`<p class="c-nota">${mio ? 'Aún no has subido ninguno. Con unas fotos y sus piezas basta.' : 'Aún no ha subido ninguno.'}</p>`}
+    ${mio ? guardadosHtml() : ''}`;
 }
+
+function avisosHtml() {
+  const l = m.avisos || [], visto = avisosVistos();
+  const fila = a => html`<li class="c-aviso-fila${a.creado > visto ? ' c-aviso-fila--nuevo' : ''}">${avatar(a.quien, 'c-avatar--s')}<p>${a.tipo === 'seguidor'
+    ? html`${crudo(`<a class="c-enlace" href="#/perfil/${a.autor}">`)}${a.quien}${crudo('</a>')} ha empezado a seguirte`
+    : html`<b>${a.quien}</b> ${a.hecho ? 'lo ha hecho y comenta' : 'ha comentado'} en ${crudo(`<a class="c-enlace" href="#/comunidad/${a.proyecto}">`)}${a.titulo}${crudo('</a>')}: «${a.texto}»`}
+    <small>${fechaCorta(a.creado)}</small></p></li>`;
+  return html`<section class="c-avisos" id="avisos" aria-labelledby="h-avisos"><h2 class="c-bloque__titulo" id="h-avisos">${icono('campana')} Avisos</h2>
+    ${l.length ? html`<ul class="c-avisos__lista">${l.slice(0, 20).map(fila)}</ul>` : html`<p class="c-nota">Aquí verás quién comenta tus proyectos y quién empieza a seguirte.</p>`}</section>`;
+}
+function guardadosHtml() {
+  const l = m.guardados || [];
+  return l.length ? html`<h2 class="c-bloque__titulo">${icono('marcador')} Guardados para más tarde</h2><ul class="c-feed">${l.map(tarjeta)}</ul>` : '';
+}
+/** Al entrar en mi perfil: avisos y guardados al día, y los avisos quedan vistos. */
+let pidiendoMio = false;
+function refrescarMio() {
+  if (!m.guardados) listarIds(guardadosCom()).then(l => { m.guardados = l; repintar(['contenido']); }).catch(() => { m.guardados = []; });
+  const marcar = () => { if (m.avisos?.length) setTimeout(() => marcarAvisosVistos(Math.max(...m.avisos.map(a => a.creado))), 1500); };
+  if (!sesion() || pidiendoMio) { marcar(); return; }
+  pidiendoMio = true;
+  avisos().then(l => { m.avisos = l; repintar(['contenido']); marcar(); }).catch(() => {}).finally(() => { pidiendoMio = false; });
+}
+/** Avisos nuevos desde la última vez que se miró el perfil (para el punto de la campana). */
+export const avisosNuevos = () => (m.avisos || []).filter(a => a.creado > avisosVistos()).length;
 
 export { tarjeta, imagen };
 /** La pantalla de subir avisa de que hay algo nuevo: el feed y los perfiles se vuelven a pedir. */
@@ -235,7 +275,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=26')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=27')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {
@@ -252,6 +292,7 @@ export default {
   titulo: ctx => ({ perfil: () => nombrePerfil(idPerfil(ctx)), ficha: () => 'Proyecto de la comunidad', explorar: () => 'Explorar' }[modo(ctx)]()),
   cabecera: ctx => {
     if (modo(ctx) === 'explorar') return html`<div class="c-cabecera__fila"><span class="c-marca"><img src="icono.svg" alt="" width="28" height="28"><span><b>Despiece</b><small>Muebles hechos por la gente</small></span></span>
+      ${sesion() ? html`<a class="c-cabecera__menu c-campana" href="#/perfil/yo" data-zona="campana" aria-label="Avisos${avisosNuevos() ? `: ${avisosNuevos()} nuevos` : ''}">${icono('campana')}${avisosNuevos() ? html`<span class="c-campana__n">${avisosNuevos()}</span>` : ''}</a>` : ''}
       <button type="button" class="c-cabecera__menu" data-accion="abrir-tema" aria-haspopup="dialog" aria-label="Apariencia: claro u oscuro" data-foco="abrir-tema">${icono('luna')}</button></div>`;
     return html`<div class="c-cabecera__fila"><a class="c-cabecera__atras" href="#/" aria-label="Volver a Explorar">${icono('atras')}</a><span class="c-cabecera__titulo">${modo(ctx) === 'perfil' ? 'Perfil' : 'Proyecto'}</span></div>`;
   },
@@ -277,6 +318,8 @@ export default {
     if (k === 'perfil') cargarPerfil(idPerfil(ctx));
     else if (k === 'ficha') { if (!m.detalle.has(ctx.ruta.id)) cargarDetalle(ctx.ruta.id); }
     else if (!m.lista && !m.cargando) cargarMas();
+    if (k === 'explorar' && sesion() && !m.avisos) { m.avisos = []; avisos().then(l => { m.avisos = l; if (avisosNuevos()) repintar('todo'); }).catch(() => {}); }
+    if (k === 'perfil' && ctx.ruta.id === 'yo') refrescarMio();
     // Scroll infinito: al acercarse al final se pide la página siguiente
     observador?.disconnect();
     const c = raiz.querySelector('[data-centinela]');
@@ -299,7 +342,7 @@ export default {
     'com-buscar': el => { m.q = el.value.slice(0, 60); refrescar(); },
     'com-mas': () => cargarMas(),
     'com-reintentar': () => { m.error = ''; reiniciarLista(); m.pedidoDetalle = ''; m.detalle.clear(); repintar('todo'); },
-    'com-salir': () => { salir(); m.gustan = new Set(); m.perfiles.clear(); toast('Has salido de la comunidad'); ir('#/'); },
+    'com-salir': () => { salir(); m.gustan = new Set(); m.sigo = null; m.avisos = null; m.perfiles.clear(); toast('Has salido de la comunidad'); ir('#/'); },
     'com-comentar': async form => {
       if (m.enviando) return;
       const id = form.dataset.id, f = form.elements, texto = String(f.texto.value).trim().slice(0, 500);
@@ -345,6 +388,24 @@ export default {
       try { await navigator.clipboard.writeText(url); toast('Enlace copiado'); } catch { toast(url); }
     },
     'com-gusta': el => gustar(el.dataset.id),
+    'com-guardar': el => {
+      const si = alternarGuardado(el.dataset.id); m.guardados = null;
+      el.setAttribute('aria-pressed', String(si));
+      toast(si ? 'Guardado: lo tienes en tu perfil' : 'Quitado de guardados');
+    },
+    'com-seguir': async el => {
+      if (!sesion()) { (await import('../globales.js?v=27')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
+      const id = el.dataset.id, si = !m.sigo?.has(id);
+      try {
+        await seguir(id, si);
+        if (!m.sigo) m.sigo = new Set();
+        if (si) m.sigo.add(id); else m.sigo.delete(id);
+        const x = m.perfiles.get(id); if (x?.cifras) x.cifras.seguidores += si ? 1 : -1;
+        if (m.orden === 'siguiendo') reiniciarLista();
+        toast(si ? 'Ahora lo sigues: verás lo nuevo que suba en «Siguiendo»' : 'Has dejado de seguirle');
+        repintar('todo');
+      } catch (e) { toast(/42P01|404/.test(e.message) ? 'Seguir aún no está activado en el servidor.' : e.message); }
+    },
     'com-copiar': el => {
       const p = m.detalle.get(el.dataset.id);
       if (!p || p === 'no') return;

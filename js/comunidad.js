@@ -1,9 +1,9 @@
 // Comunidad: proyectos publicados por los usuarios en Supabase (REST, sin librerías).
 // La clave es la pública ("publishable"): solo deja hacer lo que permiten las reglas de la base de datos.
-import { estadoVacio } from './estado.js?v=26';
-import { leerEnlace } from './enlace.js?v=26';
-import { PLANTILLAS } from './model.js?v=26';
-import { porId, CATALOGO } from './catalogo.js?v=26';
+import { estadoVacio } from './estado.js?v=27';
+import { leerEnlace } from './enlace.js?v=27';
+import { PLANTILLAS } from './model.js?v=27';
+import { porId, CATALOGO } from './catalogo.js?v=27';
 
 export const CATEGORIAS = [['taller', 'Taller'], ['casa', 'Casa'], ['exterior', 'Exterior'], ['ninos', 'Niños'], ['otros', 'Otros']];
 const GRUPO_A_CAT = { taller: 'taller', casa: 'casa', exterior: 'exterior' };
@@ -189,4 +189,74 @@ export async function miNombre() {
   const s = sesion(); if (!s) return '';
   try { const p = await perfil(s.usuario); if (p?.nombre) return p.nombre; } catch { /* sin perfiles aún */ }
   try { return localStorage.getItem('despiece:autor') || ''; } catch { return ''; }
+}
+
+// ---------- Seguir ----------
+/** Ids de la gente que sigo (vacío sin sesión o si aún falta seguir.sql). */
+export async function siguiendo() {
+  const s = sesion(); if (!s) return new Set();
+  try { return new Set((await api(`seguidores?select=seguido&seguidor=eq.${s.usuario}&limit=1000`)).map(x => x.seguido).filter(x => UUID.test(x))); } catch { return new Set(); }
+}
+export async function seguir(id, si = true) {
+  const s = sesion(); if (!s) throw new Error('Tienes que entrar con tu correo.');
+  if (!UUID.test(id) || id === s.usuario) throw new Error('id');
+  if (si) await api('seguidores', { method: 'POST', auth: true, body: { seguidor: s.usuario, seguido: id } });
+  else await api(`seguidores?seguidor=eq.${s.usuario}&seguido=eq.${id}`, { method: 'DELETE', auth: true });
+}
+/** Cuánta gente sigue a un usuario y a cuántos sigue él. */
+export async function cifrasSeguir(id) {
+  if (!UUID.test(id)) return { seguidores: 0, siguiendo: 0 };
+  try {
+    const [a, b] = await Promise.all([api(`seguidores?select=seguidor&seguido=eq.${id}&limit=1000`), api(`seguidores?select=seguido&seguidor=eq.${id}&limit=1000`)]);
+    return { seguidores: a.length, siguiendo: b.length };
+  } catch { return { seguidores: 0, siguiendo: 0 }; }
+}
+/** Proyectos de la gente que sigo, de más nuevo a más viejo. */
+export async function listarSiguiendo(ids, { limite = 60, desde = 0 } = {}) {
+  const lista = [...ids].filter(x => UUID.test(x)).slice(0, 200);
+  if (!lista.length) return [];
+  const d = Number.isInteger(desde) && desde > 0 ? `&offset=${desde}` : '';
+  return (await proyectosApi(`&autor=in.(${lista.join(',')})&order=creado.desc&limit=${Math.min(60, limite)}${d}`)).map(limpiarPublicado).filter(Boolean);
+}
+
+// ---------- Avisos ----------
+const CLAVE_VISTO = 'despiece:avisos-visto';
+export const avisosVistos = () => { try { return Number(localStorage.getItem(CLAVE_VISTO)) || 0; } catch { return 0; } };
+export const marcarAvisosVistos = (t = Date.now()) => { try { localStorage.setItem(CLAVE_VISTO, String(t)); } catch { /* sin almacén */ } };
+/**
+ * Lo que ha pasado con lo mío: comentarios de otros en mis proyectos y gente nueva que me sigue (los últimos 30 días).
+ * Devuelve [{ tipo: 'comentario'|'seguidor', quien, autor, texto, proyecto, titulo, hecho, creado }] de más nuevo a más viejo.
+ */
+export async function avisos() {
+  const s = sesion(); if (!s) return [];
+  const desde = new Date(Date.now() - 30 * 864e5).toISOString();
+  const mios = await api(`proyectos?select=id,titulo&autor=eq.${s.usuario}&limit=200`).catch(() => []);
+  const titulos = new Map(mios.filter(x => UUID.test(String(x.id))).map(x => [x.id, String(x.titulo || '')]));
+  const [coms, segs] = await Promise.all([
+    titulos.size ? api(`comentarios?select=id,proyecto,autor,autor_nombre,texto,hecho,creado&proyecto=in.(${[...titulos.keys()].join(',')})&creado=gte.${desde}&order=creado.desc&limit=50`).catch(() => []) : [],
+    api(`seguidores?select=seguidor,creado&seguido=eq.${s.usuario}&creado=gte.${desde}&order=creado.desc&limit=50`).catch(() => []),
+  ]);
+  const quienes = [...new Set(segs.map(x => x.seguidor).filter(x => UUID.test(x)))];
+  const nombres = new Map(quienes.length ? (await api(`perfiles?select=id,nombre&id=in.(${quienes.join(',')})`).catch(() => [])).map(x => [x.id, String(x.nombre || '').slice(0, 40)]) : []);
+  return [
+    ...coms.filter(c => c.autor !== s.usuario).map(c => ({ tipo: 'comentario', quien: String(c.autor_nombre || 'Alguien').slice(0, 40), autor: String(c.autor || ''), texto: String(c.texto || '').slice(0, 140), hecho: c.hecho === true, proyecto: c.proyecto, titulo: titulos.get(c.proyecto) || '', creado: Date.parse(c.creado) || 0 })),
+    ...segs.filter(x => UUID.test(x.seguidor)).map(x => ({ tipo: 'seguidor', quien: nombres.get(x.seguidor) || 'Un carpintero', autor: x.seguidor, creado: Date.parse(x.creado) || 0 })),
+  ].sort((a, b) => b.creado - a.creado);
+}
+
+// ---------- Guardados (en este móvil) ----------
+const CLAVE_GUARDADOS = 'despiece:guardados-com';
+export function guardadosCom() { try { const l = JSON.parse(localStorage.getItem(CLAVE_GUARDADOS)); return Array.isArray(l) ? l.filter(x => UUID.test(x)).slice(0, 200) : []; } catch { return []; } }
+export function alternarGuardado(id) {
+  if (!UUID.test(id)) return false;
+  const l = guardadosCom(), i = l.indexOf(id);
+  if (i >= 0) l.splice(i, 1); else l.unshift(id);
+  try { localStorage.setItem(CLAVE_GUARDADOS, JSON.stringify(l.slice(0, 200))); } catch { /* sin almacén */ }
+  return i < 0;
+}
+export async function listarIds(ids) {
+  const l = ids.filter(x => UUID.test(x)).slice(0, 60);
+  if (!l.length) return [];
+  const r = (await proyectosApi(`&id=in.(${l.join(',')})`)).map(limpiarPublicado).filter(Boolean);
+  return l.map(id => r.find(p => p.id === id)).filter(Boolean);
 }

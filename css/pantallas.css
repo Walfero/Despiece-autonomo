@@ -327,3 +327,16 @@
 .c-dis-3d__barra .c-chip { padding-inline: 6px; flex: 1; justify-content: center; gap: 4px; font-size: .88rem; white-space: nowrap; min-width: 0; }
 .c-dis-3d__barra .c-boton--icono { width: 44px; min-width: 44px; min-height: 44px; height: 44px; }
 .c-dis-3d__barra [disabled] { opacity: .4; }
+
+/* ---------- Seguir, avisos y guardados ---------- */
+.c-campana { position: relative; display: inline-grid; place-items: center; color: inherit; }
+.c-campana__n { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e0245e; color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.c-avisos { margin: var(--e4) 0; }
+.c-avisos .c-bloque__titulo .c-icono, h2 > .c-icono { width: 20px; height: 20px; vertical-align: -3px; }
+.c-avisos__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e2); }
+.c-aviso-fila { display: flex; gap: var(--e2); align-items: flex-start; padding: var(--e2) var(--e3); border-radius: var(--r-m); background: var(--superficie); border: 1px solid var(--linea); }
+.c-aviso-fila p { margin: 0; flex: 1; }
+.c-aviso-fila small { display: block; color: var(--tinta-2); font-size: var(--t-xs); margin-top: 2px; }
+.c-aviso-fila--nuevo { border-color: #e0245e; box-shadow: inset 3px 0 0 #e0245e; }
+.c-boton-gusta[data-accion="com-guardar"][aria-pressed="true"] .c-icono { fill: currentColor; }
+.c-aviso-fila { align-items: center; } .c-aviso-fila > .c-avatar { flex: none; } .c-aviso-fila p { line-height: 1.4; }

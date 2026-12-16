@@ -1,11 +1,11 @@
 // Etapa 3: revisar las piezas, herrajes, retales y pasos de montaje.
-import { html, mm, anunciar, enfocarClave, enfocarTitulo } from '../dom.js?v=26';
-import { icono, boton } from '../componentes.js?v=26';
-import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=26';
-import { MATERIALES, textoCantos } from '../../model.js?v=26';
-import { colorPieza } from '../../dibujo.js?v=26';
-import { idActual } from '../../acciones.js?v=26';
-import { contenido3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales } from './comun-proyecto.js?v=26';
+import { html, mm, anunciar, enfocarClave, enfocarTitulo } from '../dom.js?v=27';
+import { icono, boton } from '../componentes.js?v=27';
+import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=27';
+import { MATERIALES, textoCantos } from '../../model.js?v=27';
+import { colorPieza } from '../../dibujo.js?v=27';
+import { idActual } from '../../acciones.js?v=27';
+import { contenido3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales } from './comun-proyecto.js?v=27';
 
 function listaPiezas() {
   const { diseno } = calc();

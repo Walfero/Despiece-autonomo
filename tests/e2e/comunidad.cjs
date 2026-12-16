@@ -8,12 +8,18 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
   const db = [{ id: '11111111-1111-4111-8111-111111111111', autor: 'u2', autor_nombre: 'Pepe <b>x</b>', titulo: 'Banco de Pepe', descripcion: 'Lo hice\nen un día', plantilla: 'banco', enlace: 't=banco&largo=1400&fondo=700&alto=900&vuelo=40&ruedas=1&alturaRueda=125&balda=1&centrales=1', coste: 210.5, me_gusta: 3, copias: 1, creado: '2026-12-15T10:00:00Z' },
     { id: '22222222-2222-4222-8222-222222222222', autor: 'u3', autor_nombre: 'Malo', titulo: 'Roto', descripcion: '', plantilla: 'banco', enlace: 'javascript:alert(1)', coste: null, me_gusta: 0, copias: 0, creado: '2026-12-15T10:00:00Z' },
     { id: '55555555-5555-4555-8555-555555555555', autor: null, ejemplo: true, autor_nombre: 'Ejemplo de Despiece', titulo: 'Zapatero de ejemplo', descripcion: '', plantilla: 'estanteria', enlace: 't=estanteria&c=zapatero', coste: 60, me_gusta: 0, copias: 0, creado: '2026-12-14T10:00:00Z' }];
-  const log = []; const coms = []; const YO = '55555555-5555-4555-8555-555555555555';
+  const log = []; const coms = []; const YO = '55555555-5555-4555-8555-555555555555'; const AUT = '66666666-6666-4666-8666-666666666666'; let seg = [];
   await c.route(S + '/**', async r => {
     const u = r.request().url(), m = r.request().method(); log.push(m + ' ' + u.replace(S, ''));
     if (u.includes('/auth/v1/otp')) return r.fulfill({ status: 200, body: '{}' });
     if (u.includes('/rest/v1/rpc/contar_copia')) return r.fulfill({ status: 204 });
     if (u.includes('/rest/v1/rpc/alternar_me_gusta')) return r.fulfill({ status: 200, body: '4' });
+    if (u.includes('/rest/v1/seguidores')) {
+      if (m === 'POST') { seg.push(JSON.parse(r.request().postData())); return r.fulfill({ status: 201, body: '[]' }); }
+      if (m === 'DELETE') { seg = []; return r.fulfill({ status: 204 }); }
+      const q = decodeURIComponent(u); return r.fulfill({ status: 200, body: JSON.stringify(seg.filter(x => (!/seguidor=eq\.([0-9a-f-]+)/.test(q) || x.seguidor === q.match(/seguidor=eq\.([0-9a-f-]+)/)[1]) && (!/seguido=eq\.([0-9a-f-]+)/.test(q) || x.seguido === q.match(/seguido=eq\.([0-9a-f-]+)/)[1]))) });
+    }
+    if (u.includes('autor=in.')) return r.fulfill({ status: 200, body: JSON.stringify(db.filter(x => seg.some(s => s.seguido === x.autor))) });
     if (u.includes('/rest/v1/me_gusta')) return r.fulfill({ status: 200, body: '[]' });
     if (u.includes('/storage/v1/object/fotos/')) return r.fulfill({ status: 200, body: '{"Key":"x"}' });
     if (u.includes('/storage/v1/object/public/')) return r.fulfill({ status: 200, contentType: 'image/jpeg', body: Buffer.from('/9j/4AAQSkZJRgABAQ==', 'base64') });
@@ -99,6 +105,22 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
   await p.fill('#pf-bio', 'Carpintero de domingo'); await p.click('text=Guardar perfil'); await p.waitForTimeout(300);
   ok(log.some(x => x.startsWith('POST /rest/v1/perfiles')), 'guarda perfil');
   await p.screenshot({ path: '/tmp/esq/com-perfil.png' });
+  // Seguir a alguien, verlo en «Siguiendo», guardar un proyecto y recibir avisos
+  db.push({ id: '77777777-7777-4777-8777-777777777777', autor: AUT, autor_nombre: 'Lola', titulo: 'Mesa de Lola', descripcion: '', plantilla: 'mesa', enlace: 't=mesa&c=escritorio', coste: 90, me_gusta: 1, copias: 0, creado: '2026-12-16T10:00:00Z' });
+  await p.goto('http://localhost:8123/#/perfil/' + AUT); await p.waitForSelector('[data-accion="com-seguir"]');
+  await p.click('[data-accion="com-seguir"]'); await p.waitForTimeout(300);
+  ok(log.some(x => x.startsWith('POST /rest/v1/seguidores')) && /Siguiendo/.test(await p.textContent('[data-accion="com-seguir"]')), 'seguir a alguien');
+  await p.goto('http://localhost:8123/#/'); await p.waitForSelector('[data-accion="com-orden"][data-id="siguiendo"]');
+  await p.click('[data-accion="com-orden"][data-id="siguiendo"]'); await p.waitForTimeout(400);
+  ok(await posts().count() === 1 && /Mesa de Lola/.test(await p.textContent('.c-feed')), 'pestaña Siguiendo con lo suyo');
+  await p.goto('http://localhost:8123/#/comunidad/77777777-7777-4777-8777-777777777777'); await p.waitForSelector('[data-accion="com-guardar"]');
+  await p.click('[data-accion="com-guardar"]'); ok(await p.getAttribute('[data-accion="com-guardar"]', 'aria-pressed') === 'true', 'guardar para más tarde');
+  coms.push({ id: '88888888-8888-4888-8888-888888888888', proyecto: '33333333-3333-4333-8333-333333333333', autor: AUT, autor_nombre: 'Lola', texto: 'Qué bonito', hecho: false, creado: new Date().toISOString() });
+  seg.push({ seguidor: AUT, seguido: YO, creado: new Date().toISOString() });
+  await p.goto('http://localhost:8123/#/perfil/yo'); await p.waitForSelector('.c-avisos'); await p.waitForTimeout(800);
+  ok(await p.locator('.c-aviso-fila').count() >= 2 && /Qué bonito/.test(await p.textContent('.c-avisos')), 'avisos de comentario y seguidor');
+  ok(/Guardados/.test(await p.textContent('#app')) && /Mesa de Lola/.test(await p.textContent('#app')), 'guardados en el perfil');
+  await p.screenshot({ path: '/tmp/esq/com-avisos.png', fullPage: true });
   await p.goto('http://localhost:8123/#/'); await p.waitForSelector('.c-feed .c-post__enlace');
   await p.screenshot({ path: '/tmp/esq/com-inicio.png' });
   console.log('errores', errs); ok(!errs.length, 'sin errores'); await b.close();
