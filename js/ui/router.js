@@ -76,6 +76,23 @@ async function vistaPara(r) {
   }
 }
 
+/** Con la primera pantalla ya pintada y el navegador en reposo, se piden las pantallas a las que es más probable ir (sin red de datos limitada). */
+const V = './vistas/', EL = [V + 'proyecto', './globales', V + 'elegir', V + 'comun-proyecto', '../tienda', V + 'piezas'];
+const PREVIA = {
+  inicio: [...EL, V + 'catalogo'], catalogo: EL, proyectos: EL,
+  proyecto: [V + 'piezas', V + 'compra', V + 'cortes', V + 'montar', V + 'comun-proyecto', '../tienda', './imprimir', '../taller'],
+};
+function precargar(vista) {
+  const lista = PREVIA[vista]; if (!lista || navigator.connection?.saveData) return;
+  (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => {
+    for (const n of lista) {
+      const l = document.createElement('link');
+      l.rel = 'modulepreload'; l.href = new URL(`${n}.js?v=13`, import.meta.url).href;
+      document.head.appendChild(l);
+    }
+  }, { timeout: 2500 });
+}
+
 function medirPie() {
   const h = elPie.hidden ? 0 : elPie.offsetHeight;
   document.documentElement.style.setProperty('--pie', `${h}px`);
@@ -116,6 +133,7 @@ async function mostrar(r, aviso) {
   vista.montar?.(elApp, ctx());
   if (r.vista === 'proyecto') cambiar(s => { s.ui.ultimaRuta = `#/p/${idActual(s)}/${r.etapa}`; }, { notificar: false });
   if (aviso) toast(aviso, { ms: 5000 });
+  if (primera) precargar(r.vista);
   primera = false;
 }
 

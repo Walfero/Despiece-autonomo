@@ -56,7 +56,8 @@
 .c-chip__muestra[data-mat="mdf16"] { background: var(--mat-mdf16); }
 .c-chip__muestra[data-mat="osb15"] { background: var(--mat-osb15); }
 .c-chips--material { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.c-chips--material .c-chip { border-radius: var(--r-m); min-height: 64px; align-items: center; }
+.c-chips--material .c-chip { border-radius: var(--r-m); min-height: 64px; align-items: center; min-width: 0; padding-inline: var(--e3); }
+.c-chips--material .c-chip__texto { min-width: 0; overflow-wrap: anywhere; }
 .c-chips--material .c-chip[aria-pressed="true"]::before { display: none; }
 .c-chips--material .c-chip[aria-pressed="true"] .c-chip__muestra { border-color: var(--sel-texto); }
 

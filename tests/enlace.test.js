@@ -110,3 +110,18 @@ test('abrir un enlace compartido olvida la tienda elegida antes: el total es el 
   assert.equal(leerEnlace(st, 't=no-existe'), false);
   assert.equal(st.tienda, 'obramat', 'un enlace roto no toca nada');
 });
+
+test('un enlace parcial aplicado sobre un proyecto abierto parte de los valores por defecto', () => {
+  const st = estadoVacio();
+  leerEnlace(st, '#t=banco&c=banco-fijo&largo=600&fondo=700&ruedas=0');
+  st.tienda = 'obramat';
+  leerEnlace(st, '#t=banco&largo=1500');
+  const fresco = estadoVacio(); leerEnlace(fresco, '#t=banco&largo=1500');
+  assert.deepEqual(st.proyectos.banco, fresco.proyectos.banco);
+  assert.equal(st.proyectos.banco.catalogo, undefined);
+  assert.equal(st.tienda, null);
+  leerEnlace(st, '#t=banco&c=banco-fijo&largo=600&fondo=700&ruedas=0');
+  leerEnlace(st, '#l=1');
+  const f2 = estadoVacio(); leerEnlace(f2, '#l=1');
+  assert.deepEqual(st.proyectos.banco, f2.proyectos.banco);
+});

@@ -17,7 +17,7 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   { const { ctx, p } = await nuevo();
     await idea(p, 'banco-ruedas'); await p.goto(B + '#/taller/ses/0'); await p.waitForSelector('#titulo-paso');
     const n = Number((await txt(p, '#titulo-paso')).match(/de (\d+)/)[1]);
-    ok(/Hecho y siguiente/.test(await txt(p, '#pie')), 'taller: el botón principal es "Hecho y siguiente"');
+    ok(/Hecho, siguiente/.test(await txt(p, '#pie')), 'taller: el botón principal es "Hecho, siguiente"');
     await p.click('#pie [data-accion=paso-hecho-ir]'); await p.waitForTimeout(300);
     ok(/taller\/ses\/1/.test(p.url()) && /Paso 2 de/.test(await txt(p, '#titulo-paso')), 'taller: un toque marca y pasa al paso 2');
     ok(/1 de \d+ pasos hechos/.test(await txt(p, '[data-zona=barra]')), 'taller: el paso 1 queda marcado');

@@ -123,7 +123,7 @@ export const taller = {
     if (!s.n || s.i >= s.n) return '';
     const ultimo = s.i === s.n - 1, hecho = s.t.pasos[s.i] === true;
     // Un solo toque: marca el paso como hecho y pasa al siguiente (el interruptor "Hecho" y Anterior siguen para corregir)
-    const texto = hecho ? (ultimo ? 'Terminar' : 'Siguiente') : (ultimo ? 'Hecho y terminar' : 'Hecho y siguiente');
+    const texto = hecho ? (ultimo ? 'Terminar' : 'Siguiente') : (ultimo ? 'Hecho, terminar' : 'Hecho, siguiente');
     return html`<div class="c-pie-accion__botones c-pie-accion__botones--taller">
       ${boton({ texto: 'Anterior', tipo: 'secundario', accion: 'paso-ir', datos: { i: s.i - 1 }, deshabilitado: s.i === 0, icono: 'atras', foco: 'paso-anterior' })}
       ${boton({ texto, tipo: 'primario', accion: 'paso-hecho-ir', datos: { i: s.i + 1 }, icono: ultimo ? 'check' : 'adelante', foco: 'paso-siguiente' })}</div>`;

@@ -76,6 +76,8 @@ body.modo-uso .c-hoja__cerrar { min-width: var(--toque-grande); }
 .p-taller .c-botones { margin-top: var(--e3); }
 .c-pie-accion__botones--taller { gap: var(--e3); }
 .c-pie-accion__botones--taller .c-boton { flex: 1; }
+.c-pie-accion__botones--taller .c-boton--secundario { flex: 0 0 auto; }
+.c-pie-accion__botones--taller .c-boton--primario { flex: 1 1 0; min-width: 0; }
 .p-taller--fin { text-align: left; }
 .p-taller__sello { width: 72px; height: 72px; fill: none; stroke: var(--ok); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; margin-bottom: var(--e2); }
 .c-nota-taller { min-height: 112px; resize: vertical; font-size: var(--t-m); }

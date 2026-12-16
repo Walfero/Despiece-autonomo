@@ -2,7 +2,7 @@
 //   #t=plantilla&c=catalogo&n=nombre&param=valor  (+ d=JSON en "a medida")  y los viejos #l=... (solo banco).
 import { PLANTILLAS } from './model.js?v=13';
 import { porId } from './catalogo.js?v=13';
-import { tiene, limpiar } from './estado.js?v=13';
+import { tiene, limpiar, copia } from './estado.js?v=13';
 import { esEnlaceV12 } from './rutas.js?v=13';
 
 export { esEnlaceV12 };
@@ -11,11 +11,19 @@ export { esEnlaceV12 };
  * Aplica un enlace (con o sin '#', o solo el texto tras el '?' de una ruta) sobre el estado.
  * Un enlace compartido manda sobre lo guardado. Devuelve true si cambió algo.
  */
+/** Un enlace parcial parte siempre de los valores por defecto de la plantilla (igual que una carga limpia), no del proyecto abierto. */
+function reiniciar(st, t) {
+  const p = st.proyectos[t];
+  for (const k of Object.keys(p)) delete p[k];
+  Object.assign(p, copia(PLANTILLAS[t].defecto));
+  return p;
+}
+
 export function leerEnlace(st, texto) {
   const h = new URLSearchParams(String(texto || '').replace(/^#/, ''));
   if (h.has('l') && !h.has('t')) { // enlaces de la v1 (solo banco)
     st.plantilla = 'banco';
-    const p = st.proyectos.banco;
+    const p = reiniciar(st, 'banco');
     for (const [k, q] of [['largo', 'l'], ['fondo', 'f'], ['alto', 'a'], ['vuelo', 'v'], ['alturaRueda', 'r']])
       if (h.has(q) && Number.isFinite(Number(h.get(q)))) p[k] = Number(h.get(q));
     for (const [k, q] of [['ruedas', 'ru'], ['balda', 'b'], ['centrales', 'c']]) if (h.has(q)) p[k] = h.get(q) === '1';
@@ -26,8 +34,8 @@ export function leerEnlace(st, texto) {
   const t = h.get('t');
   if (!tiene(PLANTILLAS, t)) return false;
   st.plantilla = t;
-  const pl = PLANTILLAS[t], p = st.proyectos[t];
-  if (h.has('c') && porId(h.get('c'))) p.catalogo = h.get('c'); else delete p.catalogo;
+  const pl = PLANTILLAS[t], p = reiniciar(st, t);
+  if (h.has('c') && porId(h.get('c'))) p.catalogo = h.get('c');
   p.nombre = (h.get('n') || pl.defecto.nombre).slice(0, 60);
   for (const d of pl.params) {
     if (!h.has(d.k)) continue;

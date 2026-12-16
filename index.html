@@ -44,7 +44,20 @@
   <button type="button" class="c-saltar" id="saltar">Saltar al contenido</button>
   <!-- Esqueleto de arranque: se pinta en cuanto llega el CSS y lo sustituye la pantalla real -->
   <header id="cabecera" class="c-cabecera"><div class="c-cabecera__fila"><span class="c-marca"><img src="icono.svg" alt="" width="28" height="28"><span><b>Despiece</b><small>Del plano al mueble</small></span></span></div></header>
-  <main id="app" tabindex="-1"><p class="c-arranque" role="status">Preparando tu cuaderno de taller…</p></main>
+  <main id="app" tabindex="-1">
+    <!-- Títulos reales de cada pantalla, escritos ya en el HTML: js/tema.js marca en <html data-ruta> cuál se ve hasta que llega la pantalla completa -->
+    <div class="p-inicio" data-estatico data-e="inicio-nuevo"><h1 class="c-titulo-pantalla">Bienvenido a tu cuaderno de taller</h1>
+      <p class="c-estatico__texto">Elige una idea, ajusta las medidas y la app te dice qué comprar, cuánto cuesta y cómo cortarlo.</p>
+      <a class="c-boton c-boton--primario c-boton--bloque" href="#/catalogo"><span>Ver las 20 ideas</span></a></div>
+    <div class="p-inicio" data-estatico data-e="inicio"><h1 class="c-titulo-pantalla">¿Qué vas a hacer hoy?</h1></div>
+    <div data-estatico data-e="elegir"><h1 class="c-titulo-pantalla p-todo">Elige y ajusta</h1></div>
+    <div data-estatico data-e="piezas"><h1 class="c-titulo-pantalla p-todo">Revisa las piezas</h1></div>
+    <div data-estatico data-e="compra"><h1 class="c-titulo-pantalla p-todo">Compra</h1></div>
+    <div data-estatico data-e="cortes"><h1 class="c-titulo-pantalla p-todo">Corta</h1></div>
+    <div data-estatico data-e="montar"><h1 class="c-titulo-pantalla p-todo">Monta</h1></div>
+    <div data-estatico data-e="catalogo"><h1 class="c-titulo-pantalla">Ideas para construir</h1></div>
+    <div data-estatico data-e="proyectos"><h1 class="c-titulo-pantalla">Mis proyectos</h1></div>
+    <p class="c-arranque" role="status">Preparando tu cuaderno de taller…</p></main>
   <footer id="pie" class="c-pie-accion" hidden></footer>
 
   <div id="anuncio" class="sr-only" role="status" aria-live="polite"></div>
@@ -61,6 +74,7 @@
   <div id="etiquetas" class="solo-impresion"></div>
 
   <noscript><p class="c-noscript">Despiece necesita JavaScript para calcular tu mueble. Actívalo en tu navegador y recarga la página.</p></noscript>
+  <script src="js/arranque.js?v=13" defer></script>
   <script type="module" src="js/app.js?v=13"></script>
 </body>
 </html>
