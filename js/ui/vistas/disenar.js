@@ -1,12 +1,12 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast } from '../dom.js?v=21';
-import { icono, boton } from '../componentes.js?v=21';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=21';
-import { vista3D } from '../../dibujo.js?v=21';
-import { MATERIALES } from '../../model.js?v=21';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=21';
-import { idActual, marcarHito } from '../../acciones.js?v=21';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva } from '../../diseno.js?v=21';
+import { html, crudo, euros0, toast } from '../dom.js?v=22';
+import { icono, boton } from '../componentes.js?v=22';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=22';
+import { vista3D } from '../../dibujo.js?v=22';
+import { MATERIALES } from '../../model.js?v=22';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=22';
+import { idActual, marcarHito } from '../../acciones.js?v=22';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva } from '../../diseno.js?v=22';
 
 let sel = 0;
 const ZONAS = ['dis3d', 'dispiezas', 'dispanel'];
