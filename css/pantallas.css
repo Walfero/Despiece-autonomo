@@ -310,8 +310,14 @@
 .c-inicio__dibujo { display: grid; place-items: center; height: 110px; background: var(--superficie-2); border-radius: var(--r-s); overflow: hidden; }
 .c-inicio__dibujo svg { width: 100%; height: 100%; }
 .c-vista--disenar { display: grid; gap: var(--e3); padding-bottom: var(--e5, 32px); }
-.c-dis-3d { background: var(--superficie-2); border-radius: var(--r-m); padding: var(--e2); }
-.c-dis-3d svg { display: block; width: 100%; max-height: 42vh; }
+.c-dis-3d { background: var(--superficie-2); border-radius: var(--r-m); padding: var(--e2); position: sticky; top: 64px; z-index: 2; box-shadow: 0 6px 14px -10px rgba(42, 33, 24, .5); }
+.c-dis-3d__lienzo { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.c-dis-3d__lienzo:active { cursor: grabbing; }
+.c-dis-3d__lienzo svg { display: block; width: 100%; height: 30vh; }
+.c-dis-3d__lienzo [data-pieza] { cursor: pointer; }
+.c-dis-3d__ayuda { margin: 2px 0 var(--e2); font-size: var(--t-xs); color: var(--tinta-2); text-align: center; }
+.c-dis-3d__barra { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); }
+.c-boton--icono { width: 48px; min-width: 48px; padding: 0; justify-content: center; }
 .c-dis-piezas { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--e1, 4px); scrollbar-width: thin; }
 .c-dis-piezas .c-chip { flex: none; }
 .c-dis-anadir > .c-chips { margin-top: var(--e2); }

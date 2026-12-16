@@ -32,6 +32,21 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   ok(/6 piezas/.test(await txt(p, '.c-pie-accion__total')), 'borrar');
   await p.click('#toast [data-toast]'); await p.waitForTimeout(100);
   ok(/7 piezas/.test(await txt(p, '.c-pie-accion__total')), 'deshacer borrar');
+  // Gestos en el 3D: girar arrastrando, tocar una pieza para elegirla, arrastrarla para moverla
+  { await p.evaluate(() => window.scrollTo(0, 0)); const lz = p.locator('.c-dis-3d__lienzo'); const b0 = await lz.boundingBox();
+    const et0 = await p.getAttribute('.c-dis-3d svg', 'aria-label');
+    await p.mouse.move(b0.x + 10, b0.y + 10); await p.mouse.down(); await p.mouse.move(b0.x + 120, b0.y + 12, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(100);
+    ok(await p.getAttribute('.c-dis-3d svg', 'aria-label') !== et0, 'arrastrar gira la vista');
+    await p.click('[data-accion=dis-girar][data-dir="-1"]'); await p.click('[data-accion=dis-girar][data-dir="1"]');
+    const punto = i => p.evaluate(i => { for (const g of document.querySelectorAll(`.c-dis-3d__lienzo [data-pieza="${i}"]`)) { const r = g.getBoundingClientRect();
+      for (let a = 0.1; a < 1; a += 0.1) for (let b = 0.1; b < 1; b += 0.1) { const x = r.x + r.width * a, y = r.y + r.height * b; if (document.elementFromPoint(x, y)?.closest('[data-pieza]')?.dataset.pieza === String(i)) return { x, y }; } } return null; }, i);
+    const pt = await punto(2); await p.mouse.click(pt.x, pt.y); await p.waitForTimeout(150);
+    ok(await p.getAttribute('[data-accion=dis-sel][data-i="2"]', 'aria-pressed') === 'true', 'tocar una pieza en el 3D la elige');
+    const x0 = await p.inputValue('#dis-x'), y0 = await p.inputValue('#dis-y');
+    const { x: cx, y: cy } = await punto(2);
+    await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx + 40, cy + 20, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(200);
+    ok(await p.inputValue('#dis-x') !== x0 || await p.inputValue('#dis-y') !== y0, 'arrastrar la pieza elegida la mueve: ' + x0 + ',' + y0 + ' → ' + await p.inputValue('#dis-x') + ',' + await p.inputValue('#dis-y'));
+    await p.screenshot({ path: S + 'gestos.png' }); }
   await p.screenshot({ path: S + 'editor.png', fullPage: true });
   await p.click('[data-accion=dis-seguir]'); await p.waitForTimeout(300);
   ok(/\/piezas/.test(p.url()) && /redonde/i.test(await txt(p, '#app')), 'despiece con la nota de forma');
