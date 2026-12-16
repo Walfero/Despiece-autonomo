@@ -1,12 +1,12 @@
 // Router por hash: resuelve la ruta (incluidos los enlaces de la v12), pinta la pantalla y reparte los eventos.
-import { parseRuta } from '../rutas.js?v=24';
-import { leerEnlace, hashActual } from '../enlace.js?v=24';
-import { abrirGuardado, idActual, marcarHito, progresoDe, ponerEtapa } from '../acciones.js?v=24';
-import { progresoVacio } from '../estado.js?v=24';
-import { st, cambiar, suscribir, mem, rutaCanonica } from './store.js?v=24';
-import { poner, ponerSiCambia, ponerRetocando, trasElToque, $, $$, anunciar, enfocarTitulo, toast, claveFoco, enfocarClave } from './dom.js?v=24';
-import { EVENTO_RUTA, fijarRutaActual, iniciarNav, cerrarHojaYa } from './nav.js?v=24';
-import inicio from './vistas/inicio.js?v=24';
+import { parseRuta } from '../rutas.js?v=25';
+import { leerEnlace, hashActual } from '../enlace.js?v=25';
+import { abrirGuardado, idActual, marcarHito, progresoDe, ponerEtapa } from '../acciones.js?v=25';
+import { progresoVacio } from '../estado.js?v=25';
+import { st, cambiar, suscribir, mem, rutaCanonica } from './store.js?v=25';
+import { poner, ponerSiCambia, ponerRetocando, trasElToque, $, $$, anunciar, enfocarTitulo, toast, claveFoco, enfocarClave } from './dom.js?v=25';
+import { EVENTO_RUTA, fijarRutaActual, iniciarNav, cerrarHojaYa } from './nav.js?v=25';
+import inicio from './vistas/inicio.js?v=25';
 
 let vista = null, ruta = null, primera = true, cargandoVista = null;
 let elApp, elCab, elPie;
@@ -69,14 +69,14 @@ function cargarCss(href) {
 /** Cada pantalla (salvo Inicio) se descarga la primera vez que se entra: así la primera carga es mínima. */
 async function vistaPara(r) {
   switch (r.vista) {
-    case 'catalogo': return (await import('./vistas/catalogo.js?v=24')).default;
-    case 'proyectos': return (await import('./vistas/proyectos.js?v=24')).default;
-    case 'subir': return (await import('./vistas/subir.js?v=24')).default;
-    case 'disenar': return (await import('./vistas/disenar.js?v=24')).default;
-    case 'proyecto': return (await import('./vistas/proyecto.js?v=24')).vistaEtapa(r.etapa);
-    case 'tienda': { const [m] = await Promise.all([import('./vistas/tienda.js?v=24'), cargarCss('css/modos.css?v=24')]); return m.tienda; }
-    case 'taller': { const [m] = await Promise.all([import('./vistas/taller.js?v=24'), cargarCss('css/modos.css?v=24')]); return m.taller; }
-    default: return (await import('./vistas/comunidad.js?v=24')).default; // inicio, comunidad y perfil
+    case 'catalogo': return (await import('./vistas/catalogo.js?v=25')).default;
+    case 'proyectos': return (await import('./vistas/proyectos.js?v=25')).default;
+    case 'subir': return (await import('./vistas/subir.js?v=25')).default;
+    case 'disenar': return (await import('./vistas/disenar.js?v=25')).default;
+    case 'proyecto': return (await import('./vistas/proyecto.js?v=25')).vistaEtapa(r.etapa);
+    case 'tienda': { const [m] = await Promise.all([import('./vistas/tienda.js?v=25'), cargarCss('css/modos.css?v=25')]); return m.tienda; }
+    case 'taller': { const [m] = await Promise.all([import('./vistas/taller.js?v=25'), cargarCss('css/modos.css?v=25')]); return m.taller; }
+    default: return (await import('./vistas/comunidad.js?v=25')).default; // inicio, comunidad y perfil
   }
 }
 
@@ -91,7 +91,7 @@ function precargar(vista) {
   (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => {
     for (const n of lista) {
       const l = document.createElement('link');
-      l.rel = 'modulepreload'; l.href = new URL(`${n}.js?v=24`, import.meta.url).href;
+      l.rel = 'modulepreload'; l.href = new URL(`${n}.js?v=25`, import.meta.url).href;
       document.head.appendChild(l);
     }
   }, { timeout: 2500 });
@@ -205,7 +205,7 @@ function sincronizarUrl() {
 // ---------- Eventos: un solo oyente por tipo ----------
 // Las acciones de todas las pantallas (menú, compartir, guardar…) se descargan en cuanto Inicio está pintado
 let globales = null, cargandoGlobales = null;
-const cargarGlobales = () => (cargandoGlobales ||= import('./globales.js?v=24').then(m => { globales = m.default; return globales; })
+const cargarGlobales = () => (cargandoGlobales ||= import('./globales.js?v=25').then(m => { globales = m.default; return globales; })
   .catch(e => { cargandoGlobales = null; throw e; })); // si falla la descarga, la próxima vez se vuelve a intentar
 const buscar = nombre => vista?.acciones?.[nombre] || globales?.[nombre];
 function despachar(atributo, ev) {

@@ -1,12 +1,12 @@
 // Acciones que valen en cualquier pantalla: elegir idea, menú del proyecto, guardar, compartir, imprimir.
-import { html, crudo, toast, poner, $ } from './dom.js?v=24';
-import { icono, boton } from './componentes.js?v=24';
-import { st, cambiar, plan, mem, rutaProyecto } from './store.js?v=24';
-import { ir, abrirHoja, cerrarHoja, rutaActual } from './nav.js?v=24';
-import { elegirCatalogo, guardarProyecto, marcarHito, paramsDe, plantillaDe } from '../acciones.js?v=24';
-import { enlaceCompartir } from '../enlace.js?v=24';
-import { ponerTema } from '../acciones.js?v=24';
-import { aplicarTema } from './apariencia.js?v=24';
+import { html, crudo, toast, poner, $ } from './dom.js?v=25';
+import { icono, boton } from './componentes.js?v=25';
+import { st, cambiar, plan, mem, rutaProyecto } from './store.js?v=25';
+import { ir, abrirHoja, cerrarHoja, rutaActual } from './nav.js?v=25';
+import { elegirCatalogo, guardarProyecto, marcarHito, paramsDe, plantillaDe } from '../acciones.js?v=25';
+import { enlaceCompartir } from '../enlace.js?v=25';
+import { ponerTema } from '../acciones.js?v=25';
+import { aplicarTema } from './apariencia.js?v=25';
 
 const etapaActual = () => rutaActual().etapa || 'elegir';
 const enlace = () => enlaceCompartir(st, location.origin + location.pathname);
@@ -34,7 +34,7 @@ export function abrirEntrar(motivo = 'Para publicar, comentar o dar me gusta, en
 }
 
 async function abrirPublicar() {
-  const { sesion, miNombre } = await import('../comunidad.js?v=24');
+  const { sesion, miNombre } = await import('../comunidad.js?v=25');
   const s = sesion();
   if (!s) { abrirEntrar('Para publicar, entra con tu correo.'); return; }
   const autor = await miNombre();
@@ -100,7 +100,7 @@ export default {
   'com-pedir-enlace': async form => {
     const email = String(form.elements.email.value).trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Escribe un correo válido'); return; }
-    const { pedirEnlace } = await import('../comunidad.js?v=24');
+    const { pedirEnlace } = await import('../comunidad.js?v=25');
     try {
       await pedirEnlace(email, location.origin + location.pathname);
       poner($('.c-form-hoja'), html`<p class="c-nota" role="status">Te hemos mandado un correo a <b>${email}</b>. Ábrelo en este móvil y pulsa el enlace: volverás a la app ya dentro. Después abre este proyecto y pulsa otra vez «Publicar en la comunidad». Tu proyecto se queda guardado en este móvil mientras tanto.</p>`);
@@ -112,8 +112,8 @@ export default {
     if (titulo.length < 3) { toast('Ponle un título de al menos 3 letras'); return; }
     if (!autor) { toast('Pon el nombre con el que quieres aparecer'); return; }
     try { localStorage.setItem('despiece:autor', autor); } catch { /* sin almacén */ }
-    const { publicar, subirFoto, guardarPerfil, ponerFotoProyecto } = await import('../comunidad.js?v=24');
-    const { hashActual } = await import('../enlace.js?v=24');
+    const { publicar, subirFoto, guardarPerfil, ponerFotoProyecto } = await import('../comunidad.js?v=25');
+    const { hashActual } = await import('../enlace.js?v=25');
     try {
       toast('Publicando…');
       guardarPerfil({ nombre: autor }).catch(() => {});
@@ -135,8 +135,8 @@ export default {
   guardar: () => cerrarHoja(guardar),
   compartir: () => cerrarHoja(compartir),
   // El módulo de impresión solo se descarga cuando se pide
-  pdf: () => cerrarHoja(async () => (await import('./imprimir.js?v=24')).imprimirProyecto()),
-  etiquetas: () => cerrarHoja(async () => (await import('./imprimir.js?v=24')).imprimirEtiquetas()),
+  pdf: () => cerrarHoja(async () => (await import('./imprimir.js?v=25')).imprimirProyecto()),
+  etiquetas: () => cerrarHoja(async () => (await import('./imprimir.js?v=25')).imprimirEtiquetas()),
   'duplicar-actual': () => cerrarHoja(() => {
     const id = cambiar(s => guardarProyecto(s, plan().total, { nuevo: true, nombre: `${paramsDe(s).nombre} (copia)` }), { proyecto: true, notificar: false });
     toast('Proyecto duplicado: ahora trabajas en la copia');

@@ -323,3 +323,4 @@
 .c-dis-anadir > .c-chips { margin-top: var(--e2); }
 .c-dis-panel { display: grid; gap: var(--e3); background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-m); padding: var(--e3); }
 .c-dis-sub { margin: var(--e2) 0 0; font-size: var(--t-s, 0.95rem); color: var(--tinta-2); text-transform: uppercase; letter-spacing: .04em; }
+.c-dis-3d__modos { display: flex; gap: var(--e2); }

@@ -49,3 +49,12 @@ test('ruta #/disenar', () => {
   assert.equal(parseRuta('#/disenar?nuevo=1').nuevo, true);
   assert.equal(construirRuta({ vista: 'disenar' }), '#/disenar');
 });
+test('encajar pega la pieza al canto más cercano y respeta la libertad lejos', async () => {
+  const { encajar } = await import('../js/diseno.js');
+  const lat = { x: 0, y: 0, z: 0, dx: 18, dy: 400, dz: 800 };
+  const r = encajar({ x: 30, y: 5, z: 395, dx: 700, dy: 380, dz: 18 }, [lat], ['x', 'y']);
+  assert.deepEqual([r.pieza.x, r.pieza.y, r.pegado], [18, 0, ['x', 'y']]);
+  const lejos = encajar({ x: 200, y: 150, z: 0, dx: 100, dy: 100, dz: 18 }, [lat], ['x', 'y']);
+  assert.deepEqual([lejos.pieza.x, lejos.pieza.y, lejos.pegado], [200, 150, []]);
+  assert.equal(encajar({ x: 0, y: 0, z: 25, dx: 10, dy: 10, dz: 10 }, [], ['z']).pieza.z, 0);
+});
