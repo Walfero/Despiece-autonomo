@@ -1,3 +1,4 @@
+require('./_red.cjs');
 // Ronda 5: accesibilidad (avisos, foco, nombres accesibles) y robustez (hoja, pie bajo, versión).
 const { chromium, devices } = require('playwright');
 const B = 'http://localhost:8123/';
@@ -36,8 +37,9 @@ const Q = '?t=cajonera&c=cajonera';
   ok((await foco()) === 'anadir-retal', 'quitar el último retal: foco en "Añadir" (' + await foco() + ')');
 
   // ---- Resaltar pieza: anuncio y Ver todo devuelve el foco
-  await p.click('[data-accion=resaltar] >> nth=0'); await p.waitForTimeout(500);
-  ok(/resaltada en el dibujo/.test(await p.textContent('#anuncio')), 'resaltar anuncia la pieza');
+  await p.click('[data-accion=resaltar] >> nth=0');
+  // Los anuncios van en cola: puede tocarle después de otro que aún se está leyendo
+  ok(await p.waitForFunction(() => /resaltada en el dibujo/.test(document.querySelector('#anuncio').textContent), null, { timeout: 8000 }).then(() => true, () => false), 'resaltar anuncia la pieza');
   await p.click('[data-accion=quitar-resalte]'); await p.waitForTimeout(300);
   ok(/^pieza-/.test(await foco()), 'Ver todo: el foco vuelve a la pieza (' + await foco() + ')');
 

@@ -1,3 +1,4 @@
+require('./_red.cjs');
 // Almacenamiento bloqueado, lleno o roto: la app sigue funcionando en memoria y avisa una sola vez.
 const { chromium, devices } = require('playwright');
 const B = 'http://localhost:8123/';

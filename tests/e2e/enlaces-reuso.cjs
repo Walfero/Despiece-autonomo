@@ -1,3 +1,4 @@
+require('./_red.cjs');
 // Enlaces parciales de la v12 aplicados con un cambio de hash en una pestaña ya abierta: mismo total que en una carga limpia.
 const { chromium, devices } = require('playwright');
 const B = 'http://localhost:8123/';

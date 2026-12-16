@@ -160,3 +160,18 @@
 .c-rejilla--comunidad { list-style: none; padding: 0; margin: var(--e3) 0; }
 .p-publicado__texto { white-space: pre-line; font-size: var(--t-m); margin: var(--e3) 0; }
 .c-enlace--boton { background: none; border: 0; padding: 0; min-height: var(--toque); font: inherit; color: var(--lapiz-texto); text-decoration: underline; cursor: pointer; }
+.c-foto { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-s, 6px); }
+.c-tarjeta__mini--foto { padding: 0; overflow: hidden; }
+.c-vista--foto { padding: 0; overflow: hidden; }
+.c-vista--foto .c-foto { max-height: 60vh; border-radius: 0; }
+.c-foto--comentario { max-height: 320px; margin-top: var(--e2); }
+.c-comentarios { list-style: none; padding: 0; margin: 0 0 var(--e4); display: grid; gap: var(--e3); }
+.c-comentario { padding: var(--e3); background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-m); }
+.c-comentario--hecho { border-color: var(--ok); }
+.c-comentario__cab { margin: 0 0 var(--e1); display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); }
+.c-comentario__cab small { color: var(--tinta-2); }
+.c-comentario__texto { margin: 0; white-space: pre-line; }
+.c-form-comentario { display: grid; gap: var(--e2); }
+.c-check-fila { display: flex; align-items: center; gap: var(--e2); min-height: var(--toque); }
+.c-boton--archivo { cursor: pointer; margin: var(--e2) 0; }
+.c-boton--archivo:focus-within { outline: 3px solid var(--foco, #1a5fb4); outline-offset: 2px; }
