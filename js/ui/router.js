@@ -1,0 +1,170 @@
+// Router por hash: resuelve la ruta (incluidos los enlaces de la v12), pinta la pantalla y reparte los eventos.
+import { parseRuta } from '../rutas.js?v=13';
+import { leerEnlace, hashActual } from '../enlace.js?v=13';
+import { abrirGuardado, idActual, marcarHito, progresoDe, ponerEtapa } from '../acciones.js?v=13';
+import { progresoVacio } from '../estado.js?v=13';
+import { st, cambiar, suscribir, mem, rutaCanonica } from './store.js?v=13';
+import { poner, ponerSiCambia, $, $$, anunciar, enfocarTitulo, toast, claveFoco, enfocarClave } from './dom.js?v=13';
+import { EVENTO_RUTA, fijarRutaActual, iniciarNav } from './nav.js?v=13';
+import globales from './globales.js?v=13';
+import inicio from './vistas/inicio.js?v=13';
+import catalogo from './vistas/catalogo.js?v=13';
+import proyectos from './vistas/proyectos.js?v=13';
+import { vistaEtapa } from './vistas/proyecto.js?v=13';
+import { tienda, taller } from './vistas/modos.js?v=13';
+
+let vista = null, ruta = null, primera = true;
+let elApp, elCab, elPie;
+const ctx = () => ({ ruta });
+
+const inicioConAviso = aviso => ({ ruta: { vista: 'inicio' }, canonico: '#/', aviso });
+
+/** Aplica sobre el estado lo que pide la ruta (abrir un guardado, importar un enlace) y devuelve la ruta final. */
+function resolver(hash) {
+  let r = parseRuta(hash);
+  if (r.vista === 'inicio') return { ruta: r, canonico: r.aviso ? '#/' : null, aviso: r.aviso };
+  if (r.vista === 'catalogo' || r.vista === 'proyectos') return { ruta: r };
+
+  const importar = query => {
+    let ok = false;
+    cambiar(s => {
+      ok = leerEnlace(s, query);
+      if (ok) { s.abierto = null; s.progreso.ses = progresoVacio(); marcarHito(s, 'elegir', 'ses'); }
+    }, { notificar: false });
+    return ok;
+  };
+  if (r.vista === 'v12') {
+    if (!importar(r.query)) return inicioConAviso('Ese enlace no es válido. Te hemos llevado al inicio.');
+    r = { vista: 'proyecto', id: 'ses', etapa: 'elegir', query: '' };
+  } else if (r.id === 'ses') {
+    if (r.vista === 'proyecto' && r.query && r.query !== hashActual(st)) {
+      if (!importar(r.query)) return inicioConAviso('Ese enlace no es válido. Te hemos llevado al inicio.');
+    } else if (st.abierto) r = { ...r, id: st.abierto };
+  } else if (r.id !== st.abierto) {
+    let ok = false;
+    cambiar(s => { ok = abrirGuardado(s, r.id); }, { notificar: false });
+    if (!ok) return inicioConAviso('No encontramos ese proyecto. Puede que lo hayas borrado.');
+  }
+  const id = idActual(st);
+  r = { ...r, id };
+  if (r.vista === 'proyecto') {
+    cambiar(s => { progresoDe(s, id); marcarHito(s, 'elegir', id); ponerEtapa(s, r.etapa, id); }, { notificar: false });
+    return { ruta: r, canonico: rutaCanonica(id, r.etapa) };
+  }
+  return { ruta: r };
+}
+
+function vistaPara(r) {
+  switch (r.vista) {
+    case 'catalogo': return catalogo;
+    case 'proyectos': return proyectos;
+    case 'proyecto': return vistaEtapa(r.etapa);
+    case 'tienda': return tienda;
+    case 'taller': return taller;
+    default: return inicio;
+  }
+}
+
+function medirPie() {
+  const h = elPie.hidden ? 0 : elPie.offsetHeight;
+  document.documentElement.style.setProperty('--pie', `${h}px`);
+}
+
+function pintarMarco() {
+  poner(elCab, vista.cabecera ? vista.cabecera(ctx()) : '');
+  elCab.hidden = !vista.cabecera;
+  poner(elPie, vista.pie ? vista.pie(ctx()) : '');
+  elPie.hidden = !vista.pie;
+  document.body.classList.toggle('con-pie', !!vista.pie);
+  medirPie();
+}
+
+function mostrar(r, aviso) {
+  vista?.desmontar?.();
+  vista = vistaPara(r); ruta = r; fijarRutaActual(r);
+  mem.resaltar = null; mem.renombrando = null;
+  pintarMarco();
+  poner(elApp, vista.pintar(ctx()));
+  const titulo = vista.titulo(ctx());
+  document.title = `${titulo} · Despiece`;
+  window.scrollTo(0, 0);
+  if (!primera) { enfocarTitulo(); anunciar(titulo); }
+  vista.montar?.(elApp, ctx());
+  if (r.vista === 'proyecto') cambiar(s => { s.ui.ultimaRuta = `#/p/${idActual(s)}/${r.etapa}`; }, { notificar: false });
+  if (aviso) toast(aviso, { ms: 5000 });
+  primera = false;
+}
+
+function navegar() {
+  const r = resolver(location.hash);
+  if (r.canonico && r.canonico !== location.hash) history.replaceState(history.state, '', r.canonico);
+  mostrar(r.ruta, r.aviso);
+}
+
+// ---------- Repintado ----------
+function repintar() {
+  const y = window.scrollY, clave = claveFoco(document.activeElement);
+  pintarMarco();
+  poner(elApp, vista.pintar(ctx()));
+  window.scrollTo(0, y);
+  enfocarClave(document, clave);
+  vista.montar?.(elApp, ctx());
+}
+function refrescar(zonas) {
+  if (!vista) return;
+  if (zonas === 'todo') { repintar(); return; }
+  const lista = new Set(zonas);
+  for (const nombre of lista) {
+    const f = vista.zonas?.[nombre];
+    if (!f) continue;
+    for (const el of $$(`[data-zona="${nombre}"]`, elApp)) {
+      const act = document.activeElement;
+      const clave = el.contains(act) ? claveFoco(act) : '';
+      if (ponerSiCambia(el, f(ctx())) && clave) enfocarClave(el, clave);
+    }
+  }
+  if (lista.has('cabecera') && vista.cabecera) {
+    const act = document.activeElement, clave = elCab.contains(act) ? claveFoco(act) : '';
+    poner(elCab, vista.cabecera(ctx())); enfocarClave(elCab, clave);
+  }
+  if (vista.pieTotal) { for (const el of $$('[data-zona="pie-total"]', elPie)) ponerSiCambia(el, vista.pieTotal(ctx())); medirPie(); }
+  vista.montar?.(elApp, ctx());
+}
+function sincronizarUrl() {
+  if (ruta?.vista !== 'proyecto') return;
+  const h = rutaCanonica(idActual(st), ruta.etapa);
+  if (location.hash !== h) history.replaceState(history.state, '', h);
+}
+
+// ---------- Eventos: un solo oyente por tipo ----------
+const buscar = nombre => vista?.acciones?.[nombre] || globales[nombre];
+function despachar(atributo, ev) {
+  const el = ev.target instanceof Element ? ev.target.closest(`[data-${atributo}]`) : null;
+  if (!el) return;
+  const f = buscar(el.dataset[atributo]);
+  if (!f) return;
+  try {
+    const r = f(el, ev, ctx());
+    if (r && typeof r.catch === 'function') r.catch(e => console.error(e));
+  } catch (e) { console.error(e); }
+}
+
+export function iniciar() {
+  elApp = $('#app'); elCab = $('#cabecera'); elPie = $('#pie');
+  history.scrollRestoration = 'manual';
+  $('#saltar')?.addEventListener('click', () => elApp.focus());
+  iniciarNav();
+  window.addEventListener('hashchange', navegar);
+  window.addEventListener(EVENTO_RUTA, navegar);
+  document.addEventListener('click', ev => despachar('accion', ev));
+  document.addEventListener('change', ev => despachar('cambio', ev));
+  document.addEventListener('input', ev => despachar('entrada', ev));
+  document.addEventListener('keydown', ev => despachar('tecla', ev));
+  document.addEventListener('submit', ev => {
+    const f = ev.target instanceof Element ? ev.target.closest('[data-envio]') : null;
+    if (f) { ev.preventDefault(); despachar('envio', { target: f, type: 'submit' }); }
+  });
+  suscribir(zonas => { sincronizarUrl(); refrescar(zonas); });
+  window.addEventListener('resize', medirPie);
+  navegar();
+}

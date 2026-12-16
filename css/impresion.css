@@ -1,0 +1,40 @@
+/* Impresión: PDF del proyecto (#informe) y etiquetas (#etiquetas). La página normal no se imprime si no es con estos modos. */
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff; color: #000; }
+  body { font-size: 11pt; min-height: 0; }
+
+  /* por defecto (Ctrl+P sin modo): solo el contenido */
+  .c-cabecera, .c-pie-accion, .c-toast, #anuncio, dialog, .c-saltar, .c-boton, .c-vista .c-boton, #informe, #etiquetas { display: none !important; }
+  main { padding: 0; max-width: none; }
+
+  body.modo-informe > *:not(#informe) { display: none !important; }
+  body.modo-informe #informe { display: block !important; }
+  body.modo-etiquetas > *:not(#etiquetas) { display: none !important; }
+  body.modo-etiquetas #etiquetas { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 0; }
+
+  #informe h1 { font-size: 22pt; margin: 0 0 4pt; }
+  #informe h2 { font-size: 14pt; margin: 14pt 0 6pt; break-after: avoid; border-bottom: 1px solid #999; padding-bottom: 2pt; }
+  #informe h3 { font-size: 11pt; margin: 8pt 0 4pt; break-after: avoid; }
+  #informe .i-nota { font-size: 9pt; color: #444; word-break: break-all; }
+  #informe .i-aviso { font-size: 10pt; border-left: 3px solid #a15c00; padding-left: 6pt; }
+  #informe .i-vista { text-align: center; break-inside: avoid; }
+  #informe .vista3d { max-height: 70mm; }
+  #informe .i-nueva-pagina { break-before: page; }
+  #informe .i-tabla { width: 100%; border-collapse: collapse; margin-bottom: 6pt; }
+  #informe .i-tabla th, #informe .i-tabla td { padding: 3pt 4pt; border-bottom: 1px solid #ccc; text-align: left; vertical-align: top; }
+  #informe .i-num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #informe .i-total th, #informe .i-total td { font-weight: 700; font-size: 12pt; border-top: 2px solid #000; }
+  #informe .c-letra { width: 8mm; height: 8mm; border-radius: 2mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #informe pre { white-space: pre-wrap; font-size: 9pt; border: 1px solid #ccc; padding: 4pt; }
+  #informe .c-bloque--plano { break-inside: avoid; border: 1px solid #ccc; background: #fff; padding: 6pt; margin: 6pt 0; }
+  #informe .c-nota, #informe .c-liston__pie, #informe figcaption { color: #333; font-size: 9pt; }
+  #informe .tablero { max-height: 90mm; }
+  #informe svg, #informe .liston, #informe .trozo { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #informe .c-detalle > summary { display: none; }
+
+  .i-etiqueta { display: flex; gap: 2mm; align-items: flex-start; border: 1px dashed #999; padding: 3mm; height: 36mm; overflow: hidden; break-inside: avoid; font-size: 9pt; line-height: 1.35; }
+  .i-etiqueta .c-letra { width: 9mm; height: 9mm; border-radius: 50%; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .i-etiqueta b { font-size: 10pt; }
+  .i-etiqueta small { color: #555; font-size: 8pt; }
+}

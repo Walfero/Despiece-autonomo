@@ -1,0 +1,76 @@
+// Cálculo del proyecto en edición, con memoria (puro, sin DOM).
+import { PLANTILLAS } from './model.js?v=13';
+import { planTodas, mejorMezcla } from './plan.js?v=13';
+import { conAcabado } from './extras.js?v=13';
+import { ficha } from './catalogo.js?v=13';
+import { copia } from './estado.js?v=13';
+
+const MAX = 60;
+const memo = new Map();
+const memoMat = new Map();
+const memoDesde = new Map();
+const memoPrevia = new Map();
+const guardar = (m, k, v) => { if (m.size >= MAX * 4) m.delete(m.keys().next().value); m.set(k, v); return v; };
+
+export function limpiarCache() { memo.clear(); memoMat.clear(); memoDesde.clear(); memoPrevia.clear(); }
+
+export const paramsDe = st => st.proyectos[st.plantilla];
+export const plantillaDe = st => PLANTILLAS[st.plantilla];
+
+/** Diseño, planes por tienda y mezcla para el proyecto en edición. Mismo objeto mientras no cambien las entradas. */
+export function calcular(st) {
+  const clave = JSON.stringify([st.plantilla, paramsDe(st), st.acabado, st.kerf, st.precios, st.retales]);
+  const hit = memo.get(clave);
+  if (hit) return hit;
+  const diseno = conAcabado(plantillaDe(st).fn(paramsDe(st)), st.acabado);
+  const planes = planTodas(diseno, { kerf: st.kerf, precios: st.precios, retales: st.retales });
+  const ordenadas = [...planes].sort((a, b) => a.total - b.total);
+  const r = { diseno, planes, tiendaBarata: ordenadas[0].tienda.id, minTotal: ordenadas[0].total, mezcla: mejorMezcla(planes) };
+  return guardar(memo, clave, r);
+}
+
+/** La tienda elegida por el usuario si es válida; si no, la más barata. */
+export const tiendaId = (st, c) => (st.tienda && c.planes.some(p => p.tienda.id === st.tienda) ? st.tienda : c.tiendaBarata);
+export const planActual = (st, c = calcular(st)) => c.planes.find(p => p.tienda.id === tiendaId(st, c));
+
+/** Precio mínimo del mueble con cada material (solo plantillas con selector de material). */
+export function precioPorMaterial(st) {
+  const pl = plantillaDe(st), p = paramsDe(st);
+  const d = pl.params.find(x => x.k === 'tablero' && x.tipo === 'select');
+  if (!d) return null;
+  return d.opciones.map(([valor, nombre, ayuda]) => {
+    const clave = JSON.stringify([st.plantilla, { ...p, tablero: valor, nombre: 0 }, st.precios, st.kerf]);
+    let desde = memoMat.get(clave);
+    if (desde === undefined) {
+      const dis = pl.fn({ ...p, tablero: valor });
+      desde = guardar(memoMat, clave, Math.min(...planTodas(dis, { kerf: st.kerf, precios: st.precios }).map(x => x.total)));
+    }
+    return { valor, nombre, ayuda, desde };
+  });
+}
+
+const baseCatalogo = c => { const pl = PLANTILLAS[c.plantilla]; return { ...copia(pl.defecto), ...copia(c.params) }; };
+
+/** Diseño y ficha de una idea del catálogo (para la miniatura y la dificultad). */
+export function previaCatalogo(c) {
+  let r = memoPrevia.get(c.id);
+  if (!r) {
+    const pl = PLANTILLAS[c.plantilla], p = baseCatalogo(c);
+    const diseno = pl.fn(p);
+    r = guardar(memoPrevia, c.id, { diseno, ficha: ficha(c.plantilla, p, diseno, null) });
+  }
+  return r;
+}
+
+/** Precio "desde" de una idea del catálogo: el mínimo entre tiendas (y si parte es aproximado). */
+export function costeDesdeInfo(c, { precios = {}, kerf = 4 } = {}) {
+  const clave = c.id + JSON.stringify([precios, kerf]);
+  let r = memoDesde.get(clave);
+  if (!r) {
+    const planes = planTodas(previaCatalogo(c).diseno, { kerf, precios });
+    const m = planes.reduce((a, b) => (b.total < a.total ? b : a));
+    r = guardar(memoDesde, clave, { total: m.total, aprox: m.aprox >= 0.5 });
+  }
+  return r;
+}
+export const costeDesde = (c, opts) => costeDesdeInfo(c, opts).total;

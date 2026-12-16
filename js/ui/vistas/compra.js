@@ -1,0 +1,139 @@
+// Etapa 4: comparar tiendas, acabado, precios editables y lista de la compra.
+import { html, toast, invalidar } from '../dom.js?v=13';
+import { icono, boton, chips, etiqueta, etiquetaPrecio } from '../componentes.js?v=13';
+import { st, cambiar, calc, plan } from '../store.js?v=13';
+import { euros } from '../../plan.js?v=13';
+import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=13';
+import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=13';
+import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe } from '../../acciones.js?v=13';
+import { enlaceCompartir } from '../../enlace.js?v=13';
+import { textoCompra, unidadTexto } from '../../tienda.js?v=13';
+import { imprimirProyecto } from '../imprimir.js?v=13';
+
+const TODAS = ['comparativa', 'acabado', 'lista', 'transporte'];
+const opts = { zonas: TODAS, proyecto: true };
+
+function comparativa() {
+  const { planes, mezcla, minTotal } = calc();
+  const act = plan();
+  const ahorro = minTotal - mezcla.total;
+  return html`<div class="c-tiendas">${planes.map(p => html`
+    <button type="button" class="c-tienda" aria-pressed="${String(p.tienda.id === act.tienda.id)}" data-accion="tienda" data-id="${p.tienda.id}" data-foco="tienda-${p.tienda.id}" style="--c:${p.tienda.color}">
+      <span class="c-tienda__nombre">${p.tienda.nombre}</span>
+      <b class="c-tienda__total">${euros(p.total)}</b>
+      ${p.total === minTotal ? etiqueta('barata') : html`<small>+${euros(p.total - minTotal)}</small>`}
+      ${p.margen >= 1 ? html`<small class="c-tienda__margen">±${Math.round(p.margen)} € (aprox.)</small>` : ''}
+    </button>`)}</div>
+    ${mezcla.tiendas.length > 1 && ahorro >= 5 ? html`<details class="c-detalle c-detalle--tarjeta"><summary>Mezclando tiendas ahorras ${euros(ahorro)}, pero irás a ${mezcla.tiendas.length} tiendas</summary>
+      <p class="c-nota">Total mezclando: <b>${euros(mezcla.total)}</b></p>
+      <ul class="c-filas c-filas--lista">${mezcla.elegidas.map(e => html`<li><span>${e.linea.nombre} ×${e.linea.cantidad}</span><span>${e.tienda.nombre} · ${euros(e.linea.subtotal)}</span></li>`)}</ul></details>` : ''}`;
+}
+
+function acabado() {
+  return html`<h2 class="c-bloque__titulo" id="h-acabado">Acabado</h2>
+    ${chips({ etiqueta: 'Acabado', accion: 'acabado', items: ACABADOS.map(([id, t]) => ({ id, texto: t, pulsado: id === st.acabado })) })}
+    <p class="c-nota">Calcula los botes según la superficie a dos manos. La melamina no se pinta.</p>`;
+}
+
+function transporteHtml() {
+  const tr = transporte(plan());
+  if (!tr.kg) return '';
+  const largo = m => (m / 1000).toFixed(2).replace('.', ',');
+  return html`<h2 class="c-bloque__titulo">Para llevarlo a casa</h2>
+    <dl class="c-cifras"><div><dt>de material a cargar</dt><dd>${kgTexto(tr.kg)}</dd></div><div><dt>la pieza más larga</dt><dd>${largo(tr.largo)} m</dd></div></dl>
+    <p class="c-nota">${consejoCoche(tr.largo)} Si no tienes coche, pregunta por el envío a domicilio.${tr.sobrante > Math.max(tr.largo, 1000) ? ` El sobrante más largo mide ${largo(tr.sobrante)} m: pide que te lo corten en trozos que te quepan.` : ''}${tr.tableroMasPesado > 25 ? ` Un tablero entero pesa ${kgTexto(tr.tableroMasPesado)}: pide ayuda para cargarlo o que te lo corten antes de moverlo.` : ''}</p>`;
+}
+
+function lista() {
+  const pl = plan();
+  const comp = compradoDe(st, pl.tienda.id);
+  const faltan = pl.avisos.filter(a => /no cabe|más larga|No hay precio/.test(a));
+  const pct = 100 * pl.seguro / (pl.total || 1);
+  return html`${faltan.length ? html`<div class="c-aviso c-aviso--grave" role="alert">${icono('aviso')}<p><b>Lista incompleta:</b> ${faltan.join(' ')} Esas piezas no están en el total.</p></div>` : ''}
+    <ul class="c-compra">${pl.lineas.filter(l => l.cantidad > 0).map(l => {
+      const prod = l.prod;
+      const url = prod.url || enlaceBusqueda(pl.tienda, prod.q || prod.nombre);
+      const estado = prod.editado ? 'tuyo' : prod.estado === 'web' ? 'web' : 'aprox';
+      const nombrePrecio = `${euros(prod.precio)}, ${prod.editado ? 'precio puesto por ti' : prod.estado === 'web' ? 'precio visto en la web' : 'precio aproximado'}. Cambiar precio de ${l.nombre}`;
+      return html`<li class="c-linea${comp[l.mat] ? ' c-linea--hecha' : ''}">
+        <input type="checkbox" class="c-check" data-cambio="comprado" data-mat="${l.mat}" ${comp[l.mat] ? 'checked' : ''} aria-label="Ya comprado: ${l.nombre}">
+        <div class="c-linea__desc"><b>${l.cantidad} ${unidadTexto(l)} ${l.nombre}</b>
+          ${l.necesita && l.unidad !== 'ud' ? html`<small>Necesitas ${l.necesita} ${l.necesitaUnidad}.</small>` : ''}
+          ${prod.nota ? html`<small>${prod.nota}</small>` : ''}
+          <a class="c-enlace" href="${url}" target="_blank" rel="noopener">${prod.url ? 'Ver en la web' : 'Buscar en la web'}</a></div>
+        <div class="c-linea__precio">
+          <button type="button" class="c-precio" data-accion="editar-precio" data-mat="${l.mat}" data-nombre="${l.nombre}" data-foco="precio-${l.mat}" aria-label="${nombrePrecio}">${euros(prod.precio)}</button>
+          ${etiquetaPrecio(estado)}<b>${euros(l.subtotal)}</b></div></li>`;
+    })}
+    <li class="c-linea c-linea--corte"><span class="c-linea__vacio"></span>
+      <div class="c-linea__desc"><b>${pl.cortes} cortes en tienda</b><small>${pl.tienda.corte.nota}</small></div>
+      <div class="c-linea__precio"><button type="button" class="c-precio" data-accion="editar-precio" data-mat="corte" data-nombre="el corte" data-foco="precio-corte" aria-label="${euros(pl.precioCorte)} por corte. Cambiar precio del corte">${euros(pl.precioCorte)}/corte</button><b>${euros(pl.costeCortes)}</b></div></li>
+    </ul>
+    <div class="c-total"><span>Total en ${pl.tienda.nombre}</span><b>${euros(pl.total)}</b></div>
+    <div class="c-fiabilidad">
+      <div class="c-barra c-barra--ok" role="img" aria-label="${Math.round(pct)} % del total con precio visto en la web"><span style="width:${pct.toFixed(1)}%"></span></div>
+      <p><b>${euros(pl.seguro)}</b> con precio visto en la web o puesto por ti.
+      ${pl.aprox >= 0.5 ? html`<b>${euros(pl.aprox)}</b> es aproximado (se calcula un ±20 %): el total puede ir de <b>${euros(pl.total - pl.margen)}</b> a <b>${euros(pl.total + pl.margen)}</b>.` : 'Todo el total está confirmado.'}</p>
+    </div>
+    <p class="c-nota">No incluye herramientas ni transporte.${st.acabado === 'no' ? ' Si vas a barnizar o pintar, elige el acabado arriba y se añade a la lista.' : ''}${st.retales.length ? ' Ya descuenta lo que sale de tus retales.' : ''}</p>
+    <div class="c-botones">
+      ${boton({ texto: 'Copiar lista', tipo: 'secundario', accion: 'copiar-compra', icono: 'copiar' })}
+      ${boton({ texto: 'PDF del proyecto', tipo: 'secundario', accion: 'pdf', icono: 'imprimir' })}
+      ${Object.keys(st.precios).length ? boton({ texto: 'Volver a los precios originales', tipo: 'texto', accion: 'reset-precios', foco: 'reset-precios' }) : ''}</div>`;
+}
+
+const zonas = { comparativa, acabado, lista, transporte: transporteHtml };
+
+function editarPrecio(btn) {
+  const mat = btn.dataset.mat, pl = plan();
+  const actual = mat === 'corte' ? pl.precioCorte : pl.lineas.find(l => l.mat === mat).prod.precio;
+  const inp = document.createElement('input');
+  inp.type = 'number'; inp.inputMode = 'decimal'; inp.step = '0.01'; inp.min = '0';
+  inp.value = actual; inp.className = 'c-precio-input';
+  inp.setAttribute('aria-label', `Nuevo precio en euros de ${btn.dataset.nombre || ''}`);
+  invalidar(btn.closest('[data-zona]'));
+  btn.replaceWith(inp); inp.focus(); inp.select();
+  let hecho = false;
+  const fin = () => {
+    if (hecho) return; hecho = true;
+    const v = Number(String(inp.value).replace(',', '.'));
+    let guardado = false;
+    if (!inp.dataset.cancelar && Number.isFinite(v) && v >= 0 && v < 100000 && v !== actual) {
+      cambiar(s => ponerPrecio(s, pl.tienda.id, mat, v), opts); guardado = true;
+    } else cambiar(() => {}, opts);
+    if (guardado) toast('Precio guardado en este móvil');
+    document.querySelector(`.c-precio[data-mat="${mat}"]`)?.focus();
+  };
+  inp.addEventListener('blur', fin, { once: true });
+  inp.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') { ev.preventDefault(); inp.blur(); }
+    if (ev.key === 'Escape') { inp.dataset.cancelar = '1'; inp.blur(); }
+  });
+}
+
+export default {
+  titulo: () => 'Compra',
+  pintar: () => html`<h1 class="c-titulo-pantalla">Compra</h1>
+    <p class="c-nota">Precios con IVA consultados en ${FECHA_PRECIOS}. Los marcados como <b>Aproximado</b> no se han podido comprobar en la web: toca el precio para corregirlo.</p>
+    <div data-zona="comparativa">${comparativa()}</div>
+    <section class="c-bloque" data-zona="acabado" aria-labelledby="h-acabado">${acabado()}</section>
+    <section class="c-bloque c-bloque--compra" aria-label="Lista de la compra" data-zona="lista">${lista()}</section>
+    <section class="c-bloque" data-zona="transporte">${transporteHtml()}</section>`,
+  zonas,
+  acciones: {
+    tienda: el => cambiar(s => ponerTienda(s, el.dataset.id), opts),
+    acabado: el => cambiar(s => ponerAcabado(s, el.dataset.id), opts),
+    'editar-precio': el => editarPrecio(el),
+    'reset-precios': () => { cambiar(restablecerPrecios, opts); toast('Precios originales'); },
+    comprado: el => {
+      const pl = plan();
+      cambiar(s => marcarComprado(s, pl.tienda.id, el.dataset.mat, el.checked), { zonas: [] });
+      el.closest('.c-linea').classList.toggle('c-linea--hecha', el.checked);
+    },
+    'copiar-compra': async () => {
+      const txt = textoCompra(plan(), paramsDe(st).nombre, enlaceCompartir(st, location.origin + location.pathname));
+      try { await navigator.clipboard.writeText(txt); toast('Lista copiada'); } catch { toast('No se pudo copiar'); }
+    },
+    pdf: () => imprimirProyecto(),
+  },
+};

@@ -1,0 +1,189 @@
+// Cambios sobre el estado (puros, sin DOM). Cada función modifica `st` y devuelve lo que la interfaz necesita.
+import { PLANTILLAS } from './model.js?v=13';
+import { ACABADOS } from './extras.js?v=13';
+import { porId } from './catalogo.js?v=13';
+import { TIENDAS } from './precios.js?v=13';
+import { copia, limpiarFila, limpiarRetal, proyectoDe, limpiarProgresoUno, progresoVacio, tiene, acota } from './estado.js?v=13';
+import { HITOS, ETAPAS } from './rutas.js?v=13';
+
+export const paramsDe = st => st.proyectos[st.plantilla];
+export const plantillaDe = st => PLANTILLAS[st.plantilla];
+/** Id del proyecto en edición: el del guardado abierto o 'ses' (sin guardar). */
+export const idActual = st => st.abierto || 'ses';
+
+// ---------- Medidas ----------
+/** Cambia una medida del formulario. Devuelve {valor, aviso}: el valor ya ajustado a los límites. */
+export function ponerParam(st, k, valor) {
+  const d = plantillaDe(st).params.find(x => x.k === k);
+  if (!d) return { valor: null, aviso: null };
+  const p = paramsDe(st);
+  if (d.tipo === 'bool') { p[k] = !!valor; return { valor: p[k], aviso: null }; }
+  if (d.tipo === 'select') { if (d.opciones.some(o => o[0] === valor)) p[k] = valor; return { valor: p[k], aviso: null }; }
+  const v = Number(String(valor).replace(',', '.'));
+  if (!Number.isFinite(v) || String(valor).trim() === '') return { valor: d.unidad === 'cm' ? p[k] / 10 : p[k], aviso: null };
+  const lim = Math.min(d.max, Math.max(d.min, v));
+  p[k] = Math.round(d.unidad === 'cm' ? lim * 10 : lim);
+  return { valor: lim, aviso: lim !== v ? `${d.label}: entre ${d.min} y ${d.max} ${d.unidad}` : null };
+}
+/** Vuelve a las medidas del ejemplo (las de la idea del catálogo si viene de una), conservando el nombre. */
+export function restablecer(st) {
+  const { nombre, catalogo } = paramsDe(st);
+  const c = porId(catalogo);
+  const p = { ...copia(plantillaDe(st).defecto), ...(c ? copia(c.params) : {}), nombre };
+  if (c) p.catalogo = c.id;
+  st.proyectos[st.plantilla] = proyectoDe(st.plantilla, p);
+}
+
+export function anadirFila(st) { paramsDe(st).lista.push({ nombre: '', material: 'ply18', largo: 0, ancho: 0, cantidad: 1 }); }
+export function quitarFila(st, i) { paramsDe(st).lista.splice(i, 1); }
+export function ponerFila(st, i, campo, valor) {
+  const x = paramsDe(st).lista[i];
+  if (!x || !['nombre', 'material', 'largo', 'ancho', 'cantidad'].includes(campo)) return;
+  x[campo] = campo === 'nombre' || campo === 'material' ? valor : Number(valor) || 0;
+  Object.assign(x, limpiarFila(x));
+}
+
+export function anadirRetal(st, material = 'ply18') { if (st.retales.length < 50) st.retales.push({ material, largo: 0, ancho: 0, cantidad: 1 }); }
+export function quitarRetal(st, i) { st.retales.splice(i, 1); }
+export function ponerRetal(st, i, campo, valor) {
+  const r = st.retales[i];
+  if (!r || !['material', 'largo', 'ancho', 'cantidad'].includes(campo)) return;
+  r[campo] = campo === 'material' ? valor : Number(valor) || 0;
+  Object.assign(r, limpiarRetal(r));
+}
+
+// ---------- Compra ----------
+export function ponerPrecio(st, tiendaId, mat, v) {
+  if (!TIENDAS.some(t => t.id === tiendaId) || !/^[a-z0-9_]+$/.test(mat)) return false;
+  v = Number(String(v).replace(',', '.'));
+  if (!Number.isFinite(v) || v < 0 || v >= 100000) return false;
+  st.precios[`${tiendaId}.${mat}`] = v; return true;
+}
+export function restablecerPrecios(st) { st.precios = {}; }
+export function ponerKerf(st, v) { v = Number(v); if (Number.isFinite(v) && v >= 0 && v <= 10) st.kerf = Math.round(v); }
+export function ponerAcabado(st, id) { if (ACABADOS.some(a => a[0] === id)) st.acabado = id; }
+export function ponerTienda(st, id) { if (TIENDAS.some(t => t.id === id)) st.tienda = id; }
+
+export function progresoDe(st, id = idActual(st)) {
+  if (!st.progreso[id]) st.progreso[id] = progresoVacio();
+  return st.progreso[id];
+}
+export function compradoDe(st, tiendaId, id = idActual(st)) {
+  const pr = st.progreso[id];
+  return (pr && pr.tienda.compra[tiendaId]) || {};
+}
+/** "Ya lo tengo": se guarda en el proyecto y se refleja en `comprado` (formato v12). */
+export function marcarComprado(st, tiendaId, mat, valor) {
+  const pr = progresoDe(st);
+  pr.tienda.compra[tiendaId] = pr.tienda.compra[tiendaId] || {};
+  if (valor) pr.tienda.compra[tiendaId][mat] = true; else delete pr.tienda.compra[tiendaId][mat];
+  st.comprado[tiendaId] = { ...pr.tienda.compra[tiendaId] };
+}
+
+// ---------- Etapas ----------
+export function marcarHito(st, hito, id = idActual(st)) {
+  if (HITOS.some(h => h.id === hito)) progresoDe(st, id).hitos[hito] = true;
+}
+export function ponerEtapa(st, etapa, id = idActual(st)) {
+  if (ETAPAS.includes(etapa)) progresoDe(st, id).etapa = etapa;
+}
+
+// ---------- Proyectos ----------
+/** Empieza una idea del catálogo como proyecto en edición (sin guardar). */
+export function elegirCatalogo(st, id) {
+  const c = porId(id);
+  if (!c) return false;
+  const pl = PLANTILLAS[c.plantilla];
+  st.plantilla = c.plantilla;
+  if (c.plantilla !== 'medida' || !st.proyectos.medida?.lista?.length)
+    st.proyectos[c.plantilla] = { ...copia(pl.defecto), ...copia(c.params), nombre: c.nombre };
+  st.proyectos[c.plantilla].catalogo = c.id;
+  st.abierto = null;
+  st.progreso.ses = progresoVacio();
+  return true;
+}
+/** Proyecto nuevo de la plantilla actual con las medidas del ejemplo. */
+export function nuevoProyecto(st) {
+  st.proyectos[st.plantilla] = copia(plantillaDe(st).defecto);
+  st.abierto = null;
+  st.progreso.ses = progresoVacio();
+}
+
+function nuevoId(st) {
+  let id;
+  do { id = 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); } while (st.guardados.some(g => g.id === id));
+  return id;
+}
+/** Guarda el proyecto actual. Si ya estaba abierto lo actualiza; si no, crea uno. Devuelve el id. */
+export function guardarProyecto(st, total, { nombre, nuevo = false } = {}) {
+  const p = paramsDe(st);
+  if (nombre !== undefined) p.nombre = String(nombre).trim().slice(0, 60) || plantillaDe(st).defecto.nombre;
+  const ahora = Date.now();
+  const snap = { plantilla: st.plantilla, params: copia(p), fecha: ahora, total: Number.isFinite(total) ? total : null, modificado: ahora };
+  const i = nuevo ? -1 : st.guardados.findIndex(g => g.id === st.abierto && g.plantilla === st.plantilla);
+  if (i >= 0) { st.guardados[i] = { ...st.guardados[i], ...snap }; return st.guardados[i].id; }
+  const id = nuevoId(st);
+  st.guardados.push({ id, ...snap });
+  const anterior = st.abierto || 'ses';
+  if (st.progreso[anterior]) st.progreso[id] = anterior === 'ses' ? st.progreso.ses : copia(st.progreso[anterior]);
+  if (anterior === 'ses') delete st.progreso.ses;
+  st.abierto = id;
+  return id;
+}
+/** Con un proyecto guardado abierto, cada cambio se refleja en su copia guardada. */
+export function sincronizarAbierto(st, total) {
+  const g = st.guardados.find(x => x.id === st.abierto);
+  if (!g) return;
+  g.plantilla = st.plantilla; g.params = copia(paramsDe(st));
+  if (Number.isFinite(total)) g.total = total;
+  g.modificado = Date.now();
+}
+export function abrirGuardado(st, id) {
+  const g = st.guardados.find(x => x.id === id);
+  if (!g || !tiene(PLANTILLAS, g.plantilla)) return false;
+  st.plantilla = g.plantilla;
+  st.proyectos[g.plantilla] = proyectoDe(g.plantilla, g.params);
+  st.abierto = g.id;
+  return true;
+}
+export function renombrar(st, id, nombre) {
+  const g = st.guardados.find(x => x.id === id);
+  nombre = String(nombre || '').trim().slice(0, 60);
+  if (!g || !nombre) return false;
+  g.params.nombre = nombre; g.modificado = Date.now();
+  if (st.abierto === id) paramsDe(st).nombre = nombre;
+  return true;
+}
+export function duplicar(st, id) {
+  const g = st.guardados.find(x => x.id === id);
+  if (!g || st.guardados.length >= 200) return null;
+  const nuevo = { ...copia(g), id: nuevoId(st), fecha: Date.now(), modificado: Date.now() };
+  nuevo.params.nombre = `${g.params.nombre} (copia)`.slice(0, 60);
+  st.guardados.push(nuevo);
+  return nuevo.id;
+}
+/** Borra un guardado y devuelve lo necesario para deshacerlo. */
+export function borrar(st, id) {
+  const i = st.guardados.findIndex(x => x.id === id);
+  if (i < 0) return null;
+  const [g] = st.guardados.splice(i, 1);
+  const rec = { g, i, progreso: st.progreso[id] ? copia(st.progreso[id]) : null, eraAbierto: st.abierto === id };
+  delete st.progreso[id];
+  if (st.abierto === id) st.abierto = null;
+  return rec;
+}
+export function deshacerBorrado(st, rec) {
+  if (!rec || st.guardados.some(x => x.id === rec.g.id)) return false;
+  st.guardados.splice(Math.min(rec.i, st.guardados.length), 0, rec.g);
+  if (rec.progreso) st.progreso[rec.g.id] = limpiarProgresoUno(rec.progreso);
+  return true;
+}
+
+// ---------- Interfaz ----------
+export function ponerTema(st, tema) { if (['auto', 'claro', 'oscuro'].includes(tema)) st.ui.tema = tema; }
+export function ponerFiltros(st, cambios) {
+  const f = st.ui.filtros;
+  for (const k of ['grupo', 'dificultad', 'sinExtra', 'barato', 'q']) if (k in cambios) f[k] = cambios[k];
+  f.dificultad = Math.round(acota(f.dificultad, 0, 3, 0));
+}
+export const quitarFiltros = st => { st.ui.filtros = { grupo: 'todo', dificultad: 0, sinExtra: false, barato: false, q: '' }; };

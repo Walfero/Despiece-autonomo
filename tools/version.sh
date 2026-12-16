@@ -4,6 +4,9 @@
 set -e
 V="$1"; [ -n "$V" ] || { echo "Uso: sh tools/version.sh N"; exit 1; }
 cd "$(dirname "$0")/.."
-sed -i -E "s/(\.(js|css))(\?v=[0-9]+)?(['\"])/\1?v=$V\4/g" index.html js/*.js
+ARCHIVOS="index.html $(find js -name '*.js' | sort)"
+# shellcheck disable=SC2086
+sed -i -E "s/(\.(js|css))(\?v=[0-9]+)?(['\"])/\1?v=$V\4/g" $ARCHIVOS
 sed -i -E "s/CACHE = 'despiece-v[0-9]+'/CACHE = 'despiece-v$V'/" sw.js
-grep -ho "?v=[0-9]*" index.html js/*.js | sort | uniq -c
+# shellcheck disable=SC2086
+grep -ho "?v=[0-9]*" $ARCHIVOS | sort | uniq -c

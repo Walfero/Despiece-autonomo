@@ -3,101 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Despiece · de la idea a la lista de la compra</title>
-  <meta name="claude:search" content="Calculadora de carpintería para el móvil: diseñas un banco de trabajo con medidas propias y obtienes el despiece, el plano de corte de tableros y listones, la lista de la compra y el coste comparado entre tres tiendas de bricolaje. Dibujo 3D en tonos madera y pestañas inferiores.">
-  <meta name="description" content="Calcula el despiece, el plano de corte, la lista de la compra y el coste de tu mueble con precios de Leroy Merlin, Obramat y Brico Depôt.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'">
+  <title>Despiece · de la idea al mueble</title>
+  <meta name="description" content="Elige una idea de mueble, ajústala a tu espacio y obtén el despiece, el plano de corte, la lista de la compra y el coste con precios de Leroy Merlin, Obramat y Brico Depôt.">
   <meta name="theme-color" content="#3b2b1a">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icono.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icono-180.png">
-  <link rel="stylesheet" href="css/app.css?v=12">
+  <script src="js/tema.js?v=13"></script>
+  <link rel="stylesheet" href="css/tokens.css?v=13">
+  <link rel="stylesheet" href="css/base.css?v=13">
+  <link rel="stylesheet" href="css/componentes.css?v=13">
+  <link rel="stylesheet" href="css/pantallas.css?v=13">
+  <link rel="stylesheet" href="css/impresion.css?v=13">
 </head>
 <body>
-  <header class="cabecera">
-    <div class="marca"><img src="icono.svg" alt="" width="28" height="28"><span>Despiece</span></div>
-    <div class="acciones">
-      <button id="btn-proyectos" class="btn-icono" type="button">Proyectos</button>
-      <button id="btn-compartir" class="btn-icono" type="button" aria-label="Compartir el proyecto">Compartir</button>
-    </div>
-  </header>
+  <button type="button" class="c-saltar" id="saltar">Saltar al contenido</button>
+  <header id="cabecera" class="c-cabecera"></header>
+  <main id="app" tabindex="-1"></main>
+  <footer id="pie" class="c-pie-accion" hidden></footer>
 
-  <div class="solo-impresion" id="cabecera-informe"></div>
-  <main id="app">
-    <section id="tab-diseno" class="tab" aria-labelledby="titulo-proyecto">
-      <button type="button" class="btn-catalogo" id="btn-catalogo"><span aria-hidden="true">▦</span> Elegir otro proyecto <small>20 ideas</small></button>
-      <h1 id="titulo-proyecto" tabindex="-1">Banco de trabajo con ruedas</h1>
-      <p class="sub" id="sub-proyecto"></p>
-      <div id="ficha" class="tarjeta ficha"></div>
-      <div id="vista" class="tarjeta vista"></div>
-      <div id="avisos"></div>
-      <form id="form-params" class="tarjeta form" autocomplete="off"></form>
-      <div id="resumen-diseno" class="tarjeta resumen"></div>
-    </section>
+  <div id="anuncio" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="toast" class="c-toast" role="status" aria-live="polite" hidden></div>
 
-    <section id="tab-despiece" class="tab" hidden aria-labelledby="h-despiece">
-      <h1 id="h-despiece" tabindex="-1">Despiece</h1>
-      <p class="sub">Todas las piezas, con medidas en milímetros. Toca una para verla en el dibujo.</p>
-      <div id="lista-piezas"></div>
-      <div id="bloque-herrajes"><h2>Herrajes</h2>
-      <div id="lista-herrajes" class="tarjeta"></div></div>
-      <div class="tarjeta"><h2>Etiquetas para las piezas</h2>
-        <p class="nota">Imprímelas en un folio, recórtalas y pega cada una en su pieza al recoger los cortes: así no confundes piezas casi iguales al montar.</p>
-        <button type="button" class="btn-sec" id="imprimir-etiquetas">Imprimir etiquetas</button></div>
-      <div id="bloque-pasos"><h2>Cómo se monta</h2>
-      <ol id="pasos" class="tarjeta pasos"></ol></div>
-    </section>
-
-    <section id="tab-cortes" class="tab" hidden aria-labelledby="h-cortes">
-      <h1 id="h-cortes" tabindex="-1">Plano de corte</h1>
-      <p class="sub">Cómo sacar las piezas de los tableros y listones que vende cada tienda.</p>
-      <div class="chips" id="chips-cortes" role="group" aria-label="Tienda"></div>
-      <div id="planos"></div>
-      <div class="tarjeta">
-        <label class="campo"><span>Grosor del corte de sierra</span>
-          <span class="entrada"><input id="kerf" type="number" inputmode="numeric" min="0" max="10" step="1"><span class="unidad">mm</span></span></label>
-        <p class="nota">Cada corte se come unos milímetros. 4 mm es lo normal en las sierras de tienda.</p>
-      </div>
-    </section>
-
-    <section id="tab-compra" class="tab" hidden aria-labelledby="h-compra">
-      <h1 id="h-compra" tabindex="-1">Compra y coste</h1>
-      <p class="sub" id="nota-precios"></p>
-      <div id="comparativa"></div>
-      <div class="chips" id="chips-compra" role="group" aria-label="Tienda"></div>
-      <div class="tarjeta acabado"><h2>Acabado</h2>
-        <div class="chips" id="chips-acabado" role="group" aria-label="Acabado"></div>
-        <p class="nota">Calcula los botes según la superficie a dos manos. La melamina no se pinta.</p></div>
-      <div id="lista-compra"></div>
-      <div id="transporte" class="tarjeta"></div>
-    </section>
-  </main>
-
-  <nav class="pestanas" aria-label="Secciones">
-    <button type="button" id="t-diseno" data-tab="diseno" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Diseño</button>
-    <button type="button" id="t-despiece" data-tab="despiece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Despiece</button>
-    <button type="button" id="t-cortes" data-tab="cortes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM12 4v16M3 12h9"/></svg>Cortes</button>
-    <button type="button" id="t-compra" data-tab="compra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2l2 11h11l2-8H7M9 20h.01M17 20h.01"/></svg>Compra <b id="total-tab" aria-hidden="true"></b></button>
-  </nav>
-
-  <dialog id="dlg-proyectos" aria-labelledby="dlg-tit">
-    <form method="dialog" class="dlg-cab"><h2 id="dlg-tit">Mis proyectos</h2><button class="btn-icono oscuro" value="cerrar" aria-label="Cerrar">✕</button></form>
-    <label class="campo-nombre"><span>Nombre del proyecto actual</span><input id="nombre-proyecto" maxlength="60" autocomplete="off"></label>
-    <div class="botones"><button type="button" class="btn" id="guardar-proyecto">Guardar</button>
-      <button type="button" class="btn-sec" id="nuevo-proyecto">Empezar uno nuevo</button></div>
-    <p class="nota">Se guardan en este móvil. Para pasarlos a otro, usa Compartir.</p>
-    <div id="lista-proyectos"></div>
-    <p class="sr-aviso sr-only" role="status"></p>
+  <dialog id="hoja" class="c-hoja" aria-labelledby="hoja-tit">
+    <div class="c-hoja__cab"><h2 id="hoja-tit" class="c-hoja__titulo"></h2>
+      <button type="button" class="c-boton c-boton--texto c-hoja__cerrar" data-accion="cerrar-hoja" aria-label="Cerrar">
+        <svg class="c-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="hoja-cuerpo" class="c-hoja__cuerpo"></div>
   </dialog>
 
-  <div id="etiquetas" class="etiquetas"></div>
+  <div id="informe" class="solo-impresion"></div>
+  <div id="etiquetas" class="solo-impresion"></div>
 
-  <dialog id="dlg-catalogo" class="dlg-grande" aria-labelledby="cat-tit">
-    <form method="dialog" class="dlg-cab"><h2 id="cat-tit">¿Qué quieres hacer?</h2><button class="btn-icono oscuro" value="cerrar" aria-label="Cerrar">✕</button></form>
-    <p class="nota">Elige un proyecto y luego cambia las medidas y el material a tu gusto. El precio es el de la tienda más barata.</p>
-    <div id="lista-catalogo"></div>
-  </dialog>
-
-  <div id="aviso-flotante" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="js/app.js?v=12"></script>
+  <noscript><p class="c-noscript">Despiece necesita JavaScript para calcular tu mueble. Actívalo en tu navegador y recarga la página.</p></noscript>
+  <script type="module" src="js/app.js?v=13"></script>
 </body>
 </html>

@@ -1,0 +1,103 @@
+// Listas para la compra y el mostrador de corte (puro, sin DOM).
+import { MATERIALES } from './model.js?v=13';
+import { euros } from './plan.js?v=13';
+
+export const SECCIONES = ['Tableros', 'Listones', 'Herrajes', 'Tornillería', 'Ruedas', 'Cantos', 'Acabado'];
+
+export function seccionDe(mat) {
+  const m = Object.hasOwn(MATERIALES, mat) ? MATERIALES[mat] : null;
+  if (m) return m.tipo === 'lineal' ? 'Listones' : 'Tableros';
+  if (mat === 'canto') return 'Cantos';
+  if (mat === 'rueda') return 'Ruedas';
+  if (/^tornillo/.test(mat)) return 'Tornillería';
+  if (['lasur', 'barniz', 'pintura', 'lija'].includes(mat)) return 'Acabado';
+  return 'Herrajes';
+}
+
+export const unidadTexto = l => (l.unidad === 'ud' ? '×' : l.cantidad === 1 ? l.unidad : l.unidad + 's');
+
+/** Lista de la compra agrupada por sección. hechos = { [mat]: true } de lo que ya está en el carro. */
+export function listaCompra(plan, hechos = {}) {
+  const grupos = new Map();
+  let hechas = 0, n = 0, subtotalHecho = 0;
+  for (const l of plan.lineas.filter(x => x.cantidad > 0)) {
+    const sec = seccionDe(l.mat);
+    const hecho = hechos[l.mat] === true;
+    const estado = l.prod.editado ? 'tuyo' : l.prod.estado === 'web' ? 'web' : 'aprox';
+    if (!grupos.has(sec)) grupos.set(sec, []);
+    const grupo = grupos.get(sec);
+    const previa = grupo.find(x => x.mat === l.mat); // dos líneas del mismo material (p. ej. bisagras rectas y acodadas) se juntan
+    if (previa) { previa.cantidad += l.cantidad; previa.subtotal += l.subtotal; }
+    else { grupo.push({ mat: l.mat, nombre: l.nombre, cantidad: l.cantidad, unidad: l.unidad, precio: l.prod.precio, subtotal: l.subtotal, estado, hecho }); n++; if (hecho) hechas++; }
+    if (hecho) subtotalHecho += l.subtotal;
+  }
+  const orden = s => SECCIONES.indexOf(s);
+  return {
+    grupos: [...grupos].sort((a, b) => orden(a[0]) - orden(b[0])).map(([seccion, lineas]) => ({ seccion, lineas })),
+    n, hechas, total: plan.total, falta: Math.max(0, plan.total - subtotalHecho),
+  };
+}
+
+export const frase = c => c.axis === 'x'
+  ? `Trozo de ${c.piece.w}×${c.piece.h}: corte transversal a ${c.offset} mm`
+  : `Trozo de ${c.piece.w}×${c.piece.h}: corte longitudinal a ${c.offset} mm`;
+
+/** Cortes para el mostrador, por tablero o por material de listón. */
+export function listaMostrador(plan) {
+  const out = [];
+  for (const m of plan.materiales) {
+    if (!m.prod) continue;
+    if (m.tipo === 'tablero') {
+      m.tableros.forEach((t, i) => out.push({
+        mat: m.mat, tipo: 'tablero', titulo: `${m.prod.nombre} — tablero ${i + 1} de ${m.tableros.length}`,
+        piezas: t.placements.map((p, j) => ({ n: j + 1, label: p.label, w: p.rotated ? p.h : p.w, h: p.rotated ? p.w : p.h })),
+        cortes: t.cuts.map((c, j) => ({ n: j + 1, texto: frase(c), clave: `${m.mat}:${i}:${j}` })),
+      }));
+    } else {
+      out.push({
+        mat: m.mat, tipo: 'lineal', titulo: `${m.prod.nombre} — ${m.barras.length} listones`,
+        piezas: m.barras.flatMap(b => b.cuts.map(c => ({ label: c.label, w: c.len, h: 0 }))).map((p, j) => ({ n: j + 1, ...p })),
+        cortes: m.barras.map((b, i) => ({ n: i + 1, texto: `Listón ${i + 1}: ${b.cuts.map(c => `${c.label} ${c.len}`).join(' · ')} (sobran ${b.waste} mm)`, clave: `${m.mat}:${i}` })),
+      });
+    }
+  }
+  return out;
+}
+
+/** Texto para copiar al mostrador (idéntico al de la v12). */
+export function textoMostrador(plan, nombre) {
+  const out = [`${nombre} · cortes para ${plan.tienda.nombre}`, ''];
+  for (const m of plan.materiales) {
+    if (!m.prod) continue;
+    if (m.tipo === 'tablero') {
+      m.tableros.forEach((t, i) => {
+        out.push(`${m.prod.nombre} — tablero ${i + 1} de ${m.tableros.length}`);
+        out.push(`Piezas: ${t.placements.map(p => `${p.label} ${p.rotated ? p.h : p.w}×${p.rotated ? p.w : p.h}`).join(', ')}`);
+        t.cuts.forEach((c, j) => out.push(`  ${j + 1}. ${frase(c)}`));
+        out.push('');
+      });
+    } else {
+      out.push(`${m.prod.nombre} — ${m.barras.length} listones`);
+      m.barras.forEach((b, i) => out.push(`  Listón ${i + 1}: ${b.cuts.map(c => `${c.label} ${c.len}`).join(' · ')} (sobran ${b.waste} mm)`));
+      out.push('');
+    }
+  }
+  out.push('Medidas en mm.');
+  return out.join('\n');
+}
+
+/** Texto de la lista de la compra para copiar (idéntico al de la v12). */
+export function textoCompra(plan, nombre, enlace) {
+  return [`${nombre} · compra en ${plan.tienda.nombre}`, '',
+    ...plan.lineas.map(l => `- ${l.cantidad} ${unidadTexto(l)} ${l.nombre}: ${euros(l.subtotal)}`),
+    plan.cortes ? `- ${plan.cortes} cortes en tienda: ${euros(plan.costeCortes)}` : null,
+    '', `Total: ${euros(plan.total)} (precios orientativos)`, enlace].filter(x => x !== null).join('\n');
+}
+
+/** Huella de los cortes: si cambia el plan, las marcas de "corte hecho" dejan de valer. */
+export function firmaCortes(plan) {
+  const s = JSON.stringify(listaMostrador(plan).map(g => [g.titulo, g.cortes.map(c => c.texto)]));
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
