@@ -26,12 +26,12 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
     await p.click('#toast [data-toast]'); await p.waitForTimeout(300);
     ok(/Paso 2 de/.test(await txt(p, '#titulo-paso')) && /1 de \d+ pasos hechos/.test(await txt(p, '[data-zona=barra]')), 'taller: Deshacer vuelve al paso y lo desmarca');
     await p.click('#pie [data-accion=paso-hecho-ir]'); await p.waitForTimeout(300);
-    await p.goto(B + '#/'); await p.waitForSelector('.c-retomar');
-    const t = await txt(p, '.c-retomar');
+    await p.goto(B + '#/'); await p.waitForSelector('.c-retomar-mini');
+    const t = await txt(p, '.c-retomar-mini');
     ok(new RegExp(`Montando: paso 3 de ${n}`).test(t), 'Inicio: Retomar dice "Montando: paso 3 de ' + n + '" (' + t.slice(0, 90) + ')');
-    ok((await p.getAttribute('.c-retomar a.c-boton--primario', 'href')) === '#/taller/ses/2', 'Inicio: Continuar lleva a #/taller/ses/2');
+    ok((await p.getAttribute('a.c-retomar-mini', 'href')) === '#/taller/ses/2', 'Inicio: Continuar lleva a #/taller/ses/2');
     await p.screenshot({ path: S + 'retomar-taller.png' });
-    await p.click('.c-retomar a.c-boton--primario'); await p.waitForSelector('#titulo-paso');
+    await p.click('a.c-retomar-mini'); await p.waitForSelector('#titulo-paso');
     ok(/Paso 3 de/.test(await txt(p, '#titulo-paso')), 'Continuar abre el paso 3');
     ok(!p.errs.length, 'sin errores ' + p.errs.join('|')); await ctx.close(); }
 
@@ -40,10 +40,10 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
     const fx = JSON.parse(fs.readFileSync('/home/user/Despiece-autonomo/tests/fixtures/v12.json', 'utf8'));
     fx.guardados.forEach(g => { delete g.fecha; delete g.modificado; });
     await p.goto(B); await p.evaluate(t => localStorage.setItem('despiece:v1', t), JSON.stringify(fx)); await p.reload();
-    await p.waitForSelector('.c-lista-proyectos');
+    await p.goto(B + '#/proyectos'); await p.waitForSelector('.c-lista-proyectos');
     const inicio = await txt(p, '.c-lista-proyectos');
     ok(!/20\d\d|19\d\d/.test(inicio), 'v12 sin fecha: Inicio no inventa fecha (' + inicio.slice(0, 80) + ')');
-    const conPaso = await p.$$eval('.c-lista-proyectos a', a => a.map(x => /Paso:/.test(x.textContent)));
+    const conPaso = await p.$$eval('.c-lista-proyectos > li', a => a.map(x => /Paso:/.test(x.textContent)));
     ok(conPaso.includes(false), 'guardados sin progreso: no se muestra una etapa inventada ' + conPaso);
     await p.goto(B + '#/proyectos'); await p.waitForSelector('.c-tarjeta--fila');
     const filas = await p.$$eval('.c-tarjeta--fila', f => f.map(x => ({ n: x.querySelector('.c-tarjeta__titulo').textContent.trim(), t: x.textContent.replace(/\s+/g, ' '), eur: (x.querySelector('.c-dato b') || {}).textContent })));

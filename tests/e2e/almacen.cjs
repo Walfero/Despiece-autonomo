@@ -10,7 +10,7 @@ const B = 'http://localhost:8123/';
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => ['error', 'warning'].includes(m.type()) && errs.push(m.text()));
     await p.exposeFunction('__aviso', t => { if (/guardar|guardado|datos/i.test(t)) avisos++; });
     await p.goto(B); const inicial = /guardar|guardado|datos/i.test((await p.textContent('#toast')) || ''); if (inicial) avisos++; await p.evaluate(() => { new MutationObserver(() => { const t = document.querySelector('#toast'); if (t && !t.hidden && t.textContent.trim()) window.__aviso(t.textContent.trim()); }).observe(document.querySelector('#toast'), { attributes: true, childList: true, subtree: true }); });
-    await p.waitForTimeout(600);
+    await p.waitForTimeout(600); await p.goto(B + '#/catalogo'); await p.waitForTimeout(300);
     await p.click('[data-accion=elegir-idea][data-id=zapatero]'); await p.waitForTimeout(300);
     for (const v of ['100', '90', '80', '70']) { await p.fill('#p-ancho', v); await p.dispatchEvent('#p-ancho', 'change'); await p.waitForTimeout(150); }
     await p.goto(B + '#/p/ses/compra'); await p.waitForTimeout(300); await p.goto(B + '#/tienda/ses/compra'); await p.waitForTimeout(300);

@@ -55,8 +55,8 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   await p.click('[data-accion=renombrar] >> nth=0'); await p.fill('.c-input', 'Mi zapatero'); await p.press('.c-input', 'Enter'); await p.waitForTimeout(200); ok(/Mi zapatero/.test(await txt(p, '[data-zona=lista]')), 'renombrar');
   await p.click('[data-accion=borrar] >> nth=0'); await p.waitForTimeout(200); ok((await p.$$('.c-tarjeta--fila')).length === 1, 'borrar'); await p.screenshot({ path: S + 'proyectos-deshacer.png' });
   await p.click('#toast button'); await p.waitForTimeout(200); ok((await p.$$('.c-tarjeta--fila')).length === 2, 'deshacer borrado');
-  await p.goto(B + '#/'); await p.waitForTimeout(500); ok(/Retomar/.test(await txt(p, '#app')), 'Inicio: Retomar'); await p.screenshot({ path: S + 'inicio.png' });
-  await p.click('.c-retomar a'); await p.waitForTimeout(300); ok(/#\/p\//.test(p.url()), 'Continuar abre el proyecto');
+  await p.goto(B + '#/'); await p.waitForTimeout(500); ok(/Sigue con tu proyecto/.test(await txt(p, '#app')), 'Inicio: Retomar'); await p.screenshot({ path: S + 'inicio.png' });
+  await p.click('a.c-retomar-mini'); await p.waitForTimeout(300); ok(/#\/p\//.test(p.url()), 'Continuar abre el proyecto');
   // compartir y abrir en contexto nuevo
   await p.goto(B + '#/p/ses/compra'); await p.click('[data-accion=menu-proyecto]'); await p.click('[data-accion=compartir]'); await p.waitForTimeout(300);
   const enlace = await p.evaluate(() => navigator.clipboard.readText()); ok(/#t=/.test(enlace), 'enlace compartido v12: ' + enlace.slice(0, 70));

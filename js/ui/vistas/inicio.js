@@ -1,14 +1,14 @@
 // Inicio: retomar el proyecto en curso, mis proyectos y unas ideas para empezar.
-import { html, crudo, euros0, fechaCorta } from '../dom.js?v=19';
-import { icono, boton } from '../componentes.js?v=19';
-import { st, calc, plan, rutaProyecto, cambiar } from '../store.js?v=19';
-import { CATALOGO } from '../../catalogo.js?v=19';
-import { idActual, retomarTaller } from '../../acciones.js?v=19';
-import { previaCatalogo, costeDesdeInfo, costeGuardado } from '../../calculo.js?v=19';
-import { HITOS, construirRuta } from '../../rutas.js?v=19';
-import { PLANTILLAS } from '../../model.js?v=19';
-import { vista3D } from '../../dibujo.js?v=19';
-import { tarjetaIdea, rellenarPrecios } from './comun.js?v=19';
+import { html, crudo, euros0, fechaCorta } from '../dom.js?v=20';
+import { icono, boton } from '../componentes.js?v=20';
+import { st, calc, plan, rutaProyecto, repintar } from '../store.js?v=20';
+import { CATALOGO } from '../../catalogo.js?v=20';
+import { idActual, retomarTaller } from '../../acciones.js?v=20';
+import { previaCatalogo, costeDesdeInfo, costeGuardado } from '../../calculo.js?v=20';
+import { HITOS, construirRuta } from '../../rutas.js?v=20';
+import { PLANTILLAS } from '../../model.js?v=20';
+import { vista3D } from '../../dibujo.js?v=20';
+import { tarjetaIdea, rellenarPrecios } from './comun.js?v=20';
 
 /** Nombre del hito en el que está un proyecto y cuántos lleva hechos. */
 export function etapaDe(id) {
@@ -31,7 +31,7 @@ function atajo(id, etapa) {
   return '';
 }
 
-function tarjetaRetomar() {
+export function tarjetaRetomar({ compacta = false } = {}) {
   const id = idActual(st);
   const tiene = st.progreso[id] || st.abierto;
   if (!tiene) return '';
@@ -44,6 +44,8 @@ function tarjetaRetomar() {
     ? (mont.terminado ? html`Montaje <b>terminado</b>` : html`Montando: <b>paso ${mont.paso + 1} de ${mont.n}</b>`)
     : (e.nombre ? html`Vas por: <b>${e.nombre}</b>` : html`Sin empezar`);
   const destino = mont ? construirRuta({ vista: 'taller', id, paso: mont.terminado ? null : mont.paso }) : rutaProyecto(id, e.etapa || 'elegir');
+  if (compacta) return html`<a class="c-retomar-mini" href="${destino}"><span class="c-retomar-mini__img">${diseno.cajas.length ? crudo(vista3D(diseno.cajas, { decorativo: true })) : icono('lapiz')}</span>
+    <span class="c-retomar-mini__txt"><small>Sigue con tu proyecto</small><b>${p.nombre}</b><small>${estado} · ${euros0(pl.total)}</small></span>${icono('adelante')}</a>`;
   return html`<section class="c-retomar" aria-labelledby="h-retomar">
     <div class="c-retomar__mini">${diseno.cajas.length ? crudo(vista3D(diseno.cajas, { decorativo: true })) : icono('lapiz', 'c-icono--grande')}</div>
     <div class="c-retomar__cuerpo">
@@ -89,11 +91,11 @@ function cargarFeed() {
   feed.pedido = true;
   (window.requestIdleCallback || (f => setTimeout(f, 200)))(async () => {
     try {
-      const [{ listar }, vc] = await Promise.all([import('../../comunidad.js?v=19'), import('./comunidad.js?v=19')]);
+      const [{ listar }, vc] = await Promise.all([import('../../comunidad.js?v=20'), import('./comunidad.js?v=20')]);
       feed.tarjeta = vc.tarjeta;
       feed.lista = await listar({ limite: 4 });
     } catch { feed.error = true; feed.pedido = false; }
-    cambiar(() => {}, { zonas: ['feed'] });
+    repintar(['feed']);
   }, { timeout: 1500 });
 }
 

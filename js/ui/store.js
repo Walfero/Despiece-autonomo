@@ -1,11 +1,11 @@
 // Estado único de la app, con suscripción. Cada cambio pasa por cambiar(): recalcula, guarda y avisa a la pantalla.
-import { migrar, serializar } from '../estado.js?v=19';
-import { calcular, planActual } from '../calculo.js?v=19';
-import { sincronizarAbierto, conciliarAbierto } from '../acciones.js?v=19';
-import * as almacen from './almacen.js?v=19';
-import { toast } from './dom.js?v=19';
-import { construirRuta } from '../rutas.js?v=19';
-import { hashActual } from '../enlace.js?v=19';
+import { migrar, serializar } from '../estado.js?v=20';
+import { calcular, planActual } from '../calculo.js?v=20';
+import { sincronizarAbierto, conciliarAbierto } from '../acciones.js?v=20';
+import * as almacen from './almacen.js?v=20';
+import { toast } from './dom.js?v=20';
+import { construirRuta } from '../rutas.js?v=20';
+import { hashActual } from '../enlace.js?v=20';
 
 const crudo = almacen.leer();
 export const st = migrar(crudo);
@@ -37,6 +37,9 @@ export function persistir() {
  * Aplica un cambio al estado. zonas = 'todo' o lista de zonas de la pantalla que hay que repintar.
  * proyecto: true si el cambio afecta al mueble o a su coste (se refleja en el guardado abierto).
  */
+/** Solo repinta (datos de la red, cosas de pantalla): no toca el estado ni lo guarda. */
+export const repintar = (zonas = 'todo') => { for (const f of escuchas) f(zonas); };
+
 export function cambiar(mutador, { zonas = 'todo', proyecto = false, notificar = true } = {}) {
   const r = mutador(st);
   const c = calcular(st);

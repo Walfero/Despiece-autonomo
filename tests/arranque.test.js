@@ -13,13 +13,11 @@ test('los títulos escritos en index.html son los de las pantallas reales', () =
     assert.ok(t, `falta el título estático de ${e}`);
     assert.ok(leer(`js/ui/vistas/${vista}.js`).includes(`>${t}</h1>`), `${e}: "${t}" no coincide con la pantalla`);
   }
-  const inicio = leer('js/ui/vistas/inicio.js');
-  for (const e of ['inicio-nuevo', 'inicio']) assert.ok(inicio.includes(new RegExp(`data-e="${e}"><h1[^>]*>([^<]+)`).exec(index)[1]), e);
+  // La portada es Explorar (vista de la comunidad)
+  const explorar = leer('js/ui/vistas/comunidad.js');
+  for (const e of ['inicio-nuevo', 'inicio']) assert.ok(explorar.includes(`'${new RegExp(`data-e="${e}"><h1[^>]*>([^<]+)`).exec(index)[1]}'`), e);
 });
 
-test('el botón estático de Inicio dice cuántas ideas hay', () => {
-  assert.ok(index.includes(`Ver las ${CATALOGO.length} ideas`));
-});
 
 test('cada ruta que pone tema.js tiene su título en index.html', () => {
   const rutas = [...leer('js/tema.js').matchAll(/ruta = (?:nuevo \? )?'([a-z-]+)'/g)].map(m => m[1]);
