@@ -46,6 +46,42 @@ export const DISENOS = [
     { n: 'Base', m: 'pino18', t: 'z', x: 18, y: 18, z: 50, dx: 564, dy: 264 }]],
 ];
 
+// Diseños más originales, pensados con el editor. Salen como los más recientes.
+export const ORIGINALES = [
+  ['Escalera para plantas de tres alturas', 'Tres baldas escalonadas entre dos laterales en chaflán: las plantas de atrás reciben luz por encima de las de delante. Cabe en un balcón.', 'exterior', [
+    { n: 'Lateral', m: 'pino18', t: 'x', x: 0, y: 0, z: 0, dy: 600, dz: 900, f: 'chaflan', r: 140 },
+    { n: 'Lateral', m: 'pino18', t: 'x', x: 782, y: 0, z: 0, dy: 600, dz: 900, f: 'chaflan', r: 140 },
+    { n: 'Balda', m: 'pino18', t: 'z', x: 18, y: 0, z: 160, dx: 764, dy: 200, b: 1 },
+    { n: 'Balda', m: 'pino18', t: 'z', x: 18, y: 200, z: 440, dx: 764, dy: 200, b: 1 },
+    { n: 'Balda', m: 'pino18', t: 'z', x: 18, y: 400, z: 720, dx: 764, dy: 200, b: 1 }]],
+  ['Banco de jardín con respaldo en curva', 'Asiento de pino con el canto matado, laterales en arco y un respaldo curvo sujeto a dos postes. Dale tres manos de lasur.', 'exterior', [
+    { n: 'Asiento', m: 'pino18', t: 'z', x: 0, y: 0, z: 430, dx: 1400, dy: 400, f: 'redondeada', r: 20, b: 1 },
+    { n: 'Lateral', m: 'pino18', t: 'x', x: 40, y: 0, z: 0, dy: 400, dz: 430, f: 'arco', r: 80 },
+    { n: 'Lateral', m: 'pino18', t: 'x', x: 1342, y: 0, z: 0, dy: 400, dz: 430, f: 'arco', r: 80 },
+    { n: 'Poste', m: 'trav45', t: 'z', x: 60, y: 400, z: 0, dz: 860 },
+    { n: 'Poste', m: 'trav45', t: 'z', x: 1295, y: 400, z: 0, dz: 860 },
+    { n: 'Respaldo', m: 'pino18', t: 'y', x: 0, y: 470, z: 480, dx: 1400, dz: 380, f: 'curva', r: 60, b: 1 }]],
+  ['Cama para el perro con respaldo curvo', 'Caja de contrachapado con el frente bajo para que entre sin saltar, laterales redondeados y la trasera alta y curva para apoyar la cabeza. Mete un cojín de 76×56.', 'otros', [
+    { n: 'Frente', m: 'ply18', t: 'y', x: 0, y: 0, z: 0, dx: 800, dz: 160, f: 'redondeada', r: 30, b: 1 },
+    { n: 'Trasera', m: 'ply18', t: 'y', x: 0, y: 582, z: 0, dx: 800, dz: 380, f: 'curva', r: 60, b: 1 },
+    { n: 'Lateral', m: 'ply18', t: 'x', x: 0, y: 18, z: 0, dy: 564, dz: 300, f: 'redondeada', r: 40 },
+    { n: 'Lateral', m: 'ply18', t: 'x', x: 782, y: 18, z: 0, dy: 564, dz: 300, f: 'redondeada', r: 40 },
+    { n: 'Base', m: 'ply18', t: 'z', x: 18, y: 18, z: 60, dx: 764, dy: 564 }]],
+  ['Recibidor: banco, perchero y balda', 'Todo en uno para la entrada: te sientas, cuelgas el abrigo en el panel (pon colgadores) y dejas las llaves arriba. El panel acaba en curva.', 'casa', [
+    { n: 'Panel', m: 'ply18', t: 'y', x: 0, y: 300, z: 0, dx: 900, dz: 1800, f: 'curva', r: 80 },
+    { n: 'Lateral', m: 'ply18', t: 'x', x: 0, y: 0, z: 0, dy: 300, dz: 432, f: 'arco', r: 60 },
+    { n: 'Lateral', m: 'ply18', t: 'x', x: 882, y: 0, z: 0, dy: 300, dz: 432, f: 'arco', r: 60 },
+    { n: 'Asiento', m: 'ply18', t: 'z', x: 0, y: 0, z: 432, dx: 900, dy: 300, f: 'redondeada', r: 20, b: 1 },
+    { n: 'Balda', m: 'ply18', t: 'z', x: 0, y: 100, z: 1500, dx: 900, dy: 200, f: 'chaflan', r: 30, b: 1 }]],
+  ['Torre de aprendizaje para la cocina', 'Para que los niños lleguen a la encimera de forma segura: plataforma a 45 cm, escalón y barandillas por delante y por detrás. Todo redondeado.', 'ninos', [
+    { n: 'Lateral', m: 'ply18', t: 'x', x: 0, y: 0, z: 0, dy: 450, dz: 900, f: 'redondeada', r: 40, b: 1 },
+    { n: 'Lateral', m: 'ply18', t: 'x', x: 482, y: 0, z: 0, dy: 450, dz: 900, f: 'redondeada', r: 40, b: 1 },
+    { n: 'Escalón', m: 'ply18', t: 'z', x: 18, y: 0, z: 200, dx: 464, dy: 200, f: 'redondeada', r: 20, b: 1 },
+    { n: 'Plataforma', m: 'ply18', t: 'z', x: 18, y: 200, z: 450, dx: 464, dy: 250, b: 1 },
+    { n: 'Barandilla', m: 'ply18', t: 'y', x: 18, y: 0, z: 760, dx: 464, dz: 100, f: 'redondeada', r: 30 },
+    { n: 'Barandilla', m: 'ply18', t: 'y', x: 18, y: 432, z: 760, dx: 464, dz: 100, f: 'redondeada', r: 30 }]],
+];
+
 export function estadoDe(titulo, piezas) {
   const st = estadoVacio(), dis = limpiarDis(piezas);
   st.plantilla = 'diseno';
@@ -55,10 +91,10 @@ export function estadoDe(titulo, piezas) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const q = s => `'${String(s).replace(/'/g, "''")}'`;
-  const filas = DISENOS.map(([titulo, desc, cat, piezas], i) => {
+  const filas = [...ORIGINALES, ...DISENOS].map(([titulo, desc, cat, piezas], i) => {
     const st = estadoDe(titulo, piezas);
     const coste = Math.round(calcular(st).minTotal * 100) / 100;
-    return `  (${q(titulo)}, ${q(desc)}, ${q(hashActual(st))}, ${coste}, ${q(cat)}, now() - interval '${i * 5 + 2} hours')`;
+    return `  (${q(titulo)}, ${q(desc)}, ${q(hashActual(st))}, ${coste}, ${q(cat)}, now() - interval '${i * 3 + 1} hours')`;
   });
   const subir = readFileSync(new URL('../supabase/subir.sql', import.meta.url), 'utf8').split('\n').filter(l => !l.startsWith('--')).join('\n');
   console.log(`-- Proyectos de EJEMPLO hechos con el diseñador (generado con tools/ejemplos-diseno.mjs).
