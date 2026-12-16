@@ -1,13 +1,13 @@
 // Etapa 5: planos de corte por tienda, orden de cortes, retales propios y lista para el mostrador.
-import { html, toast } from '../dom.js?v=18';
-import { icono, boton, chips } from '../componentes.js?v=18';
-import { st, cambiar, calc, plan } from '../store.js?v=18';
-import { construirRuta } from '../../rutas.js?v=18';
-import { euros } from '../../plan.js?v=18';
-import { ponerTienda, ponerKerf, paramsDe, idActual } from '../../acciones.js?v=18';
-import { textoMostrador } from '../../tienda.js?v=18';
-import { bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, bloquesPlano } from './comun-proyecto.js?v=18';
-import { imprimirProyecto } from '../imprimir.js?v=18';
+import { html, toast } from '../dom.js?v=19';
+import { icono, boton, chips } from '../componentes.js?v=19';
+import { st, cambiar, calc, plan } from '../store.js?v=19';
+import { construirRuta } from '../../rutas.js?v=19';
+import { euros } from '../../plan.js?v=19';
+import { ponerTienda, ponerKerf, paramsDe, idActual } from '../../acciones.js?v=19';
+import { textoMostrador } from '../../tienda.js?v=19';
+import { bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, bloquesPlano } from './comun-proyecto.js?v=19';
+import { imprimirProyecto } from '../imprimir.js?v=19';
 
 /** Un aviso con una lista larga de piezas se resume (cuántas) y la lista se despliega aparte. */
 function avisoHtml(a) {

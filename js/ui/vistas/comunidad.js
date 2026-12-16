@@ -1,11 +1,11 @@
 // Comunidad: proyectos que publican otros aficionados. Se ven, se les da me gusta y se copian para hacerlos.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=18';
-import { icono, boton, vacio } from '../componentes.js?v=18';
-import { cambiar } from '../store.js?v=18';
-import { ir } from '../nav.js?v=18';
-import { vista3D } from '../../dibujo.js?v=18';
-import { PLANTILLAS } from '../../model.js?v=18';
-import { listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre } from '../../comunidad.js?v=18';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=19';
+import { icono, boton, vacio } from '../componentes.js?v=19';
+import { cambiar } from '../store.js?v=19';
+import { ir } from '../nav.js?v=19';
+import { vista3D } from '../../dibujo.js?v=19';
+import { PLANTILLAS } from '../../model.js?v=19';
+import { listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre } from '../../comunidad.js?v=19';
 
 // Lo descargado se guarda mientras dura la visita
 const m = { orden: 'recientes', lista: null, error: '', cargando: false, detalle: new Map(), gustan: null, pedidoDetalle: '', coms: new Map(), perfiles: new Map(), enviando: false };
@@ -40,7 +40,8 @@ const dibujo = (p, decorativo = true) => {
 const imagen = (p, decorativo = true) => (p.foto
   ? html`<img class="c-foto" src="${urlFoto(p.foto)}" alt="${decorativo ? '' : `Foto de ${p.titulo}`}" loading="lazy" decoding="async">`
   : dibujo(p, decorativo));
-const autorEnlace = (id, nombre) => html`<a class="c-enlace" href="#/perfil/${id}">${nombre}</a>`;
+const autorEnlace = (id, nombre) => (id ? html`<a class="c-enlace" href="#/perfil/${id}">${nombre}</a>` : nombre);
+const marcaEjemplo = p => (p.ejemplo ? html` <span class="c-etiqueta">Ejemplo</span>` : '');
 const coste = p => (p.coste != null ? html`<span class="c-dato">${icono('carro')}<span>≈ ${euros0(p.coste)}</span></span>` : '');
 const contadores = p => html`<span class="c-dato">${icono('corazon')}<span>${p.me_gusta}<span class="sr-only"> me gusta</span></span></span>
   <span class="c-dato">${icono('copiar')}<span>${p.copias}<span class="sr-only"> lo han hecho</span></span></span>
@@ -50,7 +51,7 @@ function tarjeta(p) {
   return html`<li><a class="c-tarjeta c-tarjeta--idea" href="#/comunidad/${p.id}">
     <span class="c-tarjeta__mini${p.foto ? ' c-tarjeta__mini--foto' : ''}">${imagen(p)}</span>
     <span class="c-tarjeta__cuerpo">
-      <b class="c-tarjeta__titulo">${p.titulo}</b>
+      <b class="c-tarjeta__titulo">${p.titulo}</b>${marcaEjemplo(p)}
       <small class="c-tarjeta__desc">de ${p.autor_nombre} · ${PLANTILLAS[p.plantilla].nombre}</small>
       <span class="c-tarjeta__meta">${coste(p)}${contadores(p)}</span>
     </span></a></li>`;
@@ -102,7 +103,7 @@ function detalleHtml(id) {
   const mio = !!s && s.usuario === p.autor;
   const nPiezas = d ? d.piezas.reduce((t, x) => t + x.cantidad, 0) : 0;
   return html`<article class="p-publicado">
-    <p class="c-nota">de ${autorEnlace(p.autor, html`<b>${p.autor_nombre}</b>`)}${p.creado ? ` · ${fechaCorta(p.creado)}` : ''} · ${PLANTILLAS[p.plantilla].nombre}</p>
+    <p class="c-nota">${marcaEjemplo(p)} de ${autorEnlace(p.autor, html`<b>${p.autor_nombre}</b>`)}${p.creado ? ` · ${fechaCorta(p.creado)}` : ''} · ${PLANTILLAS[p.plantilla].nombre}</p>
     <figure class="c-vista${p.foto ? ' c-vista--foto' : ''}">${imagen(p, false)}</figure>
     ${p.foto && d?.cajas.length ? html`<details class="c-detalle c-detalle--tarjeta"><summary><span>Ver el dibujo 3D</span></summary><figure class="c-vista">${dibujo(p, false)}</figure></details>` : ''}
     ${mio ? html`<label class="c-boton c-boton--secundario c-boton--archivo">${icono('mas')}<span>${p.foto ? 'Cambiar la foto' : 'Añadir foto del mueble terminado'}</span>

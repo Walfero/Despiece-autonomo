@@ -6,7 +6,8 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
   const b = await chromium.launch(); const c = await b.newContext({ ...devices['iPhone 13'] }); const p = await c.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   const db = [{ id: '11111111-1111-4111-8111-111111111111', autor: 'u2', autor_nombre: 'Pepe <b>x</b>', titulo: 'Banco de Pepe', descripcion: 'Lo hice\nen un día', plantilla: 'banco', enlace: 't=banco&largo=1400&fondo=700&alto=900&vuelo=40&ruedas=1&alturaRueda=125&balda=1&centrales=1', coste: 210.5, me_gusta: 3, copias: 1, creado: '2026-12-15T10:00:00Z' },
-    { id: '22222222-2222-4222-8222-222222222222', autor: 'u3', autor_nombre: 'Malo', titulo: 'Roto', descripcion: '', plantilla: 'banco', enlace: 'javascript:alert(1)', coste: null, me_gusta: 0, copias: 0, creado: '2026-12-15T10:00:00Z' }];
+    { id: '22222222-2222-4222-8222-222222222222', autor: 'u3', autor_nombre: 'Malo', titulo: 'Roto', descripcion: '', plantilla: 'banco', enlace: 'javascript:alert(1)', coste: null, me_gusta: 0, copias: 0, creado: '2026-12-15T10:00:00Z' },
+    { id: '55555555-5555-4555-8555-555555555555', autor: null, ejemplo: true, autor_nombre: 'Ejemplo de Despiece', titulo: 'Zapatero de ejemplo', descripcion: '', plantilla: 'estanteria', enlace: 't=estanteria&c=zapatero', coste: 60, me_gusta: 0, copias: 0, creado: '2026-12-14T10:00:00Z' }];
   const log = []; const coms = []; const YO = '55555555-5555-4555-8555-555555555555';
   await c.route(S + '/**', async r => {
     const u = r.request().url(), m = r.request().method(); log.push(m + ' ' + u.replace(S, ''));
@@ -26,7 +27,11 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
   });
   const ok = (c, t) => { if (!c) { console.log('FALLO', t); process.exitCode = 1; } else console.log('ok', t); };
   await p.goto('http://localhost:8123/#/comunidad'); await p.waitForSelector('.c-rejilla--comunidad');
-  ok(await p.locator('.c-rejilla--comunidad li').count() === 1, 'lista filtra el enlace malo');
+  ok(await p.locator('.c-rejilla--comunidad li').count() === 2, 'lista filtra el enlace malo');
+  ok(await p.locator('.c-rejilla--comunidad li:has-text("Zapatero de ejemplo") .c-etiqueta:has-text("Ejemplo")').count() === 1, 'ejemplo marcado');
+  await p.click('text=Zapatero de ejemplo'); await p.waitForSelector('.p-publicado');
+  ok(await p.locator('.p-publicado a[href^="#/perfil/"]').count() === 0, 'ejemplo sin perfil');
+  await p.goBack(); await p.waitForSelector('.c-rejilla--comunidad');
   ok((await p.content()).includes('Pepe &lt;b&gt;x&lt;/b&gt;'), 'nombre escapado');
   await p.screenshot({ path: '/tmp/esq/com-lista.png' });
   await p.click('text=Banco de Pepe'); await p.waitForSelector('.p-publicado');

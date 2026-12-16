@@ -1,8 +1,8 @@
 // Comunidad: proyectos publicados por los usuarios en Supabase (REST, sin librerías).
 // La clave es la pública ("publishable"): solo deja hacer lo que permiten las reglas de la base de datos.
-import { estadoVacio } from './estado.js?v=18';
-import { leerEnlace } from './enlace.js?v=18';
-import { PLANTILLAS } from './model.js?v=18';
+import { estadoVacio } from './estado.js?v=19';
+import { leerEnlace } from './enlace.js?v=19';
+import { PLANTILLAS } from './model.js?v=19';
 
 export const SUPABASE = 'https://jfsjqrvsueoemqvagche.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_3JuA9nREBJ2S1DFqGdk_KA_hV_xKM6U';
@@ -63,13 +63,8 @@ async function api(camino, { method = 'GET', body, auth = false } = {}) {
   return r.status === 204 ? null : r.json();
 }
 
-const CAMPOS_BASE = 'id,autor,autor_nombre,titulo,descripcion,plantilla,enlace,coste,me_gusta,copias,creado';
-let CAMPOS = CAMPOS_BASE + ',comentarios,foto';
-/** Si la base de datos aún no tiene las columnas nuevas (falta ejecutar red-social.sql), se piden las de siempre. */
-async function proyectosApi(filtro) {
-  try { return await api(`proyectos?select=${CAMPOS}${filtro}`); }
-  catch (e) { if (CAMPOS === CAMPOS_BASE || !/error 400/.test(e.message)) throw e; CAMPOS = CAMPOS_BASE; return api(`proyectos?select=${CAMPOS}${filtro}`); }
-}
+/** select=* trae las columnas que haya: sirve aunque falte ejecutar red-social.sql o ejemplos.sql. */
+const proyectosApi = filtro => api(`proyectos?select=*${filtro}`);
 /** orden: 'recientes' | 'populares'. */
 export async function listar({ orden = 'recientes', autor = '', limite = 60 } = {}) {
   const o = orden === 'populares' ? 'me_gusta.desc,copias.desc,creado.desc' : 'creado.desc';
@@ -102,7 +97,7 @@ export function limpiarPublicado(x) {
   const n = v => Math.max(0, Math.round(Number(v) || 0));
   const coste = x.coste === null || x.coste === undefined ? null : Number(x.coste);
   return {
-    id: x.id, autor: String(x.autor || ''), autor_nombre: String(x.autor_nombre || 'Anónimo').slice(0, 40),
+    id: x.id, autor: String(x.autor || ''), ejemplo: x.ejemplo === true || !x.autor, autor_nombre: String(x.autor_nombre || 'Anónimo').slice(0, 40),
     titulo: String(x.titulo || '').slice(0, 80), descripcion: String(x.descripcion || '').slice(0, 1000),
     plantilla: tmp.plantilla, enlace, coste: Number.isFinite(coste) ? coste : null,
     me_gusta: n(x.me_gusta), copias: n(x.copias), comentarios: n(x.comentarios), foto: rutaFoto(x.foto), creado: Date.parse(x.creado) || 0,
@@ -153,7 +148,7 @@ export async function guardarPerfil({ nombre, bio = '' }) {
 }
 
 // ---------- Comentarios y «Lo he hecho» ----------
-const limpiarComentario = x => (x && UUID.test(String(x.id)) ? { id: x.id, autor: String(x.autor || ''), autor_nombre: String(x.autor_nombre || 'Anónimo').slice(0, 40),
+const limpiarComentario = x => (x && UUID.test(String(x.id)) ? { id: x.id, autor: String(x.autor || ''), ejemplo: x.ejemplo === true || !x.autor, autor_nombre: String(x.autor_nombre || 'Anónimo').slice(0, 40),
   texto: String(x.texto || '').slice(0, 500), hecho: x.hecho === true, foto: rutaFoto(x.foto), creado: Date.parse(x.creado) || 0 } : null);
 export async function comentarios(proyecto) {
   if (!UUID.test(proyecto)) return [];
