@@ -9,6 +9,61 @@ const sombra = (hex, f) => {
   const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f))));
   return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
 };
+/** Color y textura según el material de la pieza (c.mat); sin material, el color de su letra. */
+const MATERIAL = {
+  pata70: { color: '#e4c48f', veta: '#b98a4e' }, trav45: { color: '#e4c48f', veta: '#b98a4e' }, pino18: { color: '#e9cc98', veta: '#bf9358' },
+  ply18: { color: '#ead6ad', veta: '#c9a978', capas: true }, ply3: { color: '#d9c29a', veta: '#b8996a' },
+  mel16: { color: '#f3f1ec' }, mdf16: { color: '#cfae84' }, osb15: { color: '#d9ad6a', astillas: '#a8763a' },
+  rueda: { color: '#4a4d52' },
+};
+const aspecto = c => MATERIAL[c.mat] || { color: COLORES[c.id] || '#d9c4a0' };
+
+/** Tirador en la cara de delante de frentes de cajón (F) y puertas (P) de los muebles de cuerpo. */
+function tirador(c, midX, P, pt) {
+  if (!['F', 'P'].includes(c.id) || c.dy > 40 || c.dx < 120 || c.dz < 80) return '';
+  const y = c.y - 1;
+  let a, b;
+  if (c.id === 'F' || c.dz < c.dx * 0.6) { // cajón o tapa baja: barra horizontal centrada arriba
+    const zc = c.z + c.dz * 0.68, l = Math.min(160, c.dx * 0.35);
+    a = [c.x + c.dx / 2 - l / 2, y, zc]; b = [c.x + c.dx / 2 + l / 2, y, zc];
+  } else { // puerta: barra vertical junto al canto que abre
+    const xc = c.x + c.dx / 2 < midX ? c.x + c.dx - 45 : c.x + 45, zc = c.z + c.dz * 0.55, l = Math.min(180, c.dz * 0.2);
+    a = [xc, y, zc - l / 2]; b = [xc, y, zc + l / 2];
+  }
+  return `<path d="M${pt(P(...a))}L${pt(P(...b))}" stroke="#5b5e63" stroke-width="7" stroke-linecap="round"/>`;
+}
+
+/** Vetas (líneas suaves a lo largo de la pieza) o astillas de OSB sobre una cara visible. k: 0 arriba, 1 delante, 2 derecha. */
+function textura(c, k, ap, P, pt) {
+  if (!ap.veta && !ap.astillas) return '';
+  const { x, y, z, dx, dy, dz } = c;
+  // Ejes de la cara: [origen, eje u, eje v]
+  const caras = [
+    [[x, y, z + dz], [dx, 0, 0], [0, dy, 0]],
+    [[x, y, z], [dx, 0, 0], [0, 0, dz]],
+    [[x + dx, y, z], [0, dy, 0], [0, 0, dz]],
+  ];
+  let [o, u, v] = caras[k];
+  const lu = Math.hypot(...u), lv = Math.hypot(...v);
+  if (Math.min(lu, lv) < 30) return '';
+  if (lv > lu) [u, v] = [v, u];
+  const en = (a, b) => P(o[0] + u[0] * a + v[0] * b, o[1] + u[1] * a + v[1] * b, o[2] + u[2] * a + v[2] * b);
+  const out = [];
+  if (ap.astillas) {
+    let s = (Math.round(x * 7 + y * 13 + z * 3 + k) >>> 0) % 997 + 1;
+    const azar = () => (s = (s * 48271) % 2147483647) / 2147483647;
+    const n = Math.min(40, Math.round(lu * Math.min(lu, lv) / 9000));
+    for (let i = 0; i < n; i++) { const a = azar() * 0.9 + 0.05, b = azar() * 0.9 + 0.05, l = 0.04 + azar() * 0.05; out.push(`M${pt(en(a, b))}L${pt(en(Math.min(0.98, a + l), Math.min(0.98, b + l * (azar() - 0.5))))}`); }
+    return `<path d="${out.join('')}" stroke="${ap.astillas}" stroke-width="2.2" stroke-linecap="round" opacity="0.55" fill="none"/>`;
+  }
+  const lineas = Math.min(5, Math.max(2, Math.round(Math.hypot(...v) / 60)));
+  for (let i = 1; i <= lineas; i++) {
+    const b = (i - 0.3 + 0.25 * Math.sin(i * 2.3 + x)) / (lineas + 0.4);
+    out.push(`M${pt(en(0.04, b))}Q${pt(en(0.5, b + 0.06 * Math.sin(i + y)))} ${pt(en(0.96, b))}`);
+  }
+  return `<path d="${out.join('')}" stroke="${ap.veta}" stroke-width="1.3" opacity="0.45" fill="none"/>`;
+}
+
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
 /** Proyección axonométrica común: V = dirección hacia la cámara, P(x,y,z) → [px, py]. */
@@ -77,21 +132,25 @@ export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueb
 
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   const polys = [];
+  const pt = p => p.map(v => v.toFixed(1)).join(',');
+  // Sombra en el suelo: la planta del mueble, un poco desplazada
+  if (n && !lista) {
+    const lo = k => Math.min(...cajas.map(c => c[k])), hi = k => Math.max(...cajas.map(c => c[k] + c['d' + k]));
+    const [x0, x1, y0, y1, z0] = [lo('x'), hi('x'), lo('y'), hi('y'), lo('z')];
+    const e = Math.max(x1 - x0, y1 - y0) * 0.04;
+    const pts = [[x0 - e, y0 + e, z0], [x1 + e * 2, y0 + e, z0], [x1 + e * 2, y1 + e * 3, z0], [x0 - e, y1 + e * 3, z0]].map(q => P(...q));
+    polys.push(`<polygon points="${pts.map(pt).join(' ')}" fill="#2a2118" opacity="0.1"/>`);
+  }
+  const midX = n ? (Math.min(...cajas.map(c => c.x)) + Math.max(...cajas.map(c => c.x + c.dx))) / 2 : 0;
   for (const i of orden) {
     const c = cajas[i];
-    const { x, y, z, dx, dy, dz } = c;
-    const base = COLORES[c.id] || '#d9c4a0';
-    const caras = [
-      { pts: [[x, y, z + dz], [x + dx, y, z + dz], [x + dx, y + dy, z + dz], [x, y + dy, z + dz]], f: 1.08 }, // arriba
-      { pts: [[x, y, z], [x + dx, y, z], [x + dx, y, z + dz], [x, y, z + dz]], f: 0.92 },                  // delante
-      { pts: [[x + dx, y, z], [x + dx, y + dy, z], [x + dx, y + dy, z + dz], [x + dx, y, z + dz]], f: 0.75 }, // derecha
-    ];
+    const ap = aspecto(c);
     const op = lista && !lista.includes(c.id) ? 0.25 : 1;
-    for (const cara of caras) {
+    carasVisibles(c).forEach((cara, k) => {
       const pts = cara.pts.map(p => P(...p));
       for (const [px, py] of pts) { minX = Math.min(minX, px); maxX = Math.max(maxX, px); minY = Math.min(minY, py); maxY = Math.max(maxY, py); }
-      polys.push(`<polygon points="${pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')}" fill="${sombra(base, cara.f)}" stroke="#5b4630" stroke-width="2" stroke-linejoin="round" opacity="${op}"/>`);
-    }
+      polys.push(`<g opacity="${op}"><polygon points="${pts.map(pt).join(' ')}" fill="${sombra(ap.color, cara.f)}" stroke="${sombra(ap.color, 0.5)}" stroke-width="1.4" stroke-linejoin="round"/>${textura(c, k, ap, P, pt)}${k === 1 ? tirador(c, midX, P, pt) : ''}</g>`);
+    });
   }
   // Medidas generales y número de piezas para quien no ve el dibujo
   const ext = (k, d) => Math.max(...cajas.map(c => c[k] + c[d])) - Math.min(...cajas.map(c => c[k]));
