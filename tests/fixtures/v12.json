@@ -1,0 +1,179 @@
+{
+ "plantilla": "cajonera",
+ "proyectos": {
+  "banco": {
+   "nombre": "Banco de trabajo con ruedas",
+   "largo": 1600,
+   "fondo": 900,
+   "alto": 900,
+   "vuelo": 40,
+   "ruedas": true,
+   "alturaRueda": 125,
+   "balda": true,
+   "centrales": true
+  },
+  "mesa": {
+   "nombre": "Mesa",
+   "largo": 1400,
+   "fondo": 800,
+   "alto": 750,
+   "vuelo": 60,
+   "ruedas": false,
+   "alturaRueda": 125,
+   "balda": false,
+   "centrales": true
+  },
+  "estanteria": {
+   "nombre": "Estantería",
+   "tablero": "pino18",
+   "alto": 1800,
+   "ancho": 800,
+   "fondo": 300,
+   "baldas": 3,
+   "zocalo": true,
+   "trasera": true
+  },
+  "cajonera": {
+   "nombre": "Cajonera del taller",
+   "tablero": "mel16",
+   "alto": 700,
+   "ancho": 600,
+   "fondo": 450,
+   "cajones": 3,
+   "zocalo": true,
+   "catalogo": "cajonera"
+  },
+  "armario": {
+   "nombre": "Armario",
+   "tablero": "mel16",
+   "alto": 900,
+   "ancho": 800,
+   "fondo": 400,
+   "puertas": 2,
+   "baldas": 1,
+   "zocalo": true
+  },
+  "caja": {
+   "nombre": "Baúl con tapa",
+   "tablero": "ply18",
+   "largo": 800,
+   "fondo": 400,
+   "alto": 400,
+   "tapa": true,
+   "asas": true
+  },
+  "jardinera": {
+   "nombre": "Jardinera",
+   "tablero": "pino18",
+   "largo": 1000,
+   "fondo": 400,
+   "alto": 350,
+   "patas": 0
+  },
+  "panel": {
+   "nombre": "Panel de herramientas",
+   "tablero": "ply18",
+   "ancho": 1200,
+   "alto": 800,
+   "filas": 4
+  },
+  "medida": {
+   "nombre": "Piezas a medida",
+   "lista": [
+    {
+     "nombre": "Lateral",
+     "material": "ply18",
+     "largo": 600,
+     "ancho": 400,
+     "cantidad": 2
+    },
+    {
+     "nombre": "Balda",
+     "material": "ply18",
+     "largo": 764,
+     "ancho": 400,
+     "cantidad": 2
+    },
+    {
+     "nombre": "Pata",
+     "material": "pata70",
+     "largo": 720,
+     "ancho": 0,
+     "cantidad": 4
+    },
+    {
+     "nombre": "Tapa",
+     "material": "pino18",
+     "largo": 900,
+     "ancho": 450,
+     "cantidad": 1
+    }
+   ]
+  }
+ },
+ "tienda": "obramat",
+ "precios": {
+  "leroy.ply18": 31.5,
+  "obramat.corte": 1.5,
+  "obramat.mel16": 38.9
+ },
+ "comprado": {
+  "obramat": {
+   "mel16": true,
+   "guia": true
+  }
+ },
+ "kerf": 3,
+ "guardados": [
+  {
+   "id": "plx3k9a2",
+   "plantilla": "banco",
+   "params": {
+    "nombre": "Banco del garaje",
+    "largo": 1800,
+    "fondo": 900,
+    "alto": 900,
+    "vuelo": 40,
+    "ruedas": false,
+    "alturaRueda": 125,
+    "balda": true,
+    "centrales": true,
+    "catalogo": "banco-fijo"
+   },
+   "fecha": 1760000000000,
+   "total": 212.4
+  },
+  {
+   "id": "plx3kb77",
+   "plantilla": "estanteria",
+   "params": {
+    "nombre": "Librería salón",
+    "tablero": "pino18",
+    "alto": 1800,
+    "ancho": 800,
+    "fondo": 300,
+    "baldas": 3,
+    "zocalo": true,
+    "trasera": true
+   },
+   "fecha": 1760100000000,
+   "total": 180.05
+  }
+ ],
+ "abierto": "plx3k9a2",
+ "retales": [
+  {
+   "material": "ply18",
+   "largo": 1200,
+   "ancho": 800,
+   "cantidad": 1
+  },
+  {
+   "material": "trav45",
+   "largo": 1500,
+   "ancho": 0,
+   "cantidad": 2
+  }
+ ],
+ "acabado": "barniz"
+}

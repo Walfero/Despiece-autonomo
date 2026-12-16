@@ -4,6 +4,12 @@
 set -e
 V="$1"; [ -n "$V" ] || { echo "Uso: sh tools/version.sh N"; exit 1; }
 cd "$(dirname "$0")/.."
-sed -i -E "s/(\.(js|css))(\?v=[0-9]+)?(['\"])/\1?v=$V\4/g" index.html js/*.js
+ARCHIVOS="index.html $(find js -name '*.js' | sort)"
+# shellcheck disable=SC2086
+sed -i -E "s/(\.(js|css))(\?v=[0-9]+)?(['\"\`])/\1?v=$V\4/g" $ARCHIVOS
+# Cualquier otro ?v=N suelto (js/tema.js, plantillas) también cambia: así no queda ninguna versión vieja
+# shellcheck disable=SC2086
+sed -i -E "s/\?v=[0-9]+/?v=$V/g" $ARCHIVOS sw.js
 sed -i -E "s/CACHE = 'despiece-v[0-9]+'/CACHE = 'despiece-v$V'/" sw.js
-grep -ho "?v=[0-9]*" index.html js/*.js | sort | uniq -c
+# shellcheck disable=SC2086
+grep -ho "?v=[0-9]*" $ARCHIVOS sw.js | sort | uniq -c

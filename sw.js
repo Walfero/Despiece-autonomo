@@ -1,9 +1,25 @@
 // Funciona sin conexión (en la tienda a veces no hay cobertura).
-const CACHE = 'despiece-v12';
-const ARCHIVOS = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/model.js', 'js/plan.js', 'js/pack.js',
-  'js/precios.js', 'js/dibujo.js', 'js/catalogo.js', 'js/extras.js', 'icono.svg', 'icono-180.png', 'icono-192.png', 'manifest.webmanifest'];
+const CACHE = 'despiece-v13';
+const ARCHIVOS = ['./', 'index.html',
+  'css/tokens.css', 'css/base.css', 'css/componentes.css', 'css/pantallas.css', 'css/modos.css', 'css/impresion.css',
+  'js/tema.js', 'js/arranque.js', 'js/app.js',
+  'js/model.js', 'js/plan.js', 'js/pack.js', 'js/precios.js', 'js/dibujo.js', 'js/catalogo.js', 'js/extras.js',
+  'js/estado.js', 'js/filtros.js', 'js/enlace.js', 'js/rutas.js', 'js/calculo.js', 'js/acciones.js', 'js/tienda.js', 'js/taller.js',
+  'js/ui/dom.js', 'js/ui/almacen.js', 'js/ui/store.js', 'js/ui/nav.js', 'js/ui/router.js', 'js/ui/globales.js',
+  'js/ui/componentes.js', 'js/ui/imprimir.js', 'js/ui/wake.js', 'js/ui/apariencia.js',
+  'js/ui/vistas/comun.js', 'js/ui/vistas/comun-proyecto.js', 'js/ui/vistas/inicio.js', 'js/ui/vistas/catalogo.js', 'js/ui/vistas/proyectos.js',
+  'js/ui/vistas/proyecto.js', 'js/ui/vistas/elegir.js', 'js/ui/vistas/piezas.js', 'js/ui/vistas/compra.js',
+  'js/ui/vistas/cortes.js', 'js/ui/vistas/montar.js', 'js/ui/vistas/modo-comun.js', 'js/ui/vistas/tienda.js', 'js/ui/vistas/taller.js',
+  'icono.svg', 'icono-180.png', 'icono-192.png', 'icono-512.png', 'manifest.webmanifest'];
+// Las copias se guardan SIN el ?v=N: así hay una sola por archivo y la más reciente siempre gana (sin copias viejas que se cuelen sin conexión).
+const clave = url => { const u = new URL(url, self.location.href); u.search = ''; u.hash = ''; return u.href; };
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  // cache: 'reload' salta la caché HTTP (GitHub Pages guarda 10 min): se precachea lo que hay en el servidor ahora mismo
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ARCHIVOS.map(async u => {
+    const r = await fetch(new Request(u, { cache: 'reload' }));
+    if (!r.ok) throw new Error(`${u}: ${r.status}`);
+    await c.put(clave(r.url || u), r);
+  }))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
@@ -16,8 +32,8 @@ self.addEventListener('fetch', e => {
     // Solo guardamos respuestas buenas: un 404 o la página de un wifi de tienda no deben pisar la copia buena
     if (r.ok && r.type === 'basic' && r.status === 200) {
       const copia = r.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copia)).catch(() => {});
+      caches.open(CACHE).then(c => c.put(clave(e.request.url), copia)).catch(() => {});
     }
     return r;
-  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+  }).catch(() => caches.match(clave(e.request.url))));
 });

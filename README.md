@@ -13,12 +13,12 @@ Muebles: banco de trabajo con ruedas (el caso de prueba: patas de pino 70×70, t
 
 ## Cómo está hecha
 
-HTML, CSS y JavaScript sin dependencias ni paso de compilación. Se publica tal cual con GitHub Pages desde `main`.
+HTML, CSS y JavaScript (módulos ES) sin dependencias ni paso de compilación. Se publica tal cual con GitHub Pages desde `main`.
 
-- `js/model.js`: plantillas de muebles (parámetros → piezas, herrajes y dibujo 3D).
-- `js/pack.js`: optimización de cortes (listones y tableros con cortes de guillotina).
-- `js/plan.js`: plan de corte, lista de la compra y coste por tienda.
-- `js/precios.js`: precios orientativos. `web` = visto en la web de la tienda; `estimado` = hay que confirmarlo.
+- Motor: `js/model.js` (plantillas), `pack.js` (cortes), `plan.js` (plan y coste por tienda), `precios.js`, `catalogo.js`, `extras.js`, `dibujo.js`.
+- Lógica pura (con pruebas): `estado.js` (guardado y migración de `despiece:v1`), `enlace.js` (enlaces compartibles `#t=…`), `rutas.js`, `calculo.js`, `acciones.js`, `tienda.js`.
+- Interfaz: `js/ui/` (router por hash, store, componentes, impresión) y `js/ui/vistas/` (inicio, catálogo, proyectos y las cinco etapas del proyecto). Estilos en `css/` (tokens, base, componentes, pantallas, impresión).
+- Modo tienda y modo taller: las rutas `#/tienda/<id>` y `#/taller/<id>` existen y muestran un aviso; llegan en la siguiente versión.
 
 Pruebas: `node --test tests/*.test.js`
 
