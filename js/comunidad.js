@@ -1,8 +1,8 @@
 // Comunidad: proyectos publicados por los usuarios en Supabase (REST, sin librerías).
 // La clave es la pública ("publishable"): solo deja hacer lo que permiten las reglas de la base de datos.
-import { estadoVacio } from './estado.js?v=17';
-import { leerEnlace } from './enlace.js?v=17';
-import { PLANTILLAS } from './model.js?v=17';
+import { estadoVacio } from './estado.js?v=18';
+import { leerEnlace } from './enlace.js?v=18';
+import { PLANTILLAS } from './model.js?v=18';
 
 export const SUPABASE = 'https://jfsjqrvsueoemqvagche.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_3JuA9nREBJ2S1DFqGdk_KA_hV_xKM6U';
@@ -63,16 +63,22 @@ async function api(camino, { method = 'GET', body, auth = false } = {}) {
   return r.status === 204 ? null : r.json();
 }
 
-const CAMPOS = 'id,autor,autor_nombre,titulo,descripcion,plantilla,enlace,coste,me_gusta,copias,comentarios,foto,creado';
+const CAMPOS_BASE = 'id,autor,autor_nombre,titulo,descripcion,plantilla,enlace,coste,me_gusta,copias,creado';
+let CAMPOS = CAMPOS_BASE + ',comentarios,foto';
+/** Si la base de datos aún no tiene las columnas nuevas (falta ejecutar red-social.sql), se piden las de siempre. */
+async function proyectosApi(filtro) {
+  try { return await api(`proyectos?select=${CAMPOS}${filtro}`); }
+  catch (e) { if (CAMPOS === CAMPOS_BASE || !/error 400/.test(e.message)) throw e; CAMPOS = CAMPOS_BASE; return api(`proyectos?select=${CAMPOS}${filtro}`); }
+}
 /** orden: 'recientes' | 'populares'. */
 export async function listar({ orden = 'recientes', autor = '', limite = 60 } = {}) {
   const o = orden === 'populares' ? 'me_gusta.desc,copias.desc,creado.desc' : 'creado.desc';
   const f = autor && UUID.test(autor) ? `&autor=eq.${autor}` : '';
-  return (await api(`proyectos?select=${CAMPOS}&order=${o}${f}&limit=${Math.min(60, limite)}`)).map(limpiarPublicado).filter(Boolean);
+  return (await proyectosApi(`&order=${o}${f}&limit=${Math.min(60, limite)}`)).map(limpiarPublicado).filter(Boolean);
 }
 export async function obtener(id) {
   if (!UUID.test(id)) return null;
-  const r = await api(`proyectos?select=${CAMPOS}&id=eq.${id}`);
+  const r = await proyectosApi(`&id=eq.${id}`);
   return r.length ? limpiarPublicado(r[0]) : null;
 }
 export async function misMeGusta() {
