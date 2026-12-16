@@ -1,13 +1,13 @@
 // Subir proyecto: fotos, título, tipo, descripción y sus piezas (escritas a mano o sacadas de un proyecto mío).
-import { html, crudo, euros0, toast, esc } from '../dom.js?v=20';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=20';
-import { st, repintar as pintarZonas } from '../store.js?v=20';
-import { ir } from '../nav.js?v=20';
-import { MATERIALES, PLANTILLAS } from '../../model.js?v=20';
-import { estadoVacio, proyectoDe } from '../../estado.js?v=20';
-import { hashActual } from '../../enlace.js?v=20';
-import { calcular } from '../../calculo.js?v=20';
-import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=20';
+import { html, crudo, euros0, toast, esc } from '../dom.js?v=21';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=21';
+import { st, repintar as pintarZonas } from '../store.js?v=21';
+import { ir } from '../nav.js?v=21';
+import { MATERIALES, PLANTILLAS } from '../../model.js?v=21';
+import { estadoVacio, proyectoDe } from '../../estado.js?v=21';
+import { hashActual } from '../../enlace.js?v=21';
+import { calcular } from '../../calculo.js?v=21';
+import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=21';
 
 const MAX_FOTOS = 6, MAX_FILAS = 40;
 const filaVacia = () => ({ nombre: '', material: 'ply18', largo: '', ancho: '', cantidad: 1 });
@@ -71,7 +71,7 @@ function origenHtml() {
   return html`<div role="radiogroup" aria-label="De dónde salen las piezas">${radio('piezas', 'Escribo yo las piezas')}${lista.length ? radio('proyecto', 'Uso uno de mis proyectos') : ''}</div>
     ${f.origen === 'proyecto' && lista.length ? html`<label class="c-campo__label" for="sub-proyecto">Proyecto</label>
       <select id="sub-proyecto" class="c-input" data-cambio="sub-proyecto">${lista.map(p => html`<option value="${p.id}" ${p.id === f.proyecto ? 'selected' : ''}>${p.nombre} · ${PLANTILLAS[p.plantilla].nombre}</option>`)}</select>`
-      : html`<ul class="c-filas-piezas">${f.filas.map(filaHtml)}</ul>
+      : html`<p class="c-nota">¿Prefieres dibujarlo? ${crudo('<a href="#/disenar">Diséñalo pieza a pieza</a>')}, con formas y biseles, y luego súbelo desde aquí.</p><ul class="c-filas-piezas">${f.filas.map(filaHtml)}</ul>
       ${f.filas.length < MAX_FILAS ? boton({ texto: 'Añadir pieza', tipo: 'secundario', accion: 'sub-fila', icono: 'mas' }) : ''}
       <p class="c-nota">Medidas en centímetros. Los listones solo llevan largo. Con esto la app calcula la compra, los cortes y el precio para quien lo copie.</p>`}`;
 }
@@ -150,7 +150,7 @@ export default {
         const fotos = [];
         for (const [i, x] of f.fotos.entries()) { toast(`Subiendo foto ${i + 1} de ${f.fotos.length}…`); fotos.push(await subirFoto(x.file)); }
         const p = await publicar({ titulo, descripcion: String(e.descripcion.value).trim().slice(0, 1000), autor_nombre: autor, enlace, plantilla: tmp.plantilla, coste: coste(tmp), fotos, categoria: e.categoria.value });
-        (await import('./comunidad.js?v=20')).hayNuevo();
+        (await import('./comunidad.js?v=21')).hayNuevo();
         f.fotos.forEach(x => URL.revokeObjectURL(x.url));
         Object.assign(f, { fotos: [], filas: [filaVacia(), filaVacia()], origen: 'piezas', proyecto: '', enviando: false });
         toast('¡Publicado! Ya lo puede ver todo el mundo.');

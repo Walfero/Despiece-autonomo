@@ -1,16 +1,16 @@
 // Etapa 1-2: elegir material y ajustar las medidas.
-import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=20';
-import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=20';
-import { st, cambiar, calc, plan, mem } from '../store.js?v=20';
-import { precioPorMaterial } from '../../calculo.js?v=20';
-import { ficha, porId, textoHoras } from '../../catalogo.js?v=20';
-import { pesoMueble, kgTexto } from '../../extras.js?v=20';
-import { MATERIALES } from '../../model.js?v=20';
-import { letraPieza } from '../../model.js?v=20';
-import { colorPieza } from '../../dibujo.js?v=20';
-import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=20';
-import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=20';
-import { herramientasFaltan } from '../../filtros.js?v=20';
+import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=21';
+import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=21';
+import { st, cambiar, calc, plan, mem } from '../store.js?v=21';
+import { precioPorMaterial } from '../../calculo.js?v=21';
+import { ficha, porId, textoHoras } from '../../catalogo.js?v=21';
+import { pesoMueble, kgTexto } from '../../extras.js?v=21';
+import { MATERIALES } from '../../model.js?v=21';
+import { letraPieza } from '../../model.js?v=21';
+import { colorPieza } from '../../dibujo.js?v=21';
+import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=21';
+import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=21';
+import { herramientasFaltan } from '../../filtros.js?v=21';
 
 const ZONAS_VIVAS = ['vista3d', 'avisos', 'resumen', 'ficha', 'material'];
 
@@ -148,7 +148,9 @@ export default {
       <section class="c-bloque" aria-labelledby="h-medidas">
         <h2 class="c-bloque__titulo" id="h-medidas">${st.plantilla === 'medida' ? 'Tus piezas' : 'Medidas'}</h2>
         <div class="c-medidas" ${st.plantilla === 'medida' ? crudo('data-zona="filas"') : ''}>${medidasHtml()}</div>
-        ${boton({ texto: st.plantilla === 'medida' ? 'Volver al ejemplo' : 'Volver a las medidas del ejemplo', tipo: 'texto', accion: 'restablecer', icono: 'atras', foco: 'restablecer' })}
+        ${st.plantilla === 'diseno' ? boton({ texto: 'Editar piezas y formas', tipo: 'primario', href: '#/disenar', icono: 'lapiz', bloque: true })
+          : html`${boton({ texto: st.plantilla === 'medida' ? 'Volver al ejemplo' : 'Volver a las medidas del ejemplo', tipo: 'texto', accion: 'restablecer', icono: 'atras', foco: 'restablecer' })}
+          ${boton({ texto: 'Personalizar piezas y formas', tipo: 'texto', href: '#/disenar?nuevo=1', icono: 'lapiz' })}`}
       </section>
       <section class="c-resumen" aria-label="Resumen" data-zona="resumen">${resumenHtml()}</section></div>`;
   },

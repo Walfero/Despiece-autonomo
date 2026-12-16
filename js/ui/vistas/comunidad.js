@@ -1,12 +1,12 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=20';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=20';
-import { repintar } from '../store.js?v=20';
-import { ir } from '../nav.js?v=20';
-import { vista3D } from '../../dibujo.js?v=20';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=20';
-import { tarjetaRetomar } from './inicio.js?v=20';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre } from '../../comunidad.js?v=20';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=21';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=21';
+import { repintar } from '../store.js?v=21';
+import { ir } from '../nav.js?v=21';
+import { vista3D } from '../../dibujo.js?v=21';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=21';
+import { tarjetaRetomar } from './inicio.js?v=21';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre } from '../../comunidad.js?v=21';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
@@ -231,7 +231,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=20')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=21')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {

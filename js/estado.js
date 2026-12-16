@@ -1,10 +1,11 @@
 // Estado de la app (puro, sin DOM): cargar, sanear, migrar y serializar lo guardado en localStorage 'despiece:v1'.
 // Lo guardado por la v12 se lee tal cual; los campos nuevos (ui, progreso) las versiones viejas los ignoran.
-import { PLANTILLAS, MATERIALES } from './model.js?v=20';
-import { ACABADOS } from './extras.js?v=20';
-import { GRUPOS, porId } from './catalogo.js?v=20';
-import { TIENDAS } from './precios.js?v=20';
-import { idValido, ETAPAS, HITOS } from './rutas.js?v=20';
+import { PLANTILLAS, MATERIALES } from './model.js?v=21';
+import { ACABADOS } from './extras.js?v=21';
+import { GRUPOS, porId } from './catalogo.js?v=21';
+import { TIENDAS } from './precios.js?v=21';
+import { idValido, ETAPAS, HITOS } from './rutas.js?v=21';
+import { limpiarDis } from './diseno.js?v=21';
 
 export const CLAVE = 'despiece:v1';
 export const VERSION = 13;
@@ -29,6 +30,7 @@ export function limpiar(pl, p) {
   }
   if (Array.isArray(pl.defecto.lista) && !Array.isArray(p.lista)) p.lista = copia(pl.defecto.lista);
   if (Array.isArray(p.lista)) p.lista = p.lista.slice(0, 200).map(limpiarFila);
+  if ('dis' in pl.defecto) p.dis = Array.isArray(p.dis) && p.dis.length ? limpiarDis(p.dis) : copia(pl.defecto.dis);
   p.nombre = String(p.nombre || pl.defecto.nombre).slice(0, 60);
   return p;
 }

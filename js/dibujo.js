@@ -1,4 +1,5 @@
 // Dibujos SVG: vista 3D del mueble, tableros y listones con sus cortes.
+import { perfil, ejesPlano } from './diseno.js?v=21';
 
 const COLORES = {
   A: '#d6a86c', B: '#e3bf8a', C: '#e3bf8a', D: '#ecd3a4', E: '#c49a5c', R: '#55595e',
@@ -116,11 +117,45 @@ function ordenPintado(cajas, V) {
 }
 
 /** Las tres caras visibles (arriba, delante, derecha) de una caja, con su factor de luz. */
-const carasVisibles = ({ x, y, z, dx, dy, dz }) => [
+const carasVisibles = c => (c.forma ? carasPrisma(c) : carasCaja(c));
+const carasCaja = ({ x, y, z, dx, dy, dz }) => [
   { pts: [[x, y, z + dz], [x + dx, y, z + dz], [x + dx, y + dy, z + dz], [x, y + dy, z + dz]], f: 1.08 },
   { pts: [[x, y, z], [x + dx, y, z], [x + dx, y, z + dz], [x, y, z + dz]], f: 0.92 },
   { pts: [[x + dx, y, z], [x + dx, y + dy, z], [x + dx, y + dy, z + dz], [x + dx, y, z + dz]], f: 0.75 },
 ];
+
+/**
+ * Pieza con forma (diseño propio): el contorno de su cara extruido en su grosor. Se ven los cantos que miran a la cámara
+ * (de lejos a cerca) y la cara de delante; con bisel, un reborde más claro en esa cara.
+ */
+function carasPrisma(c) {
+  const V = camara().V, I = { x: 0, y: 1, z: 2 };
+  const { f, r, t, b } = c.forma, [u, v] = ejesPlano(t), U = c['d' + u], W = c['d' + v], G = c['d' + t];
+  let pr = perfil(f, r, U, W);
+  const area = pr.reduce((s, p, i) => { const q = pr[(i + 1) % pr.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+  if (area < 0) pr = pr.slice().reverse();
+  const a3 = (pu, pv, w) => { const q = { x: c.x, y: c.y, z: c.z }; q[u] += pu; q[v] += pv; q[t] += w; return [q.x, q.y, q.z]; };
+  const dot = q => q[0] * V[0] + q[1] * V[1] + q[2] * V[2];
+  const tapa = V[I[t]] > 0 ? G : 0;
+  const lados = [];
+  pr.forEach((p, i) => {
+    const q = pr[(i + 1) % pr.length], du = q[0] - p[0], dv = q[1] - p[1], L = Math.hypot(du, dv) || 1;
+    const n = [0, 0, 0]; n[I[u]] = dv / L; n[I[v]] = -du / L;
+    const nv = dot(n);
+    if (nv <= 0.001) return;
+    const pts = [a3(p[0], p[1], 0), a3(q[0], q[1], 0), a3(q[0], q[1], G), a3(p[0], p[1], G)];
+    lados.push({ pts, f: 0.72 + 0.3 * nv, prof: pts.reduce((s, x) => s + dot(x), 0) / 4, sin: true });
+  });
+  lados.sort((a, b2) => a.prof - b2.prof);
+  const fCara = { z: 1.08, y: 0.92, x: 0.75 }[t];
+  const caras = [...lados, { pts: pr.map(p => a3(p[0], p[1], tapa)), f: fCara, sin: true }];
+  if (b) { // bisel: reborde de la cara hacia dentro
+    const cx = pr.reduce((s, p) => s + p[0], 0) / pr.length, cy = pr.reduce((s, p) => s + p[1], 0) / pr.length;
+    const k = Math.max(0.5, 1 - 2 * Math.min(G, 14) / Math.min(U, W));
+    caras.push({ pts: pr.map(p => a3(cx + (p[0] - cx) * k, cy + (p[1] - cy) * k, tapa)), f: fCara * 1.07, sin: true });
+  }
+  return caras;
+}
 
 /** Vista 3D (axonométrica) de un conjunto de cajas. Caras visibles: +x, -y, +z. `resaltar` = id de pieza o lista de ids. */
 export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueble', decorativo = false } = {}) {
@@ -149,7 +184,7 @@ export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueb
     carasVisibles(c).forEach((cara, k) => {
       const pts = cara.pts.map(p => P(...p));
       for (const [px, py] of pts) { minX = Math.min(minX, px); maxX = Math.max(maxX, px); minY = Math.min(minY, py); maxY = Math.max(maxY, py); }
-      polys.push(`<g opacity="${op}"><polygon points="${pts.map(pt).join(' ')}" fill="${sombra(ap.color, cara.f)}" stroke="${sombra(ap.color, 0.5)}" stroke-width="1.4" stroke-linejoin="round"/>${textura(c, k, ap, P, pt)}${k === 1 ? tirador(c, midX, P, pt) : ''}</g>`);
+      polys.push(`<g opacity="${op}"><polygon points="${pts.map(pt).join(' ')}" fill="${sombra(ap.color, cara.f)}" stroke="${sombra(ap.color, 0.5)}" stroke-width="1.4" stroke-linejoin="round"/>${cara.sin ? '' : textura(c, k, ap, P, pt)}${k === 1 && !cara.sin ? tirador(c, midX, P, pt) : ''}</g>`);
     });
   }
   // Medidas generales y número de piezas para quien no ve el dibujo

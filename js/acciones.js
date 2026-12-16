@@ -1,11 +1,12 @@
 // Cambios sobre el estado (puros, sin DOM). Cada función modifica `st` y devuelve lo que la interfaz necesita.
-import { PLANTILLAS } from './model.js?v=20';
-import { ACABADOS } from './extras.js?v=20';
-import { porId } from './catalogo.js?v=20';
-import { TIENDAS } from './precios.js?v=20';
-import { copia, limpiarFila, limpiarRetal, proyectoDe, limpiarProgresoUno, progresoVacio, tiene, acota } from './estado.js?v=20';
-import { HITOS, ETAPAS } from './rutas.js?v=20';
-import { FILTROS_VACIOS, sinFiltro, claveHerramienta } from './filtros.js?v=20';
+import { PLANTILLAS } from './model.js?v=21';
+import { ACABADOS } from './extras.js?v=21';
+import { porId } from './catalogo.js?v=21';
+import { TIENDAS } from './precios.js?v=21';
+import { copia, limpiarFila, limpiarRetal, proyectoDe, limpiarProgresoUno, progresoVacio, tiene, acota } from './estado.js?v=21';
+import { HITOS, ETAPAS } from './rutas.js?v=21';
+import { medidasTotales } from './diseno.js?v=21';
+import { FILTROS_VACIOS, sinFiltro, claveHerramienta } from './filtros.js?v=21';
 
 export const paramsDe = st => st.proyectos[st.plantilla];
 export const plantillaDe = st => PLANTILLAS[st.plantilla];
@@ -30,6 +31,7 @@ export function ponerParam(st, k, valor) {
 }
 /** Vuelve a las medidas del ejemplo (las de la idea del catálogo si viene de una), conservando el nombre. */
 export function restablecer(st) {
+  if (st.plantilla === 'diseno') { Object.assign(paramsDe(st), medidasTotales(paramsDe(st).dis)); return; }
   const { nombre, catalogo } = paramsDe(st);
   const c = porId(catalogo);
   const p = { ...copia(plantillaDe(st).defecto), ...(c ? copia(c.params) : {}), nombre };

@@ -1,0 +1,51 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { INICIOS, limpiarDis, disenoPropio, medidasTotales, estirar, compactar, expandir, piezaNueva, perfil, MAX_PIEZAS } from '../js/diseno.js';
+import { parseRuta, construirRuta } from '../js/rutas.js';
+
+test('los diseños de partida dan piezas, herrajes y pasos', () => {
+  for (const [k, x] of Object.entries(INICIOS)) {
+    const dis = limpiarDis(x.dis);
+    const r = disenoPropio({ dis, ...medidasTotales(dis) });
+    assert.ok(r.piezas.length > 0, k);
+    assert.equal(r.cajas.length, dis.length, k);
+    assert.ok(r.pasos.length > 0, k);
+  }
+});
+test('las formas y el bisel salen en la nota de corte', () => {
+  const dis = limpiarDis(INICIOS.mesa.dis);
+  const r = disenoPropio({ dis, ...medidasTotales(dis) });
+  assert.ok(r.piezas.some(p => /redonde/.test(p.nota || '')));
+  assert.ok(r.piezas.some(p => /arco/i.test(p.nota || '')));
+  assert.ok(r.avisos.some(a => /caladora/.test(a)));
+});
+test('limpiar fija el grosor del material y nunca lanza', () => {
+  const [p] = limpiarDis([{ m: 'ply18', t: 'x', dx: 999, dy: 300, dz: 500 }]);
+  assert.equal(p.dx, 18);
+  const [l] = limpiarDis([{ m: 'pata70', t: 'z', dx: 5, dy: 5, dz: 700, f: 'curva', r: 50 }]);
+  assert.deepEqual([l.dx, l.dy, l.dz, l.f, l.r], [70, 70, 700, 'recta', 0]);
+  assert.deepEqual(limpiarDis('basura'), []);
+  assert.equal(limpiarDis(Array(99).fill({})).length, MAX_PIEZAS);
+});
+test('estirar alarga las piezas largas y mueve las del lado lejano', () => {
+  const dis = limpiarDis(INICIOS.caja.dis);
+  const e = estirar(dis, { ancho: 1600, fondo: 400, alto: 818 });
+  assert.equal(medidasTotales(e).ancho, 1600);
+  assert.equal(e[1].x, 1582); // lateral derecho
+  assert.equal(e[0].dx, 18); // el grosor no cambia
+});
+test('el enlace compacto ida y vuelta', () => {
+  const dis = limpiarDis(INICIOS.banqueta.dis);
+  assert.deepEqual(expandir(JSON.parse(JSON.stringify(compactar(dis)))), dis);
+});
+test('pieza nueva cae dentro del mueble y el perfil se cierra', () => {
+  const dis = limpiarDis(INICIOS.caja.dis);
+  const b = piezaNueva('balda', dis), t = medidasTotales(dis);
+  assert.ok(b.z > 0 && b.z < t.alto);
+  for (const f of ['recta', 'redondeada', 'chaflan', 'arco', 'curva']) assert.ok(perfil(f, 40, 600, 300).length >= 4, f);
+});
+test('ruta #/disenar', () => {
+  assert.deepEqual(parseRuta('#/disenar'), { vista: 'disenar', nuevo: false });
+  assert.equal(parseRuta('#/disenar?nuevo=1').nuevo, true);
+  assert.equal(construirRuta({ vista: 'disenar' }), '#/disenar');
+});

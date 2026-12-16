@@ -22,7 +22,7 @@ function hashV12(st) {
 }
 
 test('hashActual es idéntico al de la v12 en las 9 plantillas y las 20 ideas', () => {
-  for (const id of Object.keys(PLANTILLAS)) { const st = estadoVacio(); st.plantilla = id; assert.equal(hashActual(st), hashV12(st), id); }
+  for (const id of Object.keys(PLANTILLAS).filter(k => k !== 'diseno')) { const st = estadoVacio(); st.plantilla = id; assert.equal(hashActual(st), hashV12(st), id); } // «diseno» es nueva (v21)
   for (const c of CATALOGO) { const st = estadoVacio(); elegirCatalogo(st, c.id); assert.equal(hashActual(st), hashV12(st), c.id); }
 });
 
