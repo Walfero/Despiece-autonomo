@@ -1,17 +1,17 @@
 // Marco del proyecto: cabecera con progreso, pie con "Siguiente" y las cinco etapas.
-import { html, euros0 } from '../dom.js?v=18';
-import { icono, boton, progresoHitos, etiqueta } from '../componentes.js?v=18';
-import { st, plan, cambiar, rutaProyecto } from '../store.js?v=18';
-import { ir } from '../nav.js?v=18';
-import { terminar } from '../globales.js?v=18';
-import { ETAPAS, HITOS, construirRuta } from '../../rutas.js?v=18';
-import { idActual, marcarHito, progresoDe } from '../../acciones.js?v=18';
-import { PLANTILLAS } from '../../model.js?v=18';
+import { html, euros0 } from '../dom.js?v=19';
+import { icono, boton, progresoHitos, etiqueta } from '../componentes.js?v=19';
+import { st, plan, cambiar, rutaProyecto } from '../store.js?v=19';
+import { ir } from '../nav.js?v=19';
+import { terminar } from '../globales.js?v=19';
+import { ETAPAS, HITOS, construirRuta } from '../../rutas.js?v=19';
+import { idActual, marcarHito, progresoDe } from '../../acciones.js?v=19';
+import { PLANTILLAS } from '../../model.js?v=19';
 
 /** Cada etapa se descarga al entrar en ella. */
 const ETAPA_VISTAS = {
-  elegir: () => import('./elegir.js?v=18'), piezas: () => import('./piezas.js?v=18'), compra: () => import('./compra.js?v=18'),
-  cortes: () => import('./cortes.js?v=18'), montar: () => import('./montar.js?v=18'),
+  elegir: () => import('./elegir.js?v=19'), piezas: () => import('./piezas.js?v=19'), compra: () => import('./compra.js?v=19'),
+  cortes: () => import('./cortes.js?v=19'), montar: () => import('./montar.js?v=19'),
 };
 const SIGUIENTE = { elegir: 'Piezas', piezas: 'Comprar', compra: 'Cortar', cortes: 'Montar', montar: '' };
 const rutaTaller = id => construirRuta({ vista: 'taller', id });
