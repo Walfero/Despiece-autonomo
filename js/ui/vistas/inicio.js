@@ -1,14 +1,14 @@
 // Inicio: retomar el proyecto en curso, mis proyectos y unas ideas para empezar.
-import { html, crudo, euros0, fechaCorta } from '../dom.js?v=13';
-import { icono, boton } from '../componentes.js?v=13';
-import { st, calc, plan, rutaProyecto } from '../store.js?v=13';
-import { CATALOGO } from '../../catalogo.js?v=13';
-import { idActual, retomarTaller } from '../../acciones.js?v=13';
-import { previaCatalogo, costeDesdeInfo, costeGuardado } from '../../calculo.js?v=13';
-import { HITOS, construirRuta } from '../../rutas.js?v=13';
-import { PLANTILLAS } from '../../model.js?v=13';
-import { vista3D } from '../../dibujo.js?v=13';
-import { tarjetaIdea, rellenarPrecios } from './comun.js?v=13';
+import { html, crudo, euros0, fechaCorta } from '../dom.js?v=14';
+import { icono, boton } from '../componentes.js?v=14';
+import { st, calc, plan, rutaProyecto } from '../store.js?v=14';
+import { CATALOGO } from '../../catalogo.js?v=14';
+import { idActual, retomarTaller } from '../../acciones.js?v=14';
+import { previaCatalogo, costeDesdeInfo, costeGuardado } from '../../calculo.js?v=14';
+import { HITOS, construirRuta } from '../../rutas.js?v=14';
+import { PLANTILLAS } from '../../model.js?v=14';
+import { vista3D } from '../../dibujo.js?v=14';
+import { tarjetaIdea, rellenarPrecios } from './comun.js?v=14';
 
 /** Nombre del hito en el que está un proyecto y cuántos lleva hechos. */
 export function etapaDe(id) {

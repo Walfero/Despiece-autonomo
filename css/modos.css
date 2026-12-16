@@ -71,7 +71,7 @@ body.modo-uso .c-hoja__cerrar { min-width: var(--toque-grande); }
 .c-pieza-paso__info > span { color: var(--tinta-2); font-size: var(--t-m); }
 .c-herrajes-paso li { padding: var(--e2) var(--e3); background: var(--superficie-2); border-radius: var(--r-s); font-size: var(--t-m); }
 .c-vista--taller { margin: 0; border: 0; padding: 0; background: transparent; }
-.c-vista--taller .vista3d { max-height: 220px; }
+.c-vista--taller .vista3d { max-height: min(46vh, 360px); width: 100%; }
 .c-dibujo-paso { margin-top: var(--e3); }
 .p-taller .c-botones { margin-top: var(--e3); }
 .c-pie-accion__botones--taller { gap: var(--e3); }

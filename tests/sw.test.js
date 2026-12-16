@@ -66,3 +66,10 @@ test('index.html: sin scripts remotos, con CSP, cuatro hojas de estilo (más mod
   // todo modulepreload apunta a un archivo que existe
   for (const m of h.matchAll(/rel="modulepreload" href="([^"?]+)/g)) assert.ok(existsSync(new URL('../' + m[1], import.meta.url)), m[1]);
 });
+
+test('ninguna URL lleva la versión dos veces ni se le añade después', async () => {
+  const { readFileSync } = await import('node:fs');
+  const tema = readFileSync(new URL('../js/tema.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(tema, /\?v=\d+\?v=/);
+  assert.doesNotMatch(tema, /\+\s*'\?v=/, 'las rutas de tema.js ya llevan su ?v=; no se añade otro');
+});

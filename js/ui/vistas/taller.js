@@ -1,13 +1,14 @@
 // Modo taller: el montaje paso a paso, con letra grande, las piezas de cada paso y la pantalla encendida.
-import { html, crudo, toast } from '../dom.js?v=13';
-import { icono, boton } from '../componentes.js?v=13';
-import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=13';
-import { ir, abrirHoja, cerrarHoja } from '../nav.js?v=13';
-import { construirRuta } from '../../rutas.js?v=13';
-import { vista3D, colorPieza } from '../../dibujo.js?v=13';
-import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas } from '../../taller.js?v=13';
-import { idActual, tallerDe, marcarPaso, ponerPasoTaller, ponerPiezaTengo, terminarTaller, ponerNotaTaller, reiniciarTaller, ponerLetraTaller } from '../../acciones.js?v=13';
-import { cabeceraModo, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=13';
+import { html, crudo, toast } from '../dom.js?v=14';
+import { icono, boton } from '../componentes.js?v=14';
+import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=14';
+import { ir, abrirHoja, cerrarHoja } from '../nav.js?v=14';
+import { construirRuta } from '../../rutas.js?v=14';
+import { vistaPaso, colorPieza } from '../../dibujo.js?v=14';
+import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=14';
+import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas } from '../../taller.js?v=14';
+import { idActual, tallerDe, marcarPaso, ponerPasoTaller, ponerPiezaTengo, terminarTaller, ponerNotaTaller, reiniciarTaller, ponerLetraTaller } from '../../acciones.js?v=14';
+import { cabeceraModo, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=14';
 
 const rutaPaso = i => construirRuta({ vista: 'taller', id: idActual(st), paso: i });
 const NIVELES = ['pequena', 'media', 'grande'];
@@ -54,13 +55,30 @@ function piezasPaso(ctx) {
 }
 
 function dibujo(ctx) {
-  const { diseno, paso } = situacion(ctx);
-  if (!diseno.cajas.length) return '';
-  const res = paso && paso.piezas.length ? paso.piezas : null;
+  const { diseno, paso, i } = situacion(ctx);
+  if (!diseno.cajas.length || !paso) return '';
+  const fase = fasesMontaje(diseno)[i];
+  if (!fase) return '';
+  const nombres = Object.fromEntries(diseno.piezas.map(p => [p.id, p.nombre]));
+  const svg = vistaPaso(diseno.cajas, fase, { direccion: direccionEntrada, nombres, numero: i + 1 });
+  if (!svg) return '';
   const abierto = mem.tallerDibujo !== false;
+  const hayFlecha = fase.nuevas.length > 0 && fase.visibles.length > fase.nuevas.length;
   return html`<details class="c-detalle c-detalle--tarjeta c-dibujo-paso" ${abierto ? crudo('open') : ''}>
-    <summary data-accion="alternar-dibujo"><span>${res ? `Dibujo con ${res.length === 1 ? 'la pieza resaltada' : 'las piezas resaltadas'}` : 'Dibujo del mueble'}</span></summary>
-    <figure class="c-vista c-vista--taller">${crudo(vista3D(diseno.cajas, { resaltar: res, etiqueta: `Dibujo 3D de ${st.proyectos[st.plantilla].nombre}` }))}</figure></details>`;
+    <summary data-accion="alternar-dibujo"><span>Esquema de este paso</span></summary>
+    <figure class="c-vista c-vista--taller">${crudo(svg)}</figure>
+    ${leyenda(fase, hayFlecha)}</details>`;
+}
+
+/** Leyenda del esquema: qué significa cada color y la flecha. */
+export function leyenda(fase, hayFlecha) {
+  const items = [];
+  const muestra = id => crudo(`<span class="c-leyenda__muestra" style="background:${colorPieza(id)}" aria-hidden="true"></span>`);
+  if (fase.nuevas.length) items.push(html`<li>${muestra(fase.nuevas[0])}Pieza que pones ahora</li>`);
+  if (fase.foco.length) items.push(html`<li>${muestra(fase.foco[0])}Pieza en la que trabajas</li>`);
+  if (fase.visibles.length > fase.nuevas.length + fase.foco.length) items.push(html`<li><span class="c-leyenda__muestra c-leyenda__muestra--hecha" aria-hidden="true"></span>Ya montado</li>`);
+  if (hayFlecha) items.push(html`<li><span class="c-leyenda__muestra c-leyenda__muestra--hueco" aria-hidden="true"></span>Dónde va</li>`);
+  return items.length > 1 ? html`<ul class="c-leyenda" aria-hidden="true">${items}</ul>` : '';
 }
 
 const cuentaTexto = ctx => { const s = situacion(ctx); const c = cuentaPiezas(s.check, s.t.piezas); return `Tengo ${c.tengo} de ${c.total}`; };
@@ -80,9 +98,9 @@ function pasoHtml(ctx, s) {
     <div class="p-taller__cab"><h1 class="p-taller__num" id="titulo-paso">Paso ${s.i + 1} de ${s.n}</h1>${tamanos()}</div>
     <div data-zona="barra">${barra(ctx)}</div>
     <p class="p-taller__texto">${s.paso.texto}</p>
+    <div data-zona="dibujo">${dibujo(ctx)}</div>
     <div data-zona="hecho">${hecho(ctx)}</div>
     <div data-zona="piezas-paso">${piezasPaso(ctx)}</div>
-    <div data-zona="dibujo">${dibujo(ctx)}</div>
     <div data-zona="acciones2">${acciones2(ctx)}</div>
     <section class="c-bloque" data-zona="wake">${bloqueWake()}</section></div>`;
 }

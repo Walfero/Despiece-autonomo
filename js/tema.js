@@ -38,15 +38,15 @@
   else if (/^#[^\/]/.test(h) && /(^|&)(t|l)=/.test(h.slice(1))) ruta = 'elegir';
   if (!ruta) return;
   document.documentElement.setAttribute('data-ruta', ruta);
-  var V = 'js/ui/vistas/', P = [V + 'proyecto.js', 'js/ui/globales.js'], T = 'js/tienda.js', C = V + 'comun-proyecto.js';
+  var V = 'js/ui/vistas/', P = [V + 'proyecto.js?v=14', 'js/ui/globales.js?v=14'], T = 'js/tienda.js?v=14', C = V + 'comun-proyecto.js?v=14';
   var pedir = {
-    elegir: P.concat([V + 'elegir.js', C, T]), piezas: P.concat([V + 'piezas.js', C, T]),
-    compra: P.concat([V + 'compra.js', T, 'js/ui/imprimir.js', C]), cortes: P.concat([V + 'cortes.js', T, C, 'js/ui/imprimir.js']),
-    montar: P.concat([V + 'montar.js', 'js/taller.js', C, T]), catalogo: [V + 'catalogo.js'], proyectos: [V + 'proyectos.js']
+    elegir: P.concat([V + 'elegir.js?v=14', C, T]), piezas: P.concat([V + 'piezas.js?v=14', C, T]),
+    compra: P.concat([V + 'compra.js?v=14', T, 'js/ui/imprimir.js?v=14', C]), cortes: P.concat([V + 'cortes.js?v=14', T, C, 'js/ui/imprimir.js?v=14']),
+    montar: P.concat([V + 'montar.js?v=14', 'js/taller.js?v=14', 'js/montaje.js?v=14', C, T]), catalogo: [V + 'catalogo.js?v=14'], proyectos: [V + 'proyectos.js?v=14']
   }[ruta] || [];
   for (var i = 0; i < pedir.length; i++) {
     var l = document.createElement('link');
-    l.rel = 'modulepreload'; l.href = pedir[i] + '?v=13';
+    l.rel = 'modulepreload'; l.href = pedir[i];
     document.head.appendChild(l);
   }
 })();

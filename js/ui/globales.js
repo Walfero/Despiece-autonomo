@@ -1,12 +1,12 @@
 // Acciones que valen en cualquier pantalla: elegir idea, menú del proyecto, guardar, compartir, imprimir.
-import { html, crudo, toast, poner, $ } from './dom.js?v=13';
-import { icono, boton } from './componentes.js?v=13';
-import { st, cambiar, plan, mem, rutaProyecto } from './store.js?v=13';
-import { ir, abrirHoja, cerrarHoja, rutaActual } from './nav.js?v=13';
-import { elegirCatalogo, guardarProyecto, marcarHito, paramsDe, plantillaDe } from '../acciones.js?v=13';
-import { enlaceCompartir } from '../enlace.js?v=13';
-import { ponerTema } from '../acciones.js?v=13';
-import { aplicarTema } from './apariencia.js?v=13';
+import { html, crudo, toast, poner, $ } from './dom.js?v=14';
+import { icono, boton } from './componentes.js?v=14';
+import { st, cambiar, plan, mem, rutaProyecto } from './store.js?v=14';
+import { ir, abrirHoja, cerrarHoja, rutaActual } from './nav.js?v=14';
+import { elegirCatalogo, guardarProyecto, marcarHito, paramsDe, plantillaDe } from '../acciones.js?v=14';
+import { enlaceCompartir } from '../enlace.js?v=14';
+import { ponerTema } from '../acciones.js?v=14';
+import { aplicarTema } from './apariencia.js?v=14';
 
 const etapaActual = () => rutaActual().etapa || 'elegir';
 const enlace = () => enlaceCompartir(st, location.origin + location.pathname);
@@ -79,8 +79,8 @@ export default {
   guardar: () => cerrarHoja(guardar),
   compartir: () => cerrarHoja(compartir),
   // El módulo de impresión solo se descarga cuando se pide
-  pdf: () => cerrarHoja(async () => (await import('./imprimir.js?v=13')).imprimirProyecto()),
-  etiquetas: () => cerrarHoja(async () => (await import('./imprimir.js?v=13')).imprimirEtiquetas()),
+  pdf: () => cerrarHoja(async () => (await import('./imprimir.js?v=14')).imprimirProyecto()),
+  etiquetas: () => cerrarHoja(async () => (await import('./imprimir.js?v=14')).imprimirEtiquetas()),
   'duplicar-actual': () => cerrarHoja(() => {
     const id = cambiar(s => guardarProyecto(s, plan().total, { nuevo: true, nombre: `${paramsDe(s).nombre} (copia)` }), { proyecto: true, notificar: false });
     toast('Proyecto duplicado: ahora trabajas en la copia');

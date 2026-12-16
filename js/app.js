@@ -1,8 +1,8 @@
 // Arranque: estado → pantalla → service worker.
-import { iniciar } from './ui/router.js?v=13';
-import { avisoInicial, st } from './ui/store.js?v=13';
-import { iniciarTema } from './ui/apariencia.js?v=13';
-import { toast } from './ui/dom.js?v=13';
+import { iniciar } from './ui/router.js?v=14';
+import { avisoInicial, st } from './ui/store.js?v=14';
+import { iniciarTema } from './ui/apariencia.js?v=14';
+import { toast } from './ui/dom.js?v=14';
 
 iniciarTema(st.ui.tema);
 iniciar();
@@ -14,9 +14,9 @@ const seguro = location.protocol === 'https:' || location.hostname === 'localhos
 function enReposo() {
   // La hoja de impresión no hace falta hasta que se imprime: se pide cuando la página ya está en reposo
   const l = document.createElement('link');
-  l.rel = 'stylesheet'; l.href = 'css/impresion.css?v=13'; l.media = 'print';
+  l.rel = 'stylesheet'; l.href = 'css/impresion.css?v=14'; l.media = 'print';
   document.head.appendChild(l);
-  if ('serviceWorker' in navigator && seguro) navigator.serviceWorker.register('sw.js?v=13').catch(() => {});
+  if ('serviceWorker' in navigator && seguro) navigator.serviceWorker.register('sw.js?v=14').catch(() => {});
 }
 const registrar = () => setTimeout(enReposo, 1500);
 if (document.readyState === 'complete') registrar(); else window.addEventListener('load', registrar, { once: true });
