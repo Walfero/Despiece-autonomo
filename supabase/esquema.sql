@@ -61,3 +61,9 @@ $$;
 revoke all on function public.alternar_me_gusta(uuid) from public, anon;
 grant execute on function public.alternar_me_gusta(uuid) to authenticated;
 grant execute on function public.contar_copia(uuid) to anon, authenticated;
+
+-- Permisos de tabla (los proyectos nuevos de Supabase no los dan por defecto; las reglas de arriba siguen mandando)
+grant usage on schema public to anon, authenticated;
+grant select on public.proyectos to anon, authenticated;
+grant insert, delete on public.proyectos to authenticated;
+grant select on public.me_gusta to authenticated;
