@@ -48,3 +48,52 @@ test('precio por material: uno por opción de tablero; null si no hay selector',
   const b = estadoVacio();
   assert.equal(precioPorMaterial(b), null);
 });
+
+import { costeGuardado } from '../js/calculo.js';
+import { guardarProyecto, abrirGuardado, sincronizarAbierto } from '../js/acciones.js';
+
+test('costeGuardado: cada guardado se calcula con sus propias medidas, abierto o no', () => {
+  const st = estadoVacio();
+  elegirCatalogo(st, 'zapatero'); const idA = guardarProyecto(st, planActual(st).total);
+  elegirCatalogo(st, 'cajonera'); const idB = guardarProyecto(st, planActual(st).total);
+  const gA = st.guardados.find(g => g.id === idA), gB = st.guardados.find(g => g.id === idB);
+  // Con B abierto, el coste de A no es el de B
+  const cA = costeGuardado(st, gA), cB = costeGuardado(st, gB);
+  assert.notEqual(cA.total, cB.total);
+  assert.equal(cB.total, planActual(st).total);
+  // y coincide con lo que se vería al abrir A
+  abrirGuardado(st, idA);
+  assert.equal(planActual(st).total, cA.total);
+  assert.equal(costeGuardado(st, gB).total, cB.total, 'abrir A no cambia el coste de B');
+});
+
+test('costeGuardado: sigue los precios editados y no falla con guardados rotos', () => {
+  const st = estadoVacio(); elegirCatalogo(st, 'zapatero');
+  const id = guardarProyecto(st, 1); const g = st.guardados.find(x => x.id === id);
+  const antes = costeGuardado(st, g).total;
+  st.precios = { ...st.precios, 'leroy.mel16': 500, 'obramat.mel16': 500, 'bricodepot.mel16': 500 };
+  assert.ok(costeGuardado(st, g).total > antes);
+  assert.equal(costeGuardado(st, null), null);
+  assert.equal(costeGuardado(st, { plantilla: 'no-existe', params: {} }), null);
+  assert.ok(Number.isFinite(costeGuardado(st, { plantilla: 'banco', params: { largo: 'x' } }).total));
+});
+
+test('sincronizarAbierto: abrir un guardado sin fecha no le pone la de hoy; cambiarlo sí', () => {
+  const st = estadoVacio(); elegirCatalogo(st, 'zapatero');
+  const id = guardarProyecto(st, 50);
+  const g = st.guardados.find(x => x.id === id);
+  delete g.modificado; g.fecha = 0;
+  sincronizarAbierto(st, 80);
+  assert.equal(g.total, 80); assert.equal(g.modificado, undefined, 'sin cambios en el mueble no hay fecha nueva');
+  ponerParam(st, 'alto', 120); sincronizarAbierto(st, 90);
+  assert.ok(g.modificado > 0, 'al cambiar el mueble sí');
+});
+
+test('ponerParam: al pasarse del límite deja el máximo y explica qué pasó', () => {
+  const st = estadoVacio(); elegirCatalogo(st, 'mueble-tv');
+  const r = ponerParam(st, 'ancho', 250);
+  assert.equal(r.valor, 180);
+  assert.match(r.aviso, /has puesto 250 cm, pero el máximo es 180 cm\. Lo hemos dejado en 180 cm/);
+  assert.equal(ponerParam(st, 'ancho', 150).aviso, null);
+  assert.match(ponerParam(st, 'ancho', 5).aviso, /mínimo/);
+});

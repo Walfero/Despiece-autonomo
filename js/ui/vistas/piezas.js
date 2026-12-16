@@ -5,7 +5,7 @@ import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=13';
 import { MATERIALES, textoCantos } from '../../model.js?v=13';
 import { colorPieza } from '../../dibujo.js?v=13';
 import { idActual } from '../../acciones.js?v=13';
-import { contenido3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales } from './comun.js?v=13';
+import { contenido3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales } from './comun-proyecto.js?v=13';
 
 function listaPiezas() {
   const { diseno } = calc();
@@ -13,7 +13,7 @@ function listaPiezas() {
   for (const pz of diseno.piezas) (porMat[pz.material] ||= []).push(pz);
   const grupos = Object.entries(porMat);
   if (!grupos.length) return html`<p class="c-nota">Todavía no hay piezas. Vuelve a las medidas y añade alguna.</p>`;
-  return html`${grupos.map(([mat, piezas]) => html`<h3 class="c-grupo-titulo">${MATERIALES[mat].nombre}</h3>
+  return html`${grupos.map(([mat, piezas]) => html`<h2 class="c-grupo-titulo">${MATERIALES[mat].nombre}</h2>
     <ul class="c-piezas">${piezas.map(pz => html`<li><button type="button" class="c-pieza" aria-pressed="${String(mem.resaltar === pz.id)}" data-accion="resaltar" data-id="${pz.id}" data-foco="pieza-${pz.id}">
       <span class="c-letra" style="background:${colorPieza(pz.id)}">${pz.id}</span>
       <span class="c-pieza__info"><b>${pz.nombre} <span class="c-pieza__cant">×${pz.cantidad}</span></b>
@@ -40,9 +40,10 @@ export default {
   titulo: () => 'Revisa las piezas',
   pintar: () => {
     const { diseno } = calc();
-    return html`<h1 class="c-titulo-pantalla">Revisa las piezas</h1>
-      <p class="c-nota">Esta es la lista de piezas que hay que cortar, con medidas en milímetros. Toca una para verla en el dibujo.</p>
-      <figure class="c-vista c-vista--mini" data-zona="vista3d">${contenido3D()}</figure>
+    return html`<h1 class="c-titulo-pantalla p-todo">Revisa las piezas</h1>
+      <p class="c-nota p-todo">Esta es la lista de piezas que hay que cortar, con medidas en milímetros. Toca una para verla en el dibujo.</p>
+      <div class="p-col p-col--fija"><figure class="c-vista c-vista--mini" data-zona="vista3d">${contenido3D()}</figure></div>
+      <div class="p-col">
       <div data-zona="lista">${listaPiezas()}</div>
       ${herrajes()}
       ${bloqueRetales()}
@@ -51,11 +52,17 @@ export default {
         ${boton({ texto: 'Imprimir etiquetas', tipo: 'secundario', accion: 'etiquetas', icono: 'imprimir' })}</section>
       ${diseno.pasos.length ? html`<section class="c-bloque" aria-labelledby="h-pasos"><h2 id="h-pasos" class="c-bloque__titulo">Cómo se monta</h2>
         <ol class="c-pasos">${diseno.pasos.slice(0, 3).map(t => html`<li>${t}</li>`)}</ol>
-        ${diseno.pasos.length > 3 ? html`<a class="c-enlace" href="${rutaProyecto(idActual(st), 'montar')}">Ver los ${diseno.pasos.length} pasos</a>` : ''}</section>` : ''}`;
+        ${diseno.pasos.length > 3 ? html`<a class="c-enlace" href="${rutaProyecto(idActual(st), 'montar')}">Ver los ${diseno.pasos.length} pasos</a>` : ''}</section>` : ''}</div>`;
   },
   zonas,
   acciones: {
-    resaltar: el => { mem.resaltar = mem.resaltar === el.dataset.id ? null : el.dataset.id; cambiar(() => {}, { zonas: ['vista3d', 'lista'] }); },
+    resaltar: el => {
+      mem.resaltar = mem.resaltar === el.dataset.id ? null : el.dataset.id;
+      cambiar(() => {}, { zonas: ['vista3d', 'lista'] });
+      // Si el dibujo no es fijo y ha quedado fuera de la pantalla, se acerca para que se vea qué pieza es
+      const fig = document.querySelector('.c-vista--mini');
+      if (mem.resaltar && fig && fig.getBoundingClientRect().bottom < 0) fig.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    },
     'quitar-resalte': () => { mem.resaltar = null; cambiar(() => {}, { zonas: ['vista3d', 'lista'] }); },
     ...accionesRetales(['retales-casa']),
   },

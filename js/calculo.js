@@ -3,7 +3,7 @@ import { PLANTILLAS } from './model.js?v=13';
 import { planTodas, mejorMezcla } from './plan.js?v=13';
 import { conAcabado } from './extras.js?v=13';
 import { ficha } from './catalogo.js?v=13';
-import { copia } from './estado.js?v=13';
+import { copia, proyectoDe } from './estado.js?v=13';
 
 const MAX = 60;
 const memo = new Map();
@@ -12,7 +12,7 @@ const memoDesde = new Map();
 const memoPrevia = new Map();
 const guardar = (m, k, v) => { if (m.size >= MAX * 4) m.delete(m.keys().next().value); m.set(k, v); return v; };
 
-export function limpiarCache() { memo.clear(); memoMat.clear(); memoDesde.clear(); memoPrevia.clear(); }
+export function limpiarCache() { memo.clear(); memoMat.clear(); memoDesde.clear(); memoPrevia.clear(); memoGuardado.clear(); }
 
 export const paramsDe = st => st.proyectos[st.plantilla];
 export const plantillaDe = st => PLANTILLAS[st.plantilla];
@@ -76,3 +76,26 @@ export function costeDesdeInfo(c, { precios = {}, kerf = 4 } = {}) {
 export const costeDesde = (c, opts) => costeDesdeInfo(c, opts).total;
 /** Lo que ya se sabe del precio "desde" de una idea, o null si aún no se ha calculado (no calcula nada). */
 export const costeDesdeCalculado = (c, { precios = {}, kerf = 4 } = {}) => memoDesde.get(c.id + JSON.stringify([precios, kerf])) || null;
+
+const memoGuardado = new Map();
+/**
+ * Coste de un proyecto guardado calculado con sus propias medidas (no con las del proyecto abierto):
+ * la tienda elegida si vale, si no la más barata, y los precios, kerf, retales y acabado de la app.
+ * Devuelve { total, aprox } o null si el guardado no se puede calcular.
+ */
+export function costeGuardado(st, g) {
+  const pl = g && PLANTILLAS[g.plantilla];
+  if (!pl || !g.params) return null;
+  const clave = JSON.stringify([g.plantilla, g.params, st.acabado, st.kerf, st.precios, st.retales, st.tienda]);
+  let r = memoGuardado.get(clave);
+  if (!r) {
+    try {
+      const diseno = conAcabado(pl.fn(proyectoDe(g.plantilla, g.params)), st.acabado);
+      const planes = planTodas(diseno, { kerf: st.kerf, precios: st.precios, retales: st.retales });
+      const barata = planes.reduce((a, b) => (b.total < a.total ? b : a));
+      const p = planes.find(x => x.tienda.id === st.tienda) || barata;
+      r = guardar(memoGuardado, clave, { total: p.total, aprox: p.aprox >= 0.5 });
+    } catch { return null; }
+  }
+  return r;
+}

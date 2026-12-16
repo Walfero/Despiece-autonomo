@@ -15,13 +15,36 @@
   <link rel="stylesheet" href="css/base.css?v=13">
   <link rel="stylesheet" href="css/componentes.css?v=13">
   <link rel="stylesheet" href="css/pantallas.css?v=13">
-  <link rel="stylesheet" href="css/modos.css?v=13">
-  <link rel="stylesheet" href="css/impresion.css?v=13">
+  <!-- Los módulos que necesita Inicio se piden todos a la vez (sin cascada de imports). El resto de pantallas se descarga al entrar en ellas. -->
+  <link rel="modulepreload" href="js/app.js?v=13">
+  <link rel="modulepreload" href="js/ui/router.js?v=13">
+  <link rel="modulepreload" href="js/ui/store.js?v=13">
+  <link rel="modulepreload" href="js/ui/dom.js?v=13">
+  <link rel="modulepreload" href="js/ui/almacen.js?v=13">
+  <link rel="modulepreload" href="js/ui/nav.js?v=13">
+  <link rel="modulepreload" href="js/ui/componentes.js?v=13">
+  <link rel="modulepreload" href="js/ui/apariencia.js?v=13">
+  <link rel="modulepreload" href="js/ui/vistas/inicio.js?v=13">
+  <link rel="modulepreload" href="js/ui/vistas/comun.js?v=13">
+  <link rel="modulepreload" href="js/estado.js?v=13">
+  <link rel="modulepreload" href="js/enlace.js?v=13">
+  <link rel="modulepreload" href="js/rutas.js?v=13">
+  <link rel="modulepreload" href="js/calculo.js?v=13">
+  <link rel="modulepreload" href="js/acciones.js?v=13">
+  <link rel="modulepreload" href="js/filtros.js?v=13">
+  <link rel="modulepreload" href="js/model.js?v=13">
+  <link rel="modulepreload" href="js/plan.js?v=13">
+  <link rel="modulepreload" href="js/pack.js?v=13">
+  <link rel="modulepreload" href="js/precios.js?v=13">
+  <link rel="modulepreload" href="js/dibujo.js?v=13">
+  <link rel="modulepreload" href="js/catalogo.js?v=13">
+  <link rel="modulepreload" href="js/extras.js?v=13">
 </head>
 <body>
   <button type="button" class="c-saltar" id="saltar">Saltar al contenido</button>
-  <header id="cabecera" class="c-cabecera"></header>
-  <main id="app" tabindex="-1"></main>
+  <!-- Esqueleto de arranque: se pinta en cuanto llega el CSS y lo sustituye la pantalla real -->
+  <header id="cabecera" class="c-cabecera"><div class="c-cabecera__fila"><span class="c-marca"><img src="icono.svg" alt="" width="28" height="28"><span><b>Despiece</b><small>Del plano al mueble</small></span></span></div></header>
+  <main id="app" tabindex="-1"><p class="c-arranque" role="status">Preparando tu cuaderno de taller…</p></main>
   <footer id="pie" class="c-pie-accion" hidden></footer>
 
   <div id="anuncio" class="sr-only" role="status" aria-live="polite"></div>

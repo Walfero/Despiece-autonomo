@@ -52,9 +52,9 @@ export function boton({ texto, tipo = 'secundario', accion = '', datos = {}, hre
 /** Grupo de chips con aria-pressed. items: [{id, texto, pulsado, sub?, muestra?}] */
 export function chips({ etiqueta, items, accion, clase = '' }) {
   return html`<div class="c-chips ${clase}" role="group" aria-label="${etiqueta}">${items.map(i => html`
-    <button type="button" class="c-chip" aria-pressed="${i.pulsado ? 'true' : 'false'}" data-accion="${accion}" data-id="${i.id}" data-foco="${accion}-${i.id}">
+    <button type="button" class="c-chip" aria-pressed="${i.pulsado ? 'true' : 'false'}" data-accion="${accion}" data-id="${i.id}" data-foco="${accion}-${i.id}" ${i.desactivado ? 'disabled' : ''}>
       ${i.muestra ? crudo(`<span class="c-chip__muestra" data-mat="${esc(i.muestra)}" aria-hidden="true"></span>`) : ''}
-      <span class="c-chip__texto">${i.texto}${i.sub ? html`<small>${i.sub}</small>` : ''}</span>
+      <span class="c-chip__texto">${i.texto}${i.n != null ? html` <span class="c-chip__n">(${i.n})</span>` : ''}${i.sub ? html`<small>${i.sub}</small>` : ''}</span>
     </button>`)}</div>`;
 }
 

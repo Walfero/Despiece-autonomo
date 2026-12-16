@@ -4,7 +4,7 @@ import { icono, boton, vacio } from '../componentes.js?v=13';
 import { st, cambiar, mem, rutaProyecto } from '../store.js?v=13';
 import { PLANTILLAS } from '../../model.js?v=13';
 import { borrar, deshacerBorrado, duplicar, renombrar } from '../../acciones.js?v=13';
-import { etapaDe } from './inicio.js?v=13';
+import { etapaDe, costeFila } from './inicio.js?v=13';
 
 function fila(g) {
   const e = etapaDe(g.id);
@@ -16,7 +16,7 @@ function fila(g) {
         <input id="nombre-${g.id}" class="c-input" value="${g.params.nombre}" maxlength="60" data-cambio="renombrar-fin" data-id="${g.id}" data-tecla="renombrar-tecla" autocomplete="off">`
         : html`<a class="c-tarjeta__titulo c-tarjeta__enlace" href="${rutaProyecto(g.id, e.etapa || 'elegir')}" data-foco="abrir-${g.id}">${g.params.nombre}</a>`}
       <small>${PLANTILLAS[g.plantilla].nombre}${fecha ? ` · ${fechaCorta(fecha)}` : ''}</small>
-      <span class="c-tarjeta__meta">${g.total != null ? html`<span class="c-dato"><b>${euros0(g.total)}</b></span>` : ''}<span class="c-dato">Paso: ${e.nombre}</span></span>
+      <span class="c-tarjeta__meta">${costeFila(g)}${e.nombre ? html`<span class="c-dato">Paso: ${e.nombre}</span>` : ''}</span>
     </div>
     <div class="c-tarjeta__acciones">
       ${edita ? boton({ texto: 'Listo', tipo: 'primario', accion: 'renombrar-ok', datos: { id: g.id }, foco: `ok-${g.id}` })

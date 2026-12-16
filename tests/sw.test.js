@@ -34,9 +34,13 @@ test('no hay innerHTML ni eval fuera de dom.js', () => {
   }
 });
 
-test('index.html: sin scripts remotos, con CSP y seis hojas de estilo', () => {
+test('index.html: sin scripts remotos, con CSP, cuatro hojas de estilo (más modos.css, que se pide al entrar en tienda o taller) e impresión cargada en reposo', () => {
   const h = leer('index.html');
   assert.doesNotMatch(h, /https?:\/\/[^"']*\.(js|css)/);
   assert.match(h, /Content-Security-Policy/);
-  assert.equal((h.match(/rel="stylesheet"/g) || []).length, 6);
+  assert.equal((h.match(/rel="stylesheet"/g) || []).length, 4);
+  assert.match(leer('js/app.js'), /impresion\.css[\s\S]*media = 'print'/);
+  assert.match(leer('js/ui/router.js'), /css\/modos\.css/);
+  // todo modulepreload apunta a un archivo que existe
+  for (const m of h.matchAll(/rel="modulepreload" href="([^"?]+)/g)) assert.ok(existsSync(new URL('../' + m[1], import.meta.url)), m[1]);
 });

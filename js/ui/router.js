@@ -6,13 +6,7 @@ import { progresoVacio } from '../estado.js?v=13';
 import { st, cambiar, suscribir, mem, rutaCanonica } from './store.js?v=13';
 import { poner, ponerSiCambia, ponerRetocando, trasElToque, $, $$, anunciar, enfocarTitulo, toast, claveFoco, enfocarClave } from './dom.js?v=13';
 import { EVENTO_RUTA, fijarRutaActual, iniciarNav } from './nav.js?v=13';
-import globales from './globales.js?v=13';
 import inicio from './vistas/inicio.js?v=13';
-import catalogo from './vistas/catalogo.js?v=13';
-import proyectos from './vistas/proyectos.js?v=13';
-import { vistaEtapa } from './vistas/proyecto.js?v=13';
-import { tienda } from './vistas/tienda.js?v=13';
-import { taller } from './vistas/taller.js?v=13';
 
 let vista = null, ruta = null, primera = true;
 let elApp, elCab, elPie;
@@ -41,7 +35,8 @@ function resolver(hash) {
     if (r.vista === 'proyecto' && r.query && r.query !== hashActual(st)) {
       if (!importar(r.query)) return inicioConAviso('Ese enlace no es válido. Te hemos llevado al inicio.');
     } else if (st.abierto) r = { ...r, id: st.abierto };
-  } else if (r.id !== st.abierto) {
+  } else if (r.id !== st.abierto || st.guardados.some(g => g.id === r.id && g.plantilla !== st.plantilla)) {
+    // También se reabre si el guardado es de otra plantilla que la que hay en edición (datos de la v12 con "abierto" desfasado)
     let ok = false;
     cambiar(s => { ok = abrirGuardado(s, r.id); }, { notificar: false });
     if (!ok) return inicioConAviso('No encontramos ese proyecto. Puede que lo hayas borrado.');
@@ -55,13 +50,28 @@ function resolver(hash) {
   return { ruta: r };
 }
 
-function vistaPara(r) {
+/** Hojas de estilo que solo necesitan algunas pantallas: se piden al entrar en ellas. */
+const cargados = new Map();
+function cargarCss(href) {
+  if (!cargados.has(href)) {
+    cargados.set(href, new Promise(res => {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.href = href;
+      l.onload = l.onerror = () => res();
+      document.head.appendChild(l);
+    }));
+  }
+  return cargados.get(href);
+}
+
+/** Cada pantalla (salvo Inicio) se descarga la primera vez que se entra: así la primera carga es mínima. */
+async function vistaPara(r) {
   switch (r.vista) {
-    case 'catalogo': return catalogo;
-    case 'proyectos': return proyectos;
-    case 'proyecto': return vistaEtapa(r.etapa);
-    case 'tienda': return tienda;
-    case 'taller': return taller;
+    case 'catalogo': return (await import('./vistas/catalogo.js?v=13')).default;
+    case 'proyectos': return (await import('./vistas/proyectos.js?v=13')).default;
+    case 'proyecto': return (await import('./vistas/proyecto.js?v=13')).vistaEtapa(r.etapa);
+    case 'tienda': { const [m] = await Promise.all([import('./vistas/tienda.js?v=13'), cargarCss('css/modos.css?v=13')]); return m.tienda; }
+    case 'taller': { const [m] = await Promise.all([import('./vistas/taller.js?v=13'), cargarCss('css/modos.css?v=13')]); return m.taller; }
     default: return inicio;
   }
 }
@@ -83,9 +93,18 @@ function pintarMarco() {
   medirPie();
 }
 
-function mostrar(r, aviso) {
+let pedido = 0;
+async function mostrar(r, aviso) {
+  const mio = ++pedido;
+  let nueva;
+  try { nueva = await vistaPara(r); } catch (e) {
+    console.error(e);
+    nueva = inicio; r = { vista: 'inicio' }; aviso = 'No hemos podido cargar esa pantalla. Comprueba la conexión e inténtalo de nuevo.';
+    if (location.hash !== '#/') history.replaceState(history.state, '', '#/');
+  }
+  if (mio !== pedido) return; // mientras cargaba se pidió otra pantalla
   vista?.desmontar?.();
-  vista = vistaPara(r); ruta = r; fijarRutaActual(r);
+  vista = nueva; ruta = r; fijarRutaActual(r);
   mem.resaltar = null; mem.renombrando = null;
   document.body.classList.toggle('modo-uso', r.vista === 'tienda' || r.vista === 'taller');
   pintarMarco();
@@ -133,6 +152,10 @@ function refrescar(zonas) {
     const act = document.activeElement, clave = elCab.contains(act) ? claveFoco(act) : '';
     poner(elCab, vista.cabecera(ctx())); enfocarClave(elCab, clave);
   }
+  if (lista.has('pie') && vista.pie) {
+    const act = document.activeElement, clave = elPie.contains(act) ? claveFoco(act) : '';
+    if (ponerSiCambia(elPie, vista.pie(ctx())) && clave) enfocarClave(elPie, clave);
+  }
   if (vista.pieTotal) { for (const el of $$('[data-zona="pie-total"]', elPie)) ponerSiCambia(el, vista.pieTotal(ctx())); medirPie(); }
   vista.montar?.(elApp, ctx());
 }
@@ -143,12 +166,19 @@ function sincronizarUrl() {
 }
 
 // ---------- Eventos: un solo oyente por tipo ----------
-const buscar = nombre => vista?.acciones?.[nombre] || globales[nombre];
+// Las acciones de todas las pantallas (menú, compartir, guardar…) se descargan en cuanto Inicio está pintado
+let globales = null, cargandoGlobales = null;
+const cargarGlobales = () => (cargandoGlobales ||= import('./globales.js?v=13').then(m => { globales = m.default; return globales; }));
+const buscar = nombre => vista?.acciones?.[nombre] || globales?.[nombre];
 function despachar(atributo, ev) {
   const el = ev.target instanceof Element ? ev.target.closest(`[data-${atributo}]`) : null;
   if (!el) return;
   const f = buscar(el.dataset[atributo]);
-  if (!f) return;
+  if (!f) {
+    // Si el toque llega antes de que estén cargadas, se espera a que lleguen y se repite una vez
+    if (!globales) cargarGlobales().then(() => { if (buscar(el.dataset[atributo])) despachar(atributo, ev); }).catch(() => {});
+    return;
+  }
   const ejecutar = () => {
     try {
       const r = f(el, ev, ctx());
@@ -176,4 +206,5 @@ export function iniciar() {
   suscribir(zonas => { sincronizarUrl(); refrescar(zonas); });
   window.addEventListener('resize', medirPie);
   navegar();
+  (window.requestIdleCallback || setTimeout)(() => cargarGlobales().catch(() => {}), { timeout: 800 });
 }

@@ -129,3 +129,16 @@ test('limpiar* sueltas', () => {
   const p = limpiar(PLANTILLAS.banco, { ...PLANTILLAS.banco.defecto, largo: 5 });
   assert.equal(p.largo, 600);
 });
+
+import { conciliarAbierto } from '../js/acciones.js';
+test('conciliarAbierto: un "abierto" de otro mueble que el que se edita pasa a ser el que se edita', () => {
+  const st = migrar(clon(v12));
+  assert.equal(st.plantilla, 'cajonera'); assert.equal(st.abierto, 'plx3k9a2');
+  assert.equal(st.guardados.find(g => g.id === st.abierto).plantilla, 'banco');
+  assert.equal(conciliarAbierto(st), true);
+  assert.equal(st.plantilla, 'banco'); assert.equal(st.abierto, 'plx3k9a2');
+  assert.equal(st.proyectos.banco.nombre, 'Banco del garaje');
+  assert.equal(st.proyectos.cajonera.nombre, 'Cajonera del taller', 'lo que se editaba antes no se pierde');
+  assert.equal(conciliarAbierto(st), false, 'idempotente');
+  assert.equal(conciliarAbierto(migrar({})), false);
+});

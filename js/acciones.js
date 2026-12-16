@@ -5,6 +5,7 @@ import { porId } from './catalogo.js?v=13';
 import { TIENDAS } from './precios.js?v=13';
 import { copia, limpiarFila, limpiarRetal, proyectoDe, limpiarProgresoUno, progresoVacio, tiene, acota } from './estado.js?v=13';
 import { HITOS, ETAPAS } from './rutas.js?v=13';
+import { FILTROS_VACIOS, sinFiltro, claveHerramienta } from './filtros.js?v=13';
 
 export const paramsDe = st => st.proyectos[st.plantilla];
 export const plantillaDe = st => PLANTILLAS[st.plantilla];
@@ -23,7 +24,9 @@ export function ponerParam(st, k, valor) {
   if (!Number.isFinite(v) || String(valor).trim() === '') return { valor: d.unidad === 'cm' ? p[k] / 10 : p[k], aviso: null };
   const lim = Math.min(d.max, Math.max(d.min, v));
   p[k] = Math.round(d.unidad === 'cm' ? lim * 10 : lim);
-  return { valor: lim, aviso: lim !== v ? `${d.label}: entre ${d.min} y ${d.max} ${d.unidad}` : null };
+  const num = n => String(n).replace('.', ',');
+  const aviso = lim === v ? null : `${d.label}: has puesto ${num(v)} ${d.unidad}, pero el ${v > lim ? 'máximo' : 'mínimo'} es ${num(lim)} ${d.unidad}. Lo hemos dejado en ${num(lim)} ${d.unidad}.`;
+  return { valor: lim, aviso };
 }
 /** Vuelve a las medidas del ejemplo (las de la idea del catálogo si viene de una), conservando el nombre. */
 export function restablecer(st) {
@@ -176,9 +179,11 @@ export function guardarProyecto(st, total, { nombre, nuevo = false } = {}) {
 export function sincronizarAbierto(st, total) {
   const g = st.guardados.find(x => x.id === st.abierto);
   if (!g) return;
+  // Solo cuenta como "modificado" si cambió algo del mueble: abrir un guardado antiguo no le pone la fecha de hoy
+  const cambio = g.plantilla !== st.plantilla || JSON.stringify(g.params) !== JSON.stringify(paramsDe(st));
   g.plantilla = st.plantilla; g.params = copia(paramsDe(st));
   if (Number.isFinite(total)) g.total = total;
-  g.modificado = Date.now();
+  if (cambio) g.modificado = Date.now();
 }
 export function abrirGuardado(st, id) {
   const g = st.guardados.find(x => x.id === id);
@@ -187,6 +192,15 @@ export function abrirGuardado(st, id) {
   st.proyectos[g.plantilla] = proyectoDe(g.plantilla, g.params);
   st.abierto = g.id;
   return true;
+}
+/**
+ * Con un guardado "abierto" de otro tipo de mueble que el que hay en edición (pasa con datos de la v12),
+ * se pone a editar ese guardado: así lo que se ve y se calcula es siempre el proyecto abierto y no se pisa su copia.
+ */
+export function conciliarAbierto(st) {
+  const g = st.guardados.find(x => x.id === st.abierto);
+  if (g && g.plantilla !== st.plantilla) return abrirGuardado(st, g.id);
+  return false;
 }
 export function renombrar(st, id, nombre) {
   const g = st.guardados.find(x => x.id === id);
@@ -229,4 +243,28 @@ export function ponerFiltros(st, cambios) {
   for (const k of ['grupo', 'dificultad', 'sinExtra', 'barato', 'q']) if (k in cambios) f[k] = cambios[k];
   f.dificultad = Math.round(acota(f.dificultad, 0, 3, 0));
 }
-export const quitarFiltros = st => { st.ui.filtros = { grupo: 'todo', dificultad: 0, sinExtra: false, barato: false, q: '' }; };
+export const quitarFiltros = st => { st.ui.filtros = { ...FILTROS_VACIOS }; };
+/** Quita un solo filtro (grupo, dificultad, sinExtra, barato o q). */
+export const quitarFiltro = (st, clave) => { st.ui.filtros = sinFiltro(st.ui.filtros, clave); };
+/** "Tengo" esta herramienta (se recuerda para todos los proyectos). */
+export function ponerHerramienta(st, texto, tengo) {
+  const k = claveHerramienta(texto);
+  if (k.length < 3) return;
+  if (tengo) { if (Object.keys(st.ui.herramientas).length < 60) st.ui.herramientas[k] = true; } else delete st.ui.herramientas[k];
+}
+
+// ---------- Retomar ----------
+/**
+ * Dónde retomar el montaje: null si no se ha empezado; si no, { paso (0..n-1), n, hechos, terminado }.
+ * Se considera empezado si hay un paso recordado distinto del primero, algún paso hecho o el montaje terminado.
+ */
+export function retomarTaller(prog, nPasos) {
+  const n = Math.max(0, Math.floor(Number(nPasos) || 0));
+  if (!n || !prog || typeof prog !== 'object') return null;
+  let hechos = 0;
+  for (let i = 0; i < n; i++) if (prog.pasos && prog.pasos[i] === true) hechos++;
+  const recordado = Math.max(0, Math.min(n - 1, Math.floor(Number(prog.paso) || 0)));
+  const fin = prog.fin === true;
+  if (!fin && recordado === 0 && hechos === 0) return null;
+  return { paso: recordado, n, hechos: hechos, terminado: fin || hechos === n };
+}

@@ -98,3 +98,15 @@ test('el total de un enlace v12 coincide con el cálculo directo del motor', asy
   const directo = planTodas(diseno, { kerf: 4, precios: {}, retales: [] }).map(p => p.total);
   assert.deepEqual(calcular(st).planes.map(p => p.total), directo);
 });
+
+test('abrir un enlace compartido olvida la tienda elegida antes: el total es el de la más barata', () => {
+  for (const hash of ['t=banco&largo=1500', 'l=1600&f=900']) {
+    const st = estadoVacio(); st.tienda = 'bricodepot';
+    assert.ok(leerEnlace(st, hash));
+    assert.equal(st.tienda, null);
+    assert.equal(planActual(st).total, Math.min(...calcular(st).planes.map(p => p.total)));
+  }
+  const st = estadoVacio(); st.tienda = 'obramat';
+  assert.equal(leerEnlace(st, 't=no-existe'), false);
+  assert.equal(st.tienda, 'obramat', 'un enlace roto no toca nada');
+});

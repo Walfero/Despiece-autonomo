@@ -8,7 +8,7 @@ import { enlaceCompartir } from '../enlace.js?v=13';
 import { paramsDe } from '../acciones.js?v=13';
 import { textoMostrador, unidadTexto } from '../tienda.js?v=13';
 import { transporte, consejoCoche, kgTexto } from '../extras.js?v=13';
-import { bloquesPlano } from './vistas/comun.js?v=13';
+import { bloquesPlano } from './vistas/comun-proyecto.js?v=13';
 
 function lanzar(clase, limpiar) {
   document.body.classList.add(clase);

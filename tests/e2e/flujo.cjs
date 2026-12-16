@@ -12,7 +12,7 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   const fx = fs.readFileSync('/home/user/Despiece-autonomo/tests/fixtures/v12.json', 'utf8');
   await p.evaluate(t => localStorage.setItem('despiece:v1', t), fx); await p.reload(); await p.waitForTimeout(400);
   ok(/Banco del garaje/.test(await txt(p, '#app')), 'inicio muestra guardados v12'); await p.screenshot({ path: S + 'inicio-v12.png' });
-  await p.goto(B + '#/proyectos'); ok((await p.$$('.c-tarjeta--fila')).length === 2, 'Mis proyectos: 2 guardados v12');
+  await p.goto(B + '#/proyectos'); await p.waitForSelector('.c-tarjeta--fila'); ok((await p.$$('.c-tarjeta--fila')).length === 2, 'Mis proyectos: 2 guardados v12');
   await p.click('a.c-tarjeta__enlace:has-text("Librería salón")'); await p.waitForTimeout(300);
   ok(/Librería salón/.test(await txt(p, '.c-cabecera__titulo')) && /#\/p\/plx3k[ab]/.test(p.url()), 'abre guardado v12');
   await p.evaluate(() => localStorage.clear()); await p.goto(B); await p.reload();

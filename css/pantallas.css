@@ -26,6 +26,7 @@
 
 /* Proyecto */
 .p-proyecto { max-width: var(--ancho); margin: 0 auto; }
+.p-col { min-width: 0; }
 .c-bloque { margin: var(--e5) 0; }
 .c-bloque__titulo { margin-bottom: var(--e2); }
 .c-bloque--plano { margin: var(--e4) 0; padding: var(--e3); background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-m); }
@@ -34,8 +35,10 @@
 .c-vista:empty { display: none; }
 .vista3d { width: 100%; height: auto; max-height: 232px; display: block; }
 .c-vista .c-boton { position: absolute; right: var(--e2); bottom: var(--e2); min-height: var(--toque); }
-.c-vista--mini { position: sticky; top: 124px; z-index: 5; padding: var(--e2); }
+.c-vista--mini { position: relative; padding: var(--e2); scroll-margin-top: var(--e4); }
 .c-vista--mini .vista3d { max-height: 148px; }
+/* El dibujo solo se queda fijo si la pantalla es alta de verdad: con cabecera y pie fijos taparía el contenido */
+@media (min-height: 900px) { .c-vista--mini { position: sticky; top: 124px; z-index: 5; } .c-vista--mini .vista3d { max-height: 120px; } }
 .c-ficha { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-m); padding: var(--e3) var(--e4); margin: 0 0 var(--e3); }
 .c-ficha__datos { display: flex; flex-wrap: wrap; gap: var(--e2) var(--e4); align-items: center; font-size: var(--t-s); }
 .c-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e2); margin: 0; }
@@ -118,3 +121,31 @@
 
 /* Tema oscuro: los dibujos de tablero son claros; se atenúan para que no deslumbren */
 [data-tema="oscuro"] .tablero { filter: brightness(0.82); }
+
+/* Arranque: lo que se ve mientras llegan los módulos de la primera pantalla */
+.c-arranque { margin: var(--e7) 0; text-align: center; font-family: var(--fuente-titulo); font-size: var(--t-xl); color: var(--tinta-2); }
+
+/* Herramientas: casilla "Tengo" en cada una */
+.c-nota--faltan { color: var(--aviso); font-weight: 600; }
+.c-lista--tengo { list-style: none; padding: 0; }
+.c-tengo { display: flex; align-items: center; gap: var(--e2); min-height: var(--toque); cursor: pointer; }
+.c-tengo > span { flex: 1; }
+.c-tengo__tengo { color: var(--tinta-2); }
+
+/* Pantallas bajas: la cabecera se va con el scroll para no comerse la pantalla junto al pie fijo */
+@media (max-height: 700px) {
+  .c-cabecera { position: static; }
+  html { scroll-padding-top: var(--e4); }
+}
+
+/* Escritorio: dos columnas con más ancho */
+@media (min-width: 1024px) {
+  :root { --ancho-ancho: 1120px; }
+  .p-proyecto--2col { max-width: var(--ancho-ancho); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--e6); align-items: start; }
+  .p-proyecto--2col > .p-todo { grid-column: 1 / -1; }
+  .p-proyecto--2col > .p-col--fija { position: sticky; top: 132px; }
+  .c-pie-accion:not(.c-pie-accion--modo) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--e5); padding-inline: max(var(--e4), calc((100% - var(--ancho-ancho)) / 2 + var(--e4))); }
+  .c-pie-accion:not(.c-pie-accion--modo) > * { max-width: none; margin: 0; width: 100%; }
+  .c-pie-accion:not(.c-pie-accion--modo) .c-pie-accion__total { padding: 0; }
+  .c-pie-accion:not(.c-pie-accion--modo) .c-pie-accion__botones { width: auto; }
+}

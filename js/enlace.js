@@ -20,6 +20,7 @@ export function leerEnlace(st, texto) {
       if (h.has(q) && Number.isFinite(Number(h.get(q)))) p[k] = Number(h.get(q));
     for (const [k, q] of [['ruedas', 'ru'], ['balda', 'b'], ['centrales', 'c']]) if (h.has(q)) p[k] = h.get(q) === '1';
     limpiar(PLANTILLAS.banco, p);
+    st.tienda = null; // el total del enlace es el de la tienda más barata, como lo ve quien lo envía
     return true;
   }
   const t = h.get('t');
@@ -41,6 +42,7 @@ export function leerEnlace(st, texto) {
     } catch { /* enlace roto */ }
   }
   limpiar(pl, p);
+  st.tienda = null; // la tienda elegida antes en este móvil no cuenta: se vuelve a la más barata
   return true;
 }
 

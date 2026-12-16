@@ -34,14 +34,21 @@
   font-size: var(--t-s); font-weight: 500; text-align: left; transition: background var(--transicion), color var(--transicion);
 }
 .c-chip:hover { border-color: var(--tinta); }
+.c-chip:disabled { opacity: 0.55; cursor: not-allowed; border-style: dashed; background: transparent; }
+.c-chip:disabled:hover { border-color: var(--linea-fuerte); }
+.c-chip__n { font-weight: 400; color: var(--tinta-2); }
+.c-chip[aria-pressed="true"] .c-chip__n { color: inherit; opacity: 0.9; }
+.c-activos { display: flex; flex-wrap: wrap; gap: var(--e2); align-items: center; margin: 0 0 var(--e3); }
+.c-chip--quitar { background: var(--superficie-2); font-size: var(--t-xs); }
+.c-chip--quitar .c-icono { width: 16px; height: 16px; }
 .c-chip[aria-pressed="true"] { background: var(--sel-fondo); color: var(--sel-texto); border-color: var(--sel-fondo); font-weight: 600; }
 .c-chip[aria-pressed="true"]::before {
   content: ""; width: 16px; height: 16px; flex: none; background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.c-chip__texto { display: grid; gap: 0; }
-.c-chip__texto small { font-weight: 400; opacity: 0.9; }
+.c-chip__texto { display: block; }
+.c-chip__texto small { display: block; font-weight: 400; opacity: 0.9; }
 .c-chip__muestra { width: 24px; height: 24px; border-radius: 50%; flex: none; border: 2px solid var(--linea-fuerte); background: var(--superficie-2); }
 .c-chip__muestra[data-mat="mel16"] { background: var(--mat-mel16); }
 .c-chip__muestra[data-mat="ply18"] { background: var(--mat-ply18); }
@@ -92,10 +99,10 @@
 .c-stepper--simple .c-stepper__input { padding-left: var(--e3); }
 .c-campo--interruptor { grid-template-columns: 1fr; }
 .c-interruptor { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); min-height: 48px; font-weight: 600; cursor: pointer; }
-.c-interruptor__input { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; margin: 0; border-radius: var(--r-pill); background: var(--linea-fuerte); position: relative; transition: background var(--transicion); cursor: pointer; }
-.c-interruptor__input::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--superficie); transition: transform var(--transicion); }
+.c-interruptor__input { appearance: none; -webkit-appearance: none; flex: none; width: 64px; height: 48px; margin: 0; border-radius: var(--r-pill); background: var(--linea-fuerte); position: relative; transition: background var(--transicion); cursor: pointer; }
+.c-interruptor__input::after { content: ""; position: absolute; top: 6px; left: 6px; width: 36px; height: 36px; border-radius: 50%; background: var(--superficie); transition: transform var(--transicion); }
 .c-interruptor__input:checked { background: var(--ok); }
-.c-interruptor__input:checked::after { transform: translateX(20px); }
+.c-interruptor__input:checked::after { transform: translateX(16px); }
 .c-interruptor__pista { display: none; }
 .c-input, .c-form-hoja input, select {
   width: 100%; min-height: 48px; padding: var(--e2) var(--e3); border: 2px solid var(--linea-fuerte); border-radius: var(--r-s);
@@ -190,7 +197,7 @@ select { padding-right: var(--e2); }
 .c-vacio__dibujo { width: 120px; height: 80px; fill: none; stroke: var(--tinta-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .c-vacio__titulo { font-family: var(--fuente-titulo); font-size: var(--t-l); font-weight: 700; margin: 0; }
 .c-vacio__texto { color: var(--tinta-2); max-width: 36ch; margin: 0 0 var(--e2); }
-.c-enlace { color: var(--lapiz-texto); font-weight: 600; }
+.c-enlace { color: var(--lapiz-texto); font-weight: 600; display: inline-flex; align-items: center; min-height: var(--toque); }
 
 /* ---------- Cabecera y pie ---------- */
 .c-cabecera { position: sticky; top: 0; z-index: 20; background: var(--cab-fondo); color: var(--cab-texto); padding-top: env(safe-area-inset-top); border-bottom: 1px solid var(--cab-fondo-2); }
@@ -200,7 +207,7 @@ select { padding-right: var(--e2); }
 .c-cabecera :focus-visible { outline-color: var(--cab-texto); }
 .c-cabecera__atras, .c-cabecera__menu { width: var(--toque); height: var(--toque); display: grid; place-items: center; border: 0; background: transparent; border-radius: var(--r-s); flex: none; }
 .c-cabecera__atras:hover, .c-cabecera__menu:hover, .c-cabecera__nombre:hover { background: var(--cab-fondo-2); }
-.c-cabecera__nombre { flex: 1; display: grid; text-align: left; border: 0; background: transparent; min-height: var(--toque); padding: 0 var(--e2); border-radius: var(--r-s); }
+.c-cabecera__nombre { flex: 1; display: grid; align-content: center; text-align: left; border: 0; background: transparent; min-height: var(--toque); padding: 0 var(--e2); border-radius: var(--r-s); }
 .c-cabecera__titulo { font-family: var(--fuente-titulo); font-weight: 700; font-size: var(--t-l); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c-cabecera__nombre small { opacity: 0.85; }
 .c-marca { flex: 1; display: flex; align-items: center; gap: var(--e3); padding: 0 var(--e2); }
@@ -241,3 +248,7 @@ select { padding-right: var(--e2); }
 .c-toast--ver { opacity: 1; transform: translate(-50%, 0); }
 .c-toast .c-boton--texto { color: var(--sel-texto); text-decoration: underline; min-height: var(--toque); }
 .c-toast .c-boton--texto:hover { background: var(--superficie-2); }
+
+.c-campo__aviso { margin: var(--e1) 0 0; padding: var(--e2) var(--e3); background: var(--aviso-fondo); color: var(--aviso); border-left: 4px solid var(--aviso); border-radius: var(--r-s); font-size: var(--t-s); font-weight: 600; }
+.c-aviso .c-detalle { margin: var(--e1) 0 0; }
+.c-aviso .c-detalle summary { min-height: var(--toque); }

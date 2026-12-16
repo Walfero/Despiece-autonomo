@@ -6,8 +6,17 @@ import { construirRuta } from '../../rutas.js?v=13';
 import { euros } from '../../plan.js?v=13';
 import { ponerTienda, ponerKerf, paramsDe, idActual } from '../../acciones.js?v=13';
 import { textoMostrador } from '../../tienda.js?v=13';
-import { bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, bloquesPlano } from './comun.js?v=13';
+import { bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, bloquesPlano } from './comun-proyecto.js?v=13';
 import { imprimirProyecto } from '../imprimir.js?v=13';
+
+/** Un aviso con una lista larga de piezas se resume (cuántas) y la lista se despliega aparte. */
+function avisoHtml(a) {
+  const m = /^Las piezas (.+?) miden (menos de 23 cm de lado: .*)$/.exec(a);
+  const piezas = m ? m[1].split(', ') : [];
+  if (piezas.length <= 4) return html`<div class="c-aviso" role="note">${icono('aviso')}<p>${a}</p></div>`;
+  return html`<div class="c-aviso" role="note">${icono('aviso')}<div><p><b>${piezas.length} piezas</b> miden ${m[2]}</p>
+    <details class="c-detalle"><summary><span>Ver cuáles son</span></summary><p class="c-nota">${piezas.join(', ')}.</p></details></div></div>`;
+}
 
 const ZONAS = ['tiendas', 'planos', 'retales-casa', 'mostrador'];
 
@@ -16,7 +25,7 @@ const zonas = {
     items: calc().planes.map(p => ({ id: p.tienda.id, texto: p.tienda.nombre, pulsado: p.tienda.id === plan().tienda.id })) }),
   planos: () => {
     const pl = plan();
-    return html`${pl.avisos.map(a => html`<div class="c-aviso" role="note">${icono('aviso')}<p>${a}</p></div>`)}
+    return html`${pl.avisos.map(avisoHtml)}
       <p class="c-resumen-cortes"><b>${pl.cortes}</b> ${pl.cortes === 1 ? 'corte' : 'cortes'} en la tienda${pl.costeCortes > 0 ? ` (${euros(pl.costeCortes)})` : ' (sin coste en la tienda elegida o por confirmar)'}${pl.cortesCasa ? html` · <b>${pl.cortesCasa}</b> en casa con tus retales` : ''}.</p>
       ${bloquesPlano(pl)}`;
   },
@@ -35,16 +44,18 @@ const zonas = {
 
 export default {
   titulo: () => 'Corta',
-  pintar: () => html`<h1 class="c-titulo-pantalla">Corta</h1>
-    <p class="c-nota">Cómo sacar las piezas de los tableros y listones que vende cada tienda.</p>
+  pintar: () => html`<h1 class="c-titulo-pantalla p-todo">Corta</h1>
+    <p class="c-nota p-todo">Cómo sacar las piezas de los tableros y listones que vende cada tienda.</p>
+    <div class="p-col">
     <div data-zona="tiendas">${zonas.tiendas()}</div>
-    <div data-zona="planos">${zonas.planos()}</div>
+    <div data-zona="planos">${zonas.planos()}</div></div>
+    <div class="p-col">
     ${bloqueRetales()}
     <section class="c-bloque">
       <div class="c-campo"><label class="c-campo__label" for="kerf">Grosor del corte de sierra</label>
         <div class="c-stepper c-stepper--simple"><input id="kerf" class="c-stepper__input" type="number" inputmode="numeric" min="0" max="10" step="1" value="${st.kerf}" data-cambio="kerf" aria-describedby="kerf-h"><span class="c-stepper__unidad">mm</span></div>
         <small class="c-campo__ayuda" id="kerf-h">Cada corte se come unos milímetros. 4 mm es lo normal en las sierras de tienda.</small></div></section>
-    <section class="c-bloque" data-zona="mostrador">${zonas.mostrador()}</section>`,
+    <section class="c-bloque" data-zona="mostrador">${zonas.mostrador()}</section></div>`,
   zonas,
   acciones: {
     'tienda-cortes': el => cambiar(s => ponerTienda(s, el.dataset.id), { zonas: ZONAS, proyecto: true }),

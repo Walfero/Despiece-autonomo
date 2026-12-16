@@ -9,7 +9,8 @@ import { MATERIALES } from '../../model.js?v=13';
 import { letraPieza } from '../../model.js?v=13';
 import { colorPieza } from '../../dibujo.js?v=13';
 import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=13';
-import { zona, contenido3D } from './comun.js?v=13';
+import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=13';
+import { herramientasFaltan } from '../../filtros.js?v=13';
 
 const ZONAS_VIVAS = ['vista3d', 'avisos', 'resumen', 'ficha', 'material'];
 
@@ -20,9 +21,10 @@ function fichaHtml() {
       ${etiquetaDif(f.dificultad)}
       <span class="c-dato">${icono('reloj')}<span>${textoHoras(f.horas)}</span></span>
       <span class="c-dato">${icono('peso')}<span>${kgTexto(pesoMueble(diseno))} montado</span></span></div>
-    <details class="c-detalle"><summary>${icono('herramienta')}<span>Herramientas que necesitas (${f.herramientas.length})</span></summary>
-      <h3 class="c-detalle__sub">Las básicas</h3><ul class="c-lista">${f.basicas.map(h => html`<li>${h}</li>`)}</ul>
-      ${f.extra.length ? html`<h3 class="c-detalle__sub">Además, para este proyecto</h3><ul class="c-lista">${f.extra.map(h => html`<li>${h}</li>`)}</ul>` : ''}
+    <details class="c-detalle" ${mem.herrAbierto ? crudo('open') : ''}><summary data-accion="alternar-herr">${icono('herramienta')}<span>Herramientas que necesitas (${f.herramientas.length})${Object.keys(st.ui.herramientas).length ? ` · te faltan ${herramientasFaltan(f.herramientas, st.ui.herramientas).length}` : ''}</span></summary>
+      <p class="c-nota c-nota--faltan" role="status">${textoFaltan(f.herramientas)}</p>
+      <h2 class="c-detalle__sub">Las básicas</h2>${listaHerramientas(f.basicas)}
+      ${f.extra.length ? html`<h2 class="c-detalle__sub">Además, para este proyecto</h2>${listaHerramientas(f.extra)}` : ''}
       <p class="c-nota">Los cortes rectos los hace la tienda: no necesitas sierra para ellos.</p></details>`;
 }
 
@@ -101,7 +103,16 @@ function aplicarParam(k, valor, input) {
   const yaMarcado = progresoDe(st).hitos.ajustar;
   const r = cambiar(s => { marcarHito(s, 'ajustar'); return ponerParam(s, k, valor); }, { zonas: yaMarcado ? ZONAS_VIVAS : [...ZONAS_VIVAS, 'cabecera'], proyecto: true });
   if (input && r.valor !== null && input.type === 'number') input.value = r.valor;
-  if (r.aviso) toast(r.aviso);
+  // El aviso se queda escrito junto al campo (el toast desaparece en segundos)
+  const campo = document.querySelector(`.c-campo[data-k="${k}"]`);
+  if (campo) {
+    campo.querySelector('.c-campo__aviso')?.remove();
+    if (r.aviso) {
+      const nodo = document.createElement('p');
+      nodo.className = 'c-campo__aviso'; nodo.setAttribute('role', 'alert'); nodo.textContent = r.aviso;
+      campo.appendChild(nodo);
+    }
+  }
   const p = paramsDe(st);
   for (const el of $$('[data-si]')) if (el.dataset.si) el.hidden = !p[el.dataset.si];
 }
@@ -111,18 +122,20 @@ export default {
   pintar: () => {
     const p = paramsDe(st);
     const idea = porId(p.catalogo);
-    return html`<h1 class="c-titulo-pantalla">Elige y ajusta</h1>
-      <p class="c-nota">${idea?.desc || plantillaDe(st).sub}</p>
+    return html`<h1 class="c-titulo-pantalla p-todo">Elige y ajusta</h1>
+      <p class="c-nota p-todo">${idea?.desc || plantillaDe(st).sub}</p>
+      <div class="p-col p-col--fija">
       <figure class="c-vista" data-zona="vista3d">${contenido3D()}</figure>
       <div class="c-ficha" data-zona="ficha">${fichaHtml()}</div>
-      <div data-zona="avisos">${avisosHtml()}</div>
+      <div data-zona="avisos">${avisosHtml()}</div></div>
+      <div class="p-col">
       <section class="c-bloque c-bloque--material" data-zona="material" data-retocar aria-labelledby="h-material">${materialHtml()}</section>
       <section class="c-bloque" aria-labelledby="h-medidas">
         <h2 class="c-bloque__titulo" id="h-medidas">${st.plantilla === 'medida' ? 'Tus piezas' : 'Medidas'}</h2>
         <div class="c-medidas" ${st.plantilla === 'medida' ? crudo('data-zona="filas"') : ''}>${medidasHtml()}</div>
         ${boton({ texto: st.plantilla === 'medida' ? 'Volver al ejemplo' : 'Volver a las medidas del ejemplo', tipo: 'texto', accion: 'restablecer', icono: 'atras', foco: 'restablecer' })}
       </section>
-      <section class="c-resumen" aria-label="Resumen" data-zona="resumen">${resumenHtml()}</section>`;
+      <section class="c-resumen" aria-label="Resumen" data-zona="resumen">${resumenHtml()}</section></div>`;
   },
   zonas,
   desmontar: () => window.clearTimeout(tParam),
@@ -165,5 +178,7 @@ export default {
       if (f === 'material') fila.querySelector('[data-ancho]').hidden = MATERIALES[x.material]?.tipo === 'lineal';
     },
     'quitar-resalte': () => { mem.resaltar = null; cambiar(() => {}, { zonas: ['vista3d'] }); },
+    'alternar-herr': el => { mem.herrAbierto = !el.parentElement.open; },
+    ...accionesHerramientas(['ficha']),
   },
 };

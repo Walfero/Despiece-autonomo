@@ -4,32 +4,30 @@ import { chips, vacio, boton, icono } from '../componentes.js?v=13';
 import { st, cambiar } from '../store.js?v=13';
 import { CATALOGO, GRUPOS } from '../../catalogo.js?v=13';
 import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=13';
-import { ponerFiltros, quitarFiltros } from '../../acciones.js?v=13';
+import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=13';
+import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=13';
 import { tarjetaIdea, rellenarPrecios } from './comun.js?v=13';
 
-const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const datos = c => {
+  const info = costeDesdeCalculado(c, { precios: st.precios, kerf: st.kerf });
+  return { ficha: previaCatalogo(c).ficha, total: info ? info.total : null };
+};
+const nombreGrupo = id => { const g = GRUPOS.find(x => x[0] === id); return g ? corto(g[1]) : id; };
+const corto = t => t.replace('Para el jardín o la terraza', 'Jardín y terraza').replace('Para el ', '').replace('Para ', '').replace(/^./, m => m.toUpperCase());
 
-/** Ideas que cumplen los filtros. Con "Menos de 100 €" solo cuenta las que ya tienen el precio calculado; el resto va en `pendientes`. */
+/** Ideas que cumplen los filtros. Con "Menos de 100 €" las que aún no tienen el precio calculado van en `pendientes`. */
 export function filtrar() {
   const f = st.ui.filtros;
-  const q = norm(f.q.trim());
   const pendientes = [];
   const lista = CATALOGO.filter(c => {
-    if (f.grupo !== 'todo' && c.grupo !== f.grupo) return false;
-    if (q && !norm(`${c.nombre} ${c.desc}`).includes(q)) return false;
-    const { ficha } = previaCatalogo(c);
-    if (f.dificultad && ficha.dificultad !== f.dificultad) return false;
-    if (f.sinExtra && (c.plantilla === 'medida' || ficha.extra.length)) return false;
-    if (f.barato) {
-      if (c.plantilla === 'medida') return false;
-      const info = costeDesdeCalculado(c, { precios: st.precios, kerf: st.kerf });
-      if (!info) { pendientes.push(c); return false; }
-      if (info.total >= 100) return false;
-    }
-    return true;
+    const r = evaluar(c, f, datos(c));
+    if (r === null) pendientes.push(c);
+    return r === true;
   });
   return { lista, pendientes };
 }
+/** Ideas sin precio calculado todavía (para rellenarlo en los ratos libres y poder contar en los chips). */
+const sinPrecio = () => CATALOGO.filter(c => c.plantilla !== 'medida' && !costeDesdeCalculado(c, { precios: st.precios, kerf: st.kerf }));
 
 /** Calcula los precios que faltan de 3 en 3 cuando el navegador está libre, y repinta los resultados al acabar cada tanda. */
 let tCalculo = 0;
@@ -37,30 +35,35 @@ const idle = f => (typeof requestIdleCallback === 'function' ? requestIdleCallba
 const frenar = () => { if (tCalculo) { (typeof cancelIdleCallback === 'function' ? cancelIdleCallback : clearTimeout)(tCalculo); tCalculo = 0; } };
 function calcularPendientes() {
   frenar();
-  const { pendientes } = filtrar();
+  const pendientes = sinPrecio();
   if (!pendientes.length) return;
   tCalculo = idle(() => {
     tCalculo = 0;
     for (const c of pendientes.slice(0, 3)) costeDesdeInfo(c, { precios: st.precios, kerf: st.kerf });
-    cambiar(() => {}, { zonas: ['resultados'] }); // al repintar, montar() sigue con la siguiente tanda
+    cambiar(() => {}, { zonas: ['filtros', 'resultados'] }); // al repintar, montar() sigue con la siguiente tanda
   });
 }
 
 const zonas = {
   filtros: () => {
     const f = st.ui.filtros;
-    return html`${chips({ etiqueta: 'Tipo de mueble', accion: 'filtro-grupo', items: [{ id: 'todo', texto: 'Todo', pulsado: f.grupo === 'todo' },
-      ...GRUPOS.map(([id, t]) => ({ id, texto: t.replace('Para el jardín o la terraza', 'Jardín y terraza').replace('Para el ', '').replace('Para ', '').replace(/^./, m => m.toUpperCase()), pulsado: f.grupo === id }))] })}
+    const op = opcionesFiltro(CATALOGO, f, datos, GRUPOS.map(g => g[0]));
+    const chip = (r, pulsado) => ({ n: r.completo ? r.n : null, desactivado: sinResultados(r, pulsado) });
+    const activos = filtrosActivos(f, nombreGrupo);
+    return html`${chips({ etiqueta: 'Tipo de mueble', accion: 'filtro-grupo', items: [{ id: 'todo', texto: 'Todo', pulsado: f.grupo === 'todo', ...chip(op.grupo.todo, f.grupo === 'todo') },
+      ...GRUPOS.map(([id, t]) => ({ id, texto: corto(t), pulsado: f.grupo === id, ...chip(op.grupo[id], f.grupo === id) }))] })}
       <div class="c-chips" role="group" aria-label="Filtros">
-      ${[[1, 'Fácil'], [2, 'Media'], [3, 'Precisión']].map(([n, t]) => html`<button type="button" class="c-chip" aria-pressed="${String(f.dificultad === n)}" data-accion="filtro-dif" data-id="${n}" data-foco="dif-${n}"><span class="c-chip__texto">${t}</span></button>`)}
-      <button type="button" class="c-chip" aria-pressed="${String(f.sinExtra)}" data-accion="filtro-extra" data-foco="extra"><span class="c-chip__texto">Sin herramientas extra</span></button>
-      <button type="button" class="c-chip" aria-pressed="${String(f.barato)}" data-accion="filtro-barato" data-foco="barato"><span class="c-chip__texto">Menos de 100 €</span></button></div>`;
+      ${[[1, 'Fácil'], [2, 'Media'], [3, 'Precisión']].map(([n, t]) => { const c = chip(op.dificultad[n], f.dificultad === n); return html`<button type="button" class="c-chip" aria-pressed="${String(f.dificultad === n)}" data-accion="filtro-dif" data-id="${n}" data-foco="dif-${n}" ${c.desactivado ? 'disabled' : ''}><span class="c-chip__texto">${t}${c.n != null ? html` <span class="c-chip__n">(${c.n})</span>` : ''}</span></button>`; })}
+      ${[['filtro-extra', 'extra', 'sinExtra', 'Sin herramientas extra'], ['filtro-barato', 'barato', 'barato', 'Menos de 100 €']].map(([acc, foco, k, t]) => { const c = chip(op[k], f[k]); return html`<button type="button" class="c-chip" aria-pressed="${String(f[k])}" data-accion="${acc}" data-foco="${foco}" ${c.desactivado ? 'disabled' : ''}><span class="c-chip__texto">${t}${c.n != null ? html` <span class="c-chip__n">(${c.n})</span>` : ''}</span></button>`; })}</div>
+      ${activos.length ? html`<div class="c-activos" role="group" aria-label="Filtros puestos">
+        ${activos.map(a => html`<button type="button" class="c-chip c-chip--quitar" data-accion="quitar-filtro" data-id="${a.clave}" data-foco="quitar-${a.clave}">${icono('cerrar')}<span class="c-chip__texto">Quitar ${a.texto}</span></button>`)}
+        ${activos.length > 1 ? boton({ texto: 'Quitar todos', tipo: 'texto', accion: 'quitar-filtros', foco: 'quitar-todos' }) : ''}</div>` : ''}`;
   },
   resultados: () => {
     const { lista, pendientes } = filtrar();
     const f = st.ui.filtros;
     if (!lista.length && pendientes.length) return html`<p class="c-nota" role="status">Calculando precios de ${pendientes.length} ${pendientes.length === 1 ? 'idea' : 'ideas'}…</p>`;
-    if (!lista.length) return vacio({ titulo: 'No hay ideas con esos filtros', texto: 'Prueba con otra palabra o quita algún filtro.', accion: boton({ texto: 'Quitar filtros', tipo: 'primario', accion: 'quitar-filtros' }) });
+    if (!lista.length) return vacio({ titulo: 'No hay ideas con esos filtros', texto: 'Prueba con otra palabra o quita algún filtro (arriba puedes quitarlos de uno en uno).', accion: boton({ texto: 'Quitar filtros', tipo: 'primario', accion: 'quitar-filtros' }) });
     const porGrupo = f.grupo === 'todo' ? GRUPOS.map(([g, t]) => [t, lista.filter(c => c.grupo === g)]).filter(([, l]) => l.length) : [[null, lista]];
     return html`<p class="c-nota" role="status">${lista.length} ${lista.length === 1 ? 'idea' : 'ideas'}${pendientes.length ? ` · calculando precios de ${pendientes.length} más…` : ''}</p>
       ${porGrupo.map(([titulo, l]) => html`${titulo ? html`<h2 class="c-grupo-titulo">${titulo}</h2>` : ''}<div class="c-rejilla">${l.map(c => tarjetaIdea(c, { actual: false }))}</div>`)}`;
@@ -86,6 +89,7 @@ export default {
     'filtro-dif': el => { const n = Number(el.dataset.id); cambiar(s => ponerFiltros(s, { dificultad: s.ui.filtros.dificultad === n ? 0 : n }), { zonas: ['filtros', 'resultados'] }); repintar(); },
     'filtro-extra': () => { cambiar(s => ponerFiltros(s, { sinExtra: !s.ui.filtros.sinExtra }), { zonas: ['filtros', 'resultados'] }); repintar(); },
     'filtro-barato': () => { cambiar(s => ponerFiltros(s, { barato: !s.ui.filtros.barato }), { zonas: ['filtros', 'resultados'] }); repintar(); },
+    'quitar-filtro': el => { cambiar(s => quitarFiltro(s, el.dataset.id), { zonas: ['filtros', 'resultados'] }); if (el.dataset.id === 'q') { const b = $('#buscar'); if (b) b.value = ''; } repintar(); },
     'quitar-filtros': () => { cambiar(quitarFiltros, { zonas: ['filtros', 'resultados'] }); const b = $('#buscar'); if (b) b.value = ''; repintar(); },
     buscar: (el, ev) => {
       clearTimeout(t);

@@ -81,3 +81,25 @@ test('cuentaPiezas suma unidades sin pasarse de la cantidad', () => {
   assert.deepEqual(cuentaPiezas(c, {}), { tengo: 0, total: 16 });
   assert.deepEqual(cuentaPiezas(c, { A: 4, B: 99, Z: 3, C: -2 }), { tengo: 8, total: 16 });
 });
+
+import { retomarTaller } from '../js/acciones.js';
+
+test('retomarTaller: null si no se ha empezado; si no, dónde seguir', () => {
+  assert.equal(retomarTaller(undefined, 7), null);
+  assert.equal(retomarTaller({ paso: 0, pasos: {}, piezas: {} }, 7), null);
+  assert.equal(retomarTaller({ paso: 0, pasos: {}, piezas: {} }, 0), null);
+  assert.deepEqual(retomarTaller({ paso: 2, pasos: { 0: true, 1: true }, piezas: {} }, 7), { paso: 2, n: 7, hechos: 2, terminado: false });
+  // paso recordado sin pasos marcados también cuenta como empezado
+  assert.deepEqual(retomarTaller({ paso: 3, pasos: {}, piezas: {} }, 7), { paso: 3, n: 7, hechos: 0, terminado: false });
+  // solo hay pasos marcados (paso 0): sigue contando
+  assert.equal(retomarTaller({ paso: 0, pasos: { 0: true }, piezas: {} }, 7).hechos, 1);
+});
+
+test('retomarTaller: acota el paso, ignora pasos fuera de rango y detecta el final', () => {
+  assert.equal(retomarTaller({ paso: 99, pasos: {}, piezas: {} }, 5).paso, 4);
+  assert.equal(retomarTaller({ paso: -3, pasos: { 9: true }, piezas: {} }, 5), null);
+  const todos = { 0: true, 1: true, 2: true };
+  assert.equal(retomarTaller({ paso: 2, pasos: todos, piezas: {} }, 3).terminado, true);
+  assert.equal(retomarTaller({ paso: 0, pasos: {}, piezas: {}, fin: true }, 3).terminado, true);
+  assert.equal(retomarTaller('x', 3), null);
+});

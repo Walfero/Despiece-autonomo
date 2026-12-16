@@ -3,8 +3,8 @@ import { html, crudo, euros0, fechaCorta } from '../dom.js?v=13';
 import { icono, boton } from '../componentes.js?v=13';
 import { st, calc, plan, rutaProyecto } from '../store.js?v=13';
 import { CATALOGO } from '../../catalogo.js?v=13';
-import { idActual } from '../../acciones.js?v=13';
-import { previaCatalogo, costeDesdeInfo } from '../../calculo.js?v=13';
+import { idActual, retomarTaller } from '../../acciones.js?v=13';
+import { previaCatalogo, costeDesdeInfo, costeGuardado } from '../../calculo.js?v=13';
 import { HITOS, construirRuta } from '../../rutas.js?v=13';
 import { PLANTILLAS } from '../../model.js?v=13';
 import { vista3D } from '../../dibujo.js?v=13';
@@ -13,7 +13,7 @@ import { tarjetaIdea, rellenarPrecios } from './comun.js?v=13';
 /** Nombre del hito en el que está un proyecto y cuántos lleva hechos. */
 export function etapaDe(id) {
   const pr = st.progreso[id];
-  if (!pr) return { nombre: 'Elegir', hechos: 0 };
+  if (!pr) return { nombre: null, hechos: 0 }; // sin progreso no se inventa una etapa
   const h = HITOS.find(x => x.etapa === pr.etapa && (x.etapa !== 'elegir' || x.id === 'ajustar')) || HITOS[0];
   return { nombre: h.nombre, hechos: HITOS.filter(x => pr.hitos[x.id]).length, etapa: pr.etapa };
 }
@@ -39,16 +39,29 @@ function tarjetaRetomar() {
   const { diseno } = calc();
   const e = etapaDe(id);
   const pl = plan();
+  const mont = retomarTaller(st.progreso[id]?.taller, diseno.pasos.length);
+  const estado = mont
+    ? (mont.terminado ? html`Montaje <b>terminado</b>` : html`Montando: <b>paso ${mont.paso + 1} de ${mont.n}</b>`)
+    : (e.nombre ? html`Vas por: <b>${e.nombre}</b>` : html`Sin empezar`);
+  const destino = mont ? construirRuta({ vista: 'taller', id, paso: mont.terminado ? null : mont.paso }) : rutaProyecto(id, e.etapa || 'elegir');
   return html`<section class="c-retomar" aria-labelledby="h-retomar">
     <div class="c-retomar__mini">${diseno.cajas.length ? crudo(vista3D(diseno.cajas, { decorativo: true })) : icono('lapiz', 'c-icono--grande')}</div>
     <div class="c-retomar__cuerpo">
       <h2 id="h-retomar" class="c-retomar__sup">Retomar</h2>
       <p class="c-retomar__nombre">${p.nombre}</p>
-      <p class="c-retomar__estado">Vas por: <b>${e.nombre}</b> · ${euros0(pl.total)}</p>
+      <p class="c-retomar__estado">${estado} · ${euros0(pl.total)}</p>
       <div class="c-barra" role="img" aria-label="${e.hechos} de ${HITOS.length} pasos hechos"><span style="width:${Math.round(100 * e.hechos / HITOS.length)}%"></span></div>
-      ${boton({ texto: 'Continuar', tipo: 'primario', href: rutaProyecto(id, e.etapa || 'elegir'), icono: 'adelante', bloque: true })}
-      ${atajo(id, e.etapa)}
+      ${boton({ texto: 'Continuar', tipo: 'primario', href: destino, icono: 'adelante', bloque: true })}
+      ${mont ? '' : atajo(id, e.etapa)}
     </div></section>`;
+}
+
+/** Coste de un guardado calculado con sus propias medidas (y, si no se puede, el que se guardó). */
+export function costeFila(g) {
+  const c = costeGuardado(st, g);
+  const total = c ? c.total : g.total;
+  if (total == null) return '';
+  return html`<span class="c-dato"><b>${c?.aprox ? '≈ ' : ''}${euros0(total)}</b></span>`;
 }
 
 function misProyectos() {
@@ -58,8 +71,8 @@ function misProyectos() {
     <div class="c-seccion__cab"><h2 id="h-mis">Mis proyectos</h2><a class="c-enlace" href="#/proyectos">Ver todos (${st.guardados.length})</a></div>
     <ul class="c-lista-proyectos">${lista.map(g => html`<li><a class="c-tarjeta c-tarjeta--proyecto" href="${rutaProyecto(g.id, etapaDe(g.id).etapa || 'elegir')}">
       <span class="c-tarjeta__titulo">${g.params.nombre}</span>
-      <small>${PLANTILLAS[g.plantilla].nombre} · ${fechaCorta(g.modificado || g.fecha)}</small>
-      <span class="c-tarjeta__meta">${g.total != null ? html`<span class="c-dato"><b>${euros0(g.total)}</b></span>` : ''}<span class="c-dato">Paso: ${etapaDe(g.id).nombre}</span></span></a></li>`)}</ul></section>`;
+      <small>${PLANTILLAS[g.plantilla].nombre}${g.modificado || g.fecha ? ` · ${fechaCorta(g.modificado || g.fecha)}` : ''}</small>
+      <span class="c-tarjeta__meta">${costeFila(g)}${etapaDe(g.id).nombre ? html`<span class="c-dato">Paso: ${etapaDe(g.id).nombre}</span>` : ''}</span></a></li>`)}</ul></section>`;
 }
 
 const bienvenida = () => html`<section class="c-bienvenida" aria-labelledby="h-bienvenida">

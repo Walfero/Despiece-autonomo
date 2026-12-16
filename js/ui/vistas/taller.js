@@ -71,8 +71,8 @@ function acciones2(ctx) {
 }
 
 const tamanos = () => html`<div class="c-letra-ajuste" role="group" aria-label="Tamaño de la letra">
-  <button type="button" class="c-boton c-boton--secundario c-boton--cuadrado" data-accion="letra-menos" aria-label="Letra más pequeña" ${st.ui.letraTaller <= 0 ? 'disabled' : ''} data-foco="letra-menos"><span aria-hidden="true">A−</span></button>
-  <button type="button" class="c-boton c-boton--secundario c-boton--cuadrado" data-accion="letra-mas" aria-label="Letra más grande" ${st.ui.letraTaller >= 2 ? 'disabled' : ''} data-foco="letra-mas"><span aria-hidden="true">A+</span></button></div>`;
+  <button type="button" class="c-boton c-boton--secundario c-boton--cuadrado" data-accion="letra-menos" ${st.ui.letraTaller <= 0 ? 'disabled' : ''} data-foco="letra-menos">A−<span class="sr-only">, letra más pequeña</span></button>
+  <button type="button" class="c-boton c-boton--secundario c-boton--cuadrado" data-accion="letra-mas" ${st.ui.letraTaller >= 2 ? 'disabled' : ''} data-foco="letra-mas">A+<span class="sr-only">, letra más grande</span></button></div>`;
 
 // ---------- Pantallas ----------
 function pasoHtml(ctx, s) {
@@ -121,10 +121,12 @@ export const taller = {
   pie: ctx => {
     const s = situacion(ctx);
     if (!s.n || s.i >= s.n) return '';
-    const ultimo = s.i === s.n - 1;
+    const ultimo = s.i === s.n - 1, hecho = s.t.pasos[s.i] === true;
+    // Un solo toque: marca el paso como hecho y pasa al siguiente (el interruptor "Hecho" y Anterior siguen para corregir)
+    const texto = hecho ? (ultimo ? 'Terminar' : 'Siguiente') : (ultimo ? 'Hecho y terminar' : 'Hecho y siguiente');
     return html`<div class="c-pie-accion__botones c-pie-accion__botones--taller">
       ${boton({ texto: 'Anterior', tipo: 'secundario', accion: 'paso-ir', datos: { i: s.i - 1 }, deshabilitado: s.i === 0, icono: 'atras', foco: 'paso-anterior' })}
-      ${boton({ texto: ultimo ? 'Terminar' : 'Siguiente', tipo: 'primario', accion: 'paso-ir', datos: { i: s.i + 1 }, icono: ultimo ? 'check' : 'adelante', foco: 'paso-siguiente' })}</div>`;
+      ${boton({ texto, tipo: 'primario', accion: 'paso-hecho-ir', datos: { i: s.i + 1 }, icono: ultimo ? 'check' : 'adelante', foco: 'paso-siguiente' })}</div>`;
   },
   clasePie: 'c-pie-accion--modo',
   zonas: {
@@ -145,7 +147,7 @@ export const taller = {
   acciones: {
     'paso-hecho': (el, ev, ctx) => {
       const s = situacion(ctx);
-      cambiar(x => marcarPaso(x, s.i, el.checked), { zonas: ['barra', 'hecho'] });
+      cambiar(x => marcarPaso(x, s.i, el.checked), { zonas: ['barra', 'hecho', 'pie'] });
       if (el.checked) toast(s.i === s.n - 1 ? 'Último paso hecho' : `Paso ${s.i + 1} hecho`, { ms: 1500 });
     },
     'alternar-dibujo': el => { mem.tallerDibujo = !el.parentElement.open; },
@@ -160,6 +162,15 @@ export const taller = {
     },
     // Los pasos reemplazan la entrada del historial: Atrás sale del modo taller, no recorre los pasos
     'paso-ir': el => ir(rutaPaso(Number(el.dataset.i)), { reemplazar: true }),
+    'paso-hecho-ir': (el, ev, ctx) => {
+      const s = situacion(ctx), actual = s.i;
+      if (actual >= s.n) return;
+      const ya = s.t.pasos[actual] === true;
+      cambiar(x => marcarPaso(x, actual, true), { notificar: false });
+      ir(rutaPaso(Number(el.dataset.i)), { reemplazar: true });
+      if (!ya) toast(actual === s.n - 1 ? 'Último paso hecho' : `Paso ${actual + 1} hecho`, { ms: 4000, accion: 'Deshacer',
+        alAccion: () => { cambiar(x => marcarPaso(x, actual, false), { notificar: false }); ir(rutaPaso(actual), { reemplazar: true }); } });
+    },
     'ir-paso': el => cerrarHoja(() => ir(rutaPaso(Number(el.dataset.i)), { reemplazar: true })),
     'hoja-piezas': (el, ev, ctx) => {
       const s = situacion(ctx);

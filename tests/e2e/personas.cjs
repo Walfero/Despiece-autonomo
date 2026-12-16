@@ -64,7 +64,8 @@ const resumen = async p => ({ total: await total(p), avisos: await txt(p, '[data
     console.log(' err', p.errs); ok(!p.errs.length, 'errores'); await ctx.close(); }
   // 7 Rosa
   { const { ctx, p } = await nuevo(b); await cat(p, 'mueble-tv'); await setv(p, 'ancho', 250);
-    console.log(' aviso límite:', await txt(p, '#toast'), '| valor', await p.inputValue('#p-ancho'));
+    const avLim = await txt(p, '.c-campo__aviso'); console.log(' aviso límite:', avLim, '| valor', await p.inputValue('#p-ancho'));
+    ok(/máximo es 180 cm/.test(avLim), 'Rosa: el límite se explica junto al campo (visible, no solo un aviso que desaparece)');
     ok(await p.inputValue('#p-ancho') !== '250', 'limita el ancho'); console.log('ROSA', await resumen(p)); await ctx.close(); }
   // 8 Diego
   { const { ctx, p } = await nuevo(b); await cat(p, 'zapatero'); await setv(p, 'ancho', 90);

@@ -7,13 +7,12 @@ import { terminar } from '../globales.js?v=13';
 import { ETAPAS, HITOS, construirRuta } from '../../rutas.js?v=13';
 import { idActual, marcarHito, progresoDe } from '../../acciones.js?v=13';
 import { PLANTILLAS } from '../../model.js?v=13';
-import elegir from './elegir.js?v=13';
-import piezas from './piezas.js?v=13';
-import compra from './compra.js?v=13';
-import cortes from './cortes.js?v=13';
-import montar from './montar.js?v=13';
 
-const ETAPA_VISTAS = { elegir, piezas, compra, cortes, montar };
+/** Cada etapa se descarga al entrar en ella. */
+const ETAPA_VISTAS = {
+  elegir: () => import('./elegir.js?v=13'), piezas: () => import('./piezas.js?v=13'), compra: () => import('./compra.js?v=13'),
+  cortes: () => import('./cortes.js?v=13'), montar: () => import('./montar.js?v=13'),
+};
 const SIGUIENTE = { elegir: 'Piezas', piezas: 'Comprar', compra: 'Cortar', cortes: 'Montar', montar: '' };
 const rutaTaller = id => construirRuta({ vista: 'taller', id });
 
@@ -28,10 +27,13 @@ function cabecera(ctx) {
   const hrefs = Object.fromEntries(ETAPAS.map(e => [e, rutaProyecto(id, e)]));
   const hechos = HITOS.filter(h => pr.hitos[h.id]).length;
   const p = st.proyectos[st.plantilla];
+  const tipo = PLANTILLAS[st.plantilla].nombre;
+  // La segunda línea solo aporta algo si no repite el nombre
+  const sub = [tipo.trim().toLowerCase() === String(p.nombre).trim().toLowerCase() ? '' : tipo, st.abierto ? 'guardado' : ''].filter(Boolean).join(' · ');
   return html`<div class="c-cabecera__fila">
       <a class="c-cabecera__atras" href="#/" aria-label="Volver al inicio">${icono('atras')}</a>
-      <button type="button" class="c-cabecera__nombre" data-accion="renombrar-proyecto" aria-label="Nombre del proyecto: ${p.nombre}. Toca para cambiarlo" data-foco="nombre-proyecto">
-        <span class="c-cabecera__titulo">${p.nombre}</span><small>${PLANTILLAS[st.plantilla].nombre}${st.abierto ? ' · guardado' : ''}</small></button>
+      <button type="button" class="c-cabecera__nombre" data-accion="renombrar-proyecto" data-foco="nombre-proyecto">
+        <span class="c-cabecera__titulo">${p.nombre}</span>${sub ? html`<small>${sub}</small>` : ''}<span class="sr-only">. Cambiar nombre</span></button>
       <button type="button" class="c-cabecera__menu" data-accion="menu-proyecto" aria-haspopup="dialog" aria-label="Más opciones del proyecto" data-foco="menu-proyecto">${icono('menu')}</button>
     </div>
     <nav class="c-progreso" aria-label="Progreso del proyecto">
@@ -76,13 +78,14 @@ const marco = {
 
 const cache = {};
 /** La pantalla de una etapa, ya con cabecera, pie y acciones del marco. */
-export function vistaEtapa(etapa) {
+export async function vistaEtapa(etapa) {
   if (cache[etapa]) return cache[etapa];
-  const v = ETAPA_VISTAS[etapa];
+  const v = (await ETAPA_VISTAS[etapa]()).default;
+  if (cache[etapa]) return cache[etapa];
   return (cache[etapa] = {
     titulo: () => `${v.titulo()} · ${st.proyectos[st.plantilla].nombre}`,
     cabecera, pie, pieTotal,
-    pintar: ctx => html`<div class="p-proyecto p-${etapa}">${v.pintar(ctx)}</div>`,
+    pintar: ctx => html`<div class="p-proyecto p-proyecto--2col p-${etapa}">${v.pintar(ctx)}</div>`,
     zonas: v.zonas || {},
     acciones: { ...marco, ...v.acciones },
     montar: v.montar, desmontar: v.desmontar,

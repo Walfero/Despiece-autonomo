@@ -3,7 +3,6 @@ import { html, crudo, toast, poner, $ } from './dom.js?v=13';
 import { icono, boton } from './componentes.js?v=13';
 import { st, cambiar, plan, mem, rutaProyecto } from './store.js?v=13';
 import { ir, abrirHoja, cerrarHoja, rutaActual } from './nav.js?v=13';
-import { imprimirProyecto, imprimirEtiquetas } from './imprimir.js?v=13';
 import { elegirCatalogo, guardarProyecto, marcarHito, paramsDe, plantillaDe } from '../acciones.js?v=13';
 import { enlaceCompartir } from '../enlace.js?v=13';
 import { ponerTema } from '../acciones.js?v=13';
@@ -79,8 +78,9 @@ export default {
   'cerrar-hoja': () => cerrarHoja(),
   guardar: () => cerrarHoja(guardar),
   compartir: () => cerrarHoja(compartir),
-  pdf: () => cerrarHoja(imprimirProyecto),
-  etiquetas: () => cerrarHoja(imprimirEtiquetas),
+  // El módulo de impresión solo se descarga cuando se pide
+  pdf: () => cerrarHoja(async () => (await import('./imprimir.js?v=13')).imprimirProyecto()),
+  etiquetas: () => cerrarHoja(async () => (await import('./imprimir.js?v=13')).imprimirEtiquetas()),
   'duplicar-actual': () => cerrarHoja(() => {
     const id = cambiar(s => guardarProyecto(s, plan().total, { nuevo: true, nombre: `${paramsDe(s).nombre} (copia)` }), { proyecto: true, notificar: false });
     toast('Proyecto duplicado: ahora trabajas en la copia');

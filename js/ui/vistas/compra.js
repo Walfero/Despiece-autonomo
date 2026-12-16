@@ -50,6 +50,8 @@ function lista() {
   const comp = compradoDe(st, pl.tienda.id);
   const faltan = pl.avisos.filter(a => /no cabe|más larga|No hay precio/.test(a));
   const pct = 100 * pl.seguro / (pl.total || 1);
+  const textoCorte = pl.precioCorte > 0 ? `${euros(pl.precioCorte)} por corte` : 'Corte gratis';
+  const usaRetales = pl.materiales.some(m => (m.retales || []).length);
   return html`${faltan.length ? html`<div class="c-aviso c-aviso--grave" role="alert">${icono('aviso')}<p><b>Lista incompleta:</b> ${faltan.join(' ')} Esas piezas no están en el total.</p></div>` : ''}
     <ul class="c-compra">${pl.lineas.filter(l => l.cantidad > 0).map(l => {
       const prod = l.prod;
@@ -57,7 +59,7 @@ function lista() {
       const estado = prod.editado ? 'tuyo' : prod.estado === 'web' ? 'web' : 'aprox';
       const nombrePrecio = `${euros(prod.precio)}, ${prod.editado ? 'precio puesto por ti' : prod.estado === 'web' ? 'precio visto en la web' : 'precio aproximado'}. Cambiar precio de ${l.nombre}`;
       return html`<li class="c-linea${comp[l.mat] ? ' c-linea--hecha' : ''}">
-        <input type="checkbox" class="c-check" data-cambio="comprado" data-mat="${l.mat}" ${comp[l.mat] ? 'checked' : ''} aria-label="Ya comprado: ${l.nombre}">
+        <input type="checkbox" class="c-check" data-cambio="comprado" data-mat="${l.mat}" ${comp[l.mat] ? 'checked' : ''} aria-label="Ya lo tengo: ${l.nombre}" title="Ya lo tengo">
         <div class="c-linea__desc"><b>${l.cantidad} ${unidadTexto(l)} ${l.nombre}</b>
           ${l.necesita && l.unidad !== 'ud' ? html`<small>Necesitas ${l.necesita} ${l.necesitaUnidad}.</small>` : ''}
           ${prod.nota ? html`<small>${prod.nota}</small>` : ''}
@@ -68,7 +70,7 @@ function lista() {
     })}
     <li class="c-linea c-linea--corte"><span class="c-linea__vacio"></span>
       <div class="c-linea__desc"><b>${pl.cortes} cortes en tienda</b><small>${pl.tienda.corte.nota}</small></div>
-      <div class="c-linea__precio"><button type="button" class="c-precio" data-accion="editar-precio" data-mat="corte" data-nombre="el corte" data-foco="precio-corte" aria-label="${euros(pl.precioCorte)} por corte. Cambiar precio del corte">${euros(pl.precioCorte)}/corte</button><b>${euros(pl.costeCortes)}</b></div></li>
+      <div class="c-linea__precio"><button type="button" class="c-precio" data-accion="editar-precio" data-mat="corte" data-nombre="el corte" data-foco="precio-corte" aria-label="${textoCorte}. Cambiar precio del corte">${textoCorte}</button><b>${euros(pl.costeCortes)}</b></div></li>
     </ul>
     <div class="c-total"><span>Total en ${pl.tienda.nombre}</span><b>${euros(pl.total)}</b></div>
     <div class="c-fiabilidad">
@@ -76,7 +78,7 @@ function lista() {
       <p><b>${euros(pl.seguro)}</b> con precio visto en la web o puesto por ti.
       ${pl.aprox >= 0.5 ? html`<b>${euros(pl.aprox)}</b> es aproximado (se calcula un ±20 %): el total puede ir de <b>${euros(pl.total - pl.margen)}</b> a <b>${euros(pl.total + pl.margen)}</b>.` : 'Todo el total está confirmado.'}</p>
     </div>
-    <p class="c-nota">No incluye herramientas ni transporte.${st.acabado === 'no' ? ' Si vas a barnizar o pintar, elige el acabado arriba y se añade a la lista.' : ''}${st.retales.length ? ' Ya descuenta lo que sale de tus retales.' : ''}</p>
+    <p class="c-nota">No incluye herramientas ni transporte.${st.acabado === 'no' ? ' Si vas a barnizar o pintar, elige el acabado arriba y se añade a la lista.' : ''}${usaRetales ? ' Ya descuenta lo que sale de tus retales.' : ''}</p>
     <div class="c-botones">
       ${boton({ texto: 'Copiar lista', tipo: 'secundario', accion: 'copiar-compra', icono: 'copiar' })}
       ${boton({ texto: 'PDF del proyecto', tipo: 'secundario', accion: 'pdf', icono: 'imprimir' })}
@@ -114,15 +116,17 @@ function editarPrecio(btn) {
 
 export default {
   titulo: () => 'Compra',
-  pintar: () => html`<h1 class="c-titulo-pantalla">Compra</h1>
-    <p class="c-nota">Precios con IVA consultados en ${FECHA_PRECIOS}. Los marcados como <b>Aproximado</b> no se han podido comprobar en la web: toca el precio para corregirlo.</p>
+  pintar: () => html`<h1 class="c-titulo-pantalla p-todo">Compra</h1>
+    <p class="c-nota p-todo">Precios con IVA consultados en ${FECHA_PRECIOS}. Los marcados como <b>Aproximado</b> no se han podido comprobar en la web: toca el precio para corregirlo.</p>
+    <div class="p-col">
     <div data-zona="comparativa">${comparativa()}</div>
     <section class="c-bloque" data-zona="acabado" aria-labelledby="h-acabado">${acabado()}</section>
+    <section class="c-bloque" data-zona="transporte">${transporteHtml()}</section></div>
+    <div class="p-col">
     <section class="c-bloque c-bloque--compra" aria-label="Lista de la compra" data-zona="lista">${lista()}</section>
-    <section class="c-bloque" data-zona="transporte">${transporteHtml()}</section>
     <section class="c-cta-modo" aria-labelledby="h-ir-tienda"><h2 id="h-ir-tienda" class="c-cta-modo__titulo">Cuando vayas a la tienda</h2>
       <p>La lista en letra grande para ir marcando lo que metes en el carro, y los cortes para el mostrador. Funciona sin cobertura.</p>
-      ${boton({ texto: 'Ir de compras (modo tienda)', tipo: 'secundario', href: construirRuta({ vista: 'tienda', id: idActual(st), pestana: 'compra' }), icono: 'carro', bloque: true })}</section>`,
+      ${boton({ texto: 'Ir de compras (modo tienda)', tipo: 'secundario', href: construirRuta({ vista: 'tienda', id: idActual(st), pestana: 'compra' }), icono: 'carro', bloque: true })}</section></div>`,
   zonas,
   acciones: {
     tienda: el => cambiar(s => ponerTienda(s, el.dataset.id), opts),
