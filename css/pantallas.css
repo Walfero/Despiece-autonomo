@@ -340,3 +340,20 @@
 .c-aviso-fila--nuevo { border-color: #e0245e; box-shadow: inset 3px 0 0 #e0245e; }
 .c-boton-gusta[data-accion="com-guardar"][aria-pressed="true"] .c-icono { fill: currentColor; }
 .c-aviso-fila { align-items: center; } .c-aviso-fila > .c-avatar { flex: none; } .c-aviso-fila p { line-height: 1.4; }
+
+/* Moderación y páginas legales */
+.c-denuncia { margin-top: var(--e2); color: var(--tinta-2); font-size: var(--t-s); }
+.c-denuncia summary { display: inline-flex; align-items: center; gap: var(--e1); min-height: var(--toque); cursor: pointer; list-style: none; }
+.c-denuncia summary::-webkit-details-marker { display: none; }
+.c-denuncia summary .c-icono { width: 1em; height: 1em; }
+.c-denuncia__motivos { display: flex; flex-wrap: wrap; gap: var(--e1); padding: var(--e1) 0; }
+.c-comentario .c-denuncia { margin-top: 0; }
+.c-botones--pie { justify-content: center; margin-top: var(--e4); }
+.c-pie-legal { text-align: center; margin-top: var(--e5); }
+.c-nota--s { font-size: var(--t-xs); }
+.p-legal h2 { margin-top: var(--e5); }
+.p-legal h3 { margin: var(--e3) 0 var(--e1); font-size: var(--t-m); }
+.p-legal p, .p-legal li { line-height: 1.55; }
+.p-legal ul { padding-left: 1.2em; }
+.p-legal .c-indice { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--e2) var(--e4); }
+.c-aviso-borrar { border: 1px solid var(--error); background: var(--error-fondo); border-radius: 12px; padding: var(--e3); }

@@ -1,12 +1,12 @@
 // Arranque: estado → pantalla → service worker.
-import { iniciar } from './ui/router.js?v=27';
-import { avisoInicial, st } from './ui/store.js?v=27';
-import { iniciarTema } from './ui/apariencia.js?v=27';
-import { toast } from './ui/dom.js?v=27';
+import { iniciar } from './ui/router.js?v=28';
+import { avisoInicial, st } from './ui/store.js?v=28';
+import { iniciarTema } from './ui/apariencia.js?v=28';
+import { toast } from './ui/dom.js?v=28';
 
 // Vuelta del correo de entrada a la comunidad: la sesión llega en el hash; se guarda y se va a la comunidad
 if (/(^|[#&])(access_token|error)=/.test(location.hash)) {
-  const { recogerSesionDelHash } = await import('./comunidad.js?v=27');
+  const { recogerSesionDelHash } = await import('./comunidad.js?v=28');
   if (recogerSesionDelHash(location.hash)) history.replaceState(null, '', location.pathname + location.search + (location.hash.includes('error=') ? '#/comunidad' : '#/comunidad?entrado=1'));
 }
 iniciarTema(st.ui.tema);
@@ -19,9 +19,9 @@ const seguro = location.protocol === 'https:' || location.hostname === 'localhos
 function enReposo() {
   // La hoja de impresión no hace falta hasta que se imprime: se pide cuando la página ya está en reposo
   const l = document.createElement('link');
-  l.rel = 'stylesheet'; l.href = 'css/impresion.css?v=27'; l.media = 'print';
+  l.rel = 'stylesheet'; l.href = 'css/impresion.css?v=28'; l.media = 'print';
   document.head.appendChild(l);
-  if ('serviceWorker' in navigator && seguro) navigator.serviceWorker.register('sw.js?v=27').catch(() => {});
+  if ('serviceWorker' in navigator && seguro) navigator.serviceWorker.register('sw.js?v=28').catch(() => {});
 }
 const registrar = () => setTimeout(enReposo, 1500);
 if (document.readyState === 'complete') registrar(); else window.addEventListener('load', registrar, { once: true });

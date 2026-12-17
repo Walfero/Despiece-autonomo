@@ -1,12 +1,12 @@
 // Acciones que valen en cualquier pantalla: elegir idea, menú del proyecto, guardar, compartir, imprimir.
-import { html, crudo, toast, poner, $ } from './dom.js?v=27';
-import { icono, boton } from './componentes.js?v=27';
-import { st, cambiar, plan, mem, rutaProyecto } from './store.js?v=27';
-import { ir, abrirHoja, cerrarHoja, rutaActual } from './nav.js?v=27';
-import { elegirCatalogo, guardarProyecto, marcarHito, paramsDe, plantillaDe } from '../acciones.js?v=27';
-import { enlaceCompartir } from '../enlace.js?v=27';
-import { ponerTema } from '../acciones.js?v=27';
-import { aplicarTema } from './apariencia.js?v=27';
+import { html, crudo, toast, poner, $ } from './dom.js?v=28';
+import { icono, boton } from './componentes.js?v=28';
+import { st, cambiar, plan, mem, rutaProyecto } from './store.js?v=28';
+import { ir, abrirHoja, cerrarHoja, rutaActual } from './nav.js?v=28';
+import { elegirCatalogo, guardarProyecto, marcarHito, paramsDe, plantillaDe } from '../acciones.js?v=28';
+import { enlaceCompartir } from '../enlace.js?v=28';
+import { ponerTema } from '../acciones.js?v=28';
+import { aplicarTema } from './apariencia.js?v=28';
 
 const etapaActual = () => rutaActual().etapa || 'elegir';
 const enlace = () => enlaceCompartir(st, location.origin + location.pathname);
@@ -30,11 +30,12 @@ export function abrirEntrar(motivo = 'Para publicar, comentar o dar me gusta, en
     <p class="c-nota">${motivo} No hace falta contraseña: te mandamos un enlace para entrar.</p>
     <label class="c-campo__label" for="com-email">Tu correo</label>
     <input id="com-email" name="email" type="email" class="c-input" autocomplete="email" inputmode="email" required>
+    <p class="c-nota c-nota--s">Al entrar aceptas las <button type="button" class="c-enlace c-enlace--boton" data-accion="ver-legal">condiciones y la privacidad</button>. Hay que tener 14 años o más.</p>
     <div class="c-botones">${crudo('<button type="submit" class="c-boton c-boton--primario"><span>Enviarme el enlace</span></button>')}</div></form>` });
 }
 
 async function abrirPublicar() {
-  const { sesion, miNombre } = await import('../comunidad.js?v=27');
+  const { sesion, miNombre } = await import('../comunidad.js?v=28');
   const s = sesion();
   if (!s) { abrirEntrar('Para publicar, entra con tu correo.'); return; }
   const autor = await miNombre();
@@ -100,7 +101,7 @@ export default {
   'com-pedir-enlace': async form => {
     const email = String(form.elements.email.value).trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Escribe un correo válido'); return; }
-    const { pedirEnlace } = await import('../comunidad.js?v=27');
+    const { pedirEnlace } = await import('../comunidad.js?v=28');
     try {
       await pedirEnlace(email, location.origin + location.pathname);
       poner($('.c-form-hoja'), html`<p class="c-nota" role="status">Te hemos mandado un correo a <b>${email}</b>. Ábrelo en este móvil y pulsa el enlace: volverás a la app ya dentro. Después abre este proyecto y pulsa otra vez «Publicar en la comunidad». Tu proyecto se queda guardado en este móvil mientras tanto.</p>`);
@@ -112,8 +113,8 @@ export default {
     if (titulo.length < 3) { toast('Ponle un título de al menos 3 letras'); return; }
     if (!autor) { toast('Pon el nombre con el que quieres aparecer'); return; }
     try { localStorage.setItem('despiece:autor', autor); } catch { /* sin almacén */ }
-    const { publicar, subirFoto, guardarPerfil, ponerFotoProyecto } = await import('../comunidad.js?v=27');
-    const { hashActual } = await import('../enlace.js?v=27');
+    const { publicar, subirFoto, guardarPerfil, ponerFotoProyecto } = await import('../comunidad.js?v=28');
+    const { hashActual } = await import('../enlace.js?v=28');
     try {
       toast('Publicando…');
       guardarPerfil({ nombre: autor }).catch(() => {});
@@ -132,11 +133,12 @@ export default {
     $(`#hoja-cuerpo [data-foco="tema-${st.ui.tema}"]`)?.focus();
   },
   'cerrar-hoja': () => cerrarHoja(),
+  'ver-legal': () => cerrarHoja(() => ir('#/legal')),
   guardar: () => cerrarHoja(guardar),
   compartir: () => cerrarHoja(compartir),
   // El módulo de impresión solo se descarga cuando se pide
-  pdf: () => cerrarHoja(async () => (await import('./imprimir.js?v=27')).imprimirProyecto()),
-  etiquetas: () => cerrarHoja(async () => (await import('./imprimir.js?v=27')).imprimirEtiquetas()),
+  pdf: () => cerrarHoja(async () => (await import('./imprimir.js?v=28')).imprimirProyecto()),
+  etiquetas: () => cerrarHoja(async () => (await import('./imprimir.js?v=28')).imprimirEtiquetas()),
   'duplicar-actual': () => cerrarHoja(() => {
     const id = cambiar(s => guardarProyecto(s, plan().total, { nuevo: true, nombre: `${paramsDe(s).nombre} (copia)` }), { proyecto: true, notificar: false });
     toast('Proyecto duplicado: ahora trabajas en la copia');

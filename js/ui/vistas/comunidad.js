@@ -1,12 +1,12 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=27';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=27';
-import { repintar } from '../store.js?v=27';
-import { ir } from '../nav.js?v=27';
-import { vista3D } from '../../dibujo.js?v=27';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=27';
-import { tarjetaRetomar } from './inicio.js?v=27';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds } from '../../comunidad.js?v=27';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=28';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=28';
+import { repintar } from '../store.js?v=28';
+import { ir } from '../nav.js?v=28';
+import { vista3D } from '../../dibujo.js?v=28';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=28';
+import { tarjetaRetomar } from './inicio.js?v=28';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=28';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
@@ -117,12 +117,16 @@ function explorarHtml() {
 }
 
 // ---------- Ficha ----------
+/** «Denunciar» plegado: al abrirlo se elige el motivo. */
+const menuDenuncia = (tipo, id) => html`<details class="c-denuncia"><summary>${icono('alerta')}<span>Denunciar${tipo === 'comentario' ? html`<span class="sr-only"> este comentario</span>` : ''}</span></summary>
+  <div class="c-denuncia__motivos" role="group" aria-label="¿Qué pasa?">${MOTIVOS.map(([k, t]) => boton({ texto: t, tipo: 'texto', accion: 'com-denunciar', datos: { tipo, id, motivo: k } }))}</div></details>`;
+
 function comentarioHtml(c, s) {
   return html`<li class="c-comentario${c.hecho ? ' c-comentario--hecho' : ''}">
     <p class="c-comentario__cab">${avatar(c.autor_nombre, 'c-avatar--s')}${autorEnlace(c.autor, c.autor_nombre)}${c.hecho ? html` <span class="c-etiqueta c-etiqueta--ok">${icono('check')}<span>Lo ha hecho</span></span>` : ''} <small>${c.creado ? fechaCorta(c.creado) : ''}</small></p>
     <p class="c-comentario__texto">${c.texto}</p>
     ${c.foto ? html`<img class="c-foto c-foto--comentario" src="${urlFoto(c.foto)}" alt="Foto de ${c.autor_nombre}" loading="lazy" decoding="async">` : ''}
-    ${s && s.usuario === c.autor ? boton({ texto: 'Borrar', tipo: 'texto', accion: 'com-borrar-comentario', datos: { id: c.id }, icono: 'papelera', extra: 'aria-label="Borrar mi comentario"' }) : ''}</li>`;
+    ${s && s.usuario === c.autor ? boton({ texto: 'Borrar', tipo: 'texto', accion: 'com-borrar-comentario', datos: { id: c.id }, icono: 'papelera', extra: 'aria-label="Borrar mi comentario"' }) : menuDenuncia('comentario', c.id)}</li>`;
 }
 
 function comentariosHtml(p) {
@@ -187,7 +191,7 @@ function detalleHtml(id) {
     </dl>
     ${piezasHtml(d)}
     <p class="c-nota">«Hacer este proyecto» lo abre en tu app con sus medidas: puedes cambiarlas, ver la lista de la compra con los precios de hoy y guardarlo.</p>
-    ${mio ? boton({ texto: 'Quitar de la comunidad', tipo: 'texto', accion: 'com-borrar', datos: { id: p.id }, icono: 'papelera' }) : ''}
+    ${mio ? boton({ texto: 'Quitar de la comunidad', tipo: 'texto', accion: 'com-borrar', datos: { id: p.id }, icono: 'papelera' }) : menuDenuncia('proyecto', p.id)}
     ${comentariosHtml(p)}
   </article>`;
 }
@@ -211,12 +215,14 @@ async function cargarPerfil(id) {
 function perfilHtml(id) {
   if (!id) {
     if (!m.guardados) listarIds(guardadosCom()).then(l => { m.guardados = l; repintar('todo'); }).catch(() => { m.guardados = []; });
-    return html`${vacio({ titulo: 'Tu perfil', texto: 'Entra con tu correo para subir proyectos, seguir a otros, dar me gusta y comentar. No hace falta contraseña.', accion: boton({ texto: 'Entrar con mi correo', tipo: 'primario', accion: 'com-entrar' }) })}${guardadosHtml()}`;
+    return html`${vacio({ titulo: 'Tu perfil', texto: 'Entra con tu correo para subir proyectos, seguir a otros, dar me gusta y comentar. No hace falta contraseña.', accion: boton({ texto: 'Entrar con mi correo', tipo: 'primario', accion: 'com-entrar' }) })}${guardadosHtml()}${pieLegal()}`;
   }
   const x = m.perfiles.get(id), s = sesion(), mio = !!s && s.usuario === id;
   if (!x || x === 'cargando') return html`<p class="c-nota" role="status">Cargando perfil…</p>`;
   if (x.error) return vacio({ titulo: 'No se pudo cargar el perfil', texto: x.error });
   const nombre = x.pf?.nombre || x.lista[0]?.autor_nombre || 'Aficionado';
+  const bloqueado = !mio && bloqueados().includes(id);
+  if (bloqueado) return html`<div class="c-perfil">${avatar(nombre, 'c-avatar--l')}</div>${vacio({ titulo: `Has bloqueado a ${nombre}`, texto: 'No ves sus proyectos ni sus comentarios. Solo se guarda en este móvil.', accion: boton({ texto: 'Desbloquear', tipo: 'secundario', accion: 'com-bloquear', datos: { id }, foco: 'com-bloquear' }) })}`;
   const gustos = x.lista.reduce((t, p) => t + p.me_gusta, 0), copias = x.lista.reduce((t, p) => t + p.copias, 0);
   return html`<div class="c-perfil">${avatar(nombre, 'c-avatar--l')}
       <p class="c-perfil__bio">${x.pf?.bio || (mio ? 'Cuenta algo de ti: qué haces, con qué herramientas, dónde.' : '')}</p></div>
@@ -234,7 +240,15 @@ function perfilHtml(id) {
         ${crudo('<button type="button" class="c-boton c-boton--texto" data-accion="com-salir"><span>Salir</span></button>')}</div></form></details>` : ''}
     <h2 class="c-bloque__titulo">${mio ? 'Tus proyectos' : `Proyectos de ${nombre}`}</h2>
     ${x.lista.length ? html`<ul class="c-feed">${x.lista.map(tarjeta)}</ul>` : html`<p class="c-nota">${mio ? 'Aún no has subido ninguno. Con unas fotos y sus piezas basta.' : 'Aún no ha subido ninguno.'}</p>`}
-    ${mio ? guardadosHtml() : ''}`;
+    ${mio ? guardadosHtml() : ''}
+    ${!mio && x.cifras ? html`<div class="c-botones c-botones--pie">${boton({ texto: `Bloquear a ${nombre}`, tipo: 'texto', accion: 'com-bloquear', datos: { id }, icono: 'bloquear', foco: 'com-bloquear' })}</div>` : ''}
+    ${mio ? bloqueadosHtml() : ''}
+    ${pieLegal()}`;
+}
+const pieLegal = () => html`<p class="c-nota c-pie-legal"><a class="c-enlace" href="#/legal">Privacidad, cookies y condiciones</a> · <a class="c-enlace" href="#/legal">Borrar mi cuenta</a></p>`;
+function bloqueadosHtml() {
+  const n = bloqueados().length;
+  return n ? html`<p class="c-nota">Has bloqueado a ${n} ${n === 1 ? 'persona' : 'personas'}. ${boton({ texto: 'Desbloquear a todos', tipo: 'texto', accion: 'com-desbloquear-todos' })}</p>` : '';
 }
 
 function avisosHtml() {
@@ -275,7 +289,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=27')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=28')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {
@@ -394,7 +408,7 @@ export default {
       toast(si ? 'Guardado: lo tienes en tu perfil' : 'Quitado de guardados');
     },
     'com-seguir': async el => {
-      if (!sesion()) { (await import('../globales.js?v=27')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=28')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
       const id = el.dataset.id, si = !m.sigo?.has(id);
       try {
         await seguir(id, si);
@@ -405,6 +419,28 @@ export default {
         toast(si ? 'Ahora lo sigues: verás lo nuevo que suba en «Siguiendo»' : 'Has dejado de seguirle');
         repintar('todo');
       } catch (e) { toast(/42P01|404/.test(e.message) ? 'Seguir aún no está activado en el servidor.' : e.message); }
+    },
+    'com-denunciar': async el => {
+      if (!sesion()) { (await import('../globales.js?v=28')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
+      const { tipo, id, motivo } = el.dataset;
+      try {
+        const r = await denunciar(tipo, id, motivo);
+        el.closest('details')?.removeAttribute('open');
+        if (tipo === 'comentario') for (const [k, cs] of m.coms) m.coms.set(k, cs.filter(c => c.id !== id));
+        toast(r === 'ya' ? 'Ya lo habías denunciado. Gracias.' : tipo === 'comentario' ? 'Gracias. Lo revisaremos; ya no lo ves.' : 'Gracias. Lo revisaremos.');
+        if (tipo === 'comentario') repintar(['contenido']);
+      } catch (e) { toast(/error 404/.test(e.message) ? 'Denunciar aún no está activado en el servidor.' : e.message); }
+    },
+    'com-bloquear': el => {
+      const id = el.dataset.id, si = alternarBloqueo(id);
+      reiniciarLista(); m.detalle.clear(); m.pedidoDetalle = ''; m.avisos = null;
+      toast(si ? 'Bloqueado: ya no verás sus proyectos ni sus comentarios' : 'Desbloqueado');
+      repintar('todo');
+    },
+    'com-desbloquear-todos': () => {
+      for (const id of bloqueados()) alternarBloqueo(id);
+      reiniciarLista(); m.detalle.clear(); m.pedidoDetalle = '';
+      toast('Has desbloqueado a todos'); repintar('todo');
     },
     'com-copiar': el => {
       const p = m.detalle.get(el.dataset.id);

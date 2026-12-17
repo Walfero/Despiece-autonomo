@@ -8,10 +8,14 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
   const db = [{ id: '11111111-1111-4111-8111-111111111111', autor: 'u2', autor_nombre: 'Pepe <b>x</b>', titulo: 'Banco de Pepe', descripcion: 'Lo hice\nen un día', plantilla: 'banco', enlace: 't=banco&largo=1400&fondo=700&alto=900&vuelo=40&ruedas=1&alturaRueda=125&balda=1&centrales=1', coste: 210.5, me_gusta: 3, copias: 1, creado: '2026-12-15T10:00:00Z' },
     { id: '22222222-2222-4222-8222-222222222222', autor: 'u3', autor_nombre: 'Malo', titulo: 'Roto', descripcion: '', plantilla: 'banco', enlace: 'javascript:alert(1)', coste: null, me_gusta: 0, copias: 0, creado: '2026-12-15T10:00:00Z' },
     { id: '55555555-5555-4555-8555-555555555555', autor: null, ejemplo: true, autor_nombre: 'Ejemplo de Despiece', titulo: 'Zapatero de ejemplo', descripcion: '', plantilla: 'estanteria', enlace: 't=estanteria&c=zapatero', coste: 60, me_gusta: 0, copias: 0, creado: '2026-12-14T10:00:00Z' }];
-  const log = []; const coms = []; const YO = '55555555-5555-4555-8555-555555555555'; const AUT = '66666666-6666-4666-8666-666666666666'; let seg = [];
+  const log = []; const coms = []; const YO = '55555555-5555-4555-8555-555555555555'; const AUT = '66666666-6666-4666-8666-666666666666'; let seg = []; const denuncias = [], fotosBorradas = [];
   await c.route(S + '/**', async r => {
     const u = r.request().url(), m = r.request().method(); log.push(m + ' ' + u.replace(S, ''));
     if (u.includes('/auth/v1/otp')) return r.fulfill({ status: 200, body: '{}' });
+    if (u.includes('/rest/v1/denuncias')) { denuncias.push({ ...JSON.parse(r.request().postData()), prefer: r.request().headers().prefer }); return r.fulfill({ status: 201, body: '' }); }
+    if (u.includes('/rest/v1/rpc/borrar_mi_cuenta')) return r.fulfill({ status: 204 });
+    if (u.includes('/storage/v1/object/list/fotos')) return r.fulfill({ status: 200, body: JSON.stringify([{ name: '99999999-9999-4999-8999-999999999999.jpg' }, { name: '../malo' }]) });
+    if (u.endsWith('/storage/v1/object/fotos') && m === 'DELETE') { fotosBorradas.push(JSON.parse(r.request().postData())); return r.fulfill({ status: 200, body: '[]' }); }
     if (u.includes('/rest/v1/rpc/contar_copia')) return r.fulfill({ status: 204 });
     if (u.includes('/rest/v1/rpc/alternar_me_gusta')) return r.fulfill({ status: 200, body: '4' });
     if (u.includes('/rest/v1/seguidores')) {
@@ -121,6 +125,33 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
   ok(await p.locator('.c-aviso-fila').count() >= 2 && /Qué bonito/.test(await p.textContent('.c-avisos')), 'avisos de comentario y seguidor');
   ok(/Guardados/.test(await p.textContent('#app')) && /Mesa de Lola/.test(await p.textContent('#app')), 'guardados en el perfil');
   await p.screenshot({ path: '/tmp/esq/com-avisos.png', fullPage: true });
+  // Denunciar un comentario y un proyecto
+  await p.goto('http://localhost:8123/#/comunidad/33333333-3333-4333-8333-333333333333'); await p.reload(); await p.waitForSelector('.c-comentario:has-text("Qué bonito")');
+  ok(await p.locator('.c-comentario:has-text("Me quedó genial") .c-denuncia').count() === 0, 'no se denuncia lo propio');
+  const nComs = await p.locator('.c-comentario').count();
+  await p.click('.c-comentario:has-text("Qué bonito") .c-denuncia summary'); await p.click('.c-comentario:has-text("Qué bonito") [data-accion="com-denunciar"][data-motivo="spam"]'); await p.waitForTimeout(300);
+  ok(denuncias.some(d => d.tipo === 'comentario' && d.motivo === 'spam' && /minimal/.test(d.prefer)) && await p.locator('.c-comentario').count() === nComs - 1, 'denunciar comentario lo quita');
+  await p.goto('http://localhost:8123/#/comunidad/77777777-7777-4777-8777-777777777777'); await p.waitForSelector('.p-publicado');
+  await p.click('.p-publicado > .c-denuncia summary'); await p.click('.p-publicado > .c-denuncia [data-motivo="ofensivo"]'); await p.waitForTimeout(300);
+  ok(denuncias.some(d => d.tipo === 'proyecto' && d.objetivo.startsWith('7777')), 'denunciar proyecto');
+  // Bloquear a Lola: desaparece su proyecto; desbloquear
+  await p.goto('http://localhost:8123/#/perfil/' + AUT); await p.waitForSelector('[data-accion="com-bloquear"]');
+  await p.click('[data-accion="com-bloquear"]'); await p.waitForSelector('text=/Has bloqueado a/');
+  await p.goto('http://localhost:8123/#/'); await p.waitForSelector('.c-feed .c-post__enlace'); await p.click('[data-accion="com-orden"][data-id="recientes"]'); await p.waitForTimeout(400);
+  ok(!/Mesa de Lola/.test(await p.textContent('.c-feed')), 'bloqueada no sale en el feed');
+  await p.goto('http://localhost:8123/#/perfil/yo'); await p.waitForSelector('[data-accion="com-desbloquear-todos"]');
+  await p.click('[data-accion="com-desbloquear-todos"]'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => localStorage.getItem('despiece:bloqueados')) === '[]', 'desbloquear a todos');
+  // Privacidad y borrar la cuenta
+  await p.click('.c-pie-legal a >> nth=0'); await p.waitForSelector('.p-legal');
+  ok(/RGPD/.test(await p.textContent('.p-legal')) && await p.locator('#cookies').count() === 1 && await p.locator('#condiciones').count() === 1, 'página legal');
+  await p.screenshot({ path: '/tmp/esq/legal.png' });
+  await p.click('[data-accion="legal-borrar"]'); await p.waitForSelector('[data-accion="legal-borrar-si"]');
+  await p.click('[data-accion="legal-borrar-si"]'); await p.waitForURL(u => u.hash === '#/'); await p.waitForTimeout(300);
+  ok(log.some(x => x.includes('rpc/borrar_mi_cuenta')) && fotosBorradas[0]?.prefixes.length === 1 && fotosBorradas[0].prefixes[0] === YO + '/99999999-9999-4999-8999-999999999999.jpg', 'borra fotos y cuenta');
+  ok(await p.evaluate(() => localStorage.getItem('despiece:sesion')) === null, 'sale tras borrar');
+  await p.click('.c-tabs >> text=Perfil'); await p.waitForSelector('[data-accion="com-entrar"]'); await p.click('[data-accion="com-entrar"] >> nth=0'); await p.waitForSelector('[data-accion="ver-legal"]');
+  ok(true, 'entrar enlaza a condiciones');
   await p.goto('http://localhost:8123/#/'); await p.waitForSelector('.c-feed .c-post__enlace');
   await p.screenshot({ path: '/tmp/esq/com-inicio.png' });
   console.log('errores', errs); ok(!errs.length, 'sin errores'); await b.close();

@@ -1,7 +1,7 @@
 // Piezas de interfaz reutilizables (c-...). Todas devuelven html``.
-import { html, crudo, esc } from './dom.js?v=27';
-import { TEXTO_DIFICULTAD } from '../catalogo.js?v=27';
-import { HITOS } from '../rutas.js?v=27';
+import { html, crudo, esc } from './dom.js?v=28';
+import { TEXTO_DIFICULTAD } from '../catalogo.js?v=28';
+import { HITOS } from '../rutas.js?v=28';
 
 const ICONOS = {
   atras: '<path d="M15 5l-7 7 7 7"/>',
@@ -32,6 +32,8 @@ const ICONOS = {
   aprox: '<path d="M4 9.5c3-4 5 4 8 0s5 4 8 0M4 16c3-4 5 4 8 0s5 4 8 0"/>',
   estrella: '<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5L12 16.3 7 19l1.1-5.5L4 9.7 9.6 9z"/>',
   duplicar: '<rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/>',
+  alerta: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  bloquear: '<circle cx="12" cy="12" r="8"/><path d="M6.4 6.4l11.2 11.2"/>',
   papelera: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
   nuevo: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9 14h6"/>',
   taller: '<path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6"/>',
