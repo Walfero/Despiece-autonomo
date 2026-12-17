@@ -1,13 +1,13 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=35';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=35';
-import { repintar } from '../store.js?v=35';
-import { ir } from '../nav.js?v=35';
-import { vista3D } from '../../dibujo.js?v=35';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=35';
-import { tarjetaRetomar } from './inicio.js?v=35';
-import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=35';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=35';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=36';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=36';
+import { repintar } from '../store.js?v=36';
+import { ir } from '../nav.js?v=36';
+import { vista3D } from '../../dibujo.js?v=36';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=36';
+import { tarjetaRetomar } from './inicio.js?v=36';
+import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=36';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=36';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
@@ -107,7 +107,11 @@ function rejillaHtml() {
   if (!l.length && m.fin) return vacio({ titulo: m.q || m.cat !== 'todo' || m.precio ? 'Nada por aquí todavía' : 'Aún no hay proyectos publicados',
     texto: m.q || m.cat !== 'todo' || m.precio ? 'Prueba con otra palabra, otro tipo u otro presupuesto. O sube el tuyo y sé el primero.' : 'Sube el tuyo: unas fotos y sus piezas bastan.',
     accion: boton({ texto: 'Subir proyecto', tipo: 'primario', href: '#/subir', icono: 'mas' }) });
-  return html`<ul class="c-feed">${l.map(tarjeta)}</ul>
+  // Primero el premio (las primeras fotos) y después la pregunta de gustos, para que «Para ti» se entienda
+  const corte = Math.min(4, l.length);
+  return html`<ul class="c-feed">${l.slice(0, corte).map(tarjeta)}</ul>
+    ${tarjetaGustos()}
+    ${l.length > corte ? html`<ul class="c-feed c-feed--sigue">${l.slice(corte).map(tarjeta)}</ul>` : ''}
     ${m.fin ? html`<p class="c-feed__fin">Has llegado al final. ${crudo('<a class="c-enlace" href="#/subir">Sube el tuyo</a>')} y que te vean.</p>`
       : html`<div class="c-feed__mas" data-centinela>${m.cargando ? html`<p class="c-nota" role="status">Cargando más…</p>` : boton({ texto: 'Ver más', tipo: 'texto', accion: 'com-mas' })}</div>`}`;
 }
@@ -118,11 +122,11 @@ function filtrosHtml() {
   // Sus opciones comparten data-foco con el botón que lo abre: al elegir, el foco vuelve a él.
   const precio = PRECIOS.find(([v]) => v === m.precio) || PRECIOS[0];
   const opcion = ([v, t]) => html`<button type="button" class="c-chip" aria-pressed="${String(m.precio === v)}" data-accion="com-precio" data-id="${v}" data-foco="com-precio-menu">${t}</button>`;
-  return html`<div class="c-filtros">
+  const orden = html`<div class="c-chips c-chips--orden" role="group" aria-label="Ordenar">${chip('com-orden', 'parati', 'Para ti', m.orden === 'parati')}${sesion() ? chip('com-orden', 'siguiendo', 'Siguiendo', m.orden === 'siguiendo') : ''}${chip('com-orden', 'recientes', 'Recientes', m.orden === 'recientes')}${chip('com-orden', 'populares', 'Más gustados', m.orden === 'populares')}</div>`;
+  return html`${orden}<div class="c-filtros">
       <details class="c-precio-filtro${m.precio ? ' es-activo' : ''}"><summary data-foco="com-precio-menu"><span class="sr-only">Presupuesto: </span>${m.precio ? '' : icono('ajustes')}<span>${m.precio ? precio[1] : 'Precio'}</span>${icono('abajo', 'c-precio-filtro__flecha')}</summary>
         <div class="c-precio-filtro__panel c-chips" role="group" aria-label="Presupuesto de material">${PRECIOS.map(opcion)}</div></details>
-      <div class="c-chips c-chips--fila" role="group" aria-label="Tipo de mueble">${chip('com-cat', 'todo', 'Todo', m.cat === 'todo')}${CATEGORIAS.map(([id, t]) => chip('com-cat', id, t, m.cat === id))}</div></div>
-    <div class="c-chips c-chips--orden" role="group" aria-label="Ordenar">${chip('com-orden', 'parati', 'Para ti', m.orden === 'parati')}${sesion() ? chip('com-orden', 'siguiendo', 'Siguiendo', m.orden === 'siguiendo') : ''}${chip('com-orden', 'recientes', 'Recientes', m.orden === 'recientes')}${chip('com-orden', 'populares', 'Más gustados', m.orden === 'populares')}</div>`;
+      <div class="c-chips c-chips--fila" role="group" aria-label="Tipo de mueble">${chip('com-cat', 'todo', 'Todo', m.cat === 'todo')}${CATEGORIAS.map(([id, t]) => chip('com-cat', id, t, m.cat === id))}</div></div>`;
 }
 function explorarHtml() {
   const s = sesion();
@@ -132,7 +136,6 @@ function explorarHtml() {
       ${boton({ texto: 'Entrar', tipo: 'secundario', accion: 'com-entrar' })}</section>`}
     <div class="c-buscador"><label class="sr-only" for="exp-q">Buscar proyectos</label>${icono('buscar')}
       <input id="exp-q" class="c-input" type="search" placeholder="Buscar: banco, estantería, pino…" value="${m.q}" data-entrada="com-buscar" autocomplete="off" enterkeyhint="search"></div>
-    ${tarjetaGustos()}
     <div data-zona="filtros">${filtrosHtml()}</div>
     <div data-zona="rejilla">${rejillaHtml()}</div>`;
 }
@@ -246,9 +249,10 @@ function perfilHtml(id) {
   const bloqueado = !mio && bloqueados().includes(id);
   if (bloqueado) return html`<div class="c-perfil">${avatar(nombre, 'c-avatar--l')}</div>${vacio({ titulo: `Has bloqueado a ${nombre}`, texto: 'No ves sus proyectos ni sus comentarios. Solo se guarda en este móvil.', accion: boton({ texto: 'Desbloquear', tipo: 'secundario', accion: 'com-bloquear', datos: { id }, foco: 'com-bloquear' }) })}`;
   const gustos = x.lista.reduce((t, p) => t + p.me_gusta, 0), copias = x.lista.reduce((t, p) => t + p.copias, 0);
+  const bio = x.pf?.bio || (mio ? 'Cuenta algo de ti: qué haces, con qué herramientas, dónde.' : '');
   return html`<div class="c-perfil">${avatar(nombre, 'c-avatar--l')}
-      <p class="c-perfil__bio">${x.pf?.bio || (mio ? 'Cuenta algo de ti: qué haces, con qué herramientas, dónde.' : '')}</p></div>
-    <dl class="c-cifras c-cifras--4 c-cifras--fila"><div><dt>proyectos</dt><dd>${x.lista.length}</dd></div>${x.cifras ? html`<div><dt>seguidores</dt><dd>${x.cifras.seguidores}</dd></div>` : ''}<div><dt>me gusta</dt><dd>${gustos}</dd></div><div><dt>los han copiado</dt><dd>${copias}</dd></div></dl>
+      <dl class="c-cifras c-cifras--4 c-cifras--fila c-cifras--perfil"><div><dt>proyectos</dt><dd>${x.lista.length}</dd></div>${x.cifras ? html`<div><dt>seguidores</dt><dd>${x.cifras.seguidores}</dd></div>` : ''}<div><dt>me gusta</dt><dd>${gustos}</dd></div><div><dt>copias</dt><dd>${copias}</dd></div></dl></div>
+    ${bio ? html`<p class="c-perfil__bio">${bio}</p>` : ''}
     ${!mio && x.cifras ? html`<div class="c-botones c-botones--seguir">${m.sigo?.has(id) ? boton({ texto: 'Siguiendo', tipo: 'secundario', accion: 'com-seguir', datos: { id }, icono: 'check', foco: 'com-seguir' })
       : boton({ texto: 'Seguir', tipo: 'primario', accion: 'com-seguir', datos: { id }, icono: 'mas', foco: 'com-seguir' })}</div>` : ''}
     ${mio ? avisosHtml() : ''}
@@ -317,7 +321,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=35')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=36')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {
@@ -433,7 +437,7 @@ export default {
         const datos = { title: p && p !== 'no' ? p.titulo : 'Despiece', text: p && p !== 'no' ? `${p.titulo}: piezas, lista de la compra y precio en Despiece` : '', url };
         if (p && p !== 'no' && navigator.canShare) {
           const d = disenoPublicado(p);
-          const { imagenProyecto } = await import('../compartir-imagen.js?v=35');
+          const { imagenProyecto } = await import('../compartir-imagen.js?v=36');
           const png = await imagenProyecto({ titulo: p.titulo, autor: p.autor_nombre, precio: p.coste != null ? euros0(p.coste) : '', foto: p.foto ? urlFoto(p.foto) : '', svg: d?.cajas.length ? vista3D(d.cajas, { decorativo: true }) : '' });
           const f = png && new File([png], 'despiece.png', { type: 'image/png' });
           if (f && navigator.canShare({ files: [f] })) datos.files = [f];
@@ -450,7 +454,7 @@ export default {
       toast(si ? 'Guardado: lo tienes en tu perfil' : 'Quitado de guardados');
     },
     'com-seguir': async el => {
-      if (!sesion()) { (await import('../globales.js?v=35')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=36')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
       const id = el.dataset.id, si = !m.sigo?.has(id);
       try {
         await seguir(id, si);
@@ -463,7 +467,7 @@ export default {
       } catch (e) { toast(/42P01|404/.test(e.message) ? 'Seguir aún no está activado en el servidor.' : e.message); }
     },
     'com-denunciar': async el => {
-      if (!sesion()) { (await import('../globales.js?v=35')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=36')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
       const { tipo, id, motivo } = el.dataset;
       try {
         const r = await denunciar(tipo, id, motivo);
