@@ -1,10 +1,10 @@
 // Mis proyectos: abrir, duplicar, renombrar y borrar (con deshacer).
-import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc } from '../dom.js?v=27';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=27';
-import { st, cambiar, mem, rutaProyecto } from '../store.js?v=27';
-import { PLANTILLAS } from '../../model.js?v=27';
-import { borrar, deshacerBorrado, duplicar, renombrar } from '../../acciones.js?v=27';
-import { etapaDe, costeFila } from './inicio.js?v=27';
+import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc } from '../dom.js?v=28';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=28';
+import { st, cambiar, mem, rutaProyecto } from '../store.js?v=28';
+import { PLANTILLAS } from '../../model.js?v=28';
+import { borrar, deshacerBorrado, duplicar, renombrar } from '../../acciones.js?v=28';
+import { etapaDe, costeFila } from './inicio.js?v=28';
 
 function fila(g) {
   const e = etapaDe(g.id);

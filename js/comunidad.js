@@ -1,9 +1,9 @@
 // Comunidad: proyectos publicados por los usuarios en Supabase (REST, sin librerías).
 // La clave es la pública ("publishable"): solo deja hacer lo que permiten las reglas de la base de datos.
-import { estadoVacio } from './estado.js?v=27';
-import { leerEnlace } from './enlace.js?v=27';
-import { PLANTILLAS } from './model.js?v=27';
-import { porId, CATALOGO } from './catalogo.js?v=27';
+import { estadoVacio } from './estado.js?v=28';
+import { leerEnlace } from './enlace.js?v=28';
+import { PLANTILLAS } from './model.js?v=28';
+import { porId, CATALOGO } from './catalogo.js?v=28';
 
 export const CATEGORIAS = [['taller', 'Taller'], ['casa', 'Casa'], ['exterior', 'Exterior'], ['ninos', 'Niños'], ['otros', 'Otros']];
 const GRUPO_A_CAT = { taller: 'taller', casa: 'casa', exterior: 'exterior' };
@@ -57,14 +57,15 @@ export async function pedirEnlace(email, vuelta) {
 }
 
 // ---------- Datos ----------
-async function api(camino, { method = 'GET', body, auth = false } = {}) {
+async function api(camino, { method = 'GET', body, auth = false, minimo = false } = {}) {
   const h = { apikey: CLAVE_PUBLICA, 'Content-Type': 'application/json' };
   const t = await token();
   if (auth && !t) throw new Error('Tienes que entrar con tu correo.');
   if (t) h.Authorization = `Bearer ${t}`;
-  if (method === 'POST' && !camino.startsWith('rpc/')) h.Prefer = 'return=representation';
+  if (method === 'POST' && !camino.startsWith('rpc/')) h.Prefer = minimo ? 'return=minimal' : 'return=representation';
   const r = await fetch(`${SUPABASE}/rest/v1/${camino}`, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
   if (!r.ok) throw new Error(`No se pudo conectar con la comunidad (error ${r.status}).`);
+  if (r.status === 201 && minimo) return null;
   return r.status === 204 ? null : r.json();
 }
 
@@ -75,7 +76,7 @@ export async function listar({ orden = 'recientes', autor = '', ejemplo = false,
   const o = orden === 'populares' ? 'me_gusta.desc,copias.desc,creado.desc' : 'creado.desc';
   const f = ejemplo ? '&ejemplo=is.true' : autor && UUID.test(autor) ? `&autor=eq.${autor}` : '';
   const d = Number.isInteger(desde) && desde > 0 ? `&offset=${desde}` : '';
-  return (await proyectosApi(`&order=${o}${f}&limit=${Math.min(60, limite)}${d}`)).map(limpiarPublicado).filter(Boolean);
+  return sinBloqueados((await proyectosApi(`&order=${o}${f}&limit=${Math.min(60, limite)}${d}`)).map(limpiarPublicado).filter(Boolean));
 }
 export async function obtener(id) {
   if (!UUID.test(id)) return null;
@@ -169,7 +170,7 @@ const limpiarComentario = x => (x && UUID.test(String(x.id)) ? { id: x.id, autor
   texto: String(x.texto || '').slice(0, 500), hecho: x.hecho === true, foto: rutaFoto(x.foto), creado: Date.parse(x.creado) || 0 } : null);
 export async function comentarios(proyecto) {
   if (!UUID.test(proyecto)) return [];
-  return (await api(`comentarios?select=id,autor,autor_nombre,texto,hecho,foto,creado&proyecto=eq.${proyecto}&order=creado.asc&limit=200`)).map(limpiarComentario).filter(Boolean);
+  return sinBloqueados((await api(`comentarios?select=id,autor,autor_nombre,texto,hecho,foto,creado&proyecto=eq.${proyecto}&order=creado.asc&limit=200`)).map(limpiarComentario).filter(Boolean));
 }
 export async function comentar({ proyecto, texto, hecho = false, foto = null, autor_nombre }) {
   const [r] = await api('comentarios', { method: 'POST', auth: true, body: { proyecto, texto, hecho, foto, autor_nombre } });
@@ -216,7 +217,7 @@ export async function listarSiguiendo(ids, { limite = 60, desde = 0 } = {}) {
   const lista = [...ids].filter(x => UUID.test(x)).slice(0, 200);
   if (!lista.length) return [];
   const d = Number.isInteger(desde) && desde > 0 ? `&offset=${desde}` : '';
-  return (await proyectosApi(`&autor=in.(${lista.join(',')})&order=creado.desc&limit=${Math.min(60, limite)}${d}`)).map(limpiarPublicado).filter(Boolean);
+  return sinBloqueados((await proyectosApi(`&autor=in.(${lista.join(',')})&order=creado.desc&limit=${Math.min(60, limite)}${d}`)).map(limpiarPublicado).filter(Boolean));
 }
 
 // ---------- Avisos ----------
@@ -239,7 +240,7 @@ export async function avisos() {
   const quienes = [...new Set(segs.map(x => x.seguidor).filter(x => UUID.test(x)))];
   const nombres = new Map(quienes.length ? (await api(`perfiles?select=id,nombre&id=in.(${quienes.join(',')})`).catch(() => [])).map(x => [x.id, String(x.nombre || '').slice(0, 40)]) : []);
   return [
-    ...coms.filter(c => c.autor !== s.usuario).map(c => ({ tipo: 'comentario', quien: String(c.autor_nombre || 'Alguien').slice(0, 40), autor: String(c.autor || ''), texto: String(c.texto || '').slice(0, 140), hecho: c.hecho === true, proyecto: c.proyecto, titulo: titulos.get(c.proyecto) || '', creado: Date.parse(c.creado) || 0 })),
+    ...coms.filter(c => c.autor !== s.usuario && !bloqueados().includes(c.autor)).map(c => ({ tipo: 'comentario', quien: String(c.autor_nombre || 'Alguien').slice(0, 40), autor: String(c.autor || ''), texto: String(c.texto || '').slice(0, 140), hecho: c.hecho === true, proyecto: c.proyecto, titulo: titulos.get(c.proyecto) || '', creado: Date.parse(c.creado) || 0 })),
     ...segs.filter(x => UUID.test(x.seguidor)).map(x => ({ tipo: 'seguidor', quien: nombres.get(x.seguidor) || 'Un carpintero', autor: x.seguidor, creado: Date.parse(x.creado) || 0 })),
   ].sort((a, b) => b.creado - a.creado);
 }
@@ -259,4 +260,42 @@ export async function listarIds(ids) {
   if (!l.length) return [];
   const r = (await proyectosApi(`&id=in.(${l.join(',')})`)).map(limpiarPublicado).filter(Boolean);
   return l.map(id => r.find(p => p.id === id)).filter(Boolean);
+}
+
+// ---------- Moderación ----------
+export const MOTIVOS = [['spam', 'Spam o publicidad'], ['ofensivo', 'Ofensivo o acoso'], ['peligroso', 'Peligroso o engañoso'], ['otro', 'Otra cosa']];
+/** Denuncia un proyecto o un comentario. Con tres denuncias se oculta solo. Devuelve 'ok' o 'ya' si ya lo habías denunciado. */
+export async function denunciar(tipo, objetivo, motivo) {
+  if (!sesion()) throw new Error('Tienes que entrar con tu correo.');
+  if (!['proyecto', 'comentario'].includes(tipo) || !UUID.test(objetivo) || !MOTIVOS.some(x => x[0] === motivo)) throw new Error('Denuncia no válida.');
+  try { await api('denuncias', { method: 'POST', auth: true, minimo: true, body: { tipo, objetivo, motivo } }); return 'ok'; }
+  catch (e) { if (/error 409/.test(e.message)) return 'ya'; throw e; }
+}
+
+// Bloqueados (en este móvil): no se ven sus proyectos, comentarios ni avisos
+const CLAVE_BLOQUEADOS = 'despiece:bloqueados';
+export function bloqueados() { try { const l = JSON.parse(localStorage.getItem(CLAVE_BLOQUEADOS)); return Array.isArray(l) ? l.filter(x => UUID.test(x)).slice(0, 500) : []; } catch { return []; } }
+export function alternarBloqueo(id) {
+  if (!UUID.test(id)) return false;
+  const l = bloqueados(), i = l.indexOf(id);
+  if (i >= 0) l.splice(i, 1); else l.unshift(id);
+  try { localStorage.setItem(CLAVE_BLOQUEADOS, JSON.stringify(l.slice(0, 500))); } catch { /* sin almacén */ }
+  return i < 0;
+}
+export function sinBloqueados(lista) { const b = bloqueados(); return b.length ? lista.filter(x => !b.includes(x.autor)) : lista; }
+
+// ---------- Borrar mi cuenta ----------
+/** Borra mis fotos, y después la cuenta con todo lo publicado (proyectos, comentarios, me gusta, perfil). */
+export async function borrarMiCuenta() {
+  const s = sesion(); if (!s) throw new Error('Tienes que entrar con tu correo.');
+  const t = await token(); if (!t) throw new Error('Tienes que entrar con tu correo.');
+  const h = { apikey: CLAVE_PUBLICA, Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' };
+  try {
+    const r = await fetch(`${SUPABASE}/storage/v1/object/list/fotos`, { method: 'POST', headers: h, body: JSON.stringify({ prefix: s.usuario, limit: 1000 }) });
+    const nombres = r.ok ? (await r.json()).map(x => String(x.name || '')).filter(n => /^[0-9a-f-]{36}\.(jpg|webp)$/.test(n)) : [];
+    if (nombres.length) await fetch(`${SUPABASE}/storage/v1/object/fotos`, { method: 'DELETE', headers: h, body: JSON.stringify({ prefixes: nombres.map(n => `${s.usuario}/${n}`) }) });
+  } catch { /* si fallan las fotos se sigue: la cuenta es lo importante */ }
+  await api('rpc/borrar_mi_cuenta', { method: 'POST', auth: true });
+  salir();
+  try { for (const k of ['despiece:autor', 'despiece:avisos-visto']) localStorage.removeItem(k); } catch { /* sin almacén */ }
 }
