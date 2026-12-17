@@ -1,16 +1,16 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=29';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=29';
-import { repintar } from '../store.js?v=29';
-import { ir } from '../nav.js?v=29';
-import { vista3D } from '../../dibujo.js?v=29';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=29';
-import { tarjetaRetomar } from './inicio.js?v=29';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=29';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=30';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=30';
+import { repintar } from '../store.js?v=30';
+import { ir } from '../nav.js?v=30';
+import { vista3D } from '../../dibujo.js?v=30';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=30';
+import { tarjetaRetomar } from './inicio.js?v=30';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=30';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
-const m = { orden: 'parati', cat: 'todo', q: '', lista: null, fin: false, error: '', cargando: false, detalle: new Map(), gustan: null, pedidoDetalle: '', coms: new Map(), perfiles: new Map(), enviando: false, pop: '', sigo: null, avisos: null, guardados: null };
+const m = { orden: 'parati', cat: 'todo', precio: 0, q: '', lista: null, fin: false, error: '', cargando: false, detalle: new Map(), gustan: null, pedidoDetalle: '', coms: new Map(), perfiles: new Map(), enviando: false, pop: '', sigo: null, avisos: null, guardados: null };
 const sinRed = e => (navigator.onLine === false ? 'Sin conexión: la comunidad necesita internet.' : e.message);
 const refrescar = (z = ['rejilla']) => repintar(z);
 
@@ -83,7 +83,7 @@ function tarjeta(p) {
 const sinAcentos = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function filtrada() {
   const q = sinAcentos(m.q.trim());
-  return (m.lista || []).filter(p => (m.cat === 'todo' || p.categoria === m.cat)
+  return (m.lista || []).filter(p => (m.cat === 'todo' || p.categoria === m.cat) && (!m.precio || (p.coste != null && p.coste <= m.precio))
     && (!q || sinAcentos(`${p.titulo} ${p.descripcion} ${p.autor_nombre} ${PLANTILLAS[p.plantilla].nombre}`).includes(q)));
 }
 function rejillaHtml() {
@@ -92,8 +92,8 @@ function rejillaHtml() {
   if (m.error && !l.length) return vacio({ titulo: 'No se pudo cargar la comunidad', texto: m.error, accion: boton({ texto: 'Reintentar', tipo: 'primario', accion: 'com-reintentar' }) });
   if (!l.length && m.fin && m.orden === 'siguiendo') return vacio({ titulo: m.sigo?.size ? 'La gente que sigues aún no ha subido nada' : 'Aún no sigues a nadie',
     texto: 'Entra en el perfil de alguien cuyos muebles te gusten y pulsa «Seguir». Aquí verás lo nuevo que suba.', accion: boton({ texto: 'Ver lo más gustado', tipo: 'primario', accion: 'com-orden', datos: { id: 'populares' } }) });
-  if (!l.length && m.fin) return vacio({ titulo: m.q || m.cat !== 'todo' ? 'Nada por aquí todavía' : 'Aún no hay proyectos publicados',
-    texto: m.q || m.cat !== 'todo' ? 'Prueba con otra palabra u otro tipo. O sube el tuyo y sé el primero.' : 'Sube el tuyo: unas fotos y sus piezas bastan.',
+  if (!l.length && m.fin) return vacio({ titulo: m.q || m.cat !== 'todo' || m.precio ? 'Nada por aquí todavía' : 'Aún no hay proyectos publicados',
+    texto: m.q || m.cat !== 'todo' || m.precio ? 'Prueba con otra palabra, otro tipo u otro presupuesto. O sube el tuyo y sé el primero.' : 'Sube el tuyo: unas fotos y sus piezas bastan.',
     accion: boton({ texto: 'Subir proyecto', tipo: 'primario', href: '#/subir', icono: 'mas' }) });
   return html`<ul class="c-feed">${l.map(tarjeta)}</ul>
     ${m.fin ? html`<p class="c-feed__fin">Has llegado al final. ${crudo('<a class="c-enlace" href="#/subir">Sube el tuyo</a>')} y que te vean.</p>`
@@ -102,6 +102,7 @@ function rejillaHtml() {
 function filtrosHtml() {
   const chip = (accion, id, t, on) => html`<button type="button" class="c-chip" aria-pressed="${String(on)}" data-accion="${accion}" data-id="${id}" data-foco="${accion}-${id}">${t}</button>`;
   return html`<div class="c-chips c-chips--fila" role="group" aria-label="Tipo de mueble">${chip('com-cat', 'todo', 'Todo', m.cat === 'todo')}${CATEGORIAS.map(([id, t]) => chip('com-cat', id, t, m.cat === id))}</div>
+    <div class="c-chips c-chips--fila c-chips--precio" role="group" aria-label="Presupuesto de material">${[[0, 'Cualquier precio'], [50, 'Hasta 50 €'], [100, 'Hasta 100 €'], [200, 'Hasta 200 €']].map(([v, t]) => chip('com-precio', v, t, m.precio === v))}</div>
     <div class="c-chips c-chips--orden" role="group" aria-label="Ordenar">${chip('com-orden', 'parati', 'Para ti', m.orden === 'parati')}${sesion() ? chip('com-orden', 'siguiendo', 'Siguiendo', m.orden === 'siguiendo') : ''}${chip('com-orden', 'recientes', 'Recientes', m.orden === 'recientes')}${chip('com-orden', 'populares', 'Más gustados', m.orden === 'populares')}</div>`;
 }
 function explorarHtml() {
@@ -289,7 +290,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=29')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=30')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {
@@ -353,6 +354,7 @@ export default {
   acciones: {
     'com-orden': el => { if (m.orden === el.dataset.id) return; m.orden = el.dataset.id; reiniciarLista(); refrescar(['filtros', 'rejilla']); cargarMas(); },
     'com-cat': el => { m.cat = el.dataset.id; refrescar(['filtros', 'rejilla']); if (!m.fin && filtrada().length < 8) cargarMas(); },
+    'com-precio': el => { m.precio = Number(el.dataset.id) || 0; refrescar(['filtros', 'rejilla']); if (!m.fin && filtrada().length < 8) cargarMas(); },
     'com-buscar': el => { m.q = el.value.slice(0, 60); refrescar(); },
     'com-mas': () => cargarMas(),
     'com-reintentar': () => { m.error = ''; reiniciarLista(); m.pedidoDetalle = ''; m.detalle.clear(); repintar('todo'); },
@@ -398,7 +400,19 @@ export default {
     },
     'com-compartir': async el => {
       const url = `${location.origin}${location.pathname}#/comunidad/${el.dataset.id}`;
-      if (navigator.share) { try { await navigator.share({ title: 'Despiece', url }); } catch { /* cancelado */ } return; }
+      const p = m.detalle.get(el.dataset.id);
+      if (navigator.share) {
+        const datos = { title: p && p !== 'no' ? p.titulo : 'Despiece', text: p && p !== 'no' ? `${p.titulo}: piezas, lista de la compra y precio en Despiece` : '', url };
+        if (p && p !== 'no' && navigator.canShare) {
+          const d = disenoPublicado(p);
+          const { imagenProyecto } = await import('../compartir-imagen.js?v=30');
+          const png = await imagenProyecto({ titulo: p.titulo, autor: p.autor_nombre, precio: p.coste != null ? euros0(p.coste) : '', foto: p.foto ? urlFoto(p.foto) : '', svg: d?.cajas.length ? vista3D(d.cajas, { decorativo: true }) : '' });
+          const f = png && new File([png], 'despiece.png', { type: 'image/png' });
+          if (f && navigator.canShare({ files: [f] })) datos.files = [f];
+        }
+        try { await navigator.share(datos); } catch { /* cancelado */ }
+        return;
+      }
       try { await navigator.clipboard.writeText(url); toast('Enlace copiado'); } catch { toast(url); }
     },
     'com-gusta': el => gustar(el.dataset.id),
@@ -408,7 +422,7 @@ export default {
       toast(si ? 'Guardado: lo tienes en tu perfil' : 'Quitado de guardados');
     },
     'com-seguir': async el => {
-      if (!sesion()) { (await import('../globales.js?v=29')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=30')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
       const id = el.dataset.id, si = !m.sigo?.has(id);
       try {
         await seguir(id, si);
@@ -421,7 +435,7 @@ export default {
       } catch (e) { toast(/42P01|404/.test(e.message) ? 'Seguir aún no está activado en el servidor.' : e.message); }
     },
     'com-denunciar': async el => {
-      if (!sesion()) { (await import('../globales.js?v=29')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=30')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
       const { tipo, id, motivo } = el.dataset;
       try {
         const r = await denunciar(tipo, id, motivo);
