@@ -1,12 +1,14 @@
 // Acciones que valen en cualquier pantalla: elegir idea, menú del proyecto, guardar, compartir, imprimir.
-import { html, crudo, toast, poner, $ } from './dom.js?v=34';
-import { icono, boton } from './componentes.js?v=34';
-import { st, cambiar, plan, mem, rutaProyecto } from './store.js?v=34';
-import { ir, abrirHoja, cerrarHoja, rutaActual } from './nav.js?v=34';
-import { elegirCatalogo, guardarProyecto, marcarHito, paramsDe, plantillaDe } from '../acciones.js?v=34';
-import { enlaceCompartir } from '../enlace.js?v=34';
-import { ponerTema } from '../acciones.js?v=34';
-import { aplicarTema } from './apariencia.js?v=34';
+import { html, crudo, toast, poner, $ } from './dom.js?v=35';
+import { icono, boton } from './componentes.js?v=35';
+import { st, cambiar, plan, mem, rutaProyecto } from './store.js?v=35';
+import { ir, abrirHoja, cerrarHoja, rutaActual } from './nav.js?v=35';
+import { elegirCatalogo, guardarProyecto, marcarHito, paramsDe, plantillaDe, ponerHerramienta } from '../acciones.js?v=35';
+import { NIVELES, HERRAMIENTAS_GUSTOS, NOMBRE_HERRAMIENTA, leerGustos, guardarGustos } from '../gustos.js?v=35';
+import { claveHerramienta } from '../filtros.js?v=35';
+import { enlaceCompartir } from '../enlace.js?v=35';
+import { ponerTema } from '../acciones.js?v=35';
+import { aplicarTema } from './apariencia.js?v=35';
 
 const etapaActual = () => rutaActual().etapa || 'elegir';
 const enlace = () => enlaceCompartir(st, location.origin + location.pathname);
@@ -24,6 +26,21 @@ function guardar() {
   ir(rutaProyecto(id, etapaActual()), { reemplazar: true });
 }
 
+/** Tus gustos: nivel, qué quieres hacer y qué herramientas tienes. Ordenan «Para ti» y avisan de lo que falta. */
+export function abrirGustos() {
+  const g = leerGustos() || { nivel: 0, intereses: [] };
+  const cats = [['taller', 'Cosas para el taller'], ['casa', 'Muebles de casa'], ['exterior', 'Jardín y terraza'], ['ninos', 'Para niños']];
+  abrirHoja({ titulo: 'Para que te enseñemos lo tuyo', cuerpo: html`<form data-envio="gustos-guardar" class="c-form-hoja c-gustos">
+    <fieldset><legend class="c-campo__label">1. ¿Cómo te defiendes?</legend>
+      ${NIVELES.map(([n, t, d]) => html`<label class="c-opcion"><input type="radio" name="nivel" value="${n}" ${g.nivel === n ? crudo('checked') : ''}><span><b>${t}</b><small>${d}</small></span></label>`)}</fieldset>
+    <fieldset><legend class="c-campo__label">2. ¿Qué te apetece hacer?</legend>
+      <div class="c-chips c-chips--fila">${cats.map(([k, t]) => html`<label class="c-chip c-chip--check"><input type="checkbox" class="sr-only" name="interes" value="${k}" ${g.intereses.includes(k) ? crudo('checked') : ''}><span>${t}</span></label>`)}</div></fieldset>
+    <fieldset><legend class="c-campo__label">3. Además de taladro y sargentos, ¿qué tienes?</legend>
+      <div class="c-chips c-chips--fila">${HERRAMIENTAS_GUSTOS.map((h, i) => html`<label class="c-chip c-chip--check"><input type="checkbox" class="sr-only" name="herr" value="${i}" ${st.ui.herramientas[claveHerramienta(h)] ? crudo('checked') : ''}><span>${NOMBRE_HERRAMIENTA[i]}</span></label>`)}</div></fieldset>
+    <p class="c-nota c-nota--s">Se guarda solo en este móvil. Lo puedes cambiar en tu perfil.</p>
+    <div class="c-botones">${crudo('<button type="submit" class="c-boton c-boton--primario"><span>Listo</span></button>')}</div></form>` });
+}
+
 /** Hoja para entrar con el correo (enlace mágico). */
 export function abrirEntrar(motivo = 'Para publicar, comentar o dar me gusta, entra con tu correo.') {
   abrirHoja({ titulo: 'Entrar en la comunidad', cuerpo: html`<form data-envio="com-pedir-enlace" class="c-form-hoja">
@@ -35,7 +52,7 @@ export function abrirEntrar(motivo = 'Para publicar, comentar o dar me gusta, en
 }
 
 async function abrirPublicar() {
-  const { sesion, miNombre } = await import('../comunidad.js?v=34');
+  const { sesion, miNombre } = await import('../comunidad.js?v=35');
   const s = sesion();
   if (!s) { abrirEntrar('Para publicar, entra con tu correo.'); return; }
   const autor = await miNombre();
@@ -101,7 +118,7 @@ export default {
   'com-pedir-enlace': async form => {
     const email = String(form.elements.email.value).trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Escribe un correo válido'); return; }
-    const { pedirEnlace } = await import('../comunidad.js?v=34');
+    const { pedirEnlace } = await import('../comunidad.js?v=35');
     try {
       await pedirEnlace(email, location.origin + location.pathname);
       poner($('.c-form-hoja'), html`<p class="c-nota" role="status">Te hemos mandado un correo a <b>${email}</b>. Ábrelo en este móvil y pulsa el enlace: volverás a la app ya dentro. Después abre este proyecto y pulsa otra vez «Publicar en la comunidad». Tu proyecto se queda guardado en este móvil mientras tanto.</p>`);
@@ -113,8 +130,8 @@ export default {
     if (titulo.length < 3) { toast('Ponle un título de al menos 3 letras'); return; }
     if (!autor) { toast('Pon el nombre con el que quieres aparecer'); return; }
     try { localStorage.setItem('despiece:autor', autor); } catch { /* sin almacén */ }
-    const { publicar, subirFoto, guardarPerfil, ponerFotoProyecto } = await import('../comunidad.js?v=34');
-    const { hashActual } = await import('../enlace.js?v=34');
+    const { publicar, subirFoto, guardarPerfil, ponerFotoProyecto } = await import('../comunidad.js?v=35');
+    const { hashActual } = await import('../enlace.js?v=35');
     try {
       toast('Publicando…');
       guardarPerfil({ nombre: autor }).catch(() => {});
@@ -133,12 +150,24 @@ export default {
     $(`#hoja-cuerpo [data-foco="tema-${st.ui.tema}"]`)?.focus();
   },
   'cerrar-hoja': () => cerrarHoja(),
+  'abrir-gustos': () => abrirGustos(),
+  'gustos-guardar': form => {
+    const f = new FormData(form);
+    guardarGustos({ nivel: Number(f.get('nivel')) || 0, intereses: f.getAll('interes') });
+    const marcadas = new Set(f.getAll('herr').map(Number));
+    cambiar(s => HERRAMIENTAS_GUSTOS.forEach((h, i) => ponerHerramienta(s, h, marcadas.has(i))), { notificar: false });
+    cerrarHoja(async () => {
+      toast('Hecho: «Para ti» ya va según tus gustos');
+      const c = await import('./vistas/comunidad.js?v=35');
+      c.gustosCambiados();
+    });
+  },
   'ver-legal': () => cerrarHoja(() => ir('#/legal')),
   guardar: () => cerrarHoja(guardar),
   compartir: () => cerrarHoja(compartir),
   // El módulo de impresión solo se descarga cuando se pide
-  pdf: () => cerrarHoja(async () => (await import('./imprimir.js?v=34')).imprimirProyecto()),
-  etiquetas: () => cerrarHoja(async () => (await import('./imprimir.js?v=34')).imprimirEtiquetas()),
+  pdf: () => cerrarHoja(async () => (await import('./imprimir.js?v=35')).imprimirProyecto()),
+  etiquetas: () => cerrarHoja(async () => (await import('./imprimir.js?v=35')).imprimirEtiquetas()),
   'duplicar-actual': () => cerrarHoja(() => {
     const id = cambiar(s => guardarProyecto(s, plan().total, { nuevo: true, nombre: `${paramsDe(s).nombre} (copia)` }), { proyecto: true, notificar: false });
     toast('Proyecto duplicado: ahora trabajas en la copia');

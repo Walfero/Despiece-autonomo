@@ -1,14 +1,15 @@
 // Modo taller: el montaje paso a paso, con letra grande, las piezas de cada paso y la pantalla encendida.
-import { html, crudo, toast } from '../dom.js?v=34';
-import { icono, boton } from '../componentes.js?v=34';
-import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=34';
-import { ir, abrirHoja, cerrarHoja } from '../nav.js?v=34';
-import { construirRuta } from '../../rutas.js?v=34';
-import { vistaPaso, colorPieza } from '../../dibujo.js?v=34';
-import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=34';
-import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas } from '../../taller.js?v=34';
-import { idActual, tallerDe, marcarPaso, ponerPasoTaller, ponerPiezaTengo, terminarTaller, ponerNotaTaller, reiniciarTaller, ponerLetraTaller } from '../../acciones.js?v=34';
-import { cabeceraModo, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=34';
+import { html, crudo, toast } from '../dom.js?v=35';
+import { ensenaloHtml } from '../ensenalo.js?v=35';
+import { icono, boton } from '../componentes.js?v=35';
+import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=35';
+import { ir, abrirHoja, cerrarHoja } from '../nav.js?v=35';
+import { construirRuta } from '../../rutas.js?v=35';
+import { vistaPaso, colorPieza } from '../../dibujo.js?v=35';
+import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=35';
+import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas } from '../../taller.js?v=35';
+import { idActual, tallerDe, marcarPaso, ponerPasoTaller, ponerPiezaTengo, terminarTaller, ponerNotaTaller, reiniciarTaller, ponerLetraTaller } from '../../acciones.js?v=35';
+import { cabeceraModo, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=35';
 
 const rutaPaso = i => construirRuta({ vista: 'taller', id: idActual(st), paso: i });
 const NIVELES = ['pequena', 'media', 'grande'];
@@ -122,6 +123,7 @@ function finHtml(s) {
     <h1 class="p-taller__num" id="titulo-paso">Mueble terminado</h1>
     <p class="p-taller__texto">${st.proyectos[st.plantilla].nombre}: ${s.prog.hechos} de ${s.n} pasos hechos.${faltan > 0 ? ` Te ${faltan === 1 ? 'falta 1 paso' : `faltan ${faltan} pasos`} por marcar.` : ' Buen trabajo.'}</p>
     ${faltan > 0 ? boton({ texto: `Ir al paso ${s.prog.siguiente + 1}`, tipo: 'secundario', href: rutaPaso(s.prog.siguiente), icono: 'atras' }) : ''}
+    ${faltan > 0 ? '' : ensenaloHtml(st.plantilla)}
     <section class="c-bloque"><h2 class="p-taller__sub"><label for="nota-taller">Una nota para la próxima vez (opcional)</label></h2>
       <textarea id="nota-taller" class="c-input c-nota-taller" rows="4" maxlength="500" data-cambio="nota-taller" placeholder="Qué cambiarías, qué tornillos te sobraron…">${s.t.nota || ''}</textarea>
       <div class="c-botones">${boton({ texto: 'Guardar nota', tipo: 'secundario', accion: 'guardar-nota', icono: 'guardar' })}</div></section>
