@@ -1,12 +1,12 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=31';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=31';
-import { repintar } from '../store.js?v=31';
-import { ir } from '../nav.js?v=31';
-import { vista3D } from '../../dibujo.js?v=31';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=31';
-import { tarjetaRetomar } from './inicio.js?v=31';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=31';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=32';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=32';
+import { repintar } from '../store.js?v=32';
+import { ir } from '../nav.js?v=32';
+import { vista3D } from '../../dibujo.js?v=32';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=32';
+import { tarjetaRetomar } from './inicio.js?v=32';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=32';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
@@ -15,7 +15,7 @@ const sinRed = e => (navigator.onLine === false ? 'Sin conexión: la comunidad n
 const refrescar = (z = ['rejilla']) => repintar(z);
 
 /** «Para ti»: lo que gusta y se copia, sin enterrar lo nuevo. */
-const puntos = p => (1 + p.me_gusta * 3 + p.copias * 4 + p.comentarios * 2 + (p.fotos.length ? 3 : 0)) / Math.pow((Date.now() - p.creado) / 36e5 + 2, 0.7);
+const puntos = p => (1 + p.me_gusta * 3 + p.copias * 4 + p.comentarios * 2 + p.hechos * 8 + (p.fotos.length ? 3 : 0)) / Math.pow((Date.now() - p.creado) / 36e5 + 2, 0.7);
 
 async function cargarMas() {
   if (m.cargando || m.fin) return;
@@ -75,7 +75,8 @@ function tarjeta(p) {
       <span class="c-post__img">${imagen(p)}</span>
       ${p.coste != null ? html`<span class="c-post__precio">≈ ${euros0(p.coste)}</span>` : ''}
       <span class="c-post__pie"><b class="c-post__titulo">${p.titulo}</b>
-        <span class="c-post__autor">${avatar(p.autor_nombre, 'c-avatar--s')}<span>${p.autor_nombre}</span>${marcaEjemplo(p)}</span></span>
+        <span class="c-post__autor">${avatar(p.autor_nombre, 'c-avatar--s')}<span>${p.autor_nombre}</span>${marcaEjemplo(p)}</span>
+        ${p.hechos ? html`<span class="c-post__hechos">${icono('check')}<span>${p.hechos === 1 ? '1 lo ha hecho' : `${p.hechos} lo han hecho`}</span></span>` : ''}</span>
     </a>${botonGusta(p)}</li>`;
 }
 
@@ -178,6 +179,7 @@ function detalleHtml(id) {
       ${botonGusta(p, 'c-boton-gusta')}
       <a class="c-boton-gusta" href="#h-coms">${icono('lista')}<span>${p.comentarios}<span class="sr-only"> comentarios</span></span></a>
       <span class="c-boton-gusta c-boton-gusta--dato">${icono('copiar')}<span>${p.copias}<span class="sr-only"> lo han copiado</span></span></span>
+      ${p.hechos ? html`<a class="c-boton-gusta c-boton-gusta--hecho" href="#h-coms">${icono('check')}<span>${p.hechos}<span class="sr-only"> lo han hecho</span></span></a>` : ''}
       <button type="button" class="c-boton-gusta" data-accion="com-guardar" data-id="${p.id}" aria-pressed="${guardadosCom().includes(p.id) ? 'true' : 'false'}" aria-label="Guardar para más tarde" data-foco="com-guardar">${icono('marcador')}</button>
       <button type="button" class="c-boton-gusta" data-accion="com-compartir" data-id="${p.id}" aria-label="Compartir">${icono('compartir')}</button>
     </div>
@@ -290,7 +292,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=31')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=32')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {
@@ -405,7 +407,7 @@ export default {
         const datos = { title: p && p !== 'no' ? p.titulo : 'Despiece', text: p && p !== 'no' ? `${p.titulo}: piezas, lista de la compra y precio en Despiece` : '', url };
         if (p && p !== 'no' && navigator.canShare) {
           const d = disenoPublicado(p);
-          const { imagenProyecto } = await import('../compartir-imagen.js?v=31');
+          const { imagenProyecto } = await import('../compartir-imagen.js?v=32');
           const png = await imagenProyecto({ titulo: p.titulo, autor: p.autor_nombre, precio: p.coste != null ? euros0(p.coste) : '', foto: p.foto ? urlFoto(p.foto) : '', svg: d?.cajas.length ? vista3D(d.cajas, { decorativo: true }) : '' });
           const f = png && new File([png], 'despiece.png', { type: 'image/png' });
           if (f && navigator.canShare({ files: [f] })) datos.files = [f];
@@ -422,7 +424,7 @@ export default {
       toast(si ? 'Guardado: lo tienes en tu perfil' : 'Quitado de guardados');
     },
     'com-seguir': async el => {
-      if (!sesion()) { (await import('../globales.js?v=31')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=32')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
       const id = el.dataset.id, si = !m.sigo?.has(id);
       try {
         await seguir(id, si);
@@ -435,7 +437,7 @@ export default {
       } catch (e) { toast(/42P01|404/.test(e.message) ? 'Seguir aún no está activado en el servidor.' : e.message); }
     },
     'com-denunciar': async el => {
-      if (!sesion()) { (await import('../globales.js?v=31')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=32')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
       const { tipo, id, motivo } = el.dataset;
       try {
         const r = await denunciar(tipo, id, motivo);
