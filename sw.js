@@ -1,8 +1,8 @@
 // Funciona sin conexión (en la tienda a veces no hay cobertura).
-const CACHE = 'despiece-v41';
+const CACHE = 'despiece-v42';
 const ARCHIVOS = ['./', 'index.html',
   'css/tokens.css', 'css/base.css', 'css/componentes.css', 'css/pantallas.css', 'css/modos.css', 'css/impresion.css',
-  'js/tema.js', 'js/arranque.js', 'js/app.js',
+  'js/tema.js', 'js/arranque.js', 'js/app.js', 'js/medir.js',
   'js/model.js', 'js/plan.js', 'js/pack.js', 'js/precios.js', 'js/dibujo.js', 'js/catalogo.js', 'js/extras.js',
   'js/estado.js', 'js/filtros.js', 'js/enlace.js', 'js/rutas.js', 'js/calculo.js', 'js/acciones.js', 'js/tienda.js', 'js/taller.js', 'js/montaje.js', 'js/comunidad.js',
   'js/ui/dom.js', 'js/ui/almacen.js', 'js/ui/store.js', 'js/ui/nav.js', 'js/ui/router.js', 'js/ui/globales.js',
