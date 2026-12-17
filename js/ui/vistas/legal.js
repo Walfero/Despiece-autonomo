@@ -1,9 +1,9 @@
 // Privacidad (RGPD), cookies y condiciones de uso, en una sola pantalla. También «Borrar mi cuenta».
-import { html, toast } from '../dom.js?v=41';
-import { icono, boton } from '../componentes.js?v=41';
-import { repintar } from '../store.js?v=41';
-import { ir } from '../nav.js?v=41';
-import { sesion, borrarMiCuenta } from '../../comunidad.js?v=41';
+import { html, toast } from '../dom.js?v=42';
+import { icono, boton } from '../componentes.js?v=42';
+import { repintar } from '../store.js?v=42';
+import { ir } from '../nav.js?v=42';
+import { sesion, borrarMiCuenta } from '../../comunidad.js?v=42';
 
 /** Quién responde de los datos. Mientras esté vacío se dice que está pendiente. */
 /** PROVISIONAL: datos inventados hasta el lanzamiento; sustituir por los reales antes de abrir al público. */
@@ -46,7 +46,7 @@ const pintar = () => html`<div class="p-legal">
   <p>Puedes ver, corregir y borrar tus datos desde la app (tu perfil y «Borrar mi cuenta»), y también pedir una copia, limitar el tratamiento u oponerte a él. Si crees que no lo hacemos bien, puedes reclamar ante la Agencia Española de Protección de Datos (<a class="c-enlace" href="https://www.aepd.es" rel="noopener" target="_blank">aepd.es</a>).</p>
 
   <h2 id="cookies">Cookies</h2>
-  <p>No usamos cookies, ni analítica, ni publicidad. La app guarda en tu móvil (almacenamiento local del navegador) tus proyectos, tus preferencias y, si entras, tu sesión. Es lo imprescindible para que funcione, por eso no te pedimos permiso con un aviso (art. 22.2 de la LSSI). Lo puedes borrar cuando quieras desde los ajustes del navegador.</p>
+  <p>No usamos cookies ni publicidad. Para saber qué partes de la app se usan, contamos cuántas veces se abre cada paso (por ejemplo «compra» o «montar»), sin guardar nada en tu móvil ni nada que te distinga de otra persona; si tu navegador pide «No rastrear», ni eso. La app guarda en tu móvil (almacenamiento local del navegador) tus proyectos, tus preferencias y, si entras, tu sesión. Es lo imprescindible para que funcione, por eso no te pedimos permiso con un aviso (art. 22.2 de la LSSI). Lo puedes borrar cuando quieras desde los ajustes del navegador.</p>
 
   <h2 id="condiciones">Condiciones de uso</h2>
   <ul>
@@ -85,7 +85,7 @@ export default {
       try {
         await borrarMiCuenta();
         confirmando = false; borrando = false;
-        (await import('./comunidad.js?v=41')).hayNuevo();
+        (await import('./comunidad.js?v=42')).hayNuevo();
         toast('Cuenta borrada. Lo que tenías en el móvil sigue aquí.');
         ir('#/');
         return;

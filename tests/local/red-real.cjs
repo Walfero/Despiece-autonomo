@@ -20,7 +20,7 @@ async function usuario(b, nombre) {
     try { const res = await r.fetch({ url: q.url().replace(S, L), headers: h }); await r.fulfill({ response: res }); }
     catch (e) { await r.abort(); }
   });
-  await c.addInitScript(() => localStorage.setItem('despiece:gustos', 'null'));
+  await c.addInitScript(() => { localStorage.setItem('despiece:gustos', 'null'); window.__medirEnPruebas = true; });
   const p = await c.newPage(); p.setDefaultTimeout(20000);
   p.on('pageerror', e => errs.push(`${nombre}: ${e.message}`));
   p.on('response', r => { if (r.status() >= 500) errs.push(`${nombre}: ${r.status()} ${r.url()}`); });
@@ -50,7 +50,7 @@ async function usuario(b, nombre) {
 
 (async () => {
   // Empieza de cero: fuera los usuarios de prueba de otras pasadas (y, en cascada, lo que publicaron)
-  sql(`delete from public.precios_avisos where producto = 'ply18'; delete from auth.users where email like '%@prueba.test'`);
+  sql(`delete from public.eventos; delete from public.precios_avisos where producto = 'ply18'; delete from auth.users where email like '%@prueba.test'`);
   await fetch(`${CORREO}/api/v1/messages`, { method: 'DELETE' });
   const b = await chromium.launch();
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
@@ -122,6 +122,11 @@ async function usuario(b, nombre) {
   ok(await p.evaluate(async () => (await import('./js/comunidad.js?v=' + (document.querySelector('script[type=module]').src.match(/v=(\d+)/) || [, ''])[1])).avisarPrecio({ tienda: 'leroy', producto: 'ply18', antes: 52.99, ahora: 49.5 })), 'aviso de precio aceptado');
   ok(sql(`select count(*) from precios_avisos where producto = 'ply18'`) === '1', 'aviso de precio guardado');
 
+  // Medición anónima: los pasos se cuentan sin usuario
+  await p.waitForTimeout(500);
+  const pasos = Object.fromEntries(sql(`select tipo || '=' || total from resumen_eventos(1)`).split('\n').filter(Boolean).map(x => x.split('=')));
+  ok(['explorar', 'ficha', 'copiar', 'publicar', 'elegir', 'perfil'].every(t => Number(pasos[t]) > 0), 'cuenta los pasos: ' + JSON.stringify(pasos));
+  ok(sql(`select count(*) from information_schema.columns where table_name = 'eventos'`) === '3', 'los eventos no guardan quién');
   ok(!errs.length, 'sin errores ' + errs.join(' | '));
   await b.close();
 })().catch(e => { console.log('FALLO', e.message.split('\n')[0]); process.exitCode = 1; });

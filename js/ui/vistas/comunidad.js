@@ -1,14 +1,15 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=41';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=41';
-import { repintar, st } from '../store.js?v=41';
-import { ir, abrirHoja } from '../nav.js?v=41';
-import { vista3D } from '../../dibujo.js?v=41';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=41';
-import { tarjetaRetomar } from './inicio.js?v=41';
-import { sePuedeOfrecer, instalar, descartar, alPoderInstalar } from '../instalar.js?v=41';
-import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=41';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=41';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=42';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=42';
+import { repintar, st } from '../store.js?v=42';
+import { ir, abrirHoja } from '../nav.js?v=42';
+import { vista3D } from '../../dibujo.js?v=42';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=42';
+import { tarjetaRetomar } from './inicio.js?v=42';
+import { medir } from '../../medir.js?v=42';
+import { sePuedeOfrecer, instalar, descartar, alPoderInstalar } from '../instalar.js?v=42';
+import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=42';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=42';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
@@ -349,7 +350,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=41')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=42')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {
@@ -418,7 +419,7 @@ export default {
     'com-instalar': async () => {
       const r = await instalar();
       if (r === 'ios') abrirHoja({ titulo: 'Instalar en el iPhone', cuerpo: html`<ol class="c-pasos-instalar"><li>Toca el botón <b>Compartir</b> de Safari (el cuadrado con la flecha hacia arriba).</li><li>Baja y elige <b>Añadir a pantalla de inicio</b>.</li><li>Pulsa <b>Añadir</b>. Ya tienes Despiece con su icono.</li></ol>` });
-      else { if (r === 'aceptada') toast('¡Instalada! Búscala en tu pantalla de inicio'); repintar(['rejilla']); }
+      else { if (r === 'aceptada') medir('instalar'); if (r === 'aceptada') toast('¡Instalada! Búscala en tu pantalla de inicio'); repintar(['rejilla']); }
     },
     'com-instalar-no': () => { descartar(); repintar(['rejilla']); },
     'com-gustos-no': () => { gustosFuera = true; try { localStorage.setItem('despiece:gustos', 'null'); } catch { /* sin almacén */ } repintar('todo'); },
@@ -472,7 +473,7 @@ export default {
         const datos = { title: p && p !== 'no' ? p.titulo : 'Despiece', text: p && p !== 'no' ? `${p.titulo}: piezas, lista de la compra y precio en Despiece` : '', url };
         if (p && p !== 'no' && navigator.canShare) {
           const d = disenoPublicado(p);
-          const { imagenProyecto } = await import('../compartir-imagen.js?v=41');
+          const { imagenProyecto } = await import('../compartir-imagen.js?v=42');
           const png = await imagenProyecto({ titulo: p.titulo, autor: p.autor_nombre, precio: p.coste != null ? euros0(p.coste) : '', foto: p.foto ? urlFoto(p.foto) : '', svg: d?.cajas.length ? vista3D(d.cajas, { decorativo: true }) : '' });
           const f = png && new File([png], 'despiece.png', { type: 'image/png' });
           if (f && navigator.canShare({ files: [f] })) datos.files = [f];
@@ -489,7 +490,7 @@ export default {
       toast(si ? 'Guardado: lo tienes en tu perfil' : 'Quitado de guardados');
     },
     'com-seguir': async el => {
-      if (!sesion()) { (await import('../globales.js?v=41')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=42')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
       const id = el.dataset.id, si = !m.sigo?.has(id);
       try {
         await seguir(id, si);
@@ -502,7 +503,7 @@ export default {
       } catch (e) { toast(/42P01|404/.test(e.message) ? 'Seguir aún no está activado en el servidor.' : e.message); }
     },
     'com-denunciar': async el => {
-      if (!sesion()) { (await import('../globales.js?v=41')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=42')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
       const { tipo, id, motivo } = el.dataset;
       try {
         const r = await denunciar(tipo, id, motivo);
@@ -526,7 +527,7 @@ export default {
     'com-copiar': el => {
       const p = m.detalle.get(el.dataset.id);
       if (!p || p === 'no') return;
-      contarCopia(p.id);
+      contarCopia(p.id); medir('copiar');
       p.copias++;
       try { localStorage.setItem('despiece:copiado', JSON.stringify({ id: p.id, titulo: p.titulo, plantilla: p.plantilla, t: Date.now() })); } catch { /* sin almacén */ }
       ir(`#/p/ses/elegir?${p.enlace}`);
