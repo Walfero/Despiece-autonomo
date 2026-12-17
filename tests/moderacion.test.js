@@ -43,3 +43,13 @@ test('gustos: afinidad sube lo que interesa y lo de tu nivel', async () => {
   assert.equal(afinidad({ categoria: 'casa', plantilla: 'armario' }, null), 1);
   guardarGustos(g); assert.deepEqual(leerGustos(), g); assert.equal(preguntado(), true);
 });
+
+test('permisos.sql deja cambiar solo los textos y fotos, nunca las cifras ni la moderación', () => {
+  const sql = readFileSync(new URL('../supabase/permisos.sql', import.meta.url), 'utf8');
+  assert.match(sql, /revoke all on public\.proyectos/);
+  const upd = sql.match(/grant update \(([^)]*)\) on public\.proyectos/)[1];
+  const ins = sql.match(/grant insert \(([^)]*)\) on public\.proyectos/)[1];
+  for (const c of ['me_gusta', 'copias', 'hechos', 'oculto', 'ejemplo', 'creado', 'autor', 'comentarios']) {
+    assert.ok(!upd.includes(c) && !new RegExp(`\\b${c}\\b`).test(ins), c);
+  }
+});
