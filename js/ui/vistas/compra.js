@@ -1,16 +1,16 @@
 // Etapa 4: comparar tiendas, acabado, precios editables y lista de la compra.
-import { html, toast, invalidar, enfocarClave } from '../dom.js?v=39';
-import { icono, boton, chips, etiqueta, etiquetaPrecio } from '../componentes.js?v=39';
-import { st, cambiar, calc, plan } from '../store.js?v=39';
-import { construirRuta } from '../../rutas.js?v=39';
-import { euros } from '../../plan.js?v=39';
-import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=39';
-import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=39';
-import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=39';
-import { enlaceCompartir } from '../../enlace.js?v=39';
-import { textoCompra, unidadTexto } from '../../tienda.js?v=39';
-import { imprimirProyecto } from '../imprimir.js?v=39';
-import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=39';
+import { html, toast, invalidar, enfocarClave } from '../dom.js?v=40';
+import { icono, boton, chips, etiqueta, etiquetaPrecio } from '../componentes.js?v=40';
+import { st, cambiar, calc, plan } from '../store.js?v=40';
+import { construirRuta } from '../../rutas.js?v=40';
+import { euros } from '../../plan.js?v=40';
+import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=40';
+import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=40';
+import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=40';
+import { enlaceCompartir } from '../../enlace.js?v=40';
+import { textoCompra, unidadTexto } from '../../tienda.js?v=40';
+import { imprimirProyecto } from '../imprimir.js?v=40';
+import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=40';
 
 const TODAS = ['resumen', 'comparativa', 'acabado', 'lista', 'transporte'];
 const opts = { zonas: TODAS, proyecto: true };
@@ -131,7 +131,11 @@ function editarPrecio(btn) {
     if (!inp.dataset.cancelar && valido && v !== actual) {
       cambiar(s => ponerPrecio(s, pl.tienda.id, mat, v), opts); guardado = true;
     } else cambiar(() => {}, opts);
-    if (guardado) toast('Precio guardado en este móvil');
+    if (guardado) {
+      toast(mat === 'corte' ? 'Precio guardado en este móvil' : 'Precio guardado. Gracias: nos sirve para corregirlo a todos');
+      // Sin nombre ni cuenta: producto, tienda y precio. Si no hay conexión, no pasa nada.
+      if (mat !== 'corte') import('../../comunidad.js?v=40').then(m => m.avisarPrecio({ tienda: pl.tienda.id, producto: mat, antes: actual, ahora: v })).catch(() => {});
+    }
     enfocarClave(document, `precio-${mat}`);
   };
   inp.addEventListener('blur', fin, { once: true });
@@ -144,7 +148,7 @@ function editarPrecio(btn) {
 export default {
   titulo: () => 'Compra',
   pintar: () => html`<h1 class="c-titulo-pantalla p-todo">Compra</h1>
-    <p class="c-nota p-todo">Precios con IVA consultados en ${FECHA_PRECIOS}. Los marcados como <b>Aproximado</b> no se han podido comprobar en la web: toca el precio para corregirlo.</p>
+    <p class="c-nota p-todo">Precios con IVA consultados en ${FECHA_PRECIOS}. Los marcados como <b>Aproximado</b> no se han podido comprobar en la web. Si ves uno mal, tócalo y corrígelo: nos ayuda a actualizarlo para todos.</p>
     <div class="p-todo" data-zona="resumen">${resumen()}</div>
     <div class="p-col">
     <section class="c-bloque c-bloque--tiendas" aria-labelledby="h-tiendas"><h2 class="c-bloque__titulo" id="h-tiendas">Dónde comprar</h2>

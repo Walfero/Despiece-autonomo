@@ -1,9 +1,9 @@
 // Privacidad (RGPD), cookies y condiciones de uso, en una sola pantalla. También «Borrar mi cuenta».
-import { html, toast } from '../dom.js?v=39';
-import { icono, boton } from '../componentes.js?v=39';
-import { repintar } from '../store.js?v=39';
-import { ir } from '../nav.js?v=39';
-import { sesion, borrarMiCuenta } from '../../comunidad.js?v=39';
+import { html, toast } from '../dom.js?v=40';
+import { icono, boton } from '../componentes.js?v=40';
+import { repintar } from '../store.js?v=40';
+import { ir } from '../nav.js?v=40';
+import { sesion, borrarMiCuenta } from '../../comunidad.js?v=40';
 
 /** Quién responde de los datos. Mientras esté vacío se dice que está pendiente. */
 /** PROVISIONAL: datos inventados hasta el lanzamiento; sustituir por los reales antes de abrir al público. */
@@ -34,7 +34,7 @@ const pintar = () => html`<div class="p-legal">
   ${RESPONSABLE.provisional ? html`<p class="c-nota">Despiece está en pruebas: estos datos de contacto son provisionales y se cambiarán por los definitivos antes del lanzamiento. Mientras tanto puedes borrar tu cuenta tú mismo desde esta página.</p>` : ''}
   <h3>Qué datos y para qué</h3>
   <ul>
-    <li><b>Sin cuenta</b> no nos llega nada tuyo: tus proyectos, medidas, precios y retales se guardan solo en tu móvil.</li>
+    <li><b>Sin cuenta</b> no nos llega nada tuyo: tus proyectos, medidas, precios y retales se guardan solo en tu móvil. Solo si corriges un precio de la lista de la compra nos llega, sin tu nombre ni nada que te identifique, qué producto, en qué tienda y el precio nuevo, para actualizar los precios de todos.</li>
     <li><b>Con cuenta</b> guardamos tu correo (solo para mandarte el enlace de entrada; no se muestra a nadie), tu nombre público y lo que cuentas de ti, y lo que publicas: proyectos, fotos, comentarios, me gusta, a quién sigues y las denuncias que haces.</li>
   </ul>
   <p>Los usamos para que funcione la comunidad (es el servicio que pides al registrarte, art. 6.1.b del RGPD) y para moderarla y evitar abusos (interés legítimo, art. 6.1.f). No vendemos datos, no hay publicidad ni seguimiento.</p>
@@ -85,7 +85,7 @@ export default {
       try {
         await borrarMiCuenta();
         confirmando = false; borrando = false;
-        (await import('./comunidad.js?v=39')).hayNuevo();
+        (await import('./comunidad.js?v=40')).hayNuevo();
         toast('Cuenta borrada. Lo que tenías en el móvil sigue aquí.');
         ir('#/');
         return;
