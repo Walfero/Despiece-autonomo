@@ -1,13 +1,14 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=40';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=40';
-import { repintar } from '../store.js?v=40';
-import { ir } from '../nav.js?v=40';
-import { vista3D } from '../../dibujo.js?v=40';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=40';
-import { tarjetaRetomar } from './inicio.js?v=40';
-import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=40';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=40';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=41';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=41';
+import { repintar, st } from '../store.js?v=41';
+import { ir, abrirHoja } from '../nav.js?v=41';
+import { vista3D } from '../../dibujo.js?v=41';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=41';
+import { tarjetaRetomar } from './inicio.js?v=41';
+import { sePuedeOfrecer, instalar, descartar, alPoderInstalar } from '../instalar.js?v=41';
+import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=41';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=41';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
@@ -121,7 +122,7 @@ function rejillaHtml() {
   // Primero el premio (las primeras fotos) y después la pregunta de gustos, para que «Para ti» se entienda
   const corte = Math.min(3, l.length);
   return html`<ul class="c-feed">${l.slice(0, corte).map((p, i) => tarjeta(p, i))}</ul>
-    ${portadaHtml()}${tarjetaGustos()}
+    ${portadaHtml()}${tarjetaGustos() || tarjetaInstalar()}
     ${l.length > corte ? html`<ul class="c-feed c-feed--sigue">${l.slice(corte).map((p, i) => tarjeta(p, i + corte))}</ul>` : ''}
     ${m.fin ? html`<p class="c-feed__fin">Has llegado al final. ${crudo('<a class="c-enlace" href="#/subir">Sube el tuyo</a>')} y que te vean.</p>`
       : html`<div class="c-feed__mas" data-centinela>${m.cargando ? html`<p class="c-nota" role="status">Cargando más…</p>` : boton({ texto: 'Ver más', tipo: 'texto', accion: 'com-mas' })}</div>`}`;
@@ -333,6 +334,12 @@ const tarjetaGustos = () => (preguntado() || gustosFuera ? '' : html`<section cl
   <p><b id="h-gustos">Haz que «Para ti» sea para ti</b><small>Tres preguntas: tu nivel, qué quieres hacer y qué herramientas tienes.</small></p>
   <div class="c-botones">${boton({ texto: 'Empezar', tipo: 'primario', accion: 'abrir-gustos' })}${boton({ texto: 'Ahora no', tipo: 'texto', accion: 'com-gustos-no' })}</div></section>`);
 
+/** Instalar en el móvil: solo a quien ya tiene un proyecto en marcha, que es quien va a volver. */
+const tarjetaInstalar = () => (!sePuedeOfrecer() || !(Object.keys(st.progreso).length || st.guardados.length) ? '' : html`<section class="c-gustos-aviso c-instalar" aria-labelledby="h-instalar">
+  <p><b id="h-instalar">Ten Despiece a mano en el taller</b><small>Instálala en el móvil: se abre con un toque, sin buscarla, y funciona sin cobertura en la tienda.</small></p>
+  <div class="c-botones">${boton({ texto: 'Instalar', tipo: 'primario', accion: 'com-instalar', icono: 'mas' })}${boton({ texto: 'Ahora no', tipo: 'texto', accion: 'com-instalar-no' })}</div></section>`);
+alPoderInstalar(() => repintar(['rejilla']));
+
 const modo = ctx => (ctx.ruta.vista === 'perfil' ? 'perfil' : ctx.ruta.id ? 'ficha' : 'explorar');
 const nombrePerfil = id => { const x = m.perfiles.get(id); return x && x !== 'cargando' && !x.error ? (x.pf?.nombre || x.lista[0]?.autor_nombre || 'Aficionado') : 'Perfil'; };
 const contenido = ctx => ({ perfil: () => perfilHtml(idPerfil(ctx)), ficha: () => detalleHtml(ctx.ruta.id), explorar: explorarHtml }[modo(ctx)]());
@@ -342,7 +349,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=40')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=41')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {
@@ -408,6 +415,12 @@ export default {
     'com-orden': el => { if (m.orden === el.dataset.id) return; m.orden = el.dataset.id; reiniciarLista(); refrescar(['filtros', 'rejilla']); cargarMas(); },
     'com-cat': el => { m.cat = el.dataset.id; refrescar(['filtros', 'rejilla']); if (!m.fin && filtrada().length < 8) cargarMas(); },
     'com-precio': el => { m.precio = Number(el.dataset.id) || 0; refrescar(['filtros', 'rejilla']); if (!m.fin && filtrada().length < 8) cargarMas(); },
+    'com-instalar': async () => {
+      const r = await instalar();
+      if (r === 'ios') abrirHoja({ titulo: 'Instalar en el iPhone', cuerpo: html`<ol class="c-pasos-instalar"><li>Toca el botón <b>Compartir</b> de Safari (el cuadrado con la flecha hacia arriba).</li><li>Baja y elige <b>Añadir a pantalla de inicio</b>.</li><li>Pulsa <b>Añadir</b>. Ya tienes Despiece con su icono.</li></ol>` });
+      else { if (r === 'aceptada') toast('¡Instalada! Búscala en tu pantalla de inicio'); repintar(['rejilla']); }
+    },
+    'com-instalar-no': () => { descartar(); repintar(['rejilla']); },
     'com-gustos-no': () => { gustosFuera = true; try { localStorage.setItem('despiece:gustos', 'null'); } catch { /* sin almacén */ } repintar('todo'); },
     'com-buscar': el => { m.q = el.value.slice(0, 60); refrescar(); },
     'com-mas': () => cargarMas(),
@@ -459,7 +472,7 @@ export default {
         const datos = { title: p && p !== 'no' ? p.titulo : 'Despiece', text: p && p !== 'no' ? `${p.titulo}: piezas, lista de la compra y precio en Despiece` : '', url };
         if (p && p !== 'no' && navigator.canShare) {
           const d = disenoPublicado(p);
-          const { imagenProyecto } = await import('../compartir-imagen.js?v=40');
+          const { imagenProyecto } = await import('../compartir-imagen.js?v=41');
           const png = await imagenProyecto({ titulo: p.titulo, autor: p.autor_nombre, precio: p.coste != null ? euros0(p.coste) : '', foto: p.foto ? urlFoto(p.foto) : '', svg: d?.cajas.length ? vista3D(d.cajas, { decorativo: true }) : '' });
           const f = png && new File([png], 'despiece.png', { type: 'image/png' });
           if (f && navigator.canShare({ files: [f] })) datos.files = [f];
@@ -476,7 +489,7 @@ export default {
       toast(si ? 'Guardado: lo tienes en tu perfil' : 'Quitado de guardados');
     },
     'com-seguir': async el => {
-      if (!sesion()) { (await import('../globales.js?v=40')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=41')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
       const id = el.dataset.id, si = !m.sigo?.has(id);
       try {
         await seguir(id, si);
@@ -489,7 +502,7 @@ export default {
       } catch (e) { toast(/42P01|404/.test(e.message) ? 'Seguir aún no está activado en el servidor.' : e.message); }
     },
     'com-denunciar': async el => {
-      if (!sesion()) { (await import('../globales.js?v=40')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=41')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
       const { tipo, id, motivo } = el.dataset;
       try {
         const r = await denunciar(tipo, id, motivo);

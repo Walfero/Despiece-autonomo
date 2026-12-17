@@ -1,16 +1,43 @@
 {
   "name": "Despiece · carpintería",
   "short_name": "Despiece",
-  "description": "De la idea de mueble al despiece, plano de corte, lista de la compra y coste.",
+  "description": "Planos de muebles con despiece, plano de corte, lista de la compra y precio en tiendas españolas, y una comunidad de aficionados.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f2ea",
-  "theme_color": "#f7f3ec",
+  "background_color": "#161614",
+  "theme_color": "#161614",
   "icons": [
-    { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "icono.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Explorar",
+      "url": "./#/"
+    },
+    {
+      "name": "Mis proyectos",
+      "url": "./#/proyectos"
+    },
+    {
+      "name": "Subir proyecto",
+      "url": "./#/subir"
+    }
   ]
 }
