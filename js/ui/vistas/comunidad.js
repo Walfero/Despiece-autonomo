@@ -1,12 +1,12 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=30';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=30';
-import { repintar } from '../store.js?v=30';
-import { ir } from '../nav.js?v=30';
-import { vista3D } from '../../dibujo.js?v=30';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=30';
-import { tarjetaRetomar } from './inicio.js?v=30';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=30';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=31';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=31';
+import { repintar } from '../store.js?v=31';
+import { ir } from '../nav.js?v=31';
+import { vista3D } from '../../dibujo.js?v=31';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=31';
+import { tarjetaRetomar } from './inicio.js?v=31';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=31';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
@@ -102,7 +102,7 @@ function rejillaHtml() {
 function filtrosHtml() {
   const chip = (accion, id, t, on) => html`<button type="button" class="c-chip" aria-pressed="${String(on)}" data-accion="${accion}" data-id="${id}" data-foco="${accion}-${id}">${t}</button>`;
   return html`<div class="c-chips c-chips--fila" role="group" aria-label="Tipo de mueble">${chip('com-cat', 'todo', 'Todo', m.cat === 'todo')}${CATEGORIAS.map(([id, t]) => chip('com-cat', id, t, m.cat === id))}</div>
-    <div class="c-chips c-chips--fila c-chips--precio" role="group" aria-label="Presupuesto de material">${[[0, 'Cualquier precio'], [50, 'Hasta 50 €'], [100, 'Hasta 100 €'], [200, 'Hasta 200 €']].map(([v, t]) => chip('com-precio', v, t, m.precio === v))}</div>
+    <div class="c-chips c-chips--fila c-chips--precio" role="group" aria-label="Presupuesto de material">${[[0, 'Cualquier precio'], [75, 'Hasta 75 €'], [150, 'Hasta 150 €'], [250, 'Hasta 250 €']].map(([v, t]) => chip('com-precio', v, t, m.precio === v))}</div>
     <div class="c-chips c-chips--orden" role="group" aria-label="Ordenar">${chip('com-orden', 'parati', 'Para ti', m.orden === 'parati')}${sesion() ? chip('com-orden', 'siguiendo', 'Siguiendo', m.orden === 'siguiendo') : ''}${chip('com-orden', 'recientes', 'Recientes', m.orden === 'recientes')}${chip('com-orden', 'populares', 'Más gustados', m.orden === 'populares')}</div>`;
 }
 function explorarHtml() {
@@ -290,7 +290,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=30')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=31')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {
@@ -405,7 +405,7 @@ export default {
         const datos = { title: p && p !== 'no' ? p.titulo : 'Despiece', text: p && p !== 'no' ? `${p.titulo}: piezas, lista de la compra y precio en Despiece` : '', url };
         if (p && p !== 'no' && navigator.canShare) {
           const d = disenoPublicado(p);
-          const { imagenProyecto } = await import('../compartir-imagen.js?v=30');
+          const { imagenProyecto } = await import('../compartir-imagen.js?v=31');
           const png = await imagenProyecto({ titulo: p.titulo, autor: p.autor_nombre, precio: p.coste != null ? euros0(p.coste) : '', foto: p.foto ? urlFoto(p.foto) : '', svg: d?.cajas.length ? vista3D(d.cajas, { decorativo: true }) : '' });
           const f = png && new File([png], 'despiece.png', { type: 'image/png' });
           if (f && navigator.canShare({ files: [f] })) datos.files = [f];
@@ -422,7 +422,7 @@ export default {
       toast(si ? 'Guardado: lo tienes en tu perfil' : 'Quitado de guardados');
     },
     'com-seguir': async el => {
-      if (!sesion()) { (await import('../globales.js?v=30')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=31')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
       const id = el.dataset.id, si = !m.sigo?.has(id);
       try {
         await seguir(id, si);
@@ -435,7 +435,7 @@ export default {
       } catch (e) { toast(/42P01|404/.test(e.message) ? 'Seguir aún no está activado en el servidor.' : e.message); }
     },
     'com-denunciar': async el => {
-      if (!sesion()) { (await import('../globales.js?v=30')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=31')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
       const { tipo, id, motivo } = el.dataset;
       try {
         const r = await denunciar(tipo, id, motivo);

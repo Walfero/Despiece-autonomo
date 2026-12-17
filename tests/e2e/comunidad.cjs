@@ -46,7 +46,7 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
   await p.fill('#exp-q', ''); await p.click('[data-accion="com-cat"][data-id="taller"]'); await p.waitForTimeout(200);
   ok(await posts().count() === 1 && await p.locator('.c-post:has-text("Banco de Pepe")').count() === 1, 'filtro por tipo');
   await p.click('[data-accion="com-cat"][data-id="todo"]');
-  await p.click('[data-accion="com-precio"][data-id="100"]'); await p.waitForTimeout(200);
+  await p.click('[data-accion="com-precio"][data-id="75"]'); await p.waitForTimeout(200);
   ok(await posts().count() === 1 && await p.locator('.c-post:has-text("Zapatero de ejemplo")').count() === 1, 'filtro por precio');
   await p.click('[data-accion="com-precio"][data-id="0"]'); await p.waitForTimeout(200);
   await p.evaluate(() => { window.__compartido = null; navigator.canShare = () => true; navigator.share = async d => { window.__compartido = { n: d.files?.length || 0, t: d.files?.[0]?.type, size: d.files?.[0]?.size, url: d.url }; }; });

@@ -1,15 +1,15 @@
 // Etapa 6: resumen para montar y entrada al modo taller (paso a paso).
-import { html, crudo } from '../dom.js?v=30';
-import { icono, boton } from '../componentes.js?v=30';
-import { st, calc, plan } from '../store.js?v=30';
-import { construirRuta } from '../../rutas.js?v=30';
-import { progresoTaller } from '../../taller.js?v=30';
-import { ficha, textoHoras } from '../../catalogo.js?v=30';
-import { pesoMueble, kgTexto } from '../../extras.js?v=30';
-import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=30';
-import { vistaPaso } from '../../dibujo.js?v=30';
-import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=30';
-import { textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=30';
+import { html, crudo } from '../dom.js?v=31';
+import { icono, boton } from '../componentes.js?v=31';
+import { st, calc, plan } from '../store.js?v=31';
+import { construirRuta } from '../../rutas.js?v=31';
+import { progresoTaller } from '../../taller.js?v=31';
+import { ficha, textoHoras } from '../../catalogo.js?v=31';
+import { pesoMueble, kgTexto } from '../../extras.js?v=31';
+import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=31';
+import { vistaPaso } from '../../dibujo.js?v=31';
+import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=31';
+import { textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=31';
 
 /** Espacio que ocupa el mueble montado, en cm (ancho × fondo × alto). */
 function espacio(diseno) {
