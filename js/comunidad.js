@@ -1,9 +1,9 @@
 // Comunidad: proyectos publicados por los usuarios en Supabase (REST, sin librerías).
 // La clave es la pública ("publishable"): solo deja hacer lo que permiten las reglas de la base de datos.
-import { estadoVacio } from './estado.js?v=31';
-import { leerEnlace } from './enlace.js?v=31';
-import { PLANTILLAS } from './model.js?v=31';
-import { porId, CATALOGO } from './catalogo.js?v=31';
+import { estadoVacio } from './estado.js?v=32';
+import { leerEnlace } from './enlace.js?v=32';
+import { PLANTILLAS } from './model.js?v=32';
+import { porId, CATALOGO } from './catalogo.js?v=32';
 
 export const CATEGORIAS = [['taller', 'Taller'], ['casa', 'Casa'], ['exterior', 'Exterior'], ['ninos', 'Niños'], ['otros', 'Otros']];
 const GRUPO_A_CAT = { taller: 'taller', casa: 'casa', exterior: 'exterior' };
@@ -113,7 +113,7 @@ export function limpiarPublicado(x) {
     id: x.id, autor: String(x.autor || ''), ejemplo: x.ejemplo === true || !x.autor, autor_nombre: String(x.autor_nombre || 'Anónimo').slice(0, 40),
     titulo: String(x.titulo || '').slice(0, 80), descripcion: String(x.descripcion || '').slice(0, 1000),
     plantilla: tmp.plantilla, enlace, coste: Number.isFinite(coste) ? coste : null,
-    me_gusta: n(x.me_gusta), copias: n(x.copias), comentarios: n(x.comentarios), creado: Date.parse(x.creado) || 0,
+    me_gusta: n(x.me_gusta), copias: n(x.copias), comentarios: n(x.comentarios), hechos: n(x.hechos), creado: Date.parse(x.creado) || 0,
     ...fotosDe(x), categoria: catValida(x.categoria) ? x.categoria : GRUPO_A_CAT[(porId(new URLSearchParams(enlace).get('c')) || CATALOGO.find(c => c.plantilla === tmp.plantilla))?.grupo] || 'otros',
   };
 }

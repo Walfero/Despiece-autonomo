@@ -5,7 +5,7 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
 (async () => {
   const b = await chromium.launch(); const c = await b.newContext({ ...devices['iPhone 13'] }); const p = await c.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  const db = [{ id: '11111111-1111-4111-8111-111111111111', autor: 'u2', autor_nombre: 'Pepe <b>x</b>', titulo: 'Banco de Pepe', descripcion: 'Lo hice\nen un día', plantilla: 'banco', enlace: 't=banco&largo=1400&fondo=700&alto=900&vuelo=40&ruedas=1&alturaRueda=125&balda=1&centrales=1', coste: 210.5, me_gusta: 3, copias: 1, creado: '2026-12-15T10:00:00Z' },
+  const db = [{ id: '11111111-1111-4111-8111-111111111111', autor: 'u2', autor_nombre: 'Pepe <b>x</b>', titulo: 'Banco de Pepe', descripcion: 'Lo hice\nen un día', plantilla: 'banco', enlace: 't=banco&largo=1400&fondo=700&alto=900&vuelo=40&ruedas=1&alturaRueda=125&balda=1&centrales=1', coste: 210.5, me_gusta: 3, copias: 1,  hechos: 2, creado: '2026-12-15T10:00:00Z' },
     { id: '22222222-2222-4222-8222-222222222222', autor: 'u3', autor_nombre: 'Malo', titulo: 'Roto', descripcion: '', plantilla: 'banco', enlace: 'javascript:alert(1)', coste: null, me_gusta: 0, copias: 0, creado: '2026-12-15T10:00:00Z' },
     { id: '55555555-5555-4555-8555-555555555555', autor: null, ejemplo: true, autor_nombre: 'Ejemplo de Despiece', titulo: 'Zapatero de ejemplo', descripcion: '', plantilla: 'estanteria', enlace: 't=estanteria&c=zapatero', coste: 60, me_gusta: 0, copias: 0, creado: '2026-12-14T10:00:00Z' }];
   const log = []; const coms = []; const YO = '55555555-5555-4555-8555-555555555555'; const AUT = '66666666-6666-4666-8666-666666666666'; let seg = []; const denuncias = [], fotosBorradas = [];
@@ -62,6 +62,7 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
   ok(await p.locator('.c-tabla-piezas tbody tr').count() > 0, 'ficha con lista de piezas');
   await p.goBack(); await p.waitForSelector('.c-feed .c-post__enlace');
   ok((await p.content()).includes('Pepe &lt;b&gt;x&lt;/b&gt;'), 'nombre escapado');
+  ok(await p.locator('.c-post:has-text("Banco de Pepe") .c-post__hechos:has-text("2 lo han hecho")').count() === 1 && await p.locator('.c-post:has-text("Zapatero") .c-post__hechos').count() === 0, 'lo han hecho en la tarjeta');
   await p.screenshot({ path: '/tmp/esq/com-lista.png' });
   await p.click('[data-accion="com-gusta"] >> nth=0'); await p.waitForSelector('#com-email'); ok(true, 'me gusta sin sesión pide entrar');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);

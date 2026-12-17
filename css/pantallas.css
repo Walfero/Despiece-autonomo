@@ -357,3 +357,6 @@
 .p-legal ul { padding-left: 1.2em; }
 .p-legal .c-indice { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--e2) var(--e4); }
 .c-aviso-borrar { border: 1px solid var(--error); background: var(--error-fondo); border-radius: 12px; padding: var(--e3); }
+.c-post__hechos { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--ok); font-size: var(--t-xs); font-weight: 700; }
+.c-post__hechos .c-icono { width: 14px; height: 14px; }
+.c-boton-gusta--hecho { color: var(--ok); }
