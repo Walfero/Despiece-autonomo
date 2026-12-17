@@ -1,5 +1,5 @@
 // localStorage con red de seguridad: si falla, la app sigue en memoria.
-import { CLAVE } from '../estado.js?v=37';
+import { CLAVE } from '../estado.js?v=38';
 
 export const estadoAlmacen = { dañado: false, bloqueado: false, lleno: false };
 
