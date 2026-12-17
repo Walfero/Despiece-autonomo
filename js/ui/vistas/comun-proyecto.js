@@ -1,12 +1,12 @@
 // Piezas compartidas por las etapas del proyecto: zonas, 3D, retales, planos de corte y herramientas.
-import { html, crudo, esc, poner, $$ } from '../dom.js?v=36';
-import { icono, boton } from '../componentes.js?v=36';
-import { vista3D, dibujoTablero, dibujoListon } from '../../dibujo.js?v=36';
-import { frase } from '../../tienda.js?v=36';
-import { MATERIALES } from '../../model.js?v=36';
-import { anadirRetal, quitarRetal, ponerRetal, ponerHerramienta } from '../../acciones.js?v=36';
-import { claveHerramienta, herramientasFaltan } from '../../filtros.js?v=36';
-import { st, cambiar, calc, mem } from '../store.js?v=36';
+import { html, crudo, esc, poner, $$ } from '../dom.js?v=37';
+import { icono, boton } from '../componentes.js?v=37';
+import { vista3D, dibujoTablero, dibujoListon } from '../../dibujo.js?v=37';
+import { frase } from '../../tienda.js?v=37';
+import { MATERIALES } from '../../model.js?v=37';
+import { anadirRetal, quitarRetal, ponerRetal, ponerHerramienta } from '../../acciones.js?v=37';
+import { claveHerramienta, herramientasFaltan } from '../../filtros.js?v=37';
+import { st, cambiar, calc, mem } from '../store.js?v=37';
 
 /** Marca una zona repintable: el contenido sale de zonas[nombre](ctx). */
 /** Tira de cifras clave al principio de cada paso: lo primero que se lee. items = [[valor, texto, destacado?]] */
@@ -88,6 +88,9 @@ export function accionesRetales(zonas) {
   };
 }
 
+/** Cotas del tablero (largo arriba, ancho a la izquierda), como en un plano. Decorativas: la medida ya va en el texto. */
+const cotas = sheet => html`<span class="c-cota c-cota--h" aria-hidden="true"><span>${sheet.w}</span></span><span class="c-cota c-cota--v" aria-hidden="true"><span>${sheet.h}</span></span>`;
+
 /** Planos de corte de un plan (tableros y listones, con lo que sale de retales). */
 export function bloquesPlano(pl) {
   return pl.materiales.map(m => {
@@ -101,7 +104,8 @@ export function bloquesPlano(pl) {
         <p class="c-nota">${m.prod.nombre} · ${m.sheet.w}×${m.sheet.h} mm · ${m.tableros.length} ${m.tableros.length === 1 ? 'tablero' : 'tableros'}</p>
         ${m.tableros.map((t, i) => {
           const apr = Math.round(100 * t.usedArea / (m.sheet.w * m.sheet.h));
-          return html`<figure class="c-plano">${crudo(dibujoTablero(m.sheet, t.placements))}
+          return html`<figure class="c-plano c-plano--hoja"><p class="c-plano__cajetin" aria-hidden="true"><span>Tablero ${i + 1}/${m.tableros.length}</span><span>${m.sheet.w} × ${m.sheet.h}${m.info.grosor ? ` × ${m.info.grosor}` : ''}</span><span>Aprov. ${apr} %</span></p>
+            <div class="c-plano__dibujo">${cotas(m.sheet)}${crudo(dibujoTablero(m.sheet, t.placements))}</div>
             <figcaption>Tablero ${i + 1}: se aprovecha el ${apr} %. ${apr < 60 ? 'El sobrante es grande: guárdalo para otro proyecto o pide que te lo corten en trozos manejables.' : ''}</figcaption></figure>
             <details class="c-detalle"><summary><span>Orden de cortes (${t.cuts.length})</span></summary><ol class="c-pasos">${t.cuts.map(c => html`<li>${frase(c)}</li>`)}</ol></details>`;
         })}</section>`;

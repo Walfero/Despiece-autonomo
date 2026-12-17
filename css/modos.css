@@ -108,3 +108,29 @@ body.modo-uso .c-hoja .c-modo-fila__etq { min-height: 72px; }
 @media (min-width: 720px) {
   .c-botones--modo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------- v37: modo taller y tienda con el lenguaje de plano (docs/diseno.md) ---------- */
+.p-taller__num { font-family: var(--fuente-titulo); font-weight: var(--p-negro); letter-spacing: -0.045em; font-size: var(--t-4xl); line-height: 0.95; }
+.p-taller__hechos, .p-taller__sub { font-family: var(--fuente-mono); text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--t-xs); }
+.p-taller__sub { padding-bottom: 6px; border-bottom: 2px solid var(--tinta); color: var(--tinta); font-weight: 700; }
+.p-taller__sello { stroke: var(--lapiz); }
+.c-pieza-paso { border-radius: 0; border: 0; border-bottom: 1px dashed var(--linea-fuerte); background: transparent; padding-inline: 0; }
+.c-pieza-paso .c-letra { font-family: var(--fuente-mono); }
+.c-pieza-paso__info > span { font-family: var(--fuente-mono); }
+.c-herrajes-paso li { border-radius: 0; background: transparent; border-left: 3px solid var(--tinta); }
+.c-hecho { border-radius: var(--r-m); border-color: var(--tinta); background: var(--papel); }
+.c-hecho--si { background: var(--ok-fondo); border-color: var(--ok); }
+.c-hecho__texto { font-family: var(--fuente-titulo); font-weight: var(--p-negro); letter-spacing: -0.02em; }
+.c-vista--taller .vista3d { border: 1.5px solid var(--tinta); background: var(--papel); }
+.c-paso-item__num { font-family: var(--fuente-mono); border-color: var(--tinta); }
+.c-paso-item--actual { box-shadow: inset 4px 0 0 var(--lapiz-accion); }
+.c-pestana { border-radius: var(--r-s); border-color: var(--tinta); font-family: var(--fuente-titulo); font-weight: var(--p-negro); }
+.c-modo-grupo__titulo { font-family: var(--fuente-mono); font-size: var(--t-s); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 2px solid var(--tinta); }
+.c-modo-lista { border-radius: 0; border: 0; border-top: 2px solid var(--tinta); border-bottom: 2px solid var(--tinta); background: transparent; }
+.c-modo-fila { border-bottom: 1px dashed var(--linea-fuerte); }
+.c-modo-cant, .c-modo-importe, .c-pie-modo__linea b { font-family: var(--fuente-titulo); font-weight: var(--p-negro); letter-spacing: -0.03em; }
+.c-modo-info { border-radius: 0; background: transparent; border-left: 3px solid var(--lapiz); font-family: var(--fuente-nota); font-style: italic; }
+.c-cta-modo { border-radius: 0; border: 2px solid var(--tinta); border-left: 8px solid var(--lapiz-accion); background: var(--papel); }
+.c-opcion-tema { border-radius: var(--r-m); }
+.c-conexion { border-radius: 0; }
+.p-taller .c-detalle--tarjeta { border-radius: 0; border: 1.5px solid var(--tinta); background: var(--papel); }
