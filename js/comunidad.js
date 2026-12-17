@@ -1,9 +1,9 @@
 // Comunidad: proyectos publicados por los usuarios en Supabase (REST, sin librerías).
 // La clave es la pública ("publishable"): solo deja hacer lo que permiten las reglas de la base de datos.
-import { estadoVacio } from './estado.js?v=39';
-import { leerEnlace } from './enlace.js?v=39';
-import { PLANTILLAS } from './model.js?v=39';
-import { porId, CATALOGO } from './catalogo.js?v=39';
+import { estadoVacio } from './estado.js?v=40';
+import { leerEnlace } from './enlace.js?v=40';
+import { PLANTILLAS } from './model.js?v=40';
+import { porId, CATALOGO } from './catalogo.js?v=40';
 
 export const CATEGORIAS = [['taller', 'Taller'], ['casa', 'Casa'], ['exterior', 'Exterior'], ['ninos', 'Niños'], ['otros', 'Otros']];
 const GRUPO_A_CAT = { taller: 'taller', casa: 'casa', exterior: 'exterior' };
@@ -270,6 +270,17 @@ export async function denunciar(tipo, objetivo, motivo) {
   if (!['proyecto', 'comentario'].includes(tipo) || !UUID.test(objetivo) || !MOTIVOS.some(x => x[0] === motivo)) throw new Error('Denuncia no válida.');
   try { await api('denuncias', { method: 'POST', auth: true, minimo: true, body: { tipo, objetivo, motivo } }); return 'ok'; }
   catch (e) { if (/error 409/.test(e.message)) return 'ya'; throw e; }
+}
+
+// ---------- Avisos de precio ----------
+/** Un precio corregido en la lista de la compra, sin nombre ni cuenta (tabla precios_avisos, supabase/precios.sql). */
+export async function avisarPrecio({ tienda, producto, antes, ahora }) {
+  const n = v => Math.round(Number(v) * 100) / 100;
+  if (!['leroy', 'obramat', 'bricodepot'].includes(tienda) || !/^[a-z0-9_]{1,40}$/.test(producto)) return false;
+  if (![antes, ahora].every(v => Number.isFinite(Number(v)) && v >= 0 && v < 100000) || n(antes) === n(ahora)) return false;
+  const h = { apikey: CLAVE_PUBLICA, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+  const r = await fetch(`${SUPABASE}/rest/v1/precios_avisos`, { method: 'POST', headers: h, body: JSON.stringify({ tienda, producto, precio_app: n(antes), precio_nuevo: n(ahora) }) });
+  return r.ok;
 }
 
 // Bloqueados (en este móvil): no se ven sus proyectos, comentarios ni avisos
