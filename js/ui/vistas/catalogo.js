@@ -1,12 +1,12 @@
 // Catálogo: las ideas, con búsqueda por texto y filtros.
-import { html, $ } from '../dom.js?v=32';
-import { chips, vacio, boton, icono, barraTabs } from '../componentes.js?v=32';
-import { st, cambiar } from '../store.js?v=32';
-import { CATALOGO, GRUPOS } from '../../catalogo.js?v=32';
-import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=32';
-import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=32';
-import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=32';
-import { tarjetaIdea, rellenarPrecios } from './comun.js?v=32';
+import { html, $ } from '../dom.js?v=33';
+import { chips, vacio, boton, icono, barraTabs } from '../componentes.js?v=33';
+import { st, cambiar } from '../store.js?v=33';
+import { CATALOGO, GRUPOS } from '../../catalogo.js?v=33';
+import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=33';
+import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=33';
+import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=33';
+import { tarjetaIdea, rellenarPrecios } from './comun.js?v=33';
 
 const datos = c => {
   const info = costeDesdeCalculado(c, { precios: st.precios, kerf: st.kerf });
@@ -50,9 +50,9 @@ const zonas = {
     const op = opcionesFiltro(CATALOGO, f, datos, GRUPOS.map(g => g[0]));
     const chip = (r, pulsado) => ({ n: r.completo ? r.n : null, desactivado: sinResultados(r, pulsado) });
     const activos = filtrosActivos(f, nombreGrupo);
-    return html`${chips({ etiqueta: 'Tipo de mueble', accion: 'filtro-grupo', items: [{ id: 'todo', texto: 'Todo', pulsado: f.grupo === 'todo', ...chip(op.grupo.todo, f.grupo === 'todo') },
+    return html`${chips({ etiqueta: 'Tipo de mueble', accion: 'filtro-grupo', clase: 'c-chips--fila', items: [{ id: 'todo', texto: 'Todo', pulsado: f.grupo === 'todo', ...chip(op.grupo.todo, f.grupo === 'todo') },
       ...GRUPOS.map(([id, t]) => ({ id, texto: corto(t), pulsado: f.grupo === id, ...chip(op.grupo[id], f.grupo === id) }))] })}
-      <div class="c-chips" role="group" aria-label="Filtros">
+      <div class="c-chips c-chips--fila" role="group" aria-label="Filtros">
       ${[[1, 'Fácil'], [2, 'Media'], [3, 'Precisión']].map(([n, t]) => { const c = chip(op.dificultad[n], f.dificultad === n); return html`<button type="button" class="c-chip" aria-pressed="${String(f.dificultad === n)}" data-accion="filtro-dif" data-id="${n}" data-foco="dif-${n}" ${c.desactivado ? 'disabled' : ''}><span class="c-chip__texto">${t}${c.n != null ? html` <span class="c-chip__n">(${c.n})</span>` : ''}</span></button>`; })}
       ${[['filtro-extra', 'extra', 'sinExtra', 'Sin herramientas extra'], ['filtro-barato', 'barato', 'barato', 'Menos de 100 €']].map(([acc, foco, k, t]) => { const c = chip(op[k], f[k]); return html`<button type="button" class="c-chip" aria-pressed="${String(f[k])}" data-accion="${acc}" data-foco="${foco}" ${c.desactivado ? 'disabled' : ''}><span class="c-chip__texto">${t}${c.n != null ? html` <span class="c-chip__n">(${c.n})</span>` : ''}</span></button>`; })}</div>
       ${activos.length ? html`<div class="c-activos" role="group" aria-label="Filtros puestos">

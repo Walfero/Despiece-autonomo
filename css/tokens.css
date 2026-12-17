@@ -1,11 +1,11 @@
 /* Tokens de diseño: colores, tipografía, espacios, radios. Todo lo demás los usa; nada de valores sueltos. */
 :root {
-  --papel: #f6f1e7;
+  --papel: #f7f3ec;
   --superficie: #ffffff;
-  --superficie-2: #efe8da;
+  --superficie-2: #f0e9dd;
   --tinta: #2a2118;
   --tinta-2: #5b4c3a;
-  --linea: #d9cfbc;
+  --linea: #e4dacb;
   --linea-fuerte: #8a7a68;
   --madera: #8a5a2b;
   --marca: #3b2b1a;
@@ -24,13 +24,19 @@
   --foco: #0b5fff;
   --sobre-ok: #ffffff;
   /* cabecera y selección: en claro son marrón oscuro con texto de papel; en oscuro se invierten */
-  --cab-fondo: var(--marca);
-  --cab-texto: var(--papel);
-  --cab-fondo-2: var(--marca-2);
+  /* cabecera clara y translúcida sobre el papel (estilo app social); en oscuro, madera oscura */
+  --cab-fondo: var(--papel);
+  --cab-texto: var(--tinta);
+  --cab-fondo-2: var(--superficie-2);
   --sel-fondo: var(--marca);
   --sel-texto: var(--papel);
   --velo: rgb(42 33 24 / 0.5);
-  --sombra: 0 1px 2px rgb(42 33 24 / 0.12), 0 4px 12px rgb(42 33 24 / 0.08);
+  --sombra: 0 1px 2px rgb(42 33 24 / 0.06), 0 6px 18px -6px rgb(42 33 24 / 0.14);
+  --sombra-2: 0 2px 4px rgb(42 33 24 / 0.06), 0 16px 32px -12px rgb(42 33 24 / 0.22);
+  --sombra-boton: 0 1px 1px rgb(42 33 24 / 0.08), 0 4px 10px -4px rgb(200 67 29 / 0.45);
+  --contorno-img: rgb(0 0 0 / 0.08);
+  --cristal: rgb(247 243 236 / 0.86);
+  --cristal-pie: rgb(255 255 255 / 0.9);
 
   /* muestras de material (dibujos, no texto) */
   --mat-mel16: #f4f1ea;
@@ -58,16 +64,17 @@
   --e6: 32px;
   --e7: 48px;
 
-  --r-s: 8px;
-  --r-m: 14px;
-  --r-l: 20px;
+  --r-s: 10px;
+  --r-m: 16px;
+  --r-l: 24px;
   --r-pill: 999px;
 
   --toque: 48px;
   --toque-grande: 56px;
   --ancho: 720px;
   --ancho-ancho: 960px;
-  --transicion: 180ms ease-out;
+  --transicion: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rapida: 120ms ease-out;
   color-scheme: light;
 }
 
@@ -94,20 +101,25 @@
   --error-fondo: #3d1a17;
   --foco: #8ab4ff;
   --sobre-ok: #17120d;
-  --cab-fondo: #2d251b;
+  --cab-fondo: #17120d;
   --cab-texto: #f3ebdd;
-  --cab-fondo-2: #43382a;
+  --cab-fondo-2: #2d251b;
   --sel-fondo: #f3ebdd;
   --sel-texto: #17120d;
   --velo: rgb(0 0 0 / 0.65);
-  --sombra: none;
+  --sombra: 0 0 0 1px rgb(255 255 255 / 0.04);
+  --sombra-2: 0 0 0 1px rgb(255 255 255 / 0.06), 0 16px 32px -12px rgb(0 0 0 / 0.6);
+  --sombra-boton: none;
+  --contorno-img: rgb(255 255 255 / 0.08);
+  --cristal: rgb(23 18 13 / 0.86);
+  --cristal-pie: rgb(28 22 16 / 0.92);
   color-scheme: dark;
 }
 
 /* Al imprimir siempre se usa el papel claro, aunque la pantalla esté en oscuro. */
 @media print {
   [data-tema="oscuro"] {
-    --papel: #ffffff; --superficie: #ffffff; --superficie-2: #efe8da; --tinta: #000000; --tinta-2: #3d3226; --linea: #d9cfbc; --linea-fuerte: #8a7a68;
+    --papel: #ffffff; --superficie: #ffffff; --superficie-2: #f0e9dd; --tinta: #000000; --tinta-2: #3d3226; --linea: #e4dacb; --linea-fuerte: #8a7a68;
     --lapiz-texto: #a8360f; --ok: #2f7d4f; --ok-fondo: #e3f1e8; --aviso: #a15c00; --aviso-fondo: #fff1d6; --error: #b3261e; --error-fondo: #fde7e5; color-scheme: light;
   }
 }
