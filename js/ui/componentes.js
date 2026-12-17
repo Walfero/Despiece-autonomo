@@ -1,7 +1,7 @@
 // Piezas de interfaz reutilizables (c-...). Todas devuelven html``.
-import { html, crudo, esc } from './dom.js?v=33';
-import { TEXTO_DIFICULTAD } from '../catalogo.js?v=33';
-import { HITOS } from '../rutas.js?v=33';
+import { html, crudo, esc } from './dom.js?v=34';
+import { TEXTO_DIFICULTAD } from '../catalogo.js?v=34';
+import { HITOS } from '../rutas.js?v=34';
 
 const ICONOS = {
   atras: '<path d="M15 5l-7 7 7 7"/>',
@@ -9,6 +9,9 @@ const ICONOS = {
   marcador: '<path d="M6 3h12v18l-6-4-6 4z"/>',
   deshacer: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
   adelante: '<path d="M9 5l7 7-7 7"/>',
+  abajo: '<path d="M6 9l6 6 6-6"/>',
+  ajustes: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  cubo: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
   menu: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
   buscar: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
   mas: '<path d="M12 5v14M5 12h14"/>',

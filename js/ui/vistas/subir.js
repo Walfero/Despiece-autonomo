@@ -1,13 +1,13 @@
 // Subir proyecto: fotos, título, tipo, descripción y sus piezas (escritas a mano o sacadas de un proyecto mío).
-import { html, crudo, euros0, toast, esc } from '../dom.js?v=33';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=33';
-import { st, repintar as pintarZonas } from '../store.js?v=33';
-import { ir } from '../nav.js?v=33';
-import { MATERIALES, PLANTILLAS } from '../../model.js?v=33';
-import { estadoVacio, proyectoDe } from '../../estado.js?v=33';
-import { hashActual } from '../../enlace.js?v=33';
-import { calcular } from '../../calculo.js?v=33';
-import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=33';
+import { html, crudo, euros0, toast, esc } from '../dom.js?v=34';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=34';
+import { st, repintar as pintarZonas } from '../store.js?v=34';
+import { ir } from '../nav.js?v=34';
+import { MATERIALES, PLANTILLAS } from '../../model.js?v=34';
+import { estadoVacio, proyectoDe } from '../../estado.js?v=34';
+import { hashActual } from '../../enlace.js?v=34';
+import { calcular } from '../../calculo.js?v=34';
+import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=34';
 
 const MAX_FOTOS = 6, MAX_FILAS = 40;
 const filaVacia = () => ({ nombre: '', material: 'ply18', largo: '', ancho: '', cantidad: 1 });
@@ -150,7 +150,7 @@ export default {
         const fotos = [];
         for (const [i, x] of f.fotos.entries()) { toast(`Subiendo foto ${i + 1} de ${f.fotos.length}…`); fotos.push(await subirFoto(x.file)); }
         const p = await publicar({ titulo, descripcion: String(e.descripcion.value).trim().slice(0, 1000), autor_nombre: autor, enlace, plantilla: tmp.plantilla, coste: coste(tmp), fotos, categoria: e.categoria.value });
-        (await import('./comunidad.js?v=33')).hayNuevo();
+        (await import('./comunidad.js?v=34')).hayNuevo();
         f.fotos.forEach(x => URL.revokeObjectURL(x.url));
         Object.assign(f, { fotos: [], filas: [filaVacia(), filaVacia()], origen: 'piezas', proyecto: '', enviando: false });
         toast('¡Publicado! Ya lo puede ver todo el mundo.');

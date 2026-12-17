@@ -1,18 +1,31 @@
 // Etapa 4: comparar tiendas, acabado, precios editables y lista de la compra.
-import { html, toast, invalidar, enfocarClave } from '../dom.js?v=33';
-import { icono, boton, chips, etiqueta, etiquetaPrecio } from '../componentes.js?v=33';
-import { st, cambiar, calc, plan } from '../store.js?v=33';
-import { construirRuta } from '../../rutas.js?v=33';
-import { euros } from '../../plan.js?v=33';
-import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=33';
-import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=33';
-import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=33';
-import { enlaceCompartir } from '../../enlace.js?v=33';
-import { textoCompra, unidadTexto } from '../../tienda.js?v=33';
-import { imprimirProyecto } from '../imprimir.js?v=33';
+import { html, toast, invalidar, enfocarClave } from '../dom.js?v=34';
+import { icono, boton, chips, etiqueta, etiquetaPrecio } from '../componentes.js?v=34';
+import { st, cambiar, calc, plan } from '../store.js?v=34';
+import { construirRuta } from '../../rutas.js?v=34';
+import { euros } from '../../plan.js?v=34';
+import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=34';
+import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=34';
+import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=34';
+import { enlaceCompartir } from '../../enlace.js?v=34';
+import { textoCompra, unidadTexto } from '../../tienda.js?v=34';
+import { imprimirProyecto } from '../imprimir.js?v=34';
+import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=34';
 
-const TODAS = ['comparativa', 'acabado', 'lista', 'transporte'];
+const TODAS = ['resumen', 'comparativa', 'acabado', 'lista', 'transporte'];
 const opts = { zonas: TODAS, proyecto: true };
+
+/** Arriba del todo: cuánto cuesta, dónde, y cuánto material es. */
+function resumen() {
+  const pl = plan();
+  const { tableros, listones } = cuentaMaterial(pl);
+  const prods = pl.lineas.filter(l => l.cantidad > 0).length;
+  const kg = transporte(pl).kg;
+  return html`<div class="c-resumen-compra">
+      <p class="c-resumen-compra__total"><span>Total en ${pl.tienda.nombre}</span><b>${pl.aprox >= 0.5 ? '≈ ' : ''}${euros(pl.total)}</b>
+        ${pl.aprox >= 0.5 ? html`<small>Entre ${euros(pl.total - pl.margen)} y ${euros(pl.total + pl.margen)}</small>` : html`<small>Todos los precios confirmados</small>`}</p>
+      ${cifrasEtapa([[prods, prods === 1 ? 'producto' : 'productos'], tableros ? [tableros, tableros === 1 ? 'tablero' : 'tableros'] : null, listones ? [listones, listones === 1 ? 'listón' : 'listones'] : null, kg ? [kgTexto(kg), 'a cargar'] : null], 'Resumen de la compra')}</div>`;
+}
 
 function comparativa() {
   const { planes, mezcla, minTotal } = calc();
@@ -78,14 +91,14 @@ function lista() {
       <p><b>${euros(pl.seguro)}</b> con precio visto en la web o puesto por ti.
       ${pl.aprox >= 0.5 ? html`<b>${euros(pl.aprox)}</b> es aproximado (se calcula un ±20 %): el total puede ir de <b>${euros(pl.total - pl.margen)}</b> a <b>${euros(pl.total + pl.margen)}</b>.` : 'Todo el total está confirmado.'}</p>
     </div>
-    <p class="c-nota">No incluye herramientas ni transporte.${st.acabado === 'no' ? ' Si vas a barnizar o pintar, elige el acabado arriba y se añade a la lista.' : ''}${usaRetales ? ' Ya descuenta lo que sale de tus retales.' : ''}</p>
+    <p class="c-nota">No incluye herramientas ni transporte.${st.acabado === 'no' ? ' Si vas a barnizar o pintar, elige el acabado y se añade a la lista.' : ''}${usaRetales ? ' Ya descuenta lo que sale de tus retales.' : ''}</p>
     <div class="c-botones">
       ${boton({ texto: 'Copiar lista', tipo: 'secundario', accion: 'copiar-compra', icono: 'copiar' })}
       ${boton({ texto: 'PDF del proyecto', tipo: 'secundario', accion: 'pdf', icono: 'imprimir' })}
       ${Object.keys(st.precios).length ? boton({ texto: 'Volver a los precios originales', tipo: 'texto', accion: 'reset-precios', foco: 'reset-precios' }) : ''}</div>`;
 }
 
-const zonas = { comparativa, acabado, lista, transporte: transporteHtml };
+const zonas = { resumen, comparativa, acabado, lista, transporte: transporteHtml };
 
 function editarPrecio(btn) {
   const mat = btn.dataset.mat, pl = plan();
@@ -132,12 +145,15 @@ export default {
   titulo: () => 'Compra',
   pintar: () => html`<h1 class="c-titulo-pantalla p-todo">Compra</h1>
     <p class="c-nota p-todo">Precios con IVA consultados en ${FECHA_PRECIOS}. Los marcados como <b>Aproximado</b> no se han podido comprobar en la web: toca el precio para corregirlo.</p>
+    <div class="p-todo" data-zona="resumen">${resumen()}</div>
     <div class="p-col">
-    <div data-zona="comparativa">${comparativa()}</div>
+    <section class="c-bloque c-bloque--tiendas" aria-labelledby="h-tiendas"><h2 class="c-bloque__titulo" id="h-tiendas">Dónde comprar</h2>
+      <div data-zona="comparativa">${comparativa()}</div></section>
+    <section class="c-bloque c-bloque--compra" aria-labelledby="h-lista"><h2 class="c-bloque__titulo" id="h-lista">Lista de la compra</h2>
+      <div data-zona="lista">${lista()}</div></section></div>
+    <div class="p-col">
     <section class="c-bloque" data-zona="acabado" aria-labelledby="h-acabado">${acabado()}</section>
-    <section class="c-bloque" data-zona="transporte">${transporteHtml()}</section></div>
-    <div class="p-col">
-    <section class="c-bloque c-bloque--compra" aria-label="Lista de la compra" data-zona="lista">${lista()}</section>
+    <section class="c-bloque" data-zona="transporte">${transporteHtml()}</section>
     <section class="c-cta-modo" aria-labelledby="h-ir-tienda"><h2 id="h-ir-tienda" class="c-cta-modo__titulo">Cuando vayas a la tienda</h2>
       <p>La lista en letra grande para ir marcando lo que metes en el carro, y los cortes para el mostrador. Funciona sin cobertura.</p>
       ${boton({ texto: 'Ir de compras (modo tienda)', tipo: 'secundario', href: construirRuta({ vista: 'tienda', id: idActual(st), pestana: 'compra' }), icono: 'carro', bloque: true })}</section></div>`,

@@ -1,16 +1,16 @@
 // Etapa 1-2: elegir material y ajustar las medidas.
-import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=33';
-import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=33';
-import { st, cambiar, calc, plan, mem } from '../store.js?v=33';
-import { precioPorMaterial } from '../../calculo.js?v=33';
-import { ficha, porId, textoHoras } from '../../catalogo.js?v=33';
-import { pesoMueble, kgTexto } from '../../extras.js?v=33';
-import { MATERIALES } from '../../model.js?v=33';
-import { letraPieza } from '../../model.js?v=33';
-import { colorPieza } from '../../dibujo.js?v=33';
-import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=33';
-import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=33';
-import { herramientasFaltan } from '../../filtros.js?v=33';
+import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=34';
+import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=34';
+import { st, cambiar, calc, plan, mem } from '../store.js?v=34';
+import { precioPorMaterial } from '../../calculo.js?v=34';
+import { ficha, porId, textoHoras } from '../../catalogo.js?v=34';
+import { pesoMueble, kgTexto } from '../../extras.js?v=34';
+import { MATERIALES } from '../../model.js?v=34';
+import { letraPieza } from '../../model.js?v=34';
+import { colorPieza } from '../../dibujo.js?v=34';
+import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=34';
+import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=34';
+import { herramientasFaltan } from '../../filtros.js?v=34';
 
 const ZONAS_VIVAS = ['vista3d', 'avisos', 'resumen', 'ficha', 'material'];
 
@@ -47,7 +47,7 @@ function resumenHtml() {
   const { diseno } = calc();
   const pl = plan();
   const cifras = [...diseno.cifras, [diseno.piezas.reduce((s, x) => s + x.cantidad, 0), 'piezas'], [euros0(pl.total), `en ${pl.tienda.nombre}`]];
-  return html`<dl class="c-cifras">${cifras.map(([v, t]) => html`<div><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>`;
+  return html`<dl class="c-kpis">${cifras.map(([v, t], i) => html`<div${i === cifras.length - 1 ? crudo(' class="es-destacada"') : ''}><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>`;
 }
 
 function editorFilas() {
@@ -141,6 +141,7 @@ export default {
       <p class="c-nota p-todo">${idea?.desc || plantillaDe(st).sub}</p>
       <div class="p-col p-col--fija">
       <figure class="c-vista" data-zona="vista3d">${contenido3D()}</figure>
+      <section class="c-resumen" aria-label="Resumen" data-zona="resumen">${resumenHtml()}</section>
       <div class="c-ficha" data-zona="ficha">${fichaHtml()}</div>
       <div data-zona="avisos">${avisosHtml()}</div></div>
       <div class="p-col">
@@ -151,8 +152,7 @@ export default {
         ${st.plantilla === 'diseno' ? boton({ texto: 'Editar piezas y formas', tipo: 'primario', href: '#/disenar', icono: 'lapiz', bloque: true })
           : html`${boton({ texto: st.plantilla === 'medida' ? 'Volver al ejemplo' : 'Volver a las medidas del ejemplo', tipo: 'texto', accion: 'restablecer', icono: 'atras', foco: 'restablecer' })}
           ${boton({ texto: 'Personalizar piezas y formas', tipo: 'texto', href: '#/disenar?nuevo=1', icono: 'lapiz' })}`}
-      </section>
-      <section class="c-resumen" aria-label="Resumen" data-zona="resumen">${resumenHtml()}</section></div>`;
+      </section></div>`;
   },
   zonas,
   desmontar: () => { window.clearTimeout(tParam); window.clearTimeout(tAnuncioParam); },
