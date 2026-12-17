@@ -1,5 +1,5 @@
 // Tema claro / oscuro / automático. El primer pintado lo hace js/tema.js; aquí se cambia en marcha.
-import { TEMAS } from '../estado.js?v=35';
+import { TEMAS } from '../estado.js?v=36';
 
 const COLOR = { claro: '#f7f3ec', oscuro: '#17120d' };
 let preferido = 'auto';

@@ -1,16 +1,16 @@
 // Etapa 4: comparar tiendas, acabado, precios editables y lista de la compra.
-import { html, toast, invalidar, enfocarClave } from '../dom.js?v=35';
-import { icono, boton, chips, etiqueta, etiquetaPrecio } from '../componentes.js?v=35';
-import { st, cambiar, calc, plan } from '../store.js?v=35';
-import { construirRuta } from '../../rutas.js?v=35';
-import { euros } from '../../plan.js?v=35';
-import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=35';
-import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=35';
-import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=35';
-import { enlaceCompartir } from '../../enlace.js?v=35';
-import { textoCompra, unidadTexto } from '../../tienda.js?v=35';
-import { imprimirProyecto } from '../imprimir.js?v=35';
-import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=35';
+import { html, toast, invalidar, enfocarClave } from '../dom.js?v=36';
+import { icono, boton, chips, etiqueta, etiquetaPrecio } from '../componentes.js?v=36';
+import { st, cambiar, calc, plan } from '../store.js?v=36';
+import { construirRuta } from '../../rutas.js?v=36';
+import { euros } from '../../plan.js?v=36';
+import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=36';
+import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=36';
+import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=36';
+import { enlaceCompartir } from '../../enlace.js?v=36';
+import { textoCompra, unidadTexto } from '../../tienda.js?v=36';
+import { imprimirProyecto } from '../imprimir.js?v=36';
+import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=36';
 
 const TODAS = ['resumen', 'comparativa', 'acabado', 'lista', 'transporte'];
 const opts = { zonas: TODAS, proyecto: true };
