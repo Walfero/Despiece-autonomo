@@ -1113,3 +1113,7 @@ body:has(.p-comunidad--ficha) .c-cabecera__titulo { position: absolute; width: 1
 .c-ficha-foto .c-galeria__foto { aspect-ratio: auto; height: min(48vh, 420px); max-height: none; }
 .c-ficha-foto > .c-vista { padding-top: 72px; }
 .c-tienda[aria-pressed="true"] .c-tienda__margen { color: #6b3d00 !important; }
+.c-feed + .c-portada { margin-top: var(--e3); }
+/* Explorar: filtros en una sola línea baja para que los muebles suban */
+.p-comunidad--explorar .c-filtros .c-chip, .p-comunidad--explorar .c-filtros summary { min-height: 44px; padding-top: 0; padding-bottom: 0; flex-direction: row; align-items: center; gap: 6px; }
+.p-comunidad--explorar .c-titulo-pantalla, .p-comunidad--explorar .c-explorar__titulo { margin-bottom: var(--e2); }
