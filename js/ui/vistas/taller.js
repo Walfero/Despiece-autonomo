@@ -1,14 +1,14 @@
 // Modo taller: el montaje paso a paso, con letra grande, las piezas de cada paso y la pantalla encendida.
-import { html, crudo, toast } from '../dom.js?v=28';
-import { icono, boton } from '../componentes.js?v=28';
-import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=28';
-import { ir, abrirHoja, cerrarHoja } from '../nav.js?v=28';
-import { construirRuta } from '../../rutas.js?v=28';
-import { vistaPaso, colorPieza } from '../../dibujo.js?v=28';
-import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=28';
-import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas } from '../../taller.js?v=28';
-import { idActual, tallerDe, marcarPaso, ponerPasoTaller, ponerPiezaTengo, terminarTaller, ponerNotaTaller, reiniciarTaller, ponerLetraTaller } from '../../acciones.js?v=28';
-import { cabeceraModo, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=28';
+import { html, crudo, toast } from '../dom.js?v=29';
+import { icono, boton } from '../componentes.js?v=29';
+import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=29';
+import { ir, abrirHoja, cerrarHoja } from '../nav.js?v=29';
+import { construirRuta } from '../../rutas.js?v=29';
+import { vistaPaso, colorPieza } from '../../dibujo.js?v=29';
+import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=29';
+import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas } from '../../taller.js?v=29';
+import { idActual, tallerDe, marcarPaso, ponerPasoTaller, ponerPiezaTengo, terminarTaller, ponerNotaTaller, reiniciarTaller, ponerLetraTaller } from '../../acciones.js?v=29';
+import { cabeceraModo, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=29';
 
 const rutaPaso = i => construirRuta({ vista: 'taller', id: idActual(st), paso: i });
 const NIVELES = ['pequena', 'media', 'grande'];
