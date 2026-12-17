@@ -1,14 +1,28 @@
 // Piezas compartidas por las etapas del proyecto: zonas, 3D, retales, planos de corte y herramientas.
-import { html, crudo, esc, poner, $$ } from '../dom.js?v=33';
-import { icono, boton } from '../componentes.js?v=33';
-import { vista3D, dibujoTablero, dibujoListon } from '../../dibujo.js?v=33';
-import { frase } from '../../tienda.js?v=33';
-import { MATERIALES } from '../../model.js?v=33';
-import { anadirRetal, quitarRetal, ponerRetal, ponerHerramienta } from '../../acciones.js?v=33';
-import { claveHerramienta, herramientasFaltan } from '../../filtros.js?v=33';
-import { st, cambiar, calc, mem } from '../store.js?v=33';
+import { html, crudo, esc, poner, $$ } from '../dom.js?v=34';
+import { icono, boton } from '../componentes.js?v=34';
+import { vista3D, dibujoTablero, dibujoListon } from '../../dibujo.js?v=34';
+import { frase } from '../../tienda.js?v=34';
+import { MATERIALES } from '../../model.js?v=34';
+import { anadirRetal, quitarRetal, ponerRetal, ponerHerramienta } from '../../acciones.js?v=34';
+import { claveHerramienta, herramientasFaltan } from '../../filtros.js?v=34';
+import { st, cambiar, calc, mem } from '../store.js?v=34';
 
 /** Marca una zona repintable: el contenido sale de zonas[nombre](ctx). */
+/** Tira de cifras clave al principio de cada paso: lo primero que se lee. items = [[valor, texto, destacado?]] */
+export const cifrasEtapa = (items, etiqueta = 'Resumen') => html`<dl class="c-kpis" aria-label="${etiqueta}">${items.filter(Boolean).map(([v, t, d]) => html`<div${d ? crudo(' class="es-destacada"') : ''}><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>`;
+/** Cuántos tableros y listones hay que comprar con el plan de una tienda. */
+export function cuentaMaterial(pl) {
+  let tableros = 0, listones = 0, usada = 0, total = 0;
+  for (const m of pl.materiales) {
+    if (!m.prod) continue;
+    if (m.tipo === 'tablero') { tableros += m.tableros.length; for (const t of m.tableros) { usada += t.usedArea; total += m.sheet.w * m.sheet.h; } } else listones += m.barras.length;
+  }
+  return { tableros, listones, aprovecha: total ? Math.round(100 * usada / total) : null };
+}
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+export { plural };
+
 export function zona(zonas, nombre, ctx, { clase = '', tag = 'div', atributos = '' } = {}) {
   return crudo(`<${tag} class="${esc(clase)}" data-zona="${esc(nombre)}" ${atributos}>${zonas[nombre](ctx)}</${tag}>`);
 }

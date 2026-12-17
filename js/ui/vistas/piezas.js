@@ -1,11 +1,11 @@
 // Etapa 3: revisar las piezas, herrajes, retales y pasos de montaje.
-import { html, mm, anunciar, enfocarClave, enfocarTitulo } from '../dom.js?v=33';
-import { icono, boton } from '../componentes.js?v=33';
-import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=33';
-import { MATERIALES, textoCantos } from '../../model.js?v=33';
-import { colorPieza } from '../../dibujo.js?v=33';
-import { idActual } from '../../acciones.js?v=33';
-import { contenido3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales } from './comun-proyecto.js?v=33';
+import { html, mm, anunciar, enfocarClave, enfocarTitulo } from '../dom.js?v=34';
+import { icono, boton } from '../componentes.js?v=34';
+import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=34';
+import { MATERIALES, textoCantos } from '../../model.js?v=34';
+import { colorPieza } from '../../dibujo.js?v=34';
+import { idActual } from '../../acciones.js?v=34';
+import { contenido3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, cifrasEtapa, plural } from './comun-proyecto.js?v=34';
 
 function listaPiezas() {
   const { diseno } = calc();
@@ -13,13 +13,14 @@ function listaPiezas() {
   for (const pz of diseno.piezas) (porMat[pz.material] ||= []).push(pz);
   const grupos = Object.entries(porMat);
   if (!grupos.length) return html`<p class="c-nota">Todavía no hay piezas. Vuelve a las medidas y añade alguna.</p>`;
-  return html`${grupos.map(([mat, piezas]) => html`<h2 class="c-grupo-titulo">${MATERIALES[mat].nombre}</h2>
+  // Cada pieza: letra, nombre y nota a la izquierda; la medida (lo que se busca al cortar) alineada a la derecha
+  return html`${grupos.map(([mat, piezas]) => html`<h2 class="c-grupo-titulo">${MATERIALES[mat].nombre}<small class="c-grupo-titulo__n">${plural(piezas.reduce((n, x) => n + x.cantidad, 0), 'pieza', 'piezas')}</small></h2>
     <ul class="c-piezas">${piezas.map(pz => html`<li><button type="button" class="c-pieza" aria-pressed="${String(mem.resaltar === pz.id)}" data-accion="resaltar" data-id="${pz.id}" data-foco="pieza-${pz.id}">
       <span class="c-letra" style="background:${colorPieza(pz.id)}">${pz.id}</span>
       <span class="c-pieza__info"><b>${pz.nombre} <span class="c-pieza__cant">×${pz.cantidad}</span></b>
-        <span class="c-pieza__medida">${pz.ancho ? `${mm(pz.largo)} × ${mm(pz.ancho)} mm` : `${mm(pz.largo)} mm de largo`}</span>
         ${pz.cantos ? html`<small class="c-pieza__canto">${textoCantos(pz.cantos)}</small>` : ''}
-        ${pz.nota ? html`<small>${pz.nota}</small>` : ''}</span></button></li>`)}</ul>`)}`;
+        ${pz.nota ? html`<small>${pz.nota}</small>` : ''}</span>
+      <span class="c-pieza__medida">${pz.ancho ? html`<b>${mm(pz.largo)} × ${mm(pz.ancho)}</b><small>mm</small>` : html`<b>${mm(pz.largo)}</b><small>mm de largo</small>`}</span></button></li>`)}</ul>`)}`;
 }
 
 function herrajes() {
@@ -40,8 +41,12 @@ export default {
   titulo: () => 'Revisa las piezas',
   pintar: () => {
     const { diseno } = calc();
+    const total = diseno.piezas.reduce((n, x) => n + x.cantidad, 0);
+    const mats = new Set(diseno.piezas.map(x => x.material)).size;
+    const herr = diseno.herrajes.length;
     return html`<h1 class="c-titulo-pantalla p-todo">Revisa las piezas</h1>
       <p class="c-nota p-todo">Esta es la lista de piezas que hay que cortar, con medidas en milímetros. Toca una para verla en el dibujo.</p>
+      <div class="p-todo">${cifrasEtapa([[total, total === 1 ? 'pieza' : 'piezas', true], [diseno.piezas.length, 'medidas distintas'], [mats, mats === 1 ? 'material' : 'materiales'], herr ? [herr, 'herrajes'] : null], 'Resumen de las piezas')}</div>
       <div class="p-col p-col--fija"><figure class="c-vista c-vista--mini" data-zona="vista3d">${contenido3D()}</figure></div>
       <div class="p-col">
       <div data-zona="lista">${listaPiezas()}</div>
