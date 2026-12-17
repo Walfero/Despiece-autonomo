@@ -1,14 +1,14 @@
 // Inicio: retomar el proyecto en curso, mis proyectos y unas ideas para empezar.
-import { html, crudo, euros0, fechaCorta } from '../dom.js?v=29';
-import { icono, boton } from '../componentes.js?v=29';
-import { st, calc, plan, rutaProyecto, repintar } from '../store.js?v=29';
-import { CATALOGO } from '../../catalogo.js?v=29';
-import { idActual, retomarTaller } from '../../acciones.js?v=29';
-import { previaCatalogo, costeDesdeInfo, costeGuardado } from '../../calculo.js?v=29';
-import { HITOS, construirRuta } from '../../rutas.js?v=29';
-import { PLANTILLAS } from '../../model.js?v=29';
-import { vista3D } from '../../dibujo.js?v=29';
-import { tarjetaIdea, rellenarPrecios } from './comun.js?v=29';
+import { html, crudo, euros0, fechaCorta } from '../dom.js?v=30';
+import { icono, boton } from '../componentes.js?v=30';
+import { st, calc, plan, rutaProyecto, repintar } from '../store.js?v=30';
+import { CATALOGO } from '../../catalogo.js?v=30';
+import { idActual, retomarTaller } from '../../acciones.js?v=30';
+import { previaCatalogo, costeDesdeInfo, costeGuardado } from '../../calculo.js?v=30';
+import { HITOS, construirRuta } from '../../rutas.js?v=30';
+import { PLANTILLAS } from '../../model.js?v=30';
+import { vista3D } from '../../dibujo.js?v=30';
+import { tarjetaIdea, rellenarPrecios } from './comun.js?v=30';
 
 /** Nombre del hito en el que está un proyecto y cuántos lleva hechos. */
 export function etapaDe(id) {
@@ -91,7 +91,7 @@ function cargarFeed() {
   feed.pedido = true;
   (window.requestIdleCallback || (f => setTimeout(f, 200)))(async () => {
     try {
-      const [{ listar }, vc] = await Promise.all([import('../../comunidad.js?v=29'), import('./comunidad.js?v=29')]);
+      const [{ listar }, vc] = await Promise.all([import('../../comunidad.js?v=30'), import('./comunidad.js?v=30')]);
       feed.tarjeta = vc.tarjeta;
       feed.lista = await listar({ limite: 4 });
     } catch { feed.error = true; feed.pedido = false; }
