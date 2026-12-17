@@ -1,15 +1,16 @@
 // Etapa 6: resumen para montar y entrada al modo taller (paso a paso).
-import { html, crudo } from '../dom.js?v=34';
-import { icono, boton } from '../componentes.js?v=34';
-import { st, calc, plan } from '../store.js?v=34';
-import { construirRuta } from '../../rutas.js?v=34';
-import { progresoTaller } from '../../taller.js?v=34';
-import { ficha, textoHoras } from '../../catalogo.js?v=34';
-import { pesoMueble, kgTexto } from '../../extras.js?v=34';
-import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=34';
-import { vistaPaso } from '../../dibujo.js?v=34';
-import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=34';
-import { textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=34';
+import { html, crudo } from '../dom.js?v=35';
+import { ensenaloHtml } from '../ensenalo.js?v=35';
+import { icono, boton } from '../componentes.js?v=35';
+import { st, calc, plan } from '../store.js?v=35';
+import { construirRuta } from '../../rutas.js?v=35';
+import { progresoTaller } from '../../taller.js?v=35';
+import { ficha, textoHoras } from '../../catalogo.js?v=35';
+import { pesoMueble, kgTexto } from '../../extras.js?v=35';
+import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=35';
+import { vistaPaso } from '../../dibujo.js?v=35';
+import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=35';
+import { textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=35';
 
 /** Espacio que ocupa el mueble montado, en cm (ancho × fondo × alto). */
 function espacio(diseno) {
@@ -61,6 +62,7 @@ export default {
         <div data-zona="herramientas">${herramientasHtml(f)}</div></section>
       ${diseno.pasos.length ? html`<section class="c-bloque" aria-labelledby="h-pasos"><h2 id="h-pasos" class="c-bloque__titulo">Cómo se monta</h2>
         ${pasosConEsquema(diseno)}</section>` : ''}
+      ${ensenaloHtml(st.plantilla)}
       <section class="c-bloque" aria-labelledby="h-fin"><h2 id="h-fin" class="c-bloque__titulo">Cuando termines</h2>
         <p class="c-nota">Guarda el proyecto en Mis proyectos para volver a él cuando quieras.</p>
         ${boton({ texto: 'Guardar y terminar', tipo: 'texto', accion: 'terminar', icono: 'check' })}</section></div>`;

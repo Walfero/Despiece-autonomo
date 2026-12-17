@@ -552,3 +552,22 @@
 .c-tienda-elegir .c-chips--tiendas .c-chip:hover { border-color: transparent; background: var(--superficie); }
 .c-tienda-elegir .c-chips--tiendas .c-chip[aria-pressed="true"] { background: var(--superficie); color: var(--tinta); border-color: var(--linea); box-shadow: var(--sombra); }
 .c-resumen-cortes { margin-top: 0; }
+
+/* Gustos y «Enséñalo» */
+.c-gustos-aviso { display: flex; flex-direction: column; gap: var(--e2); margin: 0 0 var(--e3); padding: var(--e3) var(--e4); border-radius: 16px; background: var(--ok-fondo); border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent); }
+.c-gustos-aviso p { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.c-gustos-aviso small { color: var(--tinta-2); }
+.c-gustos-aviso .c-botones { margin: 0; }
+.c-gustos fieldset { border: 0; padding: 0; margin: 0 0 var(--e4); }
+.c-gustos .c-chips--fila { flex-wrap: wrap; overflow: visible; }
+.c-opcion { display: flex; align-items: center; gap: var(--e3); min-height: var(--toque); padding: var(--e2) var(--e3); border: 1px solid var(--linea); border-radius: 12px; margin-bottom: var(--e2); }
+.c-opcion span { display: flex; flex-direction: column; }
+.c-opcion small { color: var(--tinta-2); font-size: var(--t-xs); }
+.c-opcion:has(input:checked) { border-color: var(--lapiz-accion); box-shadow: inset 0 0 0 1px var(--lapiz-accion); }
+.c-chip--check { cursor: pointer; }
+.c-chip--check:has(input:checked) { background: var(--sel-fondo); color: var(--sel-texto); border-color: transparent; }
+.c-chip--check:has(input:focus-visible) { outline: 2px solid var(--foco); outline-offset: 2px; }
+.c-ensenalo { margin: var(--e4) 0; padding: var(--e4); border-radius: 16px; background: var(--ok-fondo); }
+.c-ensenalo .c-bloque__titulo { margin-top: 0; }
+.c-opcion input[type="radio"] { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: var(--lapiz-accion); }
+.c-opcion span { flex: 1; }

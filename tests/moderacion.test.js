@@ -33,3 +33,13 @@ test('el SQL de moderación coincide con lo que usa la app', () => {
   for (const m of MOTIVOS) assert.ok(sql.includes(`'${m[0]}'`), m[0]);
   for (const x of ['public.denuncias', 'borrar_mi_cuenta', 'oculto', '>= 3']) assert.ok(sql.includes(x), x);
 });
+
+test('gustos: afinidad sube lo que interesa y lo de tu nivel', async () => {
+  const { afinidad, limpiarGustos, guardarGustos, leerGustos, preguntado } = await import('../js/gustos.js');
+  assert.equal(preguntado(), false);
+  assert.deepEqual(limpiarGustos({ nivel: 9, intereses: ['casa', 'x', 'casa'] }), { nivel: 0, intereses: ['casa'] });
+  const g = { nivel: 1, intereses: ['taller'] };
+  assert.ok(afinidad({ categoria: 'taller', plantilla: 'caja' }, g) > afinidad({ categoria: 'casa', plantilla: 'armario' }, g));
+  assert.equal(afinidad({ categoria: 'casa', plantilla: 'armario' }, null), 1);
+  guardarGustos(g); assert.deepEqual(leerGustos(), g); assert.equal(preguntado(), true);
+});
