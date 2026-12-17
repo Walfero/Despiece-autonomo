@@ -162,7 +162,7 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
   await p.click('[data-accion="com-desbloquear-todos"]'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => localStorage.getItem('despiece:bloqueados')) === '[]', 'desbloquear a todos');
   // Privacidad y borrar la cuenta
-  await p.click('.c-pie-legal a >> nth=0'); await p.waitForSelector('.p-legal');
+  await p.click('.c-pie-legal a[href="#/legal"] >> nth=0'); await p.waitForSelector('.p-legal');
   ok(/RGPD/.test(await p.textContent('.p-legal')) && await p.locator('#cookies').count() === 1 && await p.locator('#condiciones').count() === 1, 'página legal');
   await p.screenshot({ path: '/tmp/esq/legal.png' });
   await p.click('[data-accion="legal-borrar"]'); await p.waitForSelector('[data-accion="legal-borrar-si"]');

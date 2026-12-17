@@ -1,0 +1,41 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { proyectos, pagina, indice, BASE } from '../tools/paginas.mjs';
+import { CATALOGO } from '../js/catalogo.js';
+import { estadoVacio } from '../js/estado.js';
+import { leerEnlace } from '../js/enlace.js';
+
+const raiz = new URL('..', import.meta.url).pathname;
+const todos = proyectos();
+
+test('cada proyecto del catálogo (menos «a medida») tiene su página de plano', () => {
+  for (const c of CATALOGO.filter(c => c.plantilla !== 'medida')) assert.ok(todos.some(x => x.id === c.id), c.id);
+  assert.equal(new Set(todos.map(x => x.id)).size, todos.length);
+});
+
+test('las páginas generadas están al día (vuelve a ejecutar node tools/paginas.mjs si falla)', () => {
+  for (const x of todos) assert.equal(readFileSync(join(raiz, 'planos', x.id + '.html'), 'utf8'), pagina(x, todos), x.id);
+  assert.equal(readFileSync(join(raiz, 'planos/index.html'), 'utf8'), indice(todos));
+  const mapa = readFileSync(join(raiz, 'sitemap.xml'), 'utf8');
+  for (const x of todos) assert.ok(mapa.includes(`${BASE}planos/${x.id}.html`), x.id);
+});
+
+test('cada página tiene título, descripción, imagen para compartir, datos HowTo y un enlace que abre el mismo mueble', () => {
+  for (const x of todos) {
+    const h = pagina(x, todos);
+    assert.match(h, /<title>[^<]{10,}<\/title>/);
+    assert.match(h, /<meta name="description" content="[^"]{50,}">/);
+    assert.ok(existsSync(join(raiz, 'planos/img', x.id + '.png')), `falta la imagen de ${x.id}`);
+    const ld = JSON.parse(h.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+    assert.equal(ld['@type'], 'HowTo');
+    assert.ok(ld.estimatedCost.value > 0 && ld.supply.length && ld.tool.length);
+    const enlace = h.match(/class="boton" href="([^"]+)"/)[1].replace(/&amp;/g, '&');
+    assert.ok(enlace.startsWith(BASE + '#t='));
+    const st = estadoVacio();
+    assert.ok(leerEnlace(st, enlace.slice(BASE.length)));
+    assert.equal(st.plantilla, x.st.plantilla);
+    assert.equal(st.proyectos[st.plantilla].nombre, x.p.nombre);
+  }
+});
