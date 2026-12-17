@@ -1,49 +1,77 @@
-/* Tokens de diseño: colores, tipografía, espacios, radios. Todo lo demás los usa; nada de valores sueltos. */
+/* Tokens de diseño (v37 «Taller bold» + lenguaje de plano en las herramientas; docs/diseno.md).
+   Todo lo demás los usa; nada de valores sueltos. Claro y oscuro comparten tipografía, radios y colores de categoría. */
 :root {
-  --papel: #f7f3ec;
-  --superficie: #ffffff;
-  --superficie-2: #f0e9dd;
-  --tinta: #2a2118;
-  --tinta-2: #5b4c3a;
-  --linea: #e4dacb;
-  --linea-fuerte: #8a7a68;
+  /* Fondo y texto (claro: hormigón claro de taller) */
+  --papel: #ebe8e0;
+  --superficie: #f8f6f1;
+  --superficie-2: #dfdbd1;
+  --tinta: #161614;
+  --tinta-2: #55524a;
+  --linea: #cfcabe;
+  --linea-fuerte: #858074;
   --madera: #8a5a2b;
-  --marca: #3b2b1a;
-  --marca-2: #5a4630;
-  --lapiz: #e4572e;
-  --lapiz-accion: #c8431d;
-  --lapiz-accion-osc: #a8360f;
-  --lapiz-texto: #a8360f;
-  --sobre-lapiz: #ffffff;
-  --ok: #276c44;
-  --ok-fondo: #e3f1e8;
-  --aviso: #a15c00;
-  --aviso-fondo: #fff1d6;
+  --marca: #161614;
+  --marca-2: #2e2e29;
+
+  /* Acción: el amarillo de herramienta (igual en los dos temas, con texto negro) */
+  --amarillo: #f2c12e;
+  --amarillo-osc: #ddab17;
+  --lapiz-accion: var(--amarillo);
+  --lapiz-accion-osc: var(--amarillo-osc);
+  --sobre-lapiz: #161614;
+  /* Lápiz rojo: anotaciones, cotas pequeñas y enlaces (AA sobre el papel) */
+  --lapiz: #d2392b;
+  --lapiz-texto: #a8281c;
+
+  /* Colores de categoría: losetas planas del feed, puntos de los filtros, letras de las piezas */
+  --cat-taller: #f2c12e;   --sobre-cat-taller: #161614;
+  --cat-casa: #2e4bd0;     --sobre-cat-casa: #ffffff;
+  --cat-exterior: #2f7a4a; --sobre-cat-exterior: #ffffff;
+  --cat-ninos: #e8836b;    --sobre-cat-ninos: #161614;
+  --cat-otros: #b9a8f0;    --sobre-cat-otros: #161614;
+
+  /* Barra inferior y teclas oscuras: negras en los dos temas */
+  --barra-fondo: #121210;
+  --barra-texto: #f1eee6;
+  --barra-texto-2: #b4afa4;
+  --tecla-osc: #161614;
+  --sobre-tecla-osc: #f1eee6;
+
+  /* Plano técnico (herramientas): cuadrícula y hoja impresa */
+  --cuadricula: rgb(30 43 69 / 0.09);
+  --cuadricula-fina: rgb(30 43 69 / 0.045);
+  --hoja: #f0ece1;
+  --sobre-hoja: #1e2b45;
+  --sobre-hoja-2: #4f5562;
+
+  --ok: #1d6f40;
+  --ok-fondo: #d7eadc;
+  --aviso: #8a4e00;
+  --aviso-fondo: #f6e7c2;
   --error: #b3261e;
-  --error-fondo: #fde7e5;
-  --foco: #0b5fff;
-  --anillo: rgb(11 95 255 / 0.16);
+  --error-fondo: #f8dcd8;
+  --foco: #2e4bd0;
+  --anillo: rgb(46 75 208 / 0.2);
   --sobre-ok: #ffffff;
   /* red social: corazón, y pastillas que van encima de una foto (iguales en claro y oscuro) */
   --gusta: #e0245e;
-  --gusta-texto: #c21a4f;
-  --sobre-foto: rgb(20 14 8 / 0.72);
+  --gusta-texto: #b8174a;
+  --sobre-foto: rgb(22 22 20 / 0.86);
   --sobre-foto-texto: #ffffff;
-  --sombra-foto: 0 2px 8px -2px rgb(0 0 0 / 0.35);
-  /* cabecera y selección: en claro son marrón oscuro con texto de papel; en oscuro se invierten */
-  /* cabecera clara y translúcida sobre el papel (estilo app social); en oscuro, madera oscura */
+  --sombra-foto: none;
   --cab-fondo: var(--papel);
   --cab-texto: var(--tinta);
   --cab-fondo-2: var(--superficie-2);
-  --sel-fondo: var(--marca);
-  --sel-texto: var(--papel);
-  --velo: rgb(42 33 24 / 0.5);
-  --sombra: 0 1px 2px rgb(42 33 24 / 0.06), 0 6px 18px -6px rgb(42 33 24 / 0.14);
-  --sombra-2: 0 2px 4px rgb(42 33 24 / 0.06), 0 16px 32px -12px rgb(42 33 24 / 0.22);
-  --sombra-boton: 0 1px 1px rgb(42 33 24 / 0.08), 0 4px 10px -4px rgb(200 67 29 / 0.45);
-  --contorno-img: rgb(0 0 0 / 0.08);
-  --cristal: rgb(247 243 236 / 0.86);
-  --cristal-pie: rgb(255 255 255 / 0.9);
+  --sel-fondo: #161614;
+  --sel-texto: #f1eee6;
+  --velo: rgb(22 22 20 / 0.55);
+  /* Sin sombras blandas: los bloques se separan por color plano; solo hojas y menús flotantes levantan */
+  --sombra: none;
+  --sombra-2: 0 18px 40px -16px rgb(0 0 0 / 0.45);
+  --sombra-boton: none;
+  --contorno-img: rgb(0 0 0 / 0.1);
+  --cristal: rgb(235 232 224 / 0.92);
+  --cristal-pie: rgb(248 246 241 / 0.94);
 
   /* muestras de material (dibujos, no texto) */
   --mat-mel16: #f4f1ea;
@@ -52,10 +80,13 @@
   --mat-mdf16: #b79872;
   --mat-osb15: #c8a262;
 
-  --fuente-titulo: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  /* Tipografía: sans geométrica muy pesada para títulos y cifras; mono para etiquetas y medidas */
+  --fuente-titulo: "Avenir Next", Avenir, Futura, "Inter Display", Inter, "Helvetica Neue", Arial, system-ui, sans-serif;
   --fuente-texto: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --fuente-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --fuente-mono: "SF Mono", ui-monospace, Menlo, "JetBrains Mono", "Roboto Mono", Consolas, monospace;
+  --fuente-nota: "Iowan Old Style", Charter, Georgia, serif;
 
+  --t-etq: 0.75rem;
   --t-2xs: 0.75rem;
   --t-xs: 0.8125rem;
   --t-s: 0.9375rem;
@@ -64,10 +95,14 @@
   --t-xl: 1.5rem;
   --t-2xl: 1.75rem;
   --t-3xl: 2.25rem;
+  --t-4xl: 2.75rem;
+  --t-5xl: 3.5rem;
 
   --p-normal: 400;
   --p-medio: 600;
   --p-fuerte: 700;
+  --p-negro: 850;
+  --espaciado-etq: 0.08em;
 
   --e1: 4px;
   --e2: 8px;
@@ -77,10 +112,11 @@
   --e6: 32px;
   --e7: 48px;
 
-  --r-xs: 6px;
-  --r-s: 10px;
-  --r-m: 16px;
-  --r-l: 24px;
+  /* Radios cortos (teclas, no pastillas); la pastilla solo para puntos y avatares redondos */
+  --r-xs: 3px;
+  --r-s: 6px;
+  --r-m: 10px;
+  --r-l: 16px;
   --r-pill: 999px;
 
   --toque: 48px;
@@ -93,51 +129,52 @@
   color-scheme: light;
 }
 
-/* Tema oscuro (lo pone js/tema.js antes del primer pintado y se cambia desde Apariencia). */
+/* Tema oscuro (lo pone js/tema.js antes del primer pintado y se cambia desde Apariencia): el taller con luz de tarde. */
 [data-tema="oscuro"] {
-  --papel: #17120d;
-  --superficie: #221b14;
-  --superficie-2: #2d251b;
-  --tinta: #f3ebdd;
-  --tinta-2: #c9bba4;
-  --linea: #43382a;
-  --linea-fuerte: #8f8068;
+  --papel: #161614;
+  --superficie: #24241f;
+  --superficie-2: #2e2e29;
+  --tinta: #f1eee6;
+  --tinta-2: #aba69b;
+  --linea: #3a3a34;
+  --linea-fuerte: #75716a;
   --madera: #c58a52;
-  --lapiz: #ff7a4d;
-  --lapiz-accion: #ff7a4d;
-  --lapiz-accion-osc: #ff9470;
-  --lapiz-texto: #ff9470;
-  --sobre-lapiz: #17120d;
+  --marca: #0e0e0d;
+  --marca-2: #24241f;
+  --lapiz: #ff6b5b;
+  --lapiz-texto: #f2c12e;
+  --cat-exterior: #3c8a57; --sobre-cat-exterior: #ffffff;
+  --cuadricula: rgb(241 238 230 / 0.07);
+  --cuadricula-fina: rgb(241 238 230 / 0.03);
+  --hoja: #e6e1d4;
   --ok: #6fcf97;
-  --ok-fondo: #1c3326;
+  --ok-fondo: #1b3325;
   --aviso: #f2b255;
-  --aviso-fondo: #3a2a10;
+  --aviso-fondo: #3a2c10;
   --error: #ff8a80;
   --error-fondo: #3d1a17;
   --foco: #8ab4ff;
   --anillo: rgb(138 180 255 / 0.22);
-  --sobre-ok: #17120d;
+  --sobre-ok: #161614;
   --gusta: #ff5c8a;
   --gusta-texto: #ff7aa2;
-  --cab-fondo: #17120d;
-  --cab-texto: #f3ebdd;
-  --cab-fondo-2: #2d251b;
-  --sel-fondo: #f3ebdd;
-  --sel-texto: #17120d;
-  --velo: rgb(0 0 0 / 0.65);
-  --sombra: 0 0 0 1px rgb(255 255 255 / 0.04);
-  --sombra-2: 0 0 0 1px rgb(255 255 255 / 0.06), 0 16px 32px -12px rgb(0 0 0 / 0.6);
-  --sombra-boton: none;
+  --cab-fondo: #161614;
+  --cab-texto: #f1eee6;
+  --cab-fondo-2: #2e2e29;
+  --sel-fondo: #f1eee6;
+  --sel-texto: #161614;
+  --velo: rgb(0 0 0 / 0.7);
+  --sombra-2: 0 0 0 1px rgb(255 255 255 / 0.06), 0 18px 40px -16px rgb(0 0 0 / 0.7);
   --contorno-img: rgb(255 255 255 / 0.08);
-  --cristal: rgb(23 18 13 / 0.86);
-  --cristal-pie: rgb(28 22 16 / 0.92);
+  --cristal: rgb(22 22 20 / 0.92);
+  --cristal-pie: rgb(22 22 20 / 0.94);
   color-scheme: dark;
 }
 
 /* Al imprimir siempre se usa el papel claro, aunque la pantalla esté en oscuro. */
 @media print {
   [data-tema="oscuro"] {
-    --papel: #ffffff; --superficie: #ffffff; --superficie-2: #f0e9dd; --tinta: #000000; --tinta-2: #3d3226; --linea: #e4dacb; --linea-fuerte: #8a7a68;
-    --lapiz-texto: #a8360f; --ok: #2f7d4f; --ok-fondo: #e3f1e8; --aviso: #a15c00; --aviso-fondo: #fff1d6; --error: #b3261e; --error-fondo: #fde7e5; color-scheme: light;
+    --papel: #ffffff; --superficie: #ffffff; --superficie-2: #f0ece1; --tinta: #000000; --tinta-2: #3d3a33; --linea: #d3cec2; --linea-fuerte: #858074;
+    --lapiz-texto: #a8281c; --ok: #1d6f40; --ok-fondo: #d7eadc; --aviso: #8a4e00; --aviso-fondo: #f6e7c2; --error: #b3261e; --error-fondo: #f8dcd8; color-scheme: light;
   }
 }

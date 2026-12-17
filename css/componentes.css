@@ -311,3 +311,122 @@ select { padding-right: var(--e2); }
   .c-chip[aria-pressed="true"], .c-boton--primario { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
 }
 .c-cabecera__fila > .c-cabecera__menu:last-child { margin-left: auto; }
+
+/* =====================================================================================
+   v37 · «Taller bold» (docs/diseno.md): teclas en vez de pastillas, color plano, sin sombras,
+   etiquetas en mono mayúscula. Mismo sistema para lo social y para las herramientas.
+   ===================================================================================== */
+h1, h2, h3, h4 { font-family: var(--fuente-titulo); font-weight: var(--p-negro); letter-spacing: -0.025em; }
+.c-etq, .c-sobretitulo { font-family: var(--fuente-mono); font-size: var(--t-etq); font-weight: 500; letter-spacing: var(--espaciado-etq); text-transform: uppercase; color: var(--tinta-2); }
+
+/* Botones: teclas rectangulares de radio corto; el primario es un bloque amarillo con texto negro */
+.c-boton { border-radius: var(--r-m); font-weight: var(--p-fuerte); letter-spacing: -0.01em; border-width: 1.5px; }
+.c-boton--primario { background: var(--lapiz-accion); color: var(--sobre-lapiz); border-color: var(--lapiz-accion); box-shadow: none; font-family: var(--fuente-titulo); font-weight: var(--p-negro); }
+.c-boton--primario:hover { background: var(--lapiz-accion-osc); border-color: var(--lapiz-accion-osc); }
+.c-boton--secundario { background: transparent; border-color: var(--tinta); color: var(--tinta); }
+.c-boton--secundario:hover { background: var(--superficie-2); border-color: var(--tinta); }
+.c-boton--texto { border-radius: var(--r-s); font-weight: var(--p-fuerte); }
+.c-boton:active { transform: translateY(1px); }
+.c-boton--cargando::after { border-color: var(--sobre-lapiz); border-right-color: transparent; }
+
+/* Chips: teclas casi cuadradas, nada de pastillas */
+.c-chip { border-radius: var(--r-s); border-width: 1.5px; border-color: var(--linea); background: var(--superficie); font-weight: var(--p-medio); }
+.c-chip:hover { border-color: var(--tinta-2); }
+.c-chip[aria-pressed="true"] { background: var(--sel-fondo); color: var(--sel-texto); border-color: var(--sel-fondo); }
+.c-chip:active { transform: translateY(1px); }
+.c-chips--material .c-chip { border-radius: var(--r-m); }
+.c-chip__muestra { border-radius: var(--r-xs); }
+
+/* Tarjetas: superficie plana con borde fino, sin sombra */
+.c-tarjeta { border-radius: var(--r-m); box-shadow: none; border-color: var(--linea); }
+.c-tarjeta__titulo { font-weight: var(--p-negro); letter-spacing: -0.02em; }
+.c-tarjeta__mini { border-radius: var(--r-s); background: var(--superficie-2); }
+@media (hover: hover) { .c-tarjeta--idea:hover, .c-tarjeta--libre:hover, .c-tarjeta--proyecto:hover { box-shadow: none; border-color: var(--tinta); } }
+.c-tarjeta--actual { border-color: var(--lapiz-accion); border-width: 2px; }
+
+/* Campos: rectángulos de superficie, sin anillos blandos */
+.c-input, .c-form-hoja input, select, .c-campo-mini input, .c-campo-mini select { border-radius: var(--r-s); border-color: var(--linea-fuerte); background: var(--superficie); }
+.c-stepper { border-radius: var(--r-s); padding: 2px; }
+.c-stepper__boton, .c-stepper__boton:first-child, .c-stepper__boton:last-of-type { border-radius: var(--r-xs) !important; }
+.c-stepper__input { font-family: var(--fuente-mono); font-weight: var(--p-fuerte); }
+.c-stepper__unidad { font-family: var(--fuente-mono); font-size: var(--t-etq); text-transform: uppercase; letter-spacing: var(--espaciado-etq); }
+.c-campo__label { font-weight: var(--p-fuerte); }
+.c-interruptor__input { border-radius: var(--r-s); }
+.c-interruptor__input::after { border-radius: var(--r-xs); }
+.c-interruptor__input:checked { background: var(--tinta); }
+.c-interruptor__input:checked::after { background: var(--lapiz-accion); }
+.c-check::before { border-radius: var(--r-xs); border-color: var(--tinta-2); }
+.c-check:checked::before { background: var(--tinta); border-color: var(--tinta); }
+.c-check:checked::after { background: var(--papel); }
+
+/* Etiquetas: sellos rectangulares en mono mayúscula */
+.c-etiqueta { border-radius: var(--r-xs); font-family: var(--fuente-mono); font-size: var(--t-2xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 6px; }
+.c-etiqueta--tuyo { border-color: var(--tinta-2); }
+
+/* Avisos: anotación de lápiz rojo al margen (sin caja de color) */
+.c-aviso { background: transparent; box-shadow: none; border: 0; border-left: 3px solid var(--lapiz); border-radius: 0; padding: var(--e1) 0 var(--e1) var(--e3); font-family: var(--fuente-nota); font-style: italic; font-size: var(--t-m); color: var(--tinta); }
+.c-aviso .c-icono { color: var(--lapiz); }
+.c-aviso b { font-family: var(--fuente-texto); font-style: normal; }
+.c-aviso--grave { background: var(--error-fondo); box-shadow: none; padding: var(--e3); border-left-color: var(--error); }
+.c-aviso .c-detalle > summary { font-family: var(--fuente-texto); font-style: normal; }
+.c-campo__aviso { border-radius: 0; background: transparent; box-shadow: none; border-left: 3px solid var(--lapiz); color: var(--tinta); font-family: var(--fuente-nota); font-style: italic; font-weight: 400; }
+
+/* Detalles plegables: cabecera en mono */
+.c-detalle > summary { color: var(--tinta); }
+.c-detalle--tarjeta { border-radius: var(--r-m); box-shadow: none; }
+.c-detalle__sub { font-family: var(--fuente-mono); text-transform: uppercase; letter-spacing: var(--espaciado-etq); font-size: var(--t-etq); }
+
+/* Vacío: dibujo de línea sobre un recuadro de plano, título pesado */
+.c-vacio { border-radius: var(--r-l); border: 1.5px dashed var(--linea-fuerte); background: transparent; }
+.c-vacio__dibujo { border-radius: var(--r-s); background: var(--lapiz-accion); stroke: var(--sobre-lapiz); }
+.c-vacio__titulo { font-weight: var(--p-negro); letter-spacing: -0.02em; }
+
+/* Letra de pieza: globo de referencia (círculo con borde de tinta, como en un plano de despiece) */
+.c-letra { border-radius: 50%; border: 1.5px solid #1e2b45; color: #1e2b45; font-family: var(--fuente-mono); font-weight: 700; }
+
+/* Barra de progreso: regla graduada */
+.c-barra { border-radius: 0; }
+.c-barra > span { border-radius: 0; background: var(--tinta); }
+.c-progreso__num { border-radius: 50%; font-family: var(--fuente-mono); }
+
+/* Compra: casillas y precio editable */
+.c-compra { border-radius: 0; }
+.c-precio { border-radius: var(--r-s); font-family: var(--fuente-mono); }
+.c-precio-input { border-radius: var(--r-s); border-color: var(--tinta); font-family: var(--fuente-mono); }
+.c-total b { font-family: var(--fuente-titulo); font-weight: var(--p-negro); }
+
+/* Cabecera: plana, sin cristal; el nombre del proyecto en sans pesada */
+.c-cabecera { border-bottom: 1px solid var(--linea); }
+.c-cabecera__atras, .c-cabecera__menu { border-radius: var(--r-s); }
+.c-cabecera__titulo { font-family: var(--fuente-titulo); font-weight: var(--p-negro); letter-spacing: -0.02em; }
+.c-cabecera__nombre small { font-family: var(--fuente-mono); font-size: var(--t-2xs); text-transform: uppercase; letter-spacing: 0.06em; }
+.c-marca b { font-family: var(--fuente-titulo); font-weight: var(--p-negro); letter-spacing: -0.03em; }
+.c-marca img { border-radius: var(--r-s); }
+
+/* Pie de acción: barra plana */
+.c-pie-accion { box-shadow: none; border-top: 1px solid var(--linea); }
+.c-pie-accion__total { font-family: var(--fuente-mono); font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.04em; }
+.c-pie-accion__total b { font-family: var(--fuente-titulo); font-size: var(--t-l); font-weight: var(--p-negro); letter-spacing: -0.01em; text-transform: none; }
+
+/* Hoja inferior: canto recto arriba, asa como tecla */
+.c-hoja { border-radius: var(--r-l) var(--r-l) 0 0; }
+.c-hoja__cab::before { border-radius: 0; background: var(--linea-fuerte); }
+.c-hoja__titulo { font-weight: var(--p-negro); }
+.c-hoja__item { font-weight: var(--p-medio); }
+@media (min-width: 720px) { .c-hoja { border-radius: var(--r-l); } }
+
+/* Toast: tecla negra rectangular */
+.c-toast { border-radius: var(--r-m); background: var(--tecla-osc); color: var(--sobre-tecla-osc); font-family: var(--fuente-texto); box-shadow: none; }
+[data-tema="oscuro"] .c-toast { background: var(--sel-fondo); color: var(--sel-texto); }
+.c-toast .c-boton--texto { color: inherit; }
+
+@media (forced-colors: active) { .c-letra { forced-color-adjust: auto; } }
+
+/* Apariencia (claro / oscuro / auto): antes solo estaba en modos.css, que no se carga en Explorar */
+.c-opciones-tema { display: grid; gap: var(--e2); }
+.c-opcion-tema { display: flex; align-items: center; width: 100%; min-height: var(--toque-grande); padding: var(--e3) var(--e4); text-align: left; border: 1.5px solid var(--linea-fuerte); border-radius: var(--r-m); background: var(--superficie); color: var(--tinta); }
+.c-opcion-tema__texto { display: grid; gap: var(--e1); }
+.c-opcion-tema__texto b { font-family: var(--fuente-titulo); font-weight: var(--p-negro); letter-spacing: -0.02em; }
+.c-opcion-tema__texto small { color: var(--tinta-2); font-size: var(--t-s); }
+.c-opcion-tema[aria-pressed="true"] { background: var(--sel-fondo); border-color: var(--sel-fondo); color: var(--sel-texto); }
+.c-opcion-tema[aria-pressed="true"] small { color: var(--sel-texto); }

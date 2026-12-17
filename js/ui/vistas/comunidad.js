@@ -1,13 +1,13 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=36';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=36';
-import { repintar } from '../store.js?v=36';
-import { ir } from '../nav.js?v=36';
-import { vista3D } from '../../dibujo.js?v=36';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=36';
-import { tarjetaRetomar } from './inicio.js?v=36';
-import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=36';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=36';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=37';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=37';
+import { repintar } from '../store.js?v=37';
+import { ir } from '../nav.js?v=37';
+import { vista3D } from '../../dibujo.js?v=37';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=37';
+import { tarjetaRetomar } from './inicio.js?v=37';
+import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=37';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=37';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
@@ -69,15 +69,26 @@ function botonGusta(p, clase = 'c-post__gusta') {
   return html`<button type="button" class="${clase}${m.pop === p.id ? ' es-pop' : ''}" data-accion="com-gusta" data-id="${p.id}" aria-pressed="${g}" aria-label="${g ? 'Quitar me gusta' : 'Me gusta'}: ${p.titulo}">${icono('corazon')}<span>${p.me_gusta}</span></button>`;
 }
 
-/** Tarjeta del feed: la foto manda; título, autor y precio encima. */
-function tarjeta(p) {
-  return html`<li class="c-post${p.foto ? '' : ' c-post--dibujo'}">
+/** Tamaño de la loseta en la rejilla bento (ciclo de 6: una grande, dos medianas, tres pequeñas). */
+const TAMANOS = ['grande', 'mediana', 'mediana', 'pequena', 'pequena', 'pequena'];
+const catDe = p => (CATEGORIAS.some(c => c[0] === p.categoria) ? p.categoria : 'otros');
+/** Precio grande: la cifra pesada y el «€» pequeño a media altura. */
+const precioGrande = (coste, clase) => {
+  const n = euros0(coste).replace(/\s*€\s*$/, '');
+  return html`<span class="${clase}"><span class="sr-only">Material: unos </span><span class="c-cifra__aprox" aria-hidden="true">≈</span>${n}<span class="c-cifra__eur">€</span></span>`;
+};
+
+/** Loseta del feed: color plano de su categoría, cifra enorme y la foto a sangre (o el dibujo 3D). */
+function tarjeta(p, i = 0) {
+  const tam = TAMANOS[i % TAMANOS.length], cat = catDe(p);
+  return html`<li class="c-post c-post--${tam} c-post--cat-${cat}${p.foto ? ' c-post--foto' : ' c-post--dibujo'}">
     <a class="c-post__enlace" href="#/comunidad/${p.id}">
       <span class="c-post__img">${imagen(p)}${p.foto ? '' : html`<span class="c-post__tag">${icono('cubo')}<span>Diseño 3D</span></span>`}</span>
-      ${p.coste != null ? html`<span class="c-post__precio">≈ ${euros0(p.coste)}</span>` : ''}
+      <span class="c-post__sup">${nombreCat(cat)} · ${PLANTILLAS[p.plantilla]?.nombre || 'Mueble'}</span>
       <span class="c-post__pie"><b class="c-post__titulo">${p.titulo}</b>
         <span class="c-post__autor">${avatar(p.autor_nombre, 'c-avatar--s')}<span>${p.autor_nombre}</span>${marcaEjemplo(p)}</span>
-        ${p.hechos ? html`<span class="c-post__hechos">${icono('check')}<span>${p.hechos === 1 ? '1 lo ha hecho' : `${p.hechos} lo han hecho`}</span></span>` : ''}</span>
+        <span class="c-post__cifras">${p.coste != null ? precioGrande(p.coste, 'c-post__precio') : ''}
+        ${p.hechos ? html`<span class="c-post__hechos">${icono('check')}<span>${p.hechos === 1 ? '1 lo ha hecho' : `${p.hechos} lo han hecho`}</span></span>` : ''}</span></span>
     </a>${botonGusta(p)}</li>`;
 }
 
@@ -108,10 +119,10 @@ function rejillaHtml() {
     texto: m.q || m.cat !== 'todo' || m.precio ? 'Prueba con otra palabra, otro tipo u otro presupuesto. O sube el tuyo y sé el primero.' : 'Sube el tuyo: unas fotos y sus piezas bastan.',
     accion: boton({ texto: 'Subir proyecto', tipo: 'primario', href: '#/subir', icono: 'mas' }) });
   // Primero el premio (las primeras fotos) y después la pregunta de gustos, para que «Para ti» se entienda
-  const corte = Math.min(4, l.length);
-  return html`<ul class="c-feed">${l.slice(0, corte).map(tarjeta)}</ul>
+  const corte = Math.min(3, l.length);
+  return html`<ul class="c-feed">${l.slice(0, corte).map((p, i) => tarjeta(p, i))}</ul>
     ${tarjetaGustos()}
-    ${l.length > corte ? html`<ul class="c-feed c-feed--sigue">${l.slice(corte).map(tarjeta)}</ul>` : ''}
+    ${l.length > corte ? html`<ul class="c-feed c-feed--sigue">${l.slice(corte).map((p, i) => tarjeta(p, i + corte))}</ul>` : ''}
     ${m.fin ? html`<p class="c-feed__fin">Has llegado al final. ${crudo('<a class="c-enlace" href="#/subir">Sube el tuyo</a>')} y que te vean.</p>`
       : html`<div class="c-feed__mas" data-centinela>${m.cargando ? html`<p class="c-nota" role="status">Cargando más…</p>` : boton({ texto: 'Ver más', tipo: 'texto', accion: 'com-mas' })}</div>`}`;
 }
@@ -175,9 +186,10 @@ function comentariosHtml(p) {
 function piezasHtml(d) {
   if (!d?.piezas.length) return '';
   const medida = x => (x.ancho ? `${x.largo} × ${x.ancho}` : `${x.largo}`);
-  return html`<details class="c-detalle c-detalle--tarjeta"><summary><span>Lista de piezas (${d.piezas.reduce((t, x) => t + x.cantidad, 0)})</span></summary>
+  const letra = i => String.fromCharCode(65 + (i % 26));
+  return html`<details class="c-detalle c-detalle--tarjeta c-detalle--piezas" open><summary><span>Piezas · ${d.piezas.reduce((t, x) => t + x.cantidad, 0)}</span></summary>
     <table class="c-tabla-piezas"><thead><tr><th scope="col">Pieza</th><th scope="col">mm</th><th scope="col">Uds.</th></tr></thead>
-    <tbody>${d.piezas.map(x => html`<tr><th scope="row">${x.nombre}<small>${MATERIALES[x.material]?.nombre || ''}</small></th><td>${medida(x)}</td><td>${x.cantidad}</td></tr>`)}</tbody></table></details>`;
+    <tbody>${d.piezas.map((x, i) => html`<tr><th scope="row"><span class="c-tabla-piezas__pieza"><span class="c-letra c-letra--${i % 5}" aria-hidden="true">${letra(i)}</span><span class="c-tabla-piezas__nombre">${x.nombre}<small>${MATERIALES[x.material]?.nombre || ''}</small></span></span></th><td>${medida(x)}</td><td>×${x.cantidad}</td></tr>`)}</tbody></table></details>`;
 }
 
 function galeriaHtml(p) {
@@ -187,16 +199,25 @@ function galeriaHtml(p) {
     ${p.fotos.length > 1 ? html`<p class="c-galeria__n" aria-hidden="true">${p.fotos.map((_, i) => html`<span${i ? '' : crudo(' class="on"')}></span>`)}</p>` : ''}`;
 }
 
+const tituloFicha = t => html`<h1 class="c-titulo-pantalla">${t}</h1>`;
 function detalleHtml(id) {
   const p = m.detalle.get(id);
+  if (!p || p === 'no' || m.error) return html`${tituloFicha('Proyecto de la comunidad')}${detalleSinFicha(p)}`;
+  return fichaHtml(p);
+}
+function detalleSinFicha(p) {
   if (m.error) return vacio({ titulo: 'No se pudo cargar el proyecto', texto: m.error, accion: boton({ texto: 'Reintentar', tipo: 'primario', accion: 'com-reintentar' }) });
   if (!p) return html`<p class="c-nota" role="status">Cargando proyecto…</p>`;
-  if (p === 'no') return vacio({ titulo: 'Ese proyecto ya no está', texto: 'Puede que su autor lo haya quitado.', accion: boton({ texto: 'Explorar', tipo: 'primario', href: '#/' }) });
-  const d = disenoPublicado(p), s = sesion();
+  return vacio({ titulo: 'Ese proyecto ya no está', texto: 'Puede que su autor lo haya quitado.', accion: boton({ texto: 'Explorar', tipo: 'primario', href: '#/' }) });
+}
+function fichaHtml(p) {
+  const d = disenoPublicado(p), s = sesion(), cat = catDe(p);
+  const nPiezas = d ? d.piezas.reduce((t, x) => t + x.cantidad, 0) : 0;
   const mio = !!s && s.usuario === p.autor;
-  return html`<article class="p-publicado">
+  return html`<article class="p-publicado c-ficha-cat--${cat}">
+    <div class="c-ficha-foto">${galeriaHtml(p)}<span class="c-pegatina c-pegatina--${cat}" aria-hidden="true">${nombreCat(cat)} · ${PLANTILLAS[p.plantilla]?.nombre || 'Mueble'}</span></div>
+    ${tituloFicha(p.titulo)}
     <p class="c-autor">${avatar(p.autor_nombre)}<span><b>${autorEnlace(p.autor, p.autor_nombre, p.ejemplo)}</b>${marcaEjemplo(p)}<small>${p.creado ? fechaCorta(p.creado) : ''} · ${nombreCat(p.categoria)}</small></span></p>
-    ${galeriaHtml(p)}
     <div class="c-acciones-post">
       ${botonGusta(p, 'c-boton-gusta')}
       <a class="c-boton-gusta" href="#h-coms">${icono('lista')}<span>${p.comentarios}<span class="sr-only"> comentarios</span></span></a>
@@ -209,9 +230,9 @@ function detalleHtml(id) {
     ${mio ? html`<label class="c-boton c-boton--secundario c-boton--archivo">${icono('camara')}<span>${p.foto ? 'Cambiar la foto principal' : 'Añadir foto del mueble terminado'}</span>
       <input type="file" accept="image/*" class="sr-only" data-cambio="com-foto-proyecto" data-id="${p.id}"></label>` : ''}
     ${p.descripcion ? html`<p class="p-publicado__texto">${p.descripcion}</p>` : ''}
-    <dl class="c-cifras c-cifras--4 c-cifras--fila">
-      ${p.coste != null ? html`<div><dt>material</dt><dd>≈ ${euros0(p.coste)}</dd></div>` : ''}
-      <div><dt>piezas</dt><dd>${d ? d.piezas.reduce((t, x) => t + x.cantidad, 0) : 0}</dd></div>
+    <dl class="c-cifras c-cifras--4 c-cifras--fila c-cifras--mosaico">
+      ${p.coste != null ? html`<div class="c-cifras__precio"><dt>material</dt><dd>${precioGrande(p.coste, 'c-cifra')}</dd></div>` : ''}
+      <div><dt>piezas</dt><dd>${nPiezas}</dd></div>
       <div class="c-cifras__texto"><dt>tipo</dt><dd>${PLANTILLAS[p.plantilla].nombre}</dd></div>
     </dl>
     ${piezasHtml(d)}
@@ -321,7 +342,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=36')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=37')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {
@@ -337,7 +358,7 @@ let observador = null;
 export default {
   titulo: ctx => ({ perfil: () => nombrePerfil(idPerfil(ctx)), ficha: () => 'Proyecto de la comunidad', explorar: () => 'Explorar' }[modo(ctx)]()),
   cabecera: ctx => {
-    if (modo(ctx) === 'explorar') return html`<div class="c-cabecera__fila"><span class="c-marca"><img src="icono.svg" alt="" width="28" height="28"><span><b>Despiece</b><small>Muebles hechos por la gente</small></span></span>
+    if (modo(ctx) === 'explorar') return html`<div class="c-cabecera__fila"><span class="c-marca c-marca--rotulo"><img src="icono.svg" alt="" width="28" height="28"><span><b>Despiece</b><small>Muebles hechos por la gente</small></span></span>
       ${sesion() ? html`<a class="c-cabecera__menu c-campana" href="#/perfil/yo" data-zona="campana" aria-label="Avisos${avisosNuevos() ? `: ${avisosNuevos()} nuevos` : ''}">${icono('campana')}${avisosNuevos() ? html`<span class="c-campana__n">${avisosNuevos()}</span>` : ''}</a>` : ''}
       <button type="button" class="c-cabecera__menu" data-accion="abrir-tema" aria-haspopup="dialog" aria-label="Apariencia: claro u oscuro" data-foco="abrir-tema">${icono('luna')}</button></div>`;
     return html`<div class="c-cabecera__fila"><a class="c-cabecera__atras" href="#/" aria-label="Volver a Explorar">${icono('atras')}</a><span class="c-cabecera__titulo">${modo(ctx) === 'perfil' ? 'Perfil' : 'Proyecto'}</span></div>`;
@@ -345,8 +366,9 @@ export default {
   pintar: ctx => {
     const k = modo(ctx), p = k === 'ficha' ? m.detalle.get(ctx.ruta.id) : null;
     const titulo = k === 'perfil' ? nombrePerfil(idPerfil(ctx)) : k === 'ficha' ? (p && p !== 'no' ? p.titulo : 'Proyecto de la comunidad') : 'Explorar';
+    // En la ficha el título va debajo de la foto (lo pinta detalleHtml); en Explorar es el rótulo grande de la pantalla
     return html`<div class="p-comunidad p-comunidad--${k}">
-      <h1 class="c-titulo-pantalla${k === 'explorar' ? ' sr-only' : ''}">${titulo}</h1>
+      ${k === 'ficha' ? '' : html`<h1 class="c-titulo-pantalla${k === 'explorar' ? ' c-titulo-explorar' : ''}">${titulo}</h1>`}
       <div data-zona="contenido">${contenido(ctx)}</div></div>`;
   },
   pie: ctx => {
@@ -354,7 +376,7 @@ export default {
     if (k !== 'ficha') return barraTabs(k === 'explorar' ? 'explorar' : ctx.ruta.id === 'yo' || ctx.ruta.id === sesion()?.usuario ? 'perfil' : '');
     const p = m.detalle.get(ctx.ruta.id);
     if (!p || p === 'no') return '';
-    return html`<div class="c-pie-accion__botones">${boton({ texto: 'Hacer este proyecto', tipo: 'primario', accion: 'com-copiar', datos: { id: p.id }, icono: 'copiar', bloque: true })}</div>`;
+    return html`<div class="c-pie-accion__botones">${boton({ texto: 'Hacer este proyecto', tipo: 'primario', accion: 'com-copiar', datos: { id: p.id }, icono: 'adelante', bloque: true })}</div>`;
   },
   get clasePie() { return location.hash.startsWith('#/comunidad/') ? '' : 'c-pie-accion--tabs'; },
   zonas: { contenido, rejilla: () => rejillaHtml(), filtros: () => filtrosHtml() },
@@ -437,7 +459,7 @@ export default {
         const datos = { title: p && p !== 'no' ? p.titulo : 'Despiece', text: p && p !== 'no' ? `${p.titulo}: piezas, lista de la compra y precio en Despiece` : '', url };
         if (p && p !== 'no' && navigator.canShare) {
           const d = disenoPublicado(p);
-          const { imagenProyecto } = await import('../compartir-imagen.js?v=36');
+          const { imagenProyecto } = await import('../compartir-imagen.js?v=37');
           const png = await imagenProyecto({ titulo: p.titulo, autor: p.autor_nombre, precio: p.coste != null ? euros0(p.coste) : '', foto: p.foto ? urlFoto(p.foto) : '', svg: d?.cajas.length ? vista3D(d.cajas, { decorativo: true }) : '' });
           const f = png && new File([png], 'despiece.png', { type: 'image/png' });
           if (f && navigator.canShare({ files: [f] })) datos.files = [f];
@@ -454,7 +476,7 @@ export default {
       toast(si ? 'Guardado: lo tienes en tu perfil' : 'Quitado de guardados');
     },
     'com-seguir': async el => {
-      if (!sesion()) { (await import('../globales.js?v=36')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=37')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
       const id = el.dataset.id, si = !m.sigo?.has(id);
       try {
         await seguir(id, si);
@@ -467,7 +489,7 @@ export default {
       } catch (e) { toast(/42P01|404/.test(e.message) ? 'Seguir aún no está activado en el servidor.' : e.message); }
     },
     'com-denunciar': async el => {
-      if (!sesion()) { (await import('../globales.js?v=36')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=37')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
       const { tipo, id, motivo } = el.dataset;
       try {
         const r = await denunciar(tipo, id, motivo);
