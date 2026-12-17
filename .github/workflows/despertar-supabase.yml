@@ -1,0 +1,20 @@
+# El plan gratis de Supabase pausa el proyecto tras 7 días sin actividad. Una consulta diaria lo mantiene despierto.
+# Solo usa la clave pública (la misma que va en la web) y lee un id de un proyecto público.
+name: Mantener Supabase despierto
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  despertar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Consulta ligera
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H 'apikey: sb_publishable_3JuA9nREBJ2S1DFqGdk_KA_hV_xKM6U' \
+            'https://jfsjqrvsueoemqvagche.supabase.co/rest/v1/proyectos?select=id&limit=1')
+          echo "Supabase respondió $code"
+          test "$code" = 200
