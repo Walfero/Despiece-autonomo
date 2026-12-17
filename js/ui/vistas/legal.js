@@ -1,12 +1,13 @@
 // Privacidad (RGPD), cookies y condiciones de uso, en una sola pantalla. También «Borrar mi cuenta».
-import { html, toast } from '../dom.js?v=28';
-import { icono, boton } from '../componentes.js?v=28';
-import { repintar } from '../store.js?v=28';
-import { ir } from '../nav.js?v=28';
-import { sesion, borrarMiCuenta } from '../../comunidad.js?v=28';
+import { html, toast } from '../dom.js?v=29';
+import { icono, boton } from '../componentes.js?v=29';
+import { repintar } from '../store.js?v=29';
+import { ir } from '../nav.js?v=29';
+import { sesion, borrarMiCuenta } from '../../comunidad.js?v=29';
 
 /** Quién responde de los datos. Mientras esté vacío se dice que está pendiente. */
-export const RESPONSABLE = { nombre: '', correo: '' };
+/** PROVISIONAL: datos inventados hasta el lanzamiento; sustituir por los reales antes de abrir al público. */
+export const RESPONSABLE = { nombre: 'Despiece (versión de prueba)', correo: 'contacto@despiece.example', provisional: true };
 export const ACTUALIZADO = '16 de diciembre de 2026';
 
 const quien = () => (RESPONSABLE.nombre ? RESPONSABLE.nombre : 'el titular de Despiece (datos pendientes de publicar)');
@@ -30,6 +31,7 @@ const pintar = () => html`<div class="p-legal">
   <h2 id="privacidad">Privacidad</h2>
   <h3>Quién trata tus datos</h3>
   <p>El responsable es ${quien()}. Para cualquier duda o para ejercer tus derechos, ${contacto()}.</p>
+  ${RESPONSABLE.provisional ? html`<p class="c-nota">Despiece está en pruebas: estos datos de contacto son provisionales y se cambiarán por los definitivos antes del lanzamiento. Mientras tanto puedes borrar tu cuenta tú mismo desde esta página.</p>` : ''}
   <h3>Qué datos y para qué</h3>
   <ul>
     <li><b>Sin cuenta</b> no nos llega nada tuyo: tus proyectos, medidas, precios y retales se guardan solo en tu móvil.</li>
@@ -83,7 +85,7 @@ export default {
       try {
         await borrarMiCuenta();
         confirmando = false; borrando = false;
-        (await import('./comunidad.js?v=28')).hayNuevo();
+        (await import('./comunidad.js?v=29')).hayNuevo();
         toast('Cuenta borrada. Lo que tenías en el móvil sigue aquí.');
         ir('#/');
         return;
