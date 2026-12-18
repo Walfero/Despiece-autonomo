@@ -1,10 +1,11 @@
 // Mis proyectos: abrir, duplicar, renombrar y borrar (con deshacer).
-import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc } from '../dom.js?v=62';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=62';
-import { st, cambiar, mem, rutaProyecto } from '../store.js?v=62';
-import { PLANTILLAS } from '../../model.js?v=62';
-import { borrar, deshacerBorrado, duplicar, renombrar } from '../../acciones.js?v=62';
-import { etapaDe, costeFila } from './inicio.js?v=62';
+import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc, poner } from '../dom.js?v=63';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=63';
+import { st, cambiar, mem, rutaProyecto } from '../store.js?v=63';
+import { PLANTILLAS } from '../../model.js?v=63';
+import { borrar, deshacerBorrado, duplicar, renombrar } from '../../acciones.js?v=63';
+import { etapaDe, costeFila } from './inicio.js?v=63';
+import { leerPapelera, echarAPapelera, sacarDePapelera, vaciarPapelera, haceCuanto } from '../../papelera.js?v=63';
 
 function fila(g) {
   const e = etapaDe(g.id);
@@ -34,6 +35,15 @@ const zonas = {
     const lista = [...st.guardados].sort((a, b) => (b.modificado || b.fecha) - (a.modificado || a.fecha));
     return html`<ul class="c-lista-proyectos">${lista.map(fila)}</ul>`;
   },
+  papelera: () => {
+    const l = leerPapelera();
+    if (!l.length) return '';
+    return html`<details class="c-detalle c-papelera"${mem.papeleraAbierta ? ' open' : ''}><summary>${icono('papelera')}<span>Borrados hace poco (${l.length})</span></summary>
+      <p class="c-nota">Se guardan 30 días en este aparato. Recupéralos si los borraste sin querer.</p>
+      <ul class="c-papelera__lista">${l.map(r => html`<li><span><b>${r.g.params.nombre}</b><small>${PLANTILLAS[r.g.plantilla]?.nombre || ''} · borrado ${haceCuanto(r.t)}</small></span>
+        ${boton({ texto: 'Recuperar', tipo: 'secundario', accion: 'recuperar', datos: { id: r.g.id }, foco: `rec-${r.g.id}`, extra: `aria-label="Recuperar ${esc(r.g.params.nombre)}"` })}</li>`)}</ul>
+      ${boton({ texto: 'Vaciar', tipo: 'texto', accion: 'vaciar-papelera', icono: 'papelera', foco: 'vaciar-papelera' })}</details>`;
+  },
 };
 
 function terminarRenombrar(id, guardar, valor) {
@@ -42,6 +52,8 @@ function terminarRenombrar(id, guardar, valor) {
   enfocarClave(document, `ren-${id}`);
 }
 
+function repintarPapelera() { const z = document.querySelector('[data-zona="papelera"]'); if (z) poner(z, zonas.papelera()); }
+
 export default {
   pie: () => barraTabs('proyectos'),
   clasePie: 'c-pie-accion--tabs',
@@ -49,10 +61,24 @@ export default {
   cabecera: () => html`<div class="c-cabecera__fila"><a class="c-cabecera__atras" href="#/" aria-label="Volver a Explorar">${icono('atras')}</a><span class="c-cabecera__titulo">Mis proyectos</span></div>`,
   pintar: () => html`<div class="p-proyectos"><h1 class="c-titulo-pantalla">Mis proyectos</h1>
     <p class="c-nota">Se guardan en este aparato. Para pasarlos a otro, usa Compartir dentro del proyecto.</p>
-    <div data-zona="lista">${zonas.lista()}</div></div>`,
+    <div data-zona="lista">${zonas.lista()}</div>
+    <div data-zona="papelera">${zonas.papelera()}</div></div>`,
   zonas,
-  montar: () => { mem.renombrando = null; },
+  montar: () => { mem.renombrando = null; mem.papeleraAbierta = false; },
   acciones: {
+    recuperar: el => {
+      mem.papeleraAbierta = true;
+      const rec = sacarDePapelera(el.dataset.id);
+      const ok = rec && cambiar(s => deshacerBorrado(s, rec), { zonas: ['lista', 'papelera'] });
+      toast(ok ? `Recuperado: ${rec.g.params.nombre}` : 'Ya estaba en tus proyectos');
+      if (!ok) repintarPapelera();
+      if (!(ok && enfocarClave(document, `abrir-${rec.g.id}`))) enfocarTitulo();
+    },
+    'vaciar-papelera': () => {
+      let antes = null; try { antes = localStorage.getItem('despiece:papelera'); } catch { /* sin almacén */ }
+      vaciarPapelera(); repintarPapelera(); enfocarTitulo();
+      toast('Papelera vaciada', { accion: 'Deshacer', alAccion: () => { try { if (antes) localStorage.setItem('despiece:papelera', antes); } catch { /* nada */ } mem.papeleraAbierta = true; repintarPapelera(); } });
+    },
     duplicar: el => {
       const nuevo = cambiar(s => duplicar(s, el.dataset.id), { zonas: ['lista'] });
       toast(nuevo ? 'Proyecto duplicado' : 'No se pudo duplicar');
@@ -71,10 +97,12 @@ export default {
     borrar: el => {
       const rec = cambiar(s => borrar(s, el.dataset.id), { zonas: ['lista'] });
       if (!rec) return;
+      echarAPapelera(rec); repintarPapelera();
       // El botón que se pulsó desaparece con su fila: el foco pasa a "Deshacer" (el aviso dura 10 s y espera mientras tenga el foco)
       toast(`Borrado: ${rec.g.params.nombre}`, { accion: 'Deshacer', enfocar: true,
         alAccion: () => {
-          cambiar(s => deshacerBorrado(s, rec), { zonas: ['lista'] });
+          sacarDePapelera(rec.g.id);
+          cambiar(s => deshacerBorrado(s, rec), { zonas: ['lista', 'papelera'] });
           toast('Proyecto recuperado');
           if (!enfocarClave(document, `abrir-${rec.g.id}`)) enfocarTitulo();
         } });
