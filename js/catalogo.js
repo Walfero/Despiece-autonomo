@@ -50,6 +50,8 @@ export const CATALOGO = [
       { n: 'Trasera', m: 'pino18', t: 'y', x: 18, y: 382, z: 60, dx: 364, dz: 372 },
       { n: 'Escalón alto', m: 'pino18', t: 'z', x: 0, y: 180, z: 432, dx: 400, dy: 220, f: 'redondeada', r: 20, b: 1 }],
       ancho: 400, fondo: 400, alto: 450 } },
+  { id: 'flotante', grupo: 'casa', plantilla: 'flotante', nombre: 'Estantería flotante de pared',
+    desc: 'Baldas gruesas sin soportes a la vista: van encajadas sobre listones atornillados a la pared. Para libros y plantas.', params: {} },
   { id: 'escritorio-cajonera', grupo: 'casa', plantilla: 'escritorio', nombre: 'Escritorio con cajonera',
     desc: 'Tablero sobre un costado y una cajonera de 2 cajones hondos, con faldón trasero y pasacables para los cables del ordenador.', params: {} },
   { id: 'empotrado', grupo: 'casa', plantilla: 'empotrado', nombre: 'Armario empotrado a medida',
@@ -85,7 +87,7 @@ export const CATALOGO = [
 export const porId = id => CATALOGO.find(c => c.id === id);
 
 // 1 fácil, 2 media, 3 con más precisión (cajones, puertas)
-const DIFICULTAD = { escritorio: 3, empotrado: 3, cama: 2, banco: 2, mesa: 2, estanteria: 1, cajonera: 3, armario: 3, caja: 1, jardinera: 1, panel: 1, medida: 0 };
+const DIFICULTAD = { flotante: 2, escritorio: 3, empotrado: 3, cama: 2, banco: 2, mesa: 2, estanteria: 1, cajonera: 3, armario: 3, caja: 1, jardinera: 1, panel: 1, medida: 0 };
 export const TEXTO_DIFICULTAD = ['', 'Fácil', 'Media', 'Requiere precisión'];
 
 /** Ficha práctica de un diseño ya calculado: dificultad, horas y herramientas. */
@@ -107,6 +109,7 @@ export function ficha(plantilla, p, diseno, plan) {
   ];
   if (plantilla === 'panel') herramientas.push('Sierra circular o de calar que incline a 45°');
   else if (plantilla === 'cama') herramientas.push('Sierra circular o de calar con regla guía (para las lamas)');
+  else if (plantilla === 'flotante') herramientas.push('Sierra circular o de calar con regla guía (frentes y costados)');
   else if (cortesEnCasa) herramientas.push('Sierra de calar o serrucho para los cortes pequeños');
   if (her.has('pasacables')) herramientas.push('Broca de corona de 60 mm (pasacables)');
   if (her.has('bisagra')) herramientas.push('Broca Forstner de 35 mm (bisagras)');

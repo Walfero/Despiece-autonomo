@@ -620,6 +620,64 @@ export function escritorio(p) {
     cifras: [[`${L / 10}×${F / 10}`, 'cm de tablero'], [conCaj ? `${p.cajones || 2}` : '2', conCaj ? 'cajones' : 'costados']] });
 }
 
+// ---------------- Estantería flotante ----------------
+export const FLOTANTE_DEFECTO = { nombre: 'Estantería flotante', tablero: 'pino18', largo: 900, fondo: 250, baldas: 2 };
+export const PARAMS_FLOTANTE = [
+  { k: 'tablero', label: 'Material', tipo: 'select', opciones: OPCIONES_TABLERO.filter(o => o[0] !== 'mel16') },
+  { k: 'largo', label: 'Largo', unidad: 'cm', min: 40, max: 200, paso: 1 },
+  { k: 'fondo', label: 'Fondo', unidad: 'cm', min: 18, max: 30, paso: 1, ayuda: 'Para libros, 20-25 cm. Con más de 30 cm la palanca sobre la pared es demasiada.' },
+  { k: 'baldas', label: 'Baldas iguales', unidad: 'ud', min: 1, max: 6, paso: 1 },
+];
+
+/** Balda hueca (tapas, frente y costados) que se encaja sobre un peine de listones atornillado a la pared. */
+export function flotante(p) {
+  const M = MATERIALES[p.tablero] && p.tablero !== 'mel16' ? p.tablero : 'pino18';
+  const T = MATERIALES[M].grosor;
+  const L = p.largo, F = p.fondo, n = p.baldas;
+  const [GL, AL] = MATERIALES.trav45.seccion; // 45 de grueso (alto de la balda por dentro), 70 de ancho
+  const HOLG = 3;
+  const piezas = [], avisos = [], cajas = [];
+  const add = (id, nombre, material, dims, cantidad, nota, extra = {}) => piezas.push({ id, nombre, material, cantidad, nota, ...dims, ...extra });
+  const box = (x, y, z, dx, dy, dz, id) => cajas.push({ x, y, z, dx, dy, dz, id });
+  const nCost = Math.max(2, Math.ceil((L - 2 * T) / 300) + 1);
+  const largoCost = F - T - AL - HOLG;
+  const nTiras = Math.ceil(n / 2), tira = Math.max(L, 2 * (F - T) + 20);
+  avisos.push(`Frentes y costados miden ${GL} mm de alto: pide tiras de 23 cm y córtalos en casa con sierra circular o de calar y una regla guía (de cada tira salen los de dos baldas).`);
+  if (F < 230) avisos.push('Con menos de 23 cm de fondo, la tienda puede no cortar las tapas: pídelas de 23 cm y recórtalas en casa.');
+  avisos.push('Atornilla el listón de pared a ladrillo u hormigón con tacos. En pladur no aguanta peso: busca los montantes o usa tacos de expansión para pladur y pon solo cosas ligeras.');
+  if (F > 250) avisos.push('Con más de 25 cm de fondo, no la cargues con más de 15 kg por metro: la palanca sobre los tacos es grande.');
+  add('S', 'Tapa (arriba y abajo)', M, { largo: L, ancho: F }, 2 * n, 'Cubren el peine de listones y tapan el canto del frente.', { rotate: M !== 'pino18' });
+  add('G', 'Tira para frentes y costados', M, { largo: tira, ancho: 230 }, nTiras,
+    `En casa sácale 4 listones de ${GL} mm a lo largo: ${n > 1 ? 'dos frentes' : 'el frente'} (${L} mm) y los costados (${F - T} mm).`, { rotate: M !== 'pino18' });
+  add('C', 'Listón de pared', 'trav45', { largo: L - 2 * T - 2 * HOLG }, n, 'Plano contra la pared, atornillado con tacos.');
+  add('R', 'Costilla', 'trav45', { largo: largoCost }, nCost * n, `${nCost} por balda, atornilladas al listón de pared de canto, hacia fuera.`);
+  // Dibujo: x a lo largo, y hacia la pared (0 = delante), z arriba
+  for (let i = 0; i < n; i++) {
+    const z = i * 380;
+    box(0, 0, z, L, F, T, 'S'); box(0, 0, z + T + GL, L, F, T, 'S');
+    box(0, 0, z + T, L, T, GL, 'G');
+    box(0, T, z + T, T, F - T, GL, 'G'); box(L - T, T, z + T, T, F - T, GL, 'G');
+    box(T + HOLG, F - AL, z + T, L - 2 * T - 2 * HOLG, AL, GL, 'C');
+  }
+  const tornCost = 2 * nCost * n;
+  const herrajes = [
+    { material: 'taco', nombre: 'Tacos de 8 mm con tornillo (listón a la pared, uno cada 30 cm)', cantidad: Math.max(3, Math.ceil(L / 300) + 1) * n },
+    { material: 'tornillo6x80', nombre: 'Tornillos 6×80 mm (costillas al listón)', cantidad: tornCost },
+    { material: 'tornillo4x40', nombre: 'Tornillos 4×40 mm (tapas a las costillas)', cantidad: Math.ceil(2 * nCost * 2 * n * 1.1) },
+    { material: 'cola', nombre: 'Cola blanca para madera', cantidad: 1 },
+  ];
+  const pasos = [
+    `Saca de cada tira (G) cuatro listones de ${GL} mm con la sierra y una regla guía: ${n > 1 ? 'dos frentes' : 'el frente'} de ${L} mm y costados de ${F - T} mm. Lija los cantos.`,
+    `Atornilla las costillas (R) de canto al listón de pared (C), una en cada punta y el resto repartidas, con 2 tornillos de 6×80 desde detrás del listón: queda un peine.`,
+    'Presenta el peine en la pared con el nivel, marca, taladra con broca de 8 mm y atorníllalo con los tacos, uno cada 30 cm.',
+    'Encola el frente y los costados (G) de canto sobre una de las tapas (S), a ras del borde: queda una bandeja. Deja secar con sargentos.',
+    'Sube la bandeja desde abajo hasta que las costillas queden dentro y atorníllala a ellas desde abajo. Pon la tapa de arriba (S), con cola en los cantos del frente y los costados, y atorníllala a las costillas.',
+    'Lija, tapa las cabezas de tornillo con masilla del color de la madera y dale el acabado.',
+  ];
+  return anadirCantos({ piezas, herrajes, avisos, cajas, pasos,
+    cifras: [[`${L / 10}×${F / 10}`, 'cm de balda'], [`${n}`, n === 1 ? 'balda' : 'baldas']] });
+}
+
 // ---------------- Caja o baúl ----------------
 export const CAJA_DEFECTO = { nombre: 'Baúl con tapa', tablero: 'ply18', largo: 800, fondo: 400, alto: 400, tapa: true, asas: true };
 export const PARAMS_CAJA = [
@@ -860,6 +918,8 @@ export const PLANTILLAS = {
     sub: 'Estantería de baldas fijas. Cambia las medidas o el material y se recalcula todo.' },
   cajonera: { nombre: 'Cajonera', defecto: CAJONERA_DEFECTO, params: PARAMS_CAJONERA, fn: cajonera,
     sub: 'Cuerpo y cajones con guías de bolas y frentes superpuestos.' },
+  flotante: { nombre: 'Estantería flotante', defecto: FLOTANTE_DEFECTO, params: PARAMS_FLOTANTE, fn: flotante,
+    sub: 'Baldas sin soportes a la vista: una caja hueca que se encaja sobre listones atornillados a la pared.' },
   escritorio: { nombre: 'Escritorio', defecto: ESCRITORIO_DEFECTO, params: PARAMS_ESCRITORIO, fn: escritorio,
     sub: 'Tablero sobre un costado y una cajonera, con faldón trasero y pasacables. Cambia las medidas y se recalcula todo.' },
   empotrado: { nombre: 'Armario empotrado', defecto: EMPOTRADO_DEFECTO, params: PARAMS_EMPOTRADO, fn: empotrado,
