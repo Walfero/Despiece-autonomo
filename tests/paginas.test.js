@@ -49,6 +49,8 @@ test('las guías están al día, en el sitemap, con preguntas frecuentes válida
     const h = paginaGuia(g, todos);
     assert.equal(readFileSync(join(raiz, 'planos', g.id + '.html'), 'utf8'), h, g.id);
     assert.ok(mapa.includes(`${BASE}planos/${g.id}.html`), g.id);
+    assert.ok(existsSync(join(raiz, 'planos/img', `guia-${g.id}.png`)), `falta la imagen de la guía ${g.id}`);
+    assert.ok(h.includes(`planos/img/guia-${g.id}.png`), g.id);
     const ld = [...h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1]));
     assert.ok(ld.find(o => o['@type'] === 'FAQPage').mainEntity.length >= 2);
     assert.ok(g.titulo.length <= 80 && g.desc.length >= 80 && g.desc.length <= 260, g.id);
