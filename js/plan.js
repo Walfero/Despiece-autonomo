@@ -85,6 +85,14 @@ export function planTienda(diseno, tiendaId, opts = {}) {
       const r = packLinear(pend, prod.largo, kerf);
       for (const p of r.tooLong) avisos.push(`La pieza ${p.label} (${p.nombre}, ${p.len} mm) es más larga que el listón de ${prod.largo} mm.`);
       const nCortes = r.bars.reduce((s, b) => s + b.cuts.length - (b.waste <= kerf ? 1 : 0), 0);
+      // Los listones tampoco se cortan en tienda por debajo de 23 cm: que pida un trozo con todas juntas y las corte en casa
+      const cortas = pend.filter(p => p.len < MIN_CORTE_TIENDA);
+      if (cortas.length) {
+        const letras = [...new Set(cortas.map(p => String(p.label).replace(/\d+$/, '')))];
+        const trozo = Math.ceil((cortas.reduce((t, p) => t + p.len + kerf, 0) + 20) / 10);
+        const una = cortas.length === 1;
+        avisos.push(`${una ? 'La pieza' : 'Las piezas'} ${letras.join(', ')} ${una ? 'mide' : 'miden'} menos de 23 cm de largo: la tienda no suele cortar trozos tan cortos. Pide un trozo de unos ${trozo} cm y ${una ? 'córtala' : 'córtalas'} en casa.`);
+      }
       cortes += nCortes;
       materiales.push({ mat, info, prod, tipo: 'lineal', barras: r.bars, stock: prod.largo, cortes: nCortes, retales: deRetal });
       lineas.push({ mat, nombre: prod.nombre, cantidad: r.bars.length, unidad: 'ud', prod,
