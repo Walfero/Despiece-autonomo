@@ -1,16 +1,16 @@
 // Etapa 4: comparar tiendas, acabado, precios editables y lista de la compra.
-import { html, toast, invalidar, enfocarClave } from '../dom.js?v=63';
-import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=63';
-import { st, cambiar, calc, plan } from '../store.js?v=63';
-import { construirRuta } from '../../rutas.js?v=63';
-import { euros } from '../../plan.js?v=63';
-import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=63';
-import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=63';
-import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=63';
-import { enlaceCompartir } from '../../enlace.js?v=63';
-import { textoCompra, unidadTexto } from '../../tienda.js?v=63';
-import { imprimirProyecto } from '../imprimir.js?v=63';
-import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=63';
+import { html, toast, invalidar, enfocarClave } from '../dom.js?v=64';
+import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=64';
+import { st, cambiar, calc, plan } from '../store.js?v=64';
+import { construirRuta } from '../../rutas.js?v=64';
+import { euros } from '../../plan.js?v=64';
+import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=64';
+import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=64';
+import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=64';
+import { enlaceCompartir } from '../../enlace.js?v=64';
+import { textoCompra, unidadTexto } from '../../tienda.js?v=64';
+import { imprimirProyecto } from '../imprimir.js?v=64';
+import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=64';
 
 const TODAS = ['resumen', 'comparativa', 'acabado', 'lista', 'transporte'];
 const opts = { zonas: TODAS, proyecto: true };
@@ -133,8 +133,8 @@ function editarPrecio(btn) {
     if (guardado) {
       toast(mat === 'corte' ? 'Precio guardado en este móvil' : 'Precio guardado. Gracias: nos sirve para corregirlo a todos');
       // Sin nombre ni cuenta: producto, tienda y precio. Si no hay conexión, no pasa nada.
-      if (mat !== 'corte') import('../../comunidad.js?v=63').then(m => m.avisarPrecio({ tienda: pl.tienda.id, producto: mat, antes: actual, ahora: v })).catch(() => {});
-      if (mat !== 'corte') import('../../medir.js?v=63').then(m => m.medir('precio')).catch(() => {});
+      if (mat !== 'corte') import('../../comunidad.js?v=64').then(m => m.avisarPrecio({ tienda: pl.tienda.id, producto: mat, antes: actual, ahora: v })).catch(() => {});
+      if (mat !== 'corte') import('../../medir.js?v=64').then(m => m.medir('precio')).catch(() => {});
     }
     enfocarClave(document, `precio-${mat}`);
   };

@@ -1206,3 +1206,17 @@ body:has(.p-comunidad--ficha) .c-cabecera__titulo { position: absolute; width: 1
 .c-papelera__lista li { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); padding: var(--e2) 0; border-bottom: 1px dashed var(--linea); }
 .c-papelera__lista span { display: grid; min-width: 0; }
 .c-papelera__lista small { color: var(--tinta-2); }
+
+/* Tablet y ordenador: los filtros de Plantillas caben en dos filas, sin tener que deslizar */
+@media (min-width: 720px) {
+  .p-catalogo .c-chips--fila { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+}
+
+/* Modo taller en ordenador o tablet apaisada: el esquema del paso a la izquierda, el texto y lo que hay que marcar a la derecha */
+@media (min-width: 1024px) and (min-height: 521px) {
+  main .p-taller { max-width: var(--ancho-ancho); display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: var(--e6); align-items: start; }
+  .p-taller > * { grid-column: 2; min-width: 0; }
+  .p-taller > :has(> .c-dibujo-paso) { grid-column: 1; grid-row: 1 / span 12; position: sticky; top: 88px; }
+  .p-taller .c-dibujo-paso .vista3d { max-height: min(62vh, 560px); }
+  body:has(.p-taller) .c-pie-accion > * { max-width: var(--ancho-ancho); }
+}
