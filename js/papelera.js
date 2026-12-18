@@ -1,5 +1,5 @@
 // Papelera de proyectos: lo borrado en «Mis proyectos» se guarda 30 días en este aparato para poder recuperarlo.
-import { limpiarGuardado } from './estado.js?v=76';
+import { limpiarGuardado } from './estado.js?v=77';
 
 const CLAVE = 'despiece:papelera', DIAS = 30, MAX = 10;
 const DIA = 24 * 3600 * 1000;
