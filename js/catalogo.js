@@ -128,6 +128,7 @@ export function ficha(plantilla, p, diseno, plan) {
   ];
   if (plantilla === 'panel') herramientas.push('Sierra circular o de calar que incline a 45°');
   else if (plantilla === 'cama') herramientas.push('Sierra circular o de calar con regla guía (para las lamas)');
+  else if (plantilla === 'perchero' && p.balda) herramientas.push('Sierra de calar (para partir el cuadrado de las escuadras)');
   else if (plantilla === 'flotante') herramientas.push('Sierra circular o de calar con regla guía (frentes y costados)');
   else if (cortesEnCasa) herramientas.push('Sierra de calar o serrucho para los cortes pequeños');
   if (her.has('pasacables')) herramientas.push('Broca de corona de 60 mm (pasacables)');
