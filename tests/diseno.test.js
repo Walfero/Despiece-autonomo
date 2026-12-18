@@ -58,3 +58,21 @@ test('encajar pega la pieza al canto más cercano y respeta la libertad lejos', 
   assert.deepEqual([lejos.pieza.x, lejos.pieza.y, lejos.pegado], [200, 150, []]);
   assert.equal(encajar({ x: 0, y: 0, z: 25, dx: 10, dy: 10, dz: 10 }, [], ['z']).pieza.z, 0);
 });
+
+test('partir: divide la pieza por su lado más largo en dos que suman lo mismo', async () => {
+  const { partir } = await import('../js/diseno.js');
+  const d = [{ n: 'Tablero', m: 'pino18', t: 'z', x: 0, y: 0, z: 730, dx: 3000, dy: 700, dz: 18, f: 'redondeada', r: 40, b: 0 }];
+  assert.equal(partir(d, 0), true);
+  assert.equal(d.length, 2);
+  assert.equal(d[0].dx + d[1].dx, 3000);
+  assert.equal(d[1].x, d[0].dx);
+  assert.equal(d[0].dy, 700); assert.equal(d[1].dy, 700);
+  assert.match(d[1].n, /\(2\)/);
+});
+
+test('partir con el tablero de la tienda: corta por el lado que más se pasa', async () => {
+  const { partir } = await import('../js/diseno.js');
+  const d = [{ n: 'Tablero', m: 'pino18', t: 'z', x: 0, y: 0, z: 730, dx: 1500, dy: 700, dz: 18, f: 'recta', r: 0, b: 0 }];
+  partir(d, 0, { largo: 2400, ancho: 600 });
+  assert.equal(d[0].dx, 1500); assert.equal(d[0].dy + d[1].dy, 700);
+});
