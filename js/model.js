@@ -589,28 +589,33 @@ export function escritorio(p) {
     avisos.push(...caj.avisos);
   }
   const libre = L - T - (conCaj ? CAJ : T);
-  if (M === 'mel16' && libre > 1000) avisos.push(`Quedan ${Math.round(libre / 10)} cm sin apoyo bajo el tablero: la melamina de 16 mm puede combarse. Con más de 1 m, mejor contrachapado o pino de 18 mm.`);
-  if (libre < 600) avisos.push(`Solo quedan ${Math.round(libre / 10)} cm para las piernas: alarga el escritorio${conCaj ? ' o quita la cajonera' : ''}.`);
+  const medio = libre > 1400; // con más de 1,4 m sin apoyo el tablero cede: costado en medio
+  const tramo = medio ? Math.floor((libre - T) / 2) : libre;
+  if (medio) avisos.push(`Lleva un costado en medio: con ${Math.round(libre / 10)} cm sin apoyo el tablero cedería. Quedan dos huecos de ${Math.round(tramo / 10)} cm para las piernas.`);
+  if (M === 'mel16' && tramo > 1000) avisos.push(`Quedan ${Math.round(libre / 10)} cm sin apoyo bajo el tablero: la melamina de 16 mm puede combarse. Con más de 1 m, mejor contrachapado o pino de 18 mm.`);
+  if (tramo < 600) avisos.push(`Solo quedan ${Math.round(libre / 10)} cm para las piernas: alarga el escritorio${conCaj ? ' o quita la cajonera' : ''}.`);
   add('E', 'Tablero', M, { largo: L, ancho: F }, 1, 'Encima de todo, a ras por detrás y por los lados.', { rotate: true, cantos: { l: 2, a: 2 } });
-  add('K', 'Costado', M, { largo: H - T, ancho: F }, conCaj ? 1 : 2, 'Pata ancha, de arriba abajo, bajo el tablero.', { rotate: true, cantos: { l: 1, a: 1 } });
-  add('R', 'Faldón trasero', M, { largo: libre, ancho: ALTO_FALDON }, 1, 'Detrás, bajo el tablero: une el costado con el otro lado y evita que el escritorio baile.', { rotate: true, cantos: { l: 1 } });
+  add('K', 'Costado', M, { largo: H - T, ancho: F }, (conCaj ? 1 : 2) + (medio ? 1 : 0), 'Pata ancha, de arriba abajo, bajo el tablero.', { rotate: true, cantos: { l: 1, a: 1 } });
+  add('R', 'Faldón trasero', M, { largo: tramo, ancho: ALTO_FALDON }, medio ? 2 : 1, 'Detrás, bajo el tablero: une el costado con el otro lado y evita que el escritorio baile.', { rotate: true, cantos: { l: 1 } });
   box(0, 0, H - T, L, F, T, 'E');
   box(0, 0, 0, T, F, H - T, 'K');
   if (!conCaj) box(L - T, 0, 0, T, F, H - T, 'K');
-  box(T, F - T - 20, H - T - ALTO_FALDON, libre, T, ALTO_FALDON, 'R');
+  for (let j = 0; j < (medio ? 2 : 1); j++) box(T + j * (tramo + T), F - T - 20, H - T - ALTO_FALDON, tramo, T, ALTO_FALDON, 'R');
+  if (medio) box(T + tramo, 0, 0, T, F, H - T, 'K');
   const suma = (material, nombre, cantidad) => { const h = herrajes.find(x => x.material === material); if (h) h.cantidad += cantidad; else herrajes.push({ material, nombre, cantidad }); };
-  suma('tornillo4x50', 'Tornillos 4×50 mm', 4 * 3 + 2 * 3 + 8);
+  suma('tornillo4x50', 'Tornillos 4×50 mm', 4 * 3 + 2 * 3 + 8 + (medio ? 6 : 0));
   suma('escuadra', 'Escuadras para sujetar el tablero', 6);
   suma('tornillo3x16', 'Tornillos 3×16 mm', 6 * 4 + 4);
   herrajes.push({ material: 'pasacables', nombre: 'Pasacables de 60 mm', cantidad: 1 });
   if (!herrajes.some(h => h.material === 'cola')) herrajes.push({ material: 'cola', nombre: 'Cola blanca para madera', cantidad: 1 });
   const pasos = [
     ...(conCaj ? caj.pasos.map(t => t.replace(/^Monta el cuerpo/, 'Monta el cuerpo de la cajonera')) : []),
+    medio ? 'Coloca el costado del medio (K) entre los dos faldones (R) y atorníllalos con 3 tornillos de 4×50 por lado.' : null,
     `Atornilla el faldón (R) al costado (K)${conCaj ? ' y al lateral de la cajonera (A)' : ' y al otro costado (K)'}, 2 cm por delante del borde de atrás, con 3 tornillos de 4×50 por lado. Comprueba con la escuadra.`,
     'Pon el tablero (E) boca abajo en el suelo, sobre una manta, y la estructura encima, también boca abajo y centrada.',
     `Atornilla las 6 escuadras por dentro${conCaj ? ', 2 en el costado, 2 en la cajonera y 2 en el faldón' : ', 2 en cada costado y 2 en el faldón'}, con tornillos de 3×16 al tablero (no más largos: lo atravesarían).`,
     'Dale la vuelta. Marca el pasacables detrás, a unos 10 cm del borde y donde vaya el ordenador, haz el agujero con una broca de corona de 60 mm y encaja el pasacables.',
-  ];
+  ].filter(Boolean);
   return anadirCantos({ piezas, herrajes, avisos, cajas, pasos,
     cifras: [[`${L / 10}×${F / 10}`, 'cm de tablero'], [conCaj ? `${p.cajones || 2}` : '2', conCaj ? 'cajones' : 'costados']] });
 }
@@ -855,7 +860,7 @@ export const PLANTILLAS = {
     sub: 'Estantería de baldas fijas. Cambia las medidas o el material y se recalcula todo.' },
   cajonera: { nombre: 'Cajonera', defecto: CAJONERA_DEFECTO, params: PARAMS_CAJONERA, fn: cajonera,
     sub: 'Cuerpo y cajones con guías de bolas y frentes superpuestos.' },
-  escritorio: { nombre: 'Escritorio con cajonera', defecto: ESCRITORIO_DEFECTO, params: PARAMS_ESCRITORIO, fn: escritorio,
+  escritorio: { nombre: 'Escritorio', defecto: ESCRITORIO_DEFECTO, params: PARAMS_ESCRITORIO, fn: escritorio,
     sub: 'Tablero sobre un costado y una cajonera, con faldón trasero y pasacables. Cambia las medidas y se recalcula todo.' },
   empotrado: { nombre: 'Armario empotrado', defecto: EMPOTRADO_DEFECTO, params: PARAMS_EMPOTRADO, fn: empotrado,
     sub: 'Para un hueco entre paredes, de suelo a techo: barra o baldas, altillo y puertas. Mide el hueco y se recalcula todo.' },

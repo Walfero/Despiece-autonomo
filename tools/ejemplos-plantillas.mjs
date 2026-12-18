@@ -13,7 +13,7 @@ const EJEMPLOS = [
   ['empotrado', 'Armario empotrado de 160 cm con altillo', 'Para un hueco de pared a pared: barra de colgar, balda encima y altillo con sus puertas.', {}],
   ['empotrado', 'Despensa empotrada de 90 cm con baldas', 'Hueco estrecho de cocina o pasillo: cuatro baldas en cada lado, sin altillo.', { ancho: 900, alto: 2400, fondo: 450, altillo: false, uso: 'baldas' }],
   ['escritorio', 'Escritorio de 140 cm con cajonera', 'Tablero de melamina blanca sobre un costado y una cajonera de dos cajones hondos, con pasacables.', {}],
-  ['escritorio', 'Escritorio largo de contrachapado para dos', 'Dos metros de contrachapado sobre dos costados, sin cajones: sitio para dos pantallas.', { tablero: 'ply18', largo: 2000, fondo: 700, cajonera: false }],
+  ['escritorio', 'Escritorio largo de contrachapado para dos', 'Dos metros de contrachapado sobre tres costados, sin cajones: un hueco para cada uno y sitio para dos pantallas.', { tablero: 'ply18', largo: 2000, fondo: 700, cajonera: false }],
 ];
 
 const q = s => `'${String(s).replace(/'/g, "''")}'`;
