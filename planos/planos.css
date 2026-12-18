@@ -42,3 +42,5 @@ h2 { font-size: 22px; margin: 36px 0 10px; padding-top: 14px; border-top: 3px so
 .pie { background: var(--tinta); color: #c9c5b9; padding: 24px 16px 32px; font-size: 14px; }
 .pie p { max-width: 760px; margin: 0 auto 8px; }
 .pie a { color: var(--amarillo); }
+.dib--plano { background-image: none; background-color: #f7f5ef; }
+.dib--plano figcaption { margin-top: 8px; font-size: 14px; color: var(--suave); }

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { proyectos, pagina, indice, BASE } from '../tools/paginas.mjs';
+import { proyectos, pagina, indice, calculadora, BASE } from '../tools/paginas.mjs';
 import { CATALOGO } from '../js/catalogo.js';
 import { estadoVacio } from '../js/estado.js';
 import { leerEnlace } from '../js/enlace.js';
@@ -18,6 +18,8 @@ test('cada proyecto del catálogo (menos «a medida») tiene su página de plano
 test('las páginas generadas están al día (vuelve a ejecutar node tools/paginas.mjs si falla)', () => {
   for (const x of todos) assert.equal(readFileSync(join(raiz, 'planos', x.id + '.html'), 'utf8'), pagina(x, todos), x.id);
   assert.equal(readFileSync(join(raiz, 'planos/index.html'), 'utf8'), indice(todos));
+  assert.equal(readFileSync(join(raiz, 'planos/calculadora.html'), 'utf8'), calculadora(todos));
+  assert.match(readFileSync(join(raiz, 'sitemap.xml'), 'utf8'), /planos\/calculadora\.html/);
   const mapa = readFileSync(join(raiz, 'sitemap.xml'), 'utf8');
   for (const x of todos) assert.ok(mapa.includes(`${BASE}planos/${x.id}.html`), x.id);
 });
