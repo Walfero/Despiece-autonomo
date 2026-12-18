@@ -1119,3 +1119,19 @@ body:has(.p-comunidad--ficha) .c-cabecera__titulo { position: absolute; width: 1
 .p-comunidad--explorar .c-filtros .c-chip, .p-comunidad--explorar .c-filtros summary { min-height: 44px; padding-top: 0; padding-bottom: 0; flex-direction: row; align-items: center; gap: 6px; }
 .p-comunidad--explorar .c-titulo-pantalla, .p-comunidad--explorar .c-explorar__titulo { margin-bottom: var(--e2); }
 .c-pasos-instalar { margin: 0; padding-left: 1.3em; display: grid; gap: var(--e2); }
+
+/* Reto de la semana (Explorar) y su nota en Subir */
+.c-reto { display: flex; align-items: center; gap: var(--e3); margin: 0 0 var(--e3); padding: var(--e3) var(--e3) var(--e3) var(--e4); border-radius: var(--r-m);
+  background: #161614; color: #fff; border-left: 6px solid #f2b705; }
+.c-reto__txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.c-reto__eti { display: flex; align-items: center; gap: 4px; margin: 0; font-size: var(--t-2xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #f2b705; }
+.c-reto__eti svg { width: 14px; height: 14px; }
+.c-reto h2 { margin: 0; color: #fff; font-size: var(--t-m); line-height: 1.2; text-wrap: balance; }
+.c-reto p:not(.c-reto__eti) { margin: 0; font-size: var(--t-xs); line-height: 1.35; color: rgb(255 255 255 / 0.85); }
+.c-reto__botones { flex: none; display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.c-reto .c-boton { min-height: 44px; }
+.c-reto .c-boton--secundario { background: #f2b705; color: #161614; border-color: #f2b705; }
+.c-reto .c-boton--texto { color: #fff; }
+.c-reto .c-boton--texto[aria-pressed="true"] { text-decoration: underline; }
+.c-reto-nota { display: flex; gap: var(--e2); align-items: flex-start; margin: 0 0 var(--e3); padding: var(--e3); border-radius: var(--r-m); background: #fff7d6; color: #3d3000; font-size: var(--t-xs); }
+.c-reto-nota svg { flex: none; width: 18px; height: 18px; color: #b38600; }

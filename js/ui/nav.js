@@ -1,6 +1,6 @@
 // Navegación: ir a una ruta y hojas (diálogos) que ocupan una entrada del historial para que Atrás las cierre.
-import { construirRuta } from '../rutas.js?v=43';
-import { poner, html } from './dom.js?v=43';
+import { construirRuta } from '../rutas.js?v=44';
+import { poner, html } from './dom.js?v=44';
 
 let actual = { vista: 'inicio' };
 export const rutaActual = () => actual;
