@@ -1,4 +1,4 @@
-// Genera supabase/ejemplos-plantillas.sql: ejemplos de las plantillas cama, armario empotrado y escritorio.
+// Genera supabase/ejemplos-plantillas.sql: ejemplos de las plantillas cama, armario empotrado, escritorio y estantería flotante.
 // Van marcados (ejemplo = true, autor «Taller Despiece (ejemplos)») y solo se borran y vuelven a crear los de estas plantillas.
 // Uso: node tools/ejemplos-plantillas.mjs > supabase/ejemplos-plantillas.sql
 import { CATALOGO } from '../js/catalogo.js';
@@ -14,6 +14,8 @@ const EJEMPLOS = [
   ['empotrado', 'Despensa empotrada de 90 cm con baldas', 'Hueco estrecho de cocina o pasillo: cuatro baldas en cada lado, sin altillo.', { ancho: 900, alto: 2400, fondo: 450, altillo: false, uso: 'baldas' }],
   ['escritorio', 'Escritorio de 140 cm con cajonera', 'Tablero de melamina blanca sobre un costado y una cajonera de dos cajones hondos, con pasacables.', {}],
   ['escritorio', 'Escritorio largo de contrachapado para dos', 'Dos metros de contrachapado sobre tres costados, sin cajones: un hueco para cada uno y sitio para dos pantallas.', { tablero: 'ply18', largo: 2000, fondo: 700, cajonera: false }],
+  ['flotante', 'Dos baldas flotantes de pino para libros', 'Baldas gruesas de 90×25 cm sin soportes a la vista, encajadas sobre listones atornillados a la pared.', {}],
+  ['flotante', 'Balda flotante larga de contrachapado', 'Una sola balda de 1,6 m para el salón o encima del escritorio, de 20 cm de fondo.', { tablero: 'ply18', largo: 1600, fondo: 200, baldas: 1 }],
 ];
 
 const q = s => `'${String(s).replace(/'/g, "''")}'`;
@@ -27,11 +29,11 @@ const filas = EJEMPLOS.map(([plantilla, titulo, desc, extra], i) => {
   return `  (${q(titulo)}, ${q(desc)}, ${q(plantilla)}, ${q(hashActual(st))}, ${coste}, 'casa', now() - interval '${i * 2 + 1} hours')`;
 });
 
-console.log(`-- Proyectos de EJEMPLO de cama, armario empotrado y escritorio (generado con tools/ejemplos-plantillas.mjs).
--- Pegar entero en Supabase → SQL Editor → Run. Se puede ejecutar más de una vez: solo toca los ejemplos de estas tres plantillas.
+console.log(`-- Proyectos de EJEMPLO de cama, armario empotrado, escritorio y estantería flotante (generado con tools/ejemplos-plantillas.mjs).
+-- Pegar entero en Supabase → SQL Editor → Run. Se puede ejecutar más de una vez: solo toca los ejemplos de estas cuatro plantillas.
 -- Para quitar todos los ejemplos antes del lanzamiento:  delete from public.proyectos where ejemplo;
 
-delete from public.proyectos where ejemplo and plantilla in ('cama', 'empotrado', 'escritorio');
+delete from public.proyectos where ejemplo and plantilla in ('cama', 'empotrado', 'escritorio', 'flotante');
 insert into public.proyectos (autor, ejemplo, autor_nombre, titulo, descripcion, plantilla, enlace, coste, categoria, creado)
 select null, true, 'Taller Despiece (ejemplos)', t, d, p, e, c::numeric, k, f from (values
 ${filas.join(',\n')}
