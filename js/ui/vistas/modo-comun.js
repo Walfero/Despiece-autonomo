@@ -1,9 +1,9 @@
 // Piezas que comparten el modo tienda y el modo taller: cabecera, aviso sin conexión, pantalla encendida y filas con casilla grande.
-import { html, crudo, esc } from '../dom.js?v=49';
-import { icono } from '../componentes.js?v=49';
-import { st, cambiar, mem, rutaProyecto } from '../store.js?v=49';
-import { idActual } from '../../acciones.js?v=49';
-import * as wake from '../wake.js?v=49';
+import { html, crudo, esc } from '../dom.js?v=50';
+import { icono } from '../componentes.js?v=50';
+import { st, cambiar, mem, rutaProyecto } from '../store.js?v=50';
+import { idActual } from '../../acciones.js?v=50';
+import * as wake from '../wake.js?v=50';
 
 /** Cabecera de un modo: volver a la etapa del proyecto, nombre y botón de apariencia. */
 export const cabeceraModo = (titulo, etapa) => html`<div class="c-cabecera__fila">

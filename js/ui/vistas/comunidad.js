@@ -1,17 +1,17 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=49';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=49';
-import { repintar, st } from '../store.js?v=49';
-import { ir, abrirHoja } from '../nav.js?v=49';
-import { vista3D } from '../../dibujo.js?v=49';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=49';
-import { tarjetaRetomar } from './inicio.js?v=49';
-import { medir } from '../../medir.js?v=49';
-import { sePuedeOfrecer, instalar, descartar, alPoderInstalar } from '../instalar.js?v=49';
-import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=49';
-import { retoDeLaSemana, participantes, retoAnterior, ganador, semanasConReto } from '../../retos.js?v=49';
-import { insignias, insigniasNuevas } from '../../insignias.js?v=49';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, listarDesde, hechosDe, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=49';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=50';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=50';
+import { repintar, st } from '../store.js?v=50';
+import { ir, abrirHoja } from '../nav.js?v=50';
+import { vista3D } from '../../dibujo.js?v=50';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=50';
+import { tarjetaRetomar } from './inicio.js?v=50';
+import { medir } from '../../medir.js?v=50';
+import { sePuedeOfrecer, instalar, descartar, alPoderInstalar } from '../instalar.js?v=50';
+import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=50';
+import { retoDeLaSemana, participantes, retoAnterior, ganador, semanasConReto } from '../../retos.js?v=50';
+import { insignias, insigniasNuevas } from '../../insignias.js?v=50';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, listarDesde, hechosDe, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=50';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
@@ -162,8 +162,14 @@ function retoHtml() {
 const portadaHtml = () => (sesion() ? '' : html`<section class="c-portada" aria-labelledby="h-portada"><div class="c-portada__txt"><h2 id="h-portada">Muebles de aficionados como tú</h2>
       <p>Cópialo con sus piezas y su precio.</p></div>
       ${boton({ texto: 'Entrar', tipo: 'secundario', accion: 'com-entrar' })}</section>`);
+/** Primera visita (sin ningún proyecto empezado): qué hace la app y cómo empezar, antes que el feed. */
+const esNuevo = () => !Object.keys(st.progreso).length && !st.guardados.length && !st.abierto;
+const bienvenidaHtml = () => (esNuevo() ? html`<section class="c-bienvenida" aria-labelledby="h-bienvenida">
+    <h2 id="h-bienvenida">De la idea al mueble, con el precio antes de ir a la tienda</h2>
+    <ol class="c-bienvenida__pasos"><li><b>Elige</b> un mueble y ajústalo a tus medidas</li><li><b>Compara</b> precios de Leroy Merlin, Obramat y Brico Depôt</li><li><b>Lleva</b> la lista y los cortes a la tienda</li></ol>
+    <div class="c-bienvenida__botones">${boton({ texto: 'Elegir mueble', tipo: 'primario', href: '#/catalogo', icono: 'adelante' })}${boton({ texto: 'O uno a tu medida', tipo: 'texto', href: '#t=medida' })}</div></section>` : '');
 function explorarHtml() {
-  return html`${tarjetaRetomar({ compacta: true })}
+  return html`${tarjetaRetomar({ compacta: true })}${bienvenidaHtml()}
     <div class="c-buscador"><label class="sr-only" for="exp-q">Buscar proyectos</label>${icono('buscar')}
       <input id="exp-q" class="c-input" type="search" placeholder="Buscar: banco, estantería, pino…" value="${m.q}" data-entrada="com-buscar" autocomplete="off" enterkeyhint="search"></div>
     <div data-zona="reto">${retoHtml()}</div>
@@ -396,7 +402,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=49')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=50')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {
@@ -521,7 +527,7 @@ export default {
         const datos = { title: p && p !== 'no' ? p.titulo : 'Despiece', text: p && p !== 'no' ? `${p.titulo}: piezas, lista de la compra y precio en Despiece` : '', url };
         if (p && p !== 'no' && navigator.canShare) {
           const d = disenoPublicado(p);
-          const { imagenProyecto } = await import('../compartir-imagen.js?v=49');
+          const { imagenProyecto } = await import('../compartir-imagen.js?v=50');
           const png = await imagenProyecto({ titulo: p.titulo, autor: p.autor_nombre, precio: p.coste != null ? euros0(p.coste) : '', foto: p.foto ? urlFoto(p.foto) : '', svg: d?.cajas.length ? vista3D(d.cajas, { decorativo: true }) : '' });
           const f = png && new File([png], 'despiece.png', { type: 'image/png' });
           if (f && navigator.canShare({ files: [f] })) datos.files = [f];
@@ -538,7 +544,7 @@ export default {
       toast(si ? 'Guardado: lo tienes en tu perfil' : 'Quitado de guardados');
     },
     'com-seguir': async el => {
-      if (!sesion()) { (await import('../globales.js?v=49')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=50')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
       const id = el.dataset.id, si = !m.sigo?.has(id);
       try {
         await seguir(id, si);
@@ -551,7 +557,7 @@ export default {
       } catch (e) { toast(/42P01|404/.test(e.message) ? 'Seguir aún no está activado en el servidor.' : e.message); }
     },
     'com-denunciar': async el => {
-      if (!sesion()) { (await import('../globales.js?v=49')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=50')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
       const { tipo, id, motivo } = el.dataset;
       try {
         const r = await denunciar(tipo, id, motivo);
