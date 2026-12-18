@@ -31,6 +31,8 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   const t1 = Date.now(); await p.fill('#p-ancho', '175'); await p.fill('#p-alto', '120'); await p.dispatchEvent('#p-ancho', 'change'); await p.dispatchEvent('#p-alto', 'change');
   await p.waitForFunction(() => /120×120/.test(document.querySelector('.c-resumen').textContent)); console.log('  respuesta medida ms', Date.now() - t1);
   ok(await p.inputValue('#p-ancho') === '120', 'el ancho se limita al máximo (120)'); const t2 = await txt(p, '.c-pie-accion__total b');
+  { const sub = async id => txt(p, `[data-accion=material][data-id=${id}]`);
+    ok(!/· [+−]/.test(await sub('mel16')) && /· [+−]\d/.test(await sub('pino18')), 'cada material dice cuánto cambia el precio frente al actual'); }
   await p.click('[data-accion=material][data-id=pino18]'); await p.waitForTimeout(150);
   console.log('  material', t2, '->', await txt(p, '.c-pie-accion__total b')); ok(await txt(p, '.c-pie-accion__total b') !== t2 && /pino/i.test(await p.textContent('#app')), 'cambiar material cambia el total');
   ok(/#\/p\/ses\/elegir\?t=estanteria.*alto=1200.*tablero=pino18|tablero=pino18.*alto=1200/.test(decodeURIComponent(p.url())) || /alto=1200/.test(p.url()), 'la URL refleja el cambio');
