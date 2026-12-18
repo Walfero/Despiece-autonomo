@@ -1198,3 +1198,11 @@ body:has(.p-comunidad--ficha) .c-cabecera__titulo { position: absolute; width: 1
 @media (min-width: 1440px) {
   :root { --ancho-ancho: 1360px; }
 }
+
+/* Papelera de Mis proyectos */
+.c-papelera { margin-top: var(--e5); }
+.c-papelera > summary { display: flex; align-items: center; gap: var(--e2); }
+.c-papelera__lista { list-style: none; margin: 0 0 var(--e2); padding: 0; display: grid; gap: var(--e2); }
+.c-papelera__lista li { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); padding: var(--e2) 0; border-bottom: 1px dashed var(--linea); }
+.c-papelera__lista span { display: grid; min-width: 0; }
+.c-papelera__lista small { color: var(--tinta-2); }
