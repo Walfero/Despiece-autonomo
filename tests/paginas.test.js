@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { proyectos, pagina, indice, calculadora, BASE } from '../tools/paginas.mjs';
+import { proyectos, pagina, indice, calculadora, paginaGuia, BASE } from '../tools/paginas.mjs';
+import { guias } from '../tools/guias.mjs';
 import { CATALOGO } from '../js/catalogo.js';
 import { estadoVacio } from '../js/estado.js';
 import { leerEnlace } from '../js/enlace.js';
@@ -39,5 +40,18 @@ test('cada página tiene título, descripción, imagen para compartir, datos How
     assert.ok(leerEnlace(st, enlace.slice(BASE.length)));
     assert.equal(st.plantilla, x.st.plantilla);
     assert.equal(st.proyectos[st.plantilla].nombre, x.p.nombre);
+  }
+});
+
+test('las guías están al día, en el sitemap, con preguntas frecuentes válidas y enlaces que existen', () => {
+  const mapa = readFileSync(join(raiz, 'sitemap.xml'), 'utf8');
+  for (const g of guias(todos)) {
+    const h = paginaGuia(g, todos);
+    assert.equal(readFileSync(join(raiz, 'planos', g.id + '.html'), 'utf8'), h, g.id);
+    assert.ok(mapa.includes(`${BASE}planos/${g.id}.html`), g.id);
+    const ld = [...h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    assert.ok(ld.find(o => o['@type'] === 'FAQPage').mainEntity.length >= 2);
+    assert.ok(g.titulo.length <= 80 && g.desc.length >= 80 && g.desc.length <= 260, g.id);
+    for (const [, href] of h.matchAll(/href="([a-z0-9-]+\.html)"/g)) assert.ok(existsSync(join(raiz, 'planos', href)), `${g.id} enlaza a ${href}`);
   }
 });

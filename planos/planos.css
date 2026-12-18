@@ -28,6 +28,9 @@ h2 { font-size: 22px; margin: 36px 0 10px; padding-top: 14px; border-top: 3px so
 .tabla td:last-child, .tabla th:last-child { text-align: right; white-space: nowrap; }
 .tabla td:nth-child(3) { white-space: nowrap; }
 .tabla tfoot th, .tabla tfoot td { border-top: 2px solid var(--tinta); border-bottom: 0; }
+.tabla--texto td, .tabla--texto th { white-space: normal !important; text-align: left !important; }
+.tabla--texto td:last-child, .tabla--texto th:last-child { white-space: nowrap !important; text-align: right !important; }
+.tabla--larga td:last-child, .tabla--larga th:last-child { white-space: normal !important; text-align: left !important; }
 .letra { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--tinta); color: var(--amarillo); font: 700 12px/1 ui-monospace, monospace; margin-right: 4px; }
 .nota { color: var(--suave); font-size: 14px; }
 .tiendas { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
