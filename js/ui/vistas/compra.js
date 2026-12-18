@@ -1,16 +1,16 @@
 // Etapa 4: comparar tiendas, acabado, precios editables y lista de la compra.
-import { html, toast, invalidar, enfocarClave } from '../dom.js?v=44';
-import { icono, boton, chips, etiqueta, etiquetaPrecio } from '../componentes.js?v=44';
-import { st, cambiar, calc, plan } from '../store.js?v=44';
-import { construirRuta } from '../../rutas.js?v=44';
-import { euros } from '../../plan.js?v=44';
-import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=44';
-import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=44';
-import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=44';
-import { enlaceCompartir } from '../../enlace.js?v=44';
-import { textoCompra, unidadTexto } from '../../tienda.js?v=44';
-import { imprimirProyecto } from '../imprimir.js?v=44';
-import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=44';
+import { html, toast, invalidar, enfocarClave } from '../dom.js?v=45';
+import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=45';
+import { st, cambiar, calc, plan } from '../store.js?v=45';
+import { construirRuta } from '../../rutas.js?v=45';
+import { euros } from '../../plan.js?v=45';
+import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=45';
+import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=45';
+import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=45';
+import { enlaceCompartir } from '../../enlace.js?v=45';
+import { textoCompra, unidadTexto } from '../../tienda.js?v=45';
+import { imprimirProyecto } from '../imprimir.js?v=45';
+import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=45';
 
 const TODAS = ['resumen', 'comparativa', 'acabado', 'lista', 'transporte'];
 const opts = { zonas: TODAS, proyecto: true };
@@ -35,8 +35,7 @@ function comparativa() {
     <button type="button" class="c-tienda" aria-pressed="${String(p.tienda.id === act.tienda.id)}" data-accion="tienda" data-id="${p.tienda.id}" data-foco="tienda-${p.tienda.id}" style="--c:${p.tienda.color}">
       <span class="c-tienda__nombre">${p.tienda.nombre}</span>
       <b class="c-tienda__total">${euros(p.total)}</b>
-      ${p.total === minTotal ? etiqueta('barata') : html`<small>+${euros(p.total - minTotal)}</small>`}
-      ${p.margen >= 1 ? html`<small class="c-tienda__margen">±${Math.round(p.margen)} € (aprox.)</small>` : ''}
+      ${p.total === minTotal ? html`<small class="c-tienda__barata">${icono('estrella')}Más barata</small>` : html`<small>+${euros(p.total - minTotal)}</small>`}
     </button>`)}</div>
     ${mezcla.tiendas.length > 1 && ahorro >= 5 ? html`<details class="c-detalle c-detalle--tarjeta"><summary>Mezclando tiendas ahorras ${euros(ahorro)}, pero irás a ${mezcla.tiendas.length} tiendas</summary>
       <p class="c-nota">Total mezclando: <b>${euros(mezcla.total)}</b></p>
@@ -134,8 +133,8 @@ function editarPrecio(btn) {
     if (guardado) {
       toast(mat === 'corte' ? 'Precio guardado en este móvil' : 'Precio guardado. Gracias: nos sirve para corregirlo a todos');
       // Sin nombre ni cuenta: producto, tienda y precio. Si no hay conexión, no pasa nada.
-      if (mat !== 'corte') import('../../comunidad.js?v=44').then(m => m.avisarPrecio({ tienda: pl.tienda.id, producto: mat, antes: actual, ahora: v })).catch(() => {});
-      if (mat !== 'corte') import('../../medir.js?v=44').then(m => m.medir('precio')).catch(() => {});
+      if (mat !== 'corte') import('../../comunidad.js?v=45').then(m => m.avisarPrecio({ tienda: pl.tienda.id, producto: mat, antes: actual, ahora: v })).catch(() => {});
+      if (mat !== 'corte') import('../../medir.js?v=45').then(m => m.medir('precio')).catch(() => {});
     }
     enfocarClave(document, `precio-${mat}`);
   };

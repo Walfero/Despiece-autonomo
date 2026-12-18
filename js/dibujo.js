@@ -1,5 +1,5 @@
 // Dibujos SVG: vista 3D del mueble, tableros y listones con sus cortes.
-import { perfil, ejesPlano } from './diseno.js?v=44';
+import { perfil, ejesPlano } from './diseno.js?v=45';
 
 const COLORES = {
   A: '#d6a86c', B: '#e3bf8a', C: '#e3bf8a', D: '#ecd3a4', E: '#c49a5c', R: '#55595e',
@@ -207,8 +207,8 @@ const colorPieza = id => PALETA[(id.charCodeAt(0) - 65) % PALETA.length];
 
 /** Tablero con las piezas colocadas. Largo del tablero en horizontal. */
 let nPatron = 0;
-export function dibujoTablero(sheet, placements, { kerf = 4 } = {}) {
-  const pid = `rayado${++nPatron}`;
+export function dibujoTablero(sheet, placements, { kerf = 4, veta = false } = {}) {
+  const pid = `rayado${++nPatron}`, vid = `veta${nPatron}`;
   const pad = 8;
   const W = sheet.w, H = sheet.h;
   const s = [];
@@ -216,6 +216,8 @@ export function dibujoTablero(sheet, placements, { kerf = 4 } = {}) {
   for (const p of placements) {
     const fs = Math.max(40, Math.min(150, Math.min(p.w, p.h) / 3));
     s.push(`<g><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${colorPieza(p.id)}" stroke="#6b5640" stroke-width="4"/>`);
+    // Madera maciza: la veta va a lo largo del tablero y las piezas no se giran
+    if (veta) s.push(`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="url(#${vid})" pointer-events="none"/>`);
     const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
     const dims = `${p.rotated ? p.h : p.w}×${p.rotated ? p.w : p.h}`;
     const vertical = p.h > p.w * 1.6 && p.w < 350;
@@ -226,8 +228,8 @@ export function dibujoTablero(sheet, placements, { kerf = 4 } = {}) {
       s.push(`<text x="${cx}" y="${cy + fs * 0.95}" font-size="${fs * 0.72}" text-anchor="middle" fill="#3b2b1a"${tr}>${dims}</text>`);
     s.push('</g>');
   }
-  return `<svg viewBox="${-pad} ${-pad} ${W + 2 * pad} ${H + 2 * pad}" class="tablero" role="img" aria-label="Plano de corte: ${esc(placements.map(p => `${p.label} ${p.rotated ? p.h : p.w}×${p.rotated ? p.w : p.h} mm`).join(', '))}">
-  <defs><pattern id="${pid}" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+  return `<svg viewBox="${-pad} ${-pad} ${W + 2 * pad} ${H + 2 * pad}" class="tablero${veta ? ' tablero--veta' : ''}" role="img" aria-label="Plano de corte${veta ? ' (la veta va a lo largo del tablero)' : ''}: ${esc(placements.map(p => `${p.label} ${p.rotated ? p.h : p.w}×${p.rotated ? p.w : p.h} mm`).join(', '))}">
+  <defs>${veta ? `<pattern id="${vid}" width="900" height="150" patternUnits="userSpaceOnUse"><path d="M0 30 C220 10 450 55 680 28 S900 34 900 30 M0 95 C180 118 420 76 640 100 S840 90 900 95 M0 132 C300 122 560 146 900 132" stroke="#8a5a2b" stroke-width="9" fill="none" opacity="0.38"/></pattern>` : ''}<pattern id="${pid}" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
   <rect width="40" height="40" fill="#efe7da"/><line x1="0" y1="0" x2="0" y2="40" stroke="#d3c4ad" stroke-width="12"/></pattern></defs>
   ${s.join('')}</svg>`;
 }
