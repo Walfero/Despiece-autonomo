@@ -1,9 +1,9 @@
 // Comunidad: proyectos publicados por los usuarios en Supabase (REST, sin librerías).
 // La clave es la pública ("publishable"): solo deja hacer lo que permiten las reglas de la base de datos.
-import { estadoVacio } from './estado.js?v=47';
-import { leerEnlace } from './enlace.js?v=47';
-import { PLANTILLAS } from './model.js?v=47';
-import { porId, CATALOGO } from './catalogo.js?v=47';
+import { estadoVacio } from './estado.js?v=48';
+import { leerEnlace } from './enlace.js?v=48';
+import { PLANTILLAS } from './model.js?v=48';
+import { porId, CATALOGO } from './catalogo.js?v=48';
 
 export const CATEGORIAS = [['taller', 'Taller'], ['casa', 'Casa'], ['exterior', 'Exterior'], ['ninos', 'Niños'], ['otros', 'Otros']];
 const GRUPO_A_CAT = { taller: 'taller', casa: 'casa', exterior: 'exterior' };
@@ -79,8 +79,9 @@ export async function listar({ orden = 'recientes', autor = '', ejemplo = false,
   return sinBloqueados((await proyectosApi(`&order=${o}${f}&limit=${Math.min(60, limite)}${d}`)).map(limpiarPublicado).filter(Boolean));
 }
 /** Lo publicado desde una fecha (para el reto de la semana). */
-export async function listarDesde(t) {
-  return sinBloqueados((await proyectosApi(`&creado=gte.${new Date(t).toISOString()}&order=creado.desc&limit=60`)).map(limpiarPublicado).filter(Boolean));
+export async function listarDesde(t, hasta = 0) {
+  const h = hasta ? `&creado=lt.${new Date(hasta).toISOString()}` : '';
+  return sinBloqueados((await proyectosApi(`&creado=gte.${new Date(t).toISOString()}${h}&order=me_gusta.desc,creado.desc&limit=60`)).map(limpiarPublicado).filter(Boolean));
 }
 export async function obtener(id) {
   if (!UUID.test(id)) return null;
