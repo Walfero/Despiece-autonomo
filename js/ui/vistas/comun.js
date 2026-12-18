@@ -1,10 +1,10 @@
 // Piezas que usa Inicio (y el catálogo): tarjetas de ideas y precios "desde". Lo demás está en comun-proyecto.js.
-import { html, crudo, esc, poner, euros0, $$ } from '../dom.js?v=61';
-import { icono, etiquetaDif } from '../componentes.js?v=61';
-import { previaCatalogo, costeDesdeInfo } from '../../calculo.js?v=61';
-import { vista3D } from '../../dibujo.js?v=61';
-import { textoHoras, porId } from '../../catalogo.js?v=61';
-import { st } from '../store.js?v=61';
+import { html, crudo, esc, poner, euros0, $$ } from '../dom.js?v=62';
+import { icono, etiquetaDif } from '../componentes.js?v=62';
+import { previaCatalogo, costeDesdeInfo } from '../../calculo.js?v=62';
+import { vista3D } from '../../dibujo.js?v=62';
+import { textoHoras, porId } from '../../catalogo.js?v=62';
+import { st } from '../store.js?v=62';
 
 export function tarjetaIdea(c, { actual = false } = {}) {
   const { diseno, ficha } = previaCatalogo(c);

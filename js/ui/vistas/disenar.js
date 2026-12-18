@@ -1,13 +1,13 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, poner } from '../dom.js?v=61';
-import { icono, boton } from '../componentes.js?v=61';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=61';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=61';
-import { MATERIALES } from '../../model.js?v=61';
-import { avisosTamano } from '../../plan.js?v=61';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=61';
-import { idActual, marcarHito } from '../../acciones.js?v=61';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar } from '../../diseno.js?v=61';
+import { html, crudo, euros0, toast, poner } from '../dom.js?v=62';
+import { icono, boton } from '../componentes.js?v=62';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=62';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=62';
+import { MATERIALES } from '../../model.js?v=62';
+import { avisosTamano } from '../../plan.js?v=62';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=62';
+import { idActual, marcarHito } from '../../acciones.js?v=62';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber } from '../../diseno.js?v=62';
 
 let sel = 0;
 const historia = []; // diseños anteriores para deshacer (los últimos 30)
@@ -168,6 +168,8 @@ function panel() {
   const forma = FORMAS.find(f => f[0] === p.f);
   return html`<section class="c-dis-panel" aria-labelledby="h-pieza">
     <h2 class="c-bloque__titulo" id="h-pieza">Pieza seleccionada</h2>
+    ${plan().avisos.some(a => /no cabe|más larga que/.test(a) && a.includes(p.n)) ? html`<div class="c-aviso c-aviso--grave" role="note">${icono('aviso')}<div><p>Esta pieza es más grande que el material que vende la tienda.</p>
+      ${boton({ texto: 'Partir para que quepa', tipo: 'secundario', accion: 'dis-partir', icono: 'corte', foco: 'dis-partir' })}</div></div>` : ''}
     <div class="c-campo"><label class="c-campo__label" for="dis-nombre">Nombre</label>
       <input id="dis-nombre" class="c-input" maxlength="40" value="${p.n}" data-cambio="dis-nombre"></div>
     <div class="c-campo"><label class="c-campo__label" for="dis-mat">Material</label>
@@ -240,6 +242,14 @@ export default {
       const p = d[sel]; if (!p || esLineal(p.m)) return;
       const [u, v] = ejesPlano(p.t); [p['d' + u], p['d' + v]] = [p['d' + v], p['d' + u]];
     }, ZONAS),
+    'dis-partir': () => {
+      if (dis().length >= MAX_PIEZAS) { toast(`Máximo ${MAX_PIEZAS} piezas`); return; }
+      const prod = plan().materiales.find(x => x.mat === dis()[sel]?.m)?.prod;
+      if (!prod) return;
+      let n = 0;
+      editar(d => { n = partirHastaCaber(d, d[sel].m, { largo: prod.largo, ancho: prod.ancho || 0 }); }, ZONAS);
+      toast(n ? `${n === 1 ? 'Pieza partida' : `${n} cortes hechos`}: une las partes con espigas, galletas o un listón por debajo` : 'No se ha podido partir más', { ms: 5000 });
+    },
     'dis-altura': () => { enAltura = !enAltura; repintar(['dis3d']); },
     'dis-iman': () => { iman = !iman; repintar(['dis3d']); toast(iman ? 'Las piezas se encajan solas al moverlas' : 'Movimiento libre: no se encajan'); },
     'dis-sel': el => { sel = Number(el.dataset.i) || 0; repintar(ZONAS); },

@@ -1,7 +1,7 @@
 // Diseño propio (puro, sin DOM): piezas colocadas en 3D con forma y bisel, que se estiran al cambiar las medidas totales.
 // Pieza: { n nombre, m material, t eje (grosor del tablero o largo del listón: 'x'|'y'|'z'), x,y,z esquina, dx,dy,dz tamaño (mm),
 //          f forma ('recta'|'redondeada'|'chaflan'|'arco'|'curva'), r tamaño de la forma (mm), b canto biselado (0|1) }
-import { MATERIALES, letraPieza } from './model.js?v=61';
+import { MATERIALES, letraPieza } from './model.js?v=62';
 
 export const FORMAS = [
   ['recta', 'Recta', 'Rectangular, como sale de la tienda.'],
@@ -223,4 +223,46 @@ export function encajar(p, otras, ejes = EJES, umbral = 40) {
     if (mejor !== null) { q[k] = p[k] + mejor; pegado.push(k); }
   }
   return { pieza: q, pegado };
+}
+
+/** Parte la pieza i en dos mitades (la segunda va justo a continuación). Con stock {largo, ancho} del material de la tienda,
+ * corta por el lado que más se pasa; sin él, por el más largo. Devuelve false si no se puede. */
+export function partir(dis, i, stock = null) {
+  const p = dis[i];
+  if (!p || dis.length >= MAX_PIEZAS) return false;
+  let k = p.t;
+  if (!esLineal(p.m)) {
+    const [u, v] = ejesPlano(p.t), mayor = p['d' + u] >= p['d' + v] ? u : v, menor = mayor === u ? v : u;
+    const L = Math.max(stock?.largo || 1, stock?.ancho || 1), W = Math.min(stock?.largo || 1, stock?.ancho || 1);
+    k = stock && p['d' + menor] / W > p['d' + mayor] / L ? menor : mayor;
+  }
+  const L = p['d' + k], a = Math.floor(L / 2);
+  if (a < 10) return false;
+  // «Tablero» → «Tablero (1)» y «(2)»; «Tablero (1)» → «Tablero (1.1)» y «(1.2)»
+  const mm = String(p.n || 'Pieza').match(/^(.*) \((\d+(?:\.\d+)*)\)$/);
+  const base = (mm ? mm[1] : String(p.n || 'Pieza')).slice(0, 30), pre = mm ? mm[2] + '.' : '';
+  const q = { ...p, n: `${base} (${pre}2)`, ['d' + k]: L - a, [k]: p[k] + a, f: 'recta', r: 0 };
+  Object.assign(p, { n: `${base} (${pre}1)`, ['d' + k]: a, f: 'recta', r: 0 });
+  dis.splice(i + 1, 0, limpiarPieza(q));
+  dis[i] = limpiarPieza(p);
+  return true;
+}
+
+/** ¿Sale la pieza de un tablero o listón de la tienda? (sin contar la veta) */
+export function cabe(p, stock) {
+  if (!stock) return true;
+  if (esLineal(p.m)) return p['d' + p.t] <= stock.largo;
+  const [u, v] = ejesPlano(p.t), a = Math.max(p['d' + u], p['d' + v]), b = Math.min(p['d' + u], p['d' + v]);
+  return a <= Math.max(stock.largo, stock.ancho || 0) && b <= Math.min(stock.largo, stock.ancho || stock.largo);
+}
+
+/** Parte, hasta que quepan, todas las piezas de un material que no salen del stock. Devuelve cuántos cortes hizo. */
+export function partirHastaCaber(dis, mat, stock) {
+  let n = 0;
+  for (let vuelta = 0; vuelta < 4; vuelta++) {
+    let hubo = false;
+    for (let i = dis.length - 1; i >= 0; i--) if (dis[i].m === mat && !cabe(dis[i], stock) && partir(dis, i, stock)) { n++; hubo = true; }
+    if (!hubo) break;
+  }
+  return n;
 }

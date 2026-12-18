@@ -1,16 +1,16 @@
 // Etapa 6: resumen para montar y entrada al modo taller (paso a paso).
-import { html, crudo } from '../dom.js?v=61';
-import { ensenaloHtml } from '../ensenalo.js?v=61';
-import { icono, boton } from '../componentes.js?v=61';
-import { st, calc, plan } from '../store.js?v=61';
-import { construirRuta } from '../../rutas.js?v=61';
-import { progresoTaller } from '../../taller.js?v=61';
-import { ficha, textoHoras } from '../../catalogo.js?v=61';
-import { pesoMueble, kgTexto } from '../../extras.js?v=61';
-import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=61';
-import { vistaPaso } from '../../dibujo.js?v=61';
-import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=61';
-import { textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=61';
+import { html, crudo } from '../dom.js?v=62';
+import { ensenaloHtml } from '../ensenalo.js?v=62';
+import { icono, boton } from '../componentes.js?v=62';
+import { st, calc, plan } from '../store.js?v=62';
+import { construirRuta } from '../../rutas.js?v=62';
+import { progresoTaller } from '../../taller.js?v=62';
+import { ficha, textoHoras } from '../../catalogo.js?v=62';
+import { pesoMueble, kgTexto } from '../../extras.js?v=62';
+import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=62';
+import { vistaPaso } from '../../dibujo.js?v=62';
+import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=62';
+import { textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=62';
 
 /** Espacio que ocupa el mueble montado, en cm (ancho × fondo × alto). */
 function espacio(diseno) {
