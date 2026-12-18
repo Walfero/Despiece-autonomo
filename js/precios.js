@@ -188,7 +188,8 @@ export const PRODUCTOS = {
   },
   gancho: {
     leroy: { nombre: 'Colgador doble de pared', unidades: 1, precio: 2.99, estado: 'estimado', q: 'colgador doble pared' },
-    obramat: { nombre: 'Colgador doble de pared', unidades: 1, precio: 1.95, estado: 'estimado', q: 'colgador doble' },
+    obramat: { nombre: 'Percha doble Mia', unidades: 1, precio: 2.95, estado: 'web', q: 'percha doble',
+      url: 'https://www.obramat.es/productos/percha-doble-mia-25048249.html' },
     bricodepot: { nombre: 'Colgador doble', unidades: 1, precio: 1.79, estado: 'estimado', q: 'colgador doble' },
   },
   taco: {
