@@ -384,8 +384,128 @@ function uniones(todos) {
   };
 }
 
+function armarioAMedida(todos) {
+  const armarios = todos.filter(x => x.st.plantilla === 'armario');
+  const desde = Math.min(...armarios.map(x => x.c.minTotal));
+  return {
+    id: 'como-hacer-un-armario-a-medida',
+    titulo: 'Cómo hacer un armario a medida de melamina: medidas, piezas y precio',
+    h1: 'Cómo hacer un armario a medida',
+    desc: `Cómo hacer tú mismo un armario de melamina a medida: medidas habituales, qué piezas lleva, bisagras de cazoleta, trasera y canto. Planos gratis desde ${eurosRedondo(desde)} en materiales.`,
+    preguntas: [
+      ['¿Qué fondo debe tener un armario ropero?', 'Unos 60 cm por dentro, para que las perchas quepan de lado. Un armario de pasillo o de garaje puede tener 30–45 cm.'],
+      ['¿A qué altura se pone la barra de colgar?', 'A unos 170–180 cm del suelo para abrigos y vestidos; si pones dos barras, a 100 y 200 cm.'],
+      ['¿Qué bisagras lleva un armario de melamina?', `Bisagras de cazoleta de 35 mm: dos por puerta hasta 100 cm de alto, tres hasta 160 cm y cuatro si es más alta. El par cuesta de ${rango('bisagra')}.`],
+    ],
+    cuerpo: `
+<p class="intro">Un armario de melamina es una caja con baldas y puertas. Si te cortan las piezas en la tienda, montarlo es sobre todo atornillar con cuidado y ajustar las bisagras. Así se hace.</p>
+
+<h2>Las piezas de un armario</h2>
+<ul class="lista">
+<li><b>Dos laterales</b> del alto total y el fondo del armario.</li>
+<li><b>Techo y suelo</b> que van entre los laterales: ancho total menos dos grosores de tablero.</li>
+<li><b>Baldas</b> un par de milímetros más cortas que el hueco, para que entren sin forzar.</li>
+<li><b>Trasera</b> de contrachapado o tablero de 3 mm, clavada o atornillada por detrás. Es la que mantiene el armario a escuadra.</li>
+<li><b>Puertas</b> superpuestas: cubren el canto de los laterales, unos 3 mm menos por cada lado que no toca con otra puerta.</li>
+<li><b>Zócalo</b> o listones por debajo para separarlo del suelo.</li>
+</ul>
+<p>Cada plano de armario hace estas cuentas solo: cambias el ancho, el alto o el fondo y te da la lista de piezas con sus medidas y qué lados llevan canto.</p>
+
+<h2>Paso a paso</h2>
+<ol class="pasos">
+<li>Pega el canto en los lados que se ven antes de montar. Mira <a href="como-poner-canto-melamina.html">cómo poner canto a la melamina</a>.</li>
+<li>Atornilla techo y suelo entre los laterales con agujero guía. Mira <a href="uniones-con-tornillos.html">cómo atornillar sin que se raje</a>.</li>
+<li>Pon la trasera comprobando que las diagonales miden lo mismo: así queda a escuadra.</li>
+<li>Marca la altura de las baldas en los dos laterales a la vez y colócalas sobre soportes o con tornillos.</li>
+<li>Haz las cazoletas de 35 mm en las puertas a 22 mm del borde, atornilla las bisagras y cuelga las puertas.</li>
+<li>Ajusta las bisagras con sus tornillos hasta que las puertas queden alineadas, y fija el armario a la pared con escuadras.</li>
+</ol>
+
+<h2>Planos de armario</h2>
+<ul class="rel">${armarios.map(o => `<li><a href="${o.id}.html">${esc(o.nombre)}</a> <span>desde ${eurosRedondo(o.c.minTotal)}</span></li>`).join('')}</ul>
+<p>Para las medidas de otros muebles mira las <a href="medidas-de-muebles.html">medidas estándar</a>.</p>`,
+  };
+}
+
+function colgarEstanterias(todos) {
+  const pared = todos.filter(x => x.c.diseno.herrajes.some(h => h.material === 'taco' || h.material === 'escuadra') || /pared/i.test(x.nombre));
+  return {
+    id: 'como-colgar-estanterias-en-la-pared',
+    titulo: 'Cómo colgar una estantería en la pared: tacos, tornillos y peso',
+    h1: 'Cómo colgar estanterías en la pared',
+    desc: 'Qué taco usar para colgar una estantería o un mueble según la pared (ladrillo, hormigón o pladur), cómo taladrar, cuánto peso aguanta y cómo fijar un mueble alto para que no vuelque.',
+    preguntas: [
+      ['¿Qué taco uso para pladur?', 'Un taco específico para placa de yeso: de expansión metálico o basculante. Un taco normal de nylon no agarra en pladur. Para peso, busca el montante metálico de detrás y atornilla en él.'],
+      ['¿Cómo sé si la pared es de ladrillo hueco?', 'Al taladrar, la broca avanza a saltos y sale polvo rojizo. En ese caso usa tacos largos de nylon que se abran bien dentro del hueco.'],
+      ['¿Hay que fijar a la pared un mueble alto?', 'Sí. Cualquier mueble más alto que ancho, sobre todo si hay niños, debe ir sujeto con escuadras antivuelco para que no se caiga al abrir o trepar.'],
+    ],
+    cuerpo: `
+<p class="intro">Una estantería bien hecha puede caerse si el taco no es el adecuado para tu pared. Lo primero es saber qué pared tienes; lo demás es taladrar con la broca correcta.</p>
+
+<h2>Qué taco según la pared</h2>
+<table class="tabla tabla--texto tabla--larga"><thead><tr><th scope="col">Pared</th><th scope="col">Cómo fijar</th></tr></thead><tbody>
+<tr><td><b>Hormigón o ladrillo macizo</b></td><td>Taco de nylon de 8 mm con broca de pared de 8 mm y taladro con percutor. Es la pared que más aguanta.</td></tr>
+<tr><td><b>Ladrillo hueco</b></td><td>Taco largo de nylon (de los que se anudan o abren dentro). Taladra sin percutor al principio para no romper el ladrillo por dentro.</td></tr>
+<tr><td><b>Pladur</b></td><td>Taco metálico de expansión o basculante. Para estanterías con peso, atornilla en los montantes metálicos (cada 40 o 60 cm).</td></tr>
+<tr><td><b>Madera</b></td><td>Tornillo directo de 5 mm o más, con agujero guía.</td></tr>
+</tbody></table>
+<p class="nota">Una bolsa de 10 tacos de 8 mm con tornillo cuesta de ${rango('taco')}. Las escuadras antivuelco, de ${rango('escuadra')} la unidad (aprox., ${esc(FECHA_PRECIOS)}).</p>
+
+<h2>Paso a paso</h2>
+<ol class="pasos">
+<li>Comprueba con un detector o mirando enchufes e interruptores que no pasan cables ni tuberías por donde vas a taladrar (suelen ir en vertical y horizontal desde ellos).</li>
+<li>Marca los agujeros con el nivel. Para una estantería, como mínimo un punto de fijación cada 40–60 cm.</li>
+<li>Taladra con la broca del mismo diámetro que el taco y un poco más profundo que su largo.</li>
+<li>Limpia el polvo del agujero, mete el taco a ras de pared y atornilla sin pasarte.</li>
+</ol>
+
+<h2>¿Cuánto peso va a cargar?</h2>
+<p>Los libros pesan más de lo que parece: un metro de balda llena de libros puede pasar de 20 kg. Por eso conviene que la balda no sea muy larga sin apoyo y que el tablero sea de 18 mm (más en <a href="tipos-de-tablero.html">tipos de tablero</a> y <a href="medidas-de-muebles.html">medidas de estanterías</a>).</p>
+
+<h2>Planos que van a la pared</h2>
+<p>${enlaces(pared)}.</p>`,
+  };
+}
+
+function maderaExterior(todos) {
+  const ext = todos.filter(x => x.grupo === 'exterior');
+  return {
+    id: 'madera-para-exterior',
+    titulo: 'Qué madera usar en exterior: jardineras, bancos y muebles de jardín',
+    h1: 'Madera para exterior: cuál usar y cómo protegerla',
+    desc: 'Qué madera aguanta en el jardín o la terraza: pino tratado en autoclave, pino con lasur o maderas tropicales. Cómo protegerla, qué tornillos usar y cómo hacer que dure años.',
+    preguntas: [
+      ['¿Qué madera aguanta mejor en exterior?', 'Las tropicales como la teca o el iroko, pero son caras. Para bricolaje, lo más práctico es pino tratado en autoclave o pino con lasur, renovándolo cada uno o dos años.'],
+      ['¿Se puede usar contrachapado normal en exterior?', 'No: con la lluvia se despega en capas. Existe contrachapado fenólico o marino para exterior, pero es mucho más caro.'],
+      ['¿Qué tornillos uso en exterior?', `Inoxidables o con tratamiento para exterior: los normales se oxidan y manchan la madera. La caja de 100 de 4×40 mm inoxidables cuesta de ${rango('tornilloInox')} (aprox.).`],
+    ],
+    cuerpo: `
+<p class="intro">Fuera, la madera sufre sol, lluvia y cambios de humedad. No hace falta madera cara para que dure: basta con elegir bien, proteger todas las caras y evitar que el agua se quede quieta.</p>
+
+<h2>Las opciones</h2>
+<ul class="lista">
+<li><b>Pino tratado en autoclave:</b> impregnado a presión contra hongos e insectos. Tiene un tono verdoso o marrón. Es la opción más barata que aguanta años, incluso en contacto con tierra si es de la clase de uso adecuada.</li>
+<li><b>Pino o abeto normal con lasur:</b> sirve para muebles que no tocan la tierra. Hay que proteger bien todas las caras y renovar el lasur.</li>
+<li><b>Maderas tropicales (teca, iroko, ipe):</b> aguantan sin casi mantenimiento, pero cuestan varias veces más.</li>
+</ul>
+
+<h2>Cómo hacer que dure</h2>
+<ol class="pasos">
+<li>Da lasur antes de montar, sobre todo en los cortes, que absorben el agua como una pajita. Mira <a href="barnizar-pintar-o-lasur.html">barniz, lasur o pintura</a>.</li>
+<li>Separa el mueble del suelo con tacos o patas para que no esté en el charco.</li>
+<li>En jardineras, forra el interior con lámina impermeable o geotextil (de ${rango('lamina')}) y deja agujeros de drenaje.</li>
+<li>Usa tornillos inoxidables.</li>
+<li>Deja una pequeña separación entre tablas para que el agua escurra y la madera pueda moverse.</li>
+</ol>
+
+<h2>Planos para el jardín y la terraza</h2>
+<ul class="rel">${ext.map(o => `<li><a href="${o.id}.html">${esc(o.nombre)}</a> <span>desde ${eurosRedondo(o.c.minTotal)}</span></li>`).join('')}</ul>`,
+  };
+}
+
 /** Todas las guías: [{ id, titulo, h1, desc, preguntas, cuerpo }]. */
 export function guias(todos) {
   return [tiposDeTablero(todos), cortarAMedida(todos), medidasDeMuebles(todos), cuantoCuesta(todos),
-    herramientasBasicas(todos), cantoMelamina(todos), acabados(todos), uniones(todos)];
+    herramientasBasicas(todos), cantoMelamina(todos), acabados(todos), uniones(todos),
+    armarioAMedida(todos), colgarEstanterias(todos), maderaExterior(todos)];
 }
