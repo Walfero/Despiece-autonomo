@@ -304,3 +304,10 @@ test('cama: las lamas con el hueco que dice el paso caben en el largo', async ()
     assert.ok(h >= 30 && h <= 70, `${colchon}: hueco ${h} mm`);
   }
 });
+
+test('listones de menos de 23 cm: aviso para cortarlos en casa', async () => {
+  const { flotante, FLOTANTE_DEFECTO } = await import('../js/model.js');
+  const av = Object.values(planTodas(flotante(FLOTANTE_DEFECTO)))[0].avisos;
+  assert.ok(av.some(a => /^Las piezas R miden menos de 23 cm de largo: .* Pide un trozo de unos \d+ cm/.test(a)), av.join(' | '));
+  assert.ok(!Object.values(planTodas(banco(BANCO_DEFECTO)))[0].avisos.some(a => /23 cm de largo/.test(a)));
+});
