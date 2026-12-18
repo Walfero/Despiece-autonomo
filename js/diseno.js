@@ -259,7 +259,7 @@ export function cabe(p, stock) {
 /** Parte, hasta que quepan, todas las piezas de un material que no salen del stock. Devuelve cuántos cortes hizo. */
 export function partirHastaCaber(dis, mat, stock) {
   let n = 0;
-  for (let vuelta = 0; vuelta < 4; vuelta++) {
+  while (dis.length < MAX_PIEZAS) {
     let hubo = false;
     for (let i = dis.length - 1; i >= 0; i--) if (dis[i].m === mat && !cabe(dis[i], stock) && partir(dis, i, stock)) { n++; hubo = true; }
     if (!hubo) break;
