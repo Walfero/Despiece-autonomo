@@ -1,14 +1,14 @@
 // PDF del proyecto y etiquetas: se pintan en #informe / #etiquetas (fuera de <main>) y se llama a print().
-import { html, crudo, poner, $, $$, mm, fechaCorta } from './dom.js?v=67';
-import { st, calc, plan } from './store.js?v=67';
-import { MATERIALES, PLANTILLAS, textoCantos } from '../model.js?v=67';
-import { euros } from '../plan.js?v=67';
-import { colorPieza, vista3D } from '../dibujo.js?v=67';
-import { enlaceCompartir } from '../enlace.js?v=67';
-import { paramsDe } from '../acciones.js?v=67';
-import { textoMostrador, unidadTexto } from '../tienda.js?v=67';
-import { transporte, consejoCoche, kgTexto } from '../extras.js?v=67';
-import { bloquesPlano } from './vistas/comun-proyecto.js?v=67';
+import { html, crudo, poner, $, $$, mm, fechaCorta } from './dom.js?v=68';
+import { st, calc, plan } from './store.js?v=68';
+import { MATERIALES, PLANTILLAS, textoCantos } from '../model.js?v=68';
+import { euros } from '../plan.js?v=68';
+import { colorPieza, vista3D } from '../dibujo.js?v=68';
+import { enlaceCompartir } from '../enlace.js?v=68';
+import { paramsDe } from '../acciones.js?v=68';
+import { textoMostrador, unidadTexto } from '../tienda.js?v=68';
+import { transporte, consejoCoche, kgTexto } from '../extras.js?v=68';
+import { bloquesPlano } from './vistas/comun-proyecto.js?v=68';
 
 function lanzar(clase, limpiar) {
   document.body.classList.add(clase);

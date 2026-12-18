@@ -1,12 +1,12 @@
 // Cambios sobre el estado (puros, sin DOM). Cada función modifica `st` y devuelve lo que la interfaz necesita.
-import { PLANTILLAS } from './model.js?v=67';
-import { ACABADOS } from './extras.js?v=67';
-import { porId } from './catalogo.js?v=67';
-import { TIENDAS } from './precios.js?v=67';
-import { copia, limpiarFila, limpiarRetal, proyectoDe, limpiarProgresoUno, progresoVacio, tiene, acota } from './estado.js?v=67';
-import { HITOS, ETAPAS } from './rutas.js?v=67';
-import { medidasTotales, limpiarDis } from './diseno.js?v=67';
-import { FILTROS_VACIOS, sinFiltro, claveHerramienta } from './filtros.js?v=67';
+import { PLANTILLAS } from './model.js?v=68';
+import { ACABADOS } from './extras.js?v=68';
+import { porId } from './catalogo.js?v=68';
+import { TIENDAS } from './precios.js?v=68';
+import { copia, limpiarFila, limpiarRetal, proyectoDe, limpiarProgresoUno, progresoVacio, tiene, acota } from './estado.js?v=68';
+import { HITOS, ETAPAS } from './rutas.js?v=68';
+import { medidasTotales, limpiarDis } from './diseno.js?v=68';
+import { FILTROS_VACIOS, sinFiltro, claveHerramienta } from './filtros.js?v=68';
 
 export const paramsDe = st => st.proyectos[st.plantilla];
 export const plantillaDe = st => PLANTILLAS[st.plantilla];
@@ -136,6 +136,17 @@ export function ponerEtapa(st, etapa, id = idActual(st)) {
 }
 
 // ---------- Proyectos ----------
+/** Si el mueble en edición no está guardado y ya se trabajó en él (medidas cambiadas, compra o taller empezados),
+ * devuelve una copia lista para la papelera (formato de borrar()), para no perderlo al abrir otro. No cambia st. */
+export function apartarSinGuardar(st) {
+  const pr = st.progreso.ses;
+  if (st.abierto || !pr) return null;
+  const hizo = pr.hitos.ajustar || Object.keys(pr.tienda.compra).length || Object.keys(pr.taller.pasos).length || pr.taller.paso > 0;
+  if (!hizo) return null;
+  const ahora = Date.now();
+  return { g: { id: nuevoId(st), plantilla: st.plantilla, params: copia(paramsDe(st)), fecha: ahora, total: null, modificado: ahora }, i: st.guardados.length, progreso: copia(pr) };
+}
+
 /** Empieza una idea del catálogo como proyecto en edición (sin guardar). */
 export function elegirCatalogo(st, id) {
   const c = porId(id);
