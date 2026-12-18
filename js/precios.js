@@ -163,7 +163,8 @@ export const PRODUCTOS = {
     bricodepot: { nombre: 'Barra de armario ovalada 1,5 m con soportes', unidades: 1, precio: 6.95, estado: 'estimado', q: 'barra armario' },
   },
   soporteBalda: {
-    leroy: { nombre: 'Soporte de balda de 5 mm, bolsa de 20', unidades: 20, precio: 2.99, estado: 'estimado', q: 'soporte balda 5 mm' },
+    leroy: { nombre: 'Soporte de balda en escuadra de 5 mm, bolsa de 16', unidades: 16, precio: 2.29, estado: 'web', q: 'soporte balda 5 mm',
+      url: 'https://www.leroymerlin.es/productos/16-soportes-de-balda-en-escuadra-de-plastico-14721910.html' },
     obramat: { nombre: 'Soporte de balda de 5 mm, bolsa de 20', unidades: 20, precio: 1.95, estado: 'estimado', q: 'soporte balda' },
     bricodepot: { nombre: 'Soporte de balda, bolsa de 20', unidades: 20, precio: 1.95, estado: 'estimado', q: 'soporte balda' },
   },
