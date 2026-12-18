@@ -1,16 +1,16 @@
 // Etapa 1-2: elegir material y ajustar las medidas.
-import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=42';
-import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=42';
-import { st, cambiar, calc, plan, mem } from '../store.js?v=42';
-import { precioPorMaterial } from '../../calculo.js?v=42';
-import { ficha, porId, textoHoras } from '../../catalogo.js?v=42';
-import { pesoMueble, kgTexto } from '../../extras.js?v=42';
-import { MATERIALES } from '../../model.js?v=42';
-import { letraPieza } from '../../model.js?v=42';
-import { colorPieza } from '../../dibujo.js?v=42';
-import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=42';
-import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=42';
-import { herramientasFaltan } from '../../filtros.js?v=42';
+import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=43';
+import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=43';
+import { st, cambiar, calc, plan, mem } from '../store.js?v=43';
+import { precioPorMaterial } from '../../calculo.js?v=43';
+import { ficha, porId, textoHoras } from '../../catalogo.js?v=43';
+import { pesoMueble, kgTexto } from '../../extras.js?v=43';
+import { MATERIALES } from '../../model.js?v=43';
+import { letraPieza } from '../../model.js?v=43';
+import { colorPieza } from '../../dibujo.js?v=43';
+import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=43';
+import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=43';
+import { herramientasFaltan } from '../../filtros.js?v=43';
 
 const ZONAS_VIVAS = ['vista3d', 'avisos', 'resumen', 'ficha', 'material'];
 
