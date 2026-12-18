@@ -1146,3 +1146,6 @@ body:has(.p-comunidad--ficha) .c-cabecera__titulo { position: absolute; width: 1
 .c-insignia--falta { background: var(--superficie); color: var(--tinta); border: 1.5px dashed var(--linea); box-shadow: none; }
 .c-insignia--falta svg { color: var(--tinta-2); }
 .c-insignia--falta small { color: var(--tinta-2); }
+.c-reto__ganador { display: flex; gap: 4px; align-items: flex-start; margin-top: 4px !important; padding-top: 6px; border-top: 1px solid rgb(255 255 255 / 0.18); }
+.c-reto__ganador svg { flex: none; width: 14px; height: 14px; color: #f2b705; margin-top: 2px; }
+.c-reto__ganador a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }

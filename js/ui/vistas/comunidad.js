@@ -1,17 +1,17 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=47';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=47';
-import { repintar, st } from '../store.js?v=47';
-import { ir, abrirHoja } from '../nav.js?v=47';
-import { vista3D } from '../../dibujo.js?v=47';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=47';
-import { tarjetaRetomar } from './inicio.js?v=47';
-import { medir } from '../../medir.js?v=47';
-import { sePuedeOfrecer, instalar, descartar, alPoderInstalar } from '../instalar.js?v=47';
-import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=47';
-import { retoDeLaSemana, participantes } from '../../retos.js?v=47';
-import { insignias } from '../../insignias.js?v=47';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, listarDesde, hechosDe, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=47';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=48';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=48';
+import { repintar, st } from '../store.js?v=48';
+import { ir, abrirHoja } from '../nav.js?v=48';
+import { vista3D } from '../../dibujo.js?v=48';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=48';
+import { tarjetaRetomar } from './inicio.js?v=48';
+import { medir } from '../../medir.js?v=48';
+import { sePuedeOfrecer, instalar, descartar, alPoderInstalar } from '../instalar.js?v=48';
+import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=48';
+import { retoDeLaSemana, participantes, retoAnterior, ganador, semanasConReto } from '../../retos.js?v=48';
+import { insignias } from '../../insignias.js?v=48';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, listarDesde, hechosDe, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=48';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
@@ -144,13 +144,18 @@ function filtrosHtml() {
         <div class="c-precio-filtro__panel c-chips" role="group" aria-label="Presupuesto de material">${PRECIOS.map(opcion)}</div></details>
       <div class="c-chips c-chips--fila" role="group" aria-label="Tipo de mueble">${chip('com-cat', 'todo', 'Todo', m.cat === 'todo')}${CATEGORIAS.map(([id, t]) => chip('com-cat', id, t, m.cat === id))}</div></div>`;
 }
+/** El ganador del reto de la semana pasada, si lo hubo. */
+function ganadorHtml() {
+  const ant = retoAnterior(), g = Array.isArray(m.reto) ? ganador(m.reto, ant) : null;
+  return g ? html`<p class="c-reto__ganador">${icono('estrella')}<span>Ganó «${ant.titulo}»: ${crudo(`<a href="#/comunidad/${g.id}">`)}${g.titulo}${crudo('</a>')}, de ${g.autor_nombre}</span></p>` : '';
+}
 /** Reto de la semana: un tema para todos, con los proyectos de esta semana que lo cumplen. */
 function retoHtml() {
   const r = retoDeLaSemana(), l = Array.isArray(m.reto) ? participantes(m.reto, r) : [], n = l.length;
   const cuenta = m.reto === null || m.reto === 'cargando' ? '' : n ? `${n} ${n === 1 ? 'proyecto participa' : 'proyectos participan'}` : 'Aún nadie: sé el primero';
   return html`<section class="c-reto" aria-labelledby="h-reto"><div class="c-reto__txt">
       <p class="c-reto__eti">${icono('estrella')}Reto de la semana · ${r.quedan === 1 ? 'último día' : `quedan ${r.quedan} días`}</p>
-      <h2 id="h-reto">${r.titulo}</h2><p>${r.texto}${cuenta ? html` <b>${cuenta}.</b>` : ''}</p></div>
+      <h2 id="h-reto">${r.titulo}</h2><p>${r.texto}${cuenta ? html` <b>${cuenta}.</b>` : ''}</p>${ganadorHtml()}</div>
     <div class="c-reto__botones">${n ? crudo(`<button type="button" class="c-boton c-boton--texto" data-accion="com-reto-ver" data-foco="com-reto-ver" aria-pressed="${m.verReto}"><span>${m.verReto ? 'Ver todo' : 'Ver'}</span></button>`) : ''}${boton({ texto: 'Participar', tipo: 'secundario', href: `#/subir?reto=${r.id}` })}</div></section>`;
 }
 /** Invitación a entrar: va dentro del feed, después de las primeras losetas, para que lo primero sean muebles. */
@@ -269,14 +274,17 @@ async function cargarPerfil(id) {
     const [pf, lista, g, cifras, sigo, avs, gds, hechos] = await Promise.all([taller ? PERFIL_TALLER : perfil(id).catch(() => null), taller ? listar({ ejemplo: true }) : listar({ autor: id }), m.gustan || misMeGusta(),
       taller ? null : cifrasSeguir(id), m.sigo || siguiendo(), yo ? avisos().catch(() => []) : null, listarIds(guardadosCom()).catch(() => []), taller ? 0 : hechosDe(id)]);
     m.gustan = g; m.sigo = sigo; if (avs) m.avisos = avs; m.guardados = gds;
-    m.perfiles.set(id, { pf, lista, cifras, hechos });
+    // Retos ganados: en cada semana cerrada en la que participó, ¿fue el más gustado?
+    const semanas = taller ? [] : semanasConReto(lista);
+    const ganados = (await Promise.all(semanas.map(r => listarDesde(r.inicio, r.fin).then(l => ganador(l, r)?.autor === id).catch(() => false)))).filter(Boolean).length;
+    m.perfiles.set(id, { pf, lista, cifras, hechos, ganados });
   } catch (e) { m.perfiles.set(id, { error: sinRed(e) }); }
   repintar('todo');
 }
 
 /** Insignias ganadas; en mi perfil, también las dos siguientes con lo que falta para ganarlas. */
 function insigniasHtml(x, mio) {
-  const { ganadas, siguientes } = insignias({ lista: x.lista, hechos: x.hechos || 0, seguidores: x.cifras?.seguidores || 0 });
+  const { ganadas, siguientes } = insignias({ lista: x.lista, hechos: x.hechos || 0, seguidores: x.cifras?.seguidores || 0, ganados: x.ganados || 0 });
   const faltan = mio ? siguientes : [];
   if (!ganadas.length && !faltan.length) return '';
   const item = (i, ok) => html`<li class="c-insignia${ok ? '' : ' c-insignia--falta'}">${icono(ok ? i.icono : 'candado')}<span><b>${i.nombre}</b>${ok ? '' : html`<small>${i.pista}</small>`}</span></li>`;
@@ -379,7 +387,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=47')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=48')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {
@@ -423,7 +431,7 @@ export default {
     if (k === 'perfil') cargarPerfil(idPerfil(ctx));
     else if (k === 'ficha') { if (!m.detalle.has(ctx.ruta.id)) cargarDetalle(ctx.ruta.id); }
     else if (!m.lista && !m.cargando) cargarMas();
-    if (k === 'explorar' && m.reto === null) { m.reto = 'cargando'; listarDesde(retoDeLaSemana().inicio).then(l => { m.reto = l; repintar(['reto']); }).catch(() => { m.reto = []; repintar(['reto']); }); }
+    if (k === 'explorar' && m.reto === null) { m.reto = 'cargando'; listarDesde(retoAnterior().inicio).then(l => { m.reto = l; repintar(['reto']); }).catch(() => { m.reto = []; repintar(['reto']); }); }
     if (k === 'explorar' && sesion() && !m.avisos) { m.avisos = []; avisos().then(l => { m.avisos = l; if (avisosNuevos()) repintar('todo'); }).catch(() => {}); }
     if (k === 'perfil' && ctx.ruta.id === 'yo') refrescarMio();
     // Scroll infinito: al acercarse al final se pide la página siguiente
@@ -504,7 +512,7 @@ export default {
         const datos = { title: p && p !== 'no' ? p.titulo : 'Despiece', text: p && p !== 'no' ? `${p.titulo}: piezas, lista de la compra y precio en Despiece` : '', url };
         if (p && p !== 'no' && navigator.canShare) {
           const d = disenoPublicado(p);
-          const { imagenProyecto } = await import('../compartir-imagen.js?v=47');
+          const { imagenProyecto } = await import('../compartir-imagen.js?v=48');
           const png = await imagenProyecto({ titulo: p.titulo, autor: p.autor_nombre, precio: p.coste != null ? euros0(p.coste) : '', foto: p.foto ? urlFoto(p.foto) : '', svg: d?.cajas.length ? vista3D(d.cajas, { decorativo: true }) : '' });
           const f = png && new File([png], 'despiece.png', { type: 'image/png' });
           if (f && navigator.canShare({ files: [f] })) datos.files = [f];
@@ -521,7 +529,7 @@ export default {
       toast(si ? 'Guardado: lo tienes en tu perfil' : 'Quitado de guardados');
     },
     'com-seguir': async el => {
-      if (!sesion()) { (await import('../globales.js?v=47')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=48')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
       const id = el.dataset.id, si = !m.sigo?.has(id);
       try {
         await seguir(id, si);
@@ -534,7 +542,7 @@ export default {
       } catch (e) { toast(/42P01|404/.test(e.message) ? 'Seguir aún no está activado en el servidor.' : e.message); }
     },
     'com-denunciar': async el => {
-      if (!sesion()) { (await import('../globales.js?v=47')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=48')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
       const { tipo, id, motivo } = el.dataset;
       try {
         const r = await denunciar(tipo, id, motivo);

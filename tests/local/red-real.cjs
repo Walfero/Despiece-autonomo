@@ -125,6 +125,14 @@ async function usuario(b, nombre) {
   ok(sql(`select count(*) from seguidores where seguidor = '${bruno.id}'`) === '0' && sql(`select count(*) from comentarios where autor = '${bruno.id}'`) === '0', 'y con ella sus comentarios y a quién seguía');
 
   // Reto de la semana: Carla pulsa «Participar» y llega a Subir con el reto puesto
+  // El banco de Ana pasa a ser de la semana pasada y cumple su reto: gana (Explorar lo dice y Ana tiene la insignia)
+  const { retoAnterior } = await import('../../js/retos.js');
+  const ant = retoAnterior(), mitad = new Date(ant.inicio + 2.5 * 864e5).toISOString();
+  sql(`update proyectos set creado = '${mitad}', coste = 40, categoria = '${ant.cat || 'casa'}', me_gusta = 3 where id = '${pid}'`);
+  p = carla.p; await p.goto(APP + '#/'); await p.reload(); await p.waitForSelector('.c-reto__ganador');
+  ok(/El banco de Ana, de Ana/.test(await p.textContent('.c-reto__ganador')), 'Explorar anuncia el ganador del reto pasado');
+  p = ana.p; await p.goto(APP + '#/perfil/yo'); await p.reload(); await p.waitForSelector('.c-insignias');
+  ok(/Ganador de reto/.test(await p.textContent('.c-insignias .c-insignia:not(.c-insignia--falta)')) || /Ganador de reto/.test(await p.locator('.c-insignia:not(.c-insignia--falta)').allTextContents().then(x => x.join(' '))), 'Ana tiene la insignia de ganadora');
   p = carla.p; await p.goto(APP + '#/'); await p.reload(); await p.waitForSelector('.c-reto');
   await p.click('.c-reto a:has-text("Participar")'); await p.waitForSelector('.c-reto-nota');
   ok(/Participas en el reto/.test(await p.textContent('.c-reto-nota')), 'el reto llega a Subir');

@@ -31,3 +31,21 @@ export function participantes(lista, reto) {
   return (lista || []).filter(p => !p.ejemplo && p.creado >= reto.inicio && p.creado < reto.fin && reto.cumple(p))
     .sort((a, b) => (b.me_gusta + 2 * b.copias) - (a.me_gusta + 2 * a.copias) || b.creado - a.creado);
 }
+
+/** El reto de la semana pasada. */
+export const retoAnterior = (ahora = Date.now()) => retoDeLaSemana(lunesDe(ahora) - DIA);
+/** Ganador de un reto ya cerrado: el participante más gustado (con al menos un me gusta o una copia). */
+export function ganador(lista, reto) {
+  const p = participantes(lista, reto)[0];
+  return p && (p.me_gusta + p.copias) > 0 ? p : null;
+}
+/** Semanas ya cerradas en las que alguno de estos proyectos cumplía el reto: [{ inicio, fin, ... }] (las 8 últimas). */
+export function semanasConReto(lista, ahora = Date.now()) {
+  const actual = lunesDe(ahora), vistas = new Map();
+  for (const p of lista || []) {
+    if (p.ejemplo || !p.creado || p.creado >= actual) continue;
+    const r = retoDeLaSemana(p.creado);
+    if (r.cumple(p)) vistas.set(r.inicio, r);
+  }
+  return [...vistas.values()].sort((a, b) => b.inicio - a.inicio).slice(0, 8);
+}
