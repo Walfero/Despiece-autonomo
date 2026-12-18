@@ -1,5 +1,5 @@
 // Dibujos SVG: vista 3D del mueble, tableros y listones con sus cortes.
-import { perfil, ejesPlano } from './diseno.js?v=53';
+import { perfil, ejesPlano } from './diseno.js?v=54';
 
 const COLORES = {
   A: '#d6a86c', B: '#e3bf8a', C: '#e3bf8a', D: '#ecd3a4', E: '#c49a5c', R: '#55595e',
@@ -162,7 +162,7 @@ function carasPrisma(c) {
 }
 
 /** Vista 3D (axonométrica) de un conjunto de cajas. Caras visibles: +x, -y, +z. `resaltar` = id de pieza o lista de ids. */
-export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueble', decorativo = false, giro = 0, indices = false, atenuar = 0.25, textoResalte = '' } = {}) {
+export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueble', decorativo = false, giro = 0, indices = false, atenuar = 0.25, textoResalte = '', cotas = false } = {}) {
   const rs = Array.isArray(resaltar) ? (resaltar.length ? resaltar : null) : resaltar;
   const lista = rs ? [].concat(rs) : null;
   CAM = camara(giro);
@@ -193,6 +193,27 @@ export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueb
       for (const [px, py] of pts) { minX = Math.min(minX, px); maxX = Math.max(maxX, px); minY = Math.min(minY, py); maxY = Math.max(maxY, py); }
       polys.push(`<g opacity="${op}"${indices ? ` data-pieza="${i}"` : ''}><polygon points="${pts.map(pt).join(' ')}" fill="${sombra(ap.color, cara.f)}" stroke="${marcada ? '#c2410c' : sombra(ap.color, 0.5)}" stroke-width="${marcada ? 4 : 1.4}" stroke-linejoin="round"/>${cara.sin ? '' : textura(c, k, ap, P, pt, cara.tex)}${cara.delante && !('forma' in c) ? tirador(c, midX, P, pt) : ''}</g>`);
     });
+  }
+  // Cotas: ancho por delante, fondo por el lado que se ve y alto por la esquina izquierda, en cm
+  if (cotas && n) {
+    const lo = k => Math.min(...cajas.map(c => c[k])), hi = k => Math.max(...cajas.map(c => c[k] + c['d' + k]));
+    const [x0, x1, y0, y1, z0, z1] = [lo('x'), hi('x'), lo('y'), hi('y'), lo('z'), hi('z')];
+    const tam = Math.max(x1 - x0, y1 - y0, z1 - z0), off = tam * 0.08, fs = Math.max(36, tam * 0.065);
+    const yf = V[1] < 0 ? y0 : y1, sy = V[1] < 0 ? -1 : 1, xr = V[0] >= 0 ? x1 : x0, sx = V[0] >= 0 ? 1 : -1, xl = V[0] >= 0 ? x0 : x1;
+    const cota = (a, b, texto) => {
+      const A = P(...a), B = P(...b);
+      for (const [px, py] of [A, B]) { minX = Math.min(minX, px - fs); maxX = Math.max(maxX, px + fs); minY = Math.min(minY, py - fs); maxY = Math.max(maxY, py + fs); }
+      const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, ancho = texto.length * fs * 0.62 + fs * 0.5;
+      minX = Math.min(minX, mx - ancho / 2); maxX = Math.max(maxX, mx + ancho / 2);
+      polys.push(`<g class="cota"><line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="#b3361b" stroke-width="${(fs * 0.08).toFixed(1)}"/>`
+        + [A, B].map(([px, py]) => `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(fs * 0.14).toFixed(1)}" fill="#b3361b"/>`).join('')
+        + `<rect x="${(mx - ancho / 2).toFixed(1)}" y="${(my - fs * 0.62).toFixed(1)}" width="${ancho.toFixed(1)}" height="${(fs * 1.24).toFixed(1)}" rx="${(fs * 0.25).toFixed(1)}" fill="#fff" stroke="#b3361b" stroke-width="${(fs * 0.06).toFixed(1)}"/>`
+        + `<text x="${mx.toFixed(1)}" y="${(my + fs * 0.36).toFixed(1)}" font-size="${fs.toFixed(0)}" font-weight="700" text-anchor="middle" fill="#7a2410" font-family="system-ui, sans-serif">${texto}</text></g>`);
+    };
+    const cm = v => `${String(Math.round(v / 5) / 2).replace('.', ',')} cm`;
+    cota([x0, yf + sy * off, z0], [x1, yf + sy * off, z0], cm(x1 - x0));
+    cota([xr + sx * off, y0, z0], [xr + sx * off, y1, z0], cm(y1 - y0));
+    cota([xl - sx * off, yf, z0], [xl - sx * off, yf, z1], cm(z1 - z0));
   }
   // Medidas generales y número de piezas para quien no ve el dibujo
   const ext = (k, d) => Math.max(...cajas.map(c => c[k] + c[d])) - Math.min(...cajas.map(c => c[k]));

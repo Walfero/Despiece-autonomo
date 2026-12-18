@@ -1,16 +1,16 @@
 // Etapa 1-2: elegir material y ajustar las medidas.
-import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=53';
-import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=53';
-import { st, cambiar, calc, plan, mem } from '../store.js?v=53';
-import { precioPorMaterial } from '../../calculo.js?v=53';
-import { ficha, porId, textoHoras } from '../../catalogo.js?v=53';
-import { pesoMueble, kgTexto } from '../../extras.js?v=53';
-import { MATERIALES } from '../../model.js?v=53';
-import { letraPieza } from '../../model.js?v=53';
-import { colorPieza } from '../../dibujo.js?v=53';
-import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=53';
-import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=53';
-import { herramientasFaltan } from '../../filtros.js?v=53';
+import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=54';
+import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=54';
+import { st, cambiar, calc, plan, mem } from '../store.js?v=54';
+import { precioPorMaterial } from '../../calculo.js?v=54';
+import { ficha, porId, textoHoras } from '../../catalogo.js?v=54';
+import { pesoMueble, kgTexto } from '../../extras.js?v=54';
+import { MATERIALES } from '../../model.js?v=54';
+import { letraPieza } from '../../model.js?v=54';
+import { colorPieza } from '../../dibujo.js?v=54';
+import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=54';
+import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=54';
+import { herramientasFaltan } from '../../filtros.js?v=54';
 
 const ZONAS_VIVAS = ['vista3d', 'avisos', 'resumen', 'ficha', 'material'];
 
@@ -82,7 +82,7 @@ function medidasHtml() {
 }
 
 const zonas = {
-  vista3d: contenido3D,
+  vista3d: () => contenido3D({ cotas: true }),
   ficha: fichaHtml,
   avisos: avisosHtml,
   material: materialHtml,
@@ -140,7 +140,7 @@ export default {
     return html`<h1 class="c-titulo-pantalla p-todo">Elige y ajusta</h1>
       <p class="c-nota p-todo">${idea?.desc || plantillaDe(st).sub}</p>
       <div class="p-col p-col--fija">
-      <figure class="c-vista" data-zona="vista3d">${contenido3D()}</figure>
+      <figure class="c-vista" data-zona="vista3d">${contenido3D({ cotas: true })}</figure>
       <section class="c-resumen" aria-label="Resumen" data-zona="resumen">${resumenHtml()}</section>
       <div class="c-ficha" data-zona="ficha">${fichaHtml()}</div>
       <div data-zona="avisos">${avisosHtml()}</div></div>
