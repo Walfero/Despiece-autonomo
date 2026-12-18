@@ -1,11 +1,12 @@
 // Etapa 3: revisar las piezas, herrajes, retales y pasos de montaje.
-import { html, crudo, mm, anunciar, enfocarClave, enfocarTitulo } from '../dom.js?v=60';
-import { icono, boton } from '../componentes.js?v=60';
-import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=60';
-import { MATERIALES, textoCantos } from '../../model.js?v=60';
-import { colorPieza } from '../../dibujo.js?v=60';
-import { idActual } from '../../acciones.js?v=60';
-import { contenido3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, cifrasEtapa, plural } from './comun-proyecto.js?v=60';
+import { html, crudo, mm, anunciar, enfocarClave, enfocarTitulo } from '../dom.js?v=61';
+import { icono, boton } from '../componentes.js?v=61';
+import { st, cambiar, calc, plan, mem, rutaProyecto } from '../store.js?v=61';
+import { avisosTamano } from '../../plan.js?v=61';
+import { MATERIALES, textoCantos } from '../../model.js?v=61';
+import { colorPieza } from '../../dibujo.js?v=61';
+import { idActual } from '../../acciones.js?v=61';
+import { contenido3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, cifrasEtapa, plural } from './comun-proyecto.js?v=61';
 
 function listaPiezas() {
   const { diseno } = calc();
@@ -49,6 +50,7 @@ export default {
       <div class="p-todo">${cifrasEtapa([[total, total === 1 ? 'pieza' : 'piezas', true], [diseno.piezas.length, 'medidas distintas'], [mats, mats === 1 ? 'material' : 'materiales'], herr ? [herr, 'herrajes'] : null], 'Resumen de las piezas')}</div>
       <div class="p-col p-col--fija"><figure class="c-vista c-vista--mini" data-zona="vista3d">${contenido3D()}</figure></div>
       <div class="p-col">
+      ${avisosTamano(plan()).map(a => html`<div class="c-aviso c-aviso--grave" role="note">${icono('aviso')}<p>${a}</p></div>`)}
       <div data-zona="lista">${listaPiezas()}</div>
       ${herrajes()}
       ${bloqueRetales()}

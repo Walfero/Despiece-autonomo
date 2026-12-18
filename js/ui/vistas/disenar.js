@@ -1,12 +1,13 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, poner } from '../dom.js?v=60';
-import { icono, boton } from '../componentes.js?v=60';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=60';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=60';
-import { MATERIALES } from '../../model.js?v=60';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=60';
-import { idActual, marcarHito } from '../../acciones.js?v=60';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar } from '../../diseno.js?v=60';
+import { html, crudo, euros0, toast, poner } from '../dom.js?v=61';
+import { icono, boton } from '../componentes.js?v=61';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=61';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=61';
+import { MATERIALES } from '../../model.js?v=61';
+import { avisosTamano } from '../../plan.js?v=61';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=61';
+import { idActual, marcarHito } from '../../acciones.js?v=61';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar } from '../../diseno.js?v=61';
 
 let sel = 0;
 const historia = []; // diseños anteriores para deshacer (los últimos 30)
@@ -136,7 +137,7 @@ const OYENTES = [['pointerdown', alPulsar], ['pointermove', alMover], ['pointeru
 
 function listaPiezas() {
   const d = dis();
-  return html`<div class="c-chips c-dis-piezas" role="group" aria-label="Piezas">${d.map((p, i) => html`<button type="button" class="c-chip" aria-pressed="${i === sel ? 'true' : 'false'}" data-accion="dis-sel" data-i="${i}" data-foco="dis-sel-${i}">
+  return html`${avisosTamano(plan()).map(a => html`<div class="c-aviso c-aviso--grave" role="note">${icono('aviso')}<p>${a}</p></div>`)}<div class="c-chips c-dis-piezas" role="group" aria-label="Piezas">${d.map((p, i) => html`<button type="button" class="c-chip" aria-pressed="${i === sel ? 'true' : 'false'}" data-accion="dis-sel" data-i="${i}" data-foco="dis-sel-${i}">
       <span class="c-chip__texto">${p.n}<small>${esLineal(p.m) ? `${cm(p['d' + p.t])} cm` : ejesPlano(p.t).map(k => cm(p['d' + k])).join(' × ')}</small></span></button>`)}</div>
     <details class="c-detalle c-dis-anadir"><summary>${icono('mas')}<span>Añadir pieza</span></summary>
       <div class="c-chips" role="group" aria-label="Añadir pieza">${[['balda', 'Balda'], ['tapa', 'Tapa'], ['lateral', 'Lateral'], ['trasera', 'Trasera'], ['frente', 'Frente'], ['pata', 'Pata'], ['travesano', 'Travesaño']]

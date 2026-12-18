@@ -232,3 +232,10 @@ test('a medida: más de 26 filas no se pisan, y un material raro no se cuela', a
   const colocadas = m.retales.reduce((s, r) => s + r.placements.length, 0) + m.tableros.reduce((s, t) => s + t.placements.length, 0);
   assert.equal(colocadas, 27);
 });
+
+test('avisosTamano: una pieza más grande que el tablero de la tienda avisa con su nombre y qué hacer', async () => {
+  const { avisosTamano } = await import('../js/plan.js');
+  const a = avisosTamano({ avisos: ['La pieza A (Tablero, 3000×700 mm) no cabe en el tablero de 2400×600 mm.', 'Las piezas B mide menos de 23 cm de lado'] });
+  assert.equal(a.length, 1);
+  assert.match(a[0], /Tablero.*pártela en dos piezas/);
+});

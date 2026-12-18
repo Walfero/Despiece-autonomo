@@ -1,7 +1,7 @@
 // De la lista de piezas a: plan de corte por material, lista de la compra y coste, por tienda.
-import { MATERIALES } from './model.js?v=60';
-import { packLinear, packSheets } from './pack.js?v=60';
-import { TIENDAS, PRODUCTOS, MARGEN_ESTIMADO } from './precios.js?v=60';
+import { MATERIALES } from './model.js?v=61';
+import { packLinear, packSheets } from './pack.js?v=61';
+import { TIENDAS, PRODUCTOS, MARGEN_ESTIMADO } from './precios.js?v=61';
 
 export const MIN_CORTE_TIENDA = 230; // Leroy Merlin: pieza mínima 23×23 cm
 
@@ -83,7 +83,7 @@ export function planTienda(diseno, tiendaId, opts = {}) {
     if (!prod) { avisos.push(`No hay precio de ${info.nombre} en ${tienda.nombre}.`); continue; }
     if (info.tipo === 'lineal') {
       const r = packLinear(pend, prod.largo, kerf);
-      for (const p of r.tooLong) avisos.push(`La pieza ${p.label} (${p.len} mm) es más larga que el listón de ${prod.largo} mm.`);
+      for (const p of r.tooLong) avisos.push(`La pieza ${p.label} (${p.nombre}, ${p.len} mm) es más larga que el listón de ${prod.largo} mm.`);
       const nCortes = r.bars.reduce((s, b) => s + b.cuts.length - (b.waste <= kerf ? 1 : 0), 0);
       cortes += nCortes;
       materiales.push({ mat, info, prod, tipo: 'lineal', barras: r.bars, stock: prod.largo, cortes: nCortes, retales: deRetal });
@@ -92,7 +92,7 @@ export function planTienda(diseno, tiendaId, opts = {}) {
     } else {
       const sheet = { w: prod.largo, h: prod.ancho };
       const r = packSheets(pend, sheet, kerf);
-      for (const p of r.tooBig) avisos.push(`La pieza ${p.label} (${p.w}×${p.h} mm) no cabe en el tablero de ${prod.largo}×${prod.ancho} mm.`);
+      for (const p of r.tooBig) avisos.push(`La pieza ${p.label} (${p.nombre}, ${p.w}×${p.h} mm) no cabe en el tablero de ${prod.largo}×${prod.ancho} mm.`);
       const nCortes = r.sheets.reduce((s, sh) => s + sh.cuts.length, 0);
       cortes += nCortes;
       const peq = r.sheets.flatMap(sh => sh.placements).filter(pl => Math.min(pl.w, pl.h) < MIN_CORTE_TIENDA).map(pl => pl.label);
@@ -142,3 +142,7 @@ export function mejorMezcla(planes) {
 }
 
 export const euros = n => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+
+/** Avisos de piezas que no salen del material de la tienda (no están en el precio), con qué hacer. */
+export const avisosTamano = pl => pl.avisos.filter(a => /no cabe|más larga que/.test(a))
+  .map(a => `${a} No entra en el precio: hazla más pequeña o pártela en dos piezas.`);
