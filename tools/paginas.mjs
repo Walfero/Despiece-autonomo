@@ -81,6 +81,28 @@ const pie = `</main>
 </html>
 `;
 
+const minus = t => /^[A-ZÁÉÍÓÚ]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1);
+
+/** Preguntas y respuestas propias de cada plano, sacadas de su cálculo. */
+function preguntasPlano(x) {
+  const { c, barato, f } = x;
+  const otras = [...c.planes].filter(pl => pl !== barato).sort((a, b) => a.total - b.total);
+  const compra = barato.materiales.map(m => {
+    const n = m.tableros ? m.tableros.length : (m.barras || []).length;
+    if (!n) return null;
+    return m.tableros ? `${n} ${n === 1 ? 'tablero' : 'tableros'} de ${minus(m.info.nombre.replace(/^Tablero de /, ''))}` : `${n} ${n === 1 ? 'listón' : 'listones'} de ${minus(m.info.nombre.replace(/^Listón /, ''))}`;
+  }).filter(Boolean);
+  const curvas = /redond|curv|arco|chafl/i.test(x.nombre);
+  const sierra = f.herramientas.find(h => /sierra/i.test(h)) || (curvas ? 'Sierra de calar para las curvas' : null);
+  const y = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0];
+  return [
+    [`${x.nombre}: ¿cuánto cuesta hacerlo tú mismo?`, `Unos ${eurosRedondo(c.minTotal)} en materiales en ${barato.tienda.nombre}, la tienda más barata para este plano.${otras.length ? ` En ${y(otras.map(pl => `${pl.tienda.nombre} sale por ${eurosRedondo(pl.total)}`))}.` : ''} Precios con IVA de ${FECHA_PRECIOS}.`],
+    [`¿Qué madera hay que comprar?`, `${compra.length ? y(compra).charAt(0).toUpperCase() + y(compra).slice(1) : 'La que indica la lista de la compra'}, además de tornillos${c.diseno.herrajes.some(h => !/tornillo|cola/.test(h.material)) ? ' y herrajes' : ''}. El plano de corte dice cómo sacar cada pieza.`],
+    [`¿Cuánto se tarda en hacerlo?`, `${textoHoras(f.horas)}, contando con que te corten las piezas en la tienda.${f.dificultad ? ` Dificultad: ${TEXTO_DIFICULTAD[f.dificultad].toLowerCase()}.` : ''}`],
+    [`¿Se puede hacer sin sierra?`, sierra ? `En parte: pide los cortes rectos en la tienda. Para el resto necesitas ${sierra.charAt(0).toLowerCase() + sierra.slice(1)}.` : 'Sí: si pides los cortes en la tienda, solo necesitas taladro, sargentos y lija.'],
+  ];
+}
+
 export function pagina(x, todos) {
   const { c, barato, f } = x;
   const nombreTienda = barato.tienda.nombre;
@@ -99,11 +121,13 @@ export function pagina(x, todos) {
     step: pasos.map((t, i) => ({ '@type': 'HowToStep', position: i + 1, text: t })),
   };
   const otros = todos.filter(o => o.id !== x.id && o.grupo === x.grupo).slice(0, 6);
+  const preguntas = preguntasPlano(x);
+  const faq = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: preguntas.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
   const miga = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Planos', item: `${BASE}planos/` },
     { '@type': 'ListItem', position: 2, name: x.nombre, item: url }] };
   return cabeza({ titulo: `Planos de ${x.nombre.charAt(0).toLowerCase() + x.nombre.slice(1)}: medidas, despiece y precio | Despiece`, desc, url, img: `${BASE}planos/img/${x.id}.png`,
-    extra: [ld, miga].map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>\n`).join('') }) + `
+    extra: [ld, faq, miga].map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>\n`).join('') }) + `
 <article>
 <p class="cat">${esc(GRUPOS.find(g => g[0] === x.grupo)?.[1] || '')}${x.diseno ? ' · Hecho con el diseñador' : ''}</p>
 <h1>${esc(x.nombre)}</h1>
@@ -139,6 +163,9 @@ ${pasos.length ? `<h2>Montaje paso a paso</h2>
 <ol class="pasos">${pasos.map(t => `<li>${esc(t)}</li>`).join('\n')}</ol>` : ''}
 
 <p class="cta"><a class="boton" href="${esc(x.enlace)}">Abrir el plano de corte</a><small>Con las piezas colocadas en cada tablero para pedir los cortes en la tienda.</small></p>
+<h2>Preguntas frecuentes</h2>
+${preguntas.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')}
+
 <h2>Guías para hacerlo bien</h2>
 <ul class="lista"><li><a href="cortar-madera-a-medida.html">Cómo pedir los cortes en la tienda</a></li><li><a href="tipos-de-tablero.html">Qué tablero elegir</a></li><li><a href="medidas-de-muebles.html">Medidas estándar de muebles</a></li><li><a href="uniones-con-tornillos.html">Cómo atornillar sin que se raje</a></li></ul>
 ${otros.length ? `<h2>Otros proyectos parecidos</h2>
