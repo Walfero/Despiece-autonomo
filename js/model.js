@@ -1,6 +1,6 @@
 // Plantillas de muebles: de unos pocos parámetros a una lista de piezas.
 // Medidas en mm. Ejes del modelo 3D: x = largo, y = fondo, z = alto.
-import { disenoPropio } from './diseno.js?v=70';
+import { disenoPropio } from './diseno.js?v=71';
 
 export const MATERIALES = {
   pata70: { tipo: 'lineal', nombre: 'Listón pino 70×70 mm', seccion: [70, 70], kgm: 2.4 },
@@ -532,11 +532,10 @@ export function empotrado(p) {
   const bis = h => h <= 900 ? 2 : h <= 1600 ? 3 : h <= 2000 ? 4 : 5;
   const enSep = n - 2; // las puertas que cuelgan de un separador llevan bisagra acodada
   const filas = [[altoPuerta, 'puertas']].concat(p.altillo ? [[altoPuertaAlt, 'altillo']] : []);
-  const herrajes = [];
-  for (const [h, q] of filas) {
-    herrajes.push({ material: 'bisagra', nombre: `Bisagras de cazoleta 35 mm rectas (${bis(h)} por puerta, ${q === 'altillo' ? 'altillo' : 'puertas de abajo'})`, cantidad: bis(h) * Math.min(2, n) });
-    if (enSep > 0) herrajes.push({ material: 'bisagra', nombre: `Bisagras de cazoleta 35 mm acodadas para las puertas que cuelgan de un separador (${q === 'altillo' ? 'altillo' : 'abajo'})`, cantidad: bis(h) * enSep });
-  }
+  const porPuerta = filas.map(([h, q]) => `${bis(h)} por puerta${q === 'altillo' ? ' del altillo' : p.altillo ? ' de abajo' : ''}`).join(', ');
+  const sumaBis = m => filas.reduce((t, [h]) => t + bis(h) * m, 0);
+  const herrajes = [{ material: 'bisagra', nombre: `Bisagras de cazoleta 35 mm rectas (${porPuerta})`, cantidad: sumaBis(Math.min(2, n)) }];
+  if (enSep > 0) herrajes.push({ material: 'bisagra', nombre: 'Bisagras de cazoleta 35 mm acodadas, para las puertas que cuelgan de un separador', cantidad: sumaBis(enSep) });
   if (p.uso === 'ropa') herrajes.push({ material: 'barra', nombre: `Barra de armario con soportes (córtala a ${Math.round(sec / 10)} cm)`, cantidad: Math.ceil(nSec / Math.floor(1500 / (sec + 10))) });
   else herrajes.push({ material: 'soporteBalda', nombre: 'Soportes de balda (4 por balda)', cantidad: 4 * nBaldas * nSec });
   const nPuertasTot = n * (p.altillo ? 2 : 1);
