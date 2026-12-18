@@ -11,7 +11,7 @@ import { calcular } from '../js/calculo.js';
 import { CATALOGO, GRUPOS, ficha, textoHoras, TEXTO_DIFICULTAD } from '../js/catalogo.js';
 import { MATERIALES } from '../js/model.js';
 import { FECHA_PRECIOS } from '../js/precios.js';
-import { vista3D } from '../js/dibujo.js';
+import { vista3D, dibujoTablero } from '../js/dibujo.js';
 import { DISENOS, ORIGINALES, estadoDe } from './ejemplos-diseno.mjs';
 
 export const BASE = 'https://walfero.github.io/Despiece-autonomo/';
@@ -145,18 +145,68 @@ export function indice(todos) {
   return cabeza({ titulo: 'Planos de muebles gratis con lista de la compra y precio | Despiece', desc, url: `${BASE}planos/`, img: `${BASE}planos/img/${todos[0].id}.png` }) + `
 <h1>Planos de muebles para hacer tú mismo</h1>
 <p class="intro">${esc(desc)} Elige uno y cambia las medidas: se recalcula todo.</p>
+<p class="cta"><a class="boton" href="calculadora.html">¿Tienes ya tus piezas? Calculadora de cortes</a></p>
 ${GRUPOS.filter(g => todos.some(x => x.grupo === g[0])).map(([g, nombre]) => `<h2>${esc(nombre)}</h2>
 <ul class="rejilla">${todos.filter(x => x.grupo === g).map(x => `<li><a href="${x.id}.html"><span class="mini">${vista3D(x.c.diseno.cajas, { decorativo: true })}</span><b>${esc(x.nombre)}</b><span>desde ${eurosRedondo(x.c.minTotal)}</span></a></li>`).join('\n')}</ul>`).join('\n')}
 ` + pie;
 }
 
 export function sitemap(todos, hoy = new Date().toISOString().slice(0, 10)) {
-  const urls = [BASE, `${BASE}planos/`, ...todos.map(x => `${BASE}planos/${x.id}.html`)];
+  const urls = [BASE, `${BASE}planos/`, `${BASE}planos/calculadora.html`, ...todos.map(x => `${BASE}planos/${x.id}.html`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${u}</loc><lastmod>${hoy}</lastmod></url>`).join('\n')}
 </urlset>
 `;
+}
+
+/** El tablero de ejemplo más lleno de todos los proyectos (para enseñar cómo se reparten las piezas). */
+function tableroEjemplo(todos) {
+  let mejor = null;
+  for (const x of todos) for (const m of x.barato.materiales) for (const t of m.tableros || [])
+    if (!mejor || t.placements.length > mejor.t.placements.length) mejor = { x, m, t };
+  return mejor;
+}
+
+/** Página de entrada para quien busca «calculadora de cortes de tablero» u «optimizador de cortes». */
+export function calculadora(todos) {
+  const { x, m, t } = tableroEjemplo(todos);
+  const url = `${BASE}planos/calculadora.html`;
+  const desc = 'Calculadora gratis de cortes de tablero: escribe tus piezas y te dice cuántos tableros comprar, cómo pedir los cortes en Leroy Merlin, Obramat o Brico Depôt y cuánto cuesta. Sin registrarte.';
+  const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Despiece: calculadora de cortes de tablero', url,
+    applicationCategory: 'DesignApplication', operatingSystem: 'Web', inLanguage: 'es', offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' }, description: desc };
+  const enlace = BASE + '#t=medida';
+  return cabeza({ titulo: 'Calculadora de cortes de tablero gratis, con lista de la compra y precio | Despiece', desc, url, img: `${BASE}planos/img/${x.id}.png`,
+    extra: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n` }) + `
+<article>
+<p class="cat">Herramienta gratis</p>
+<h1>Calculadora de cortes de tablero</h1>
+<p class="intro">Escribe las piezas de tu mueble con sus medidas. Despiece las coloca en tableros de verdad, te dice cuántos comprar y cuánto cuesta en cada tienda, y te prepara la lista para pedir los cortes en el mostrador.</p>
+<p class="cta"><a class="boton" href="${esc(enlace)}">Abrir la calculadora</a><small>Funciona en el móvil, sin registrarte. Se guarda solo en tu teléfono.</small></p>
+<figure class="dib dib--plano">${dibujoTablero(m.sheet, t.placements)}<figcaption>Así reparte las piezas de «${esc(x.nombre)}» en un tablero de ${esc(m.info.nombre.toLowerCase())} de ${cm(m.sheet.w)}×${cm(m.sheet.h)} cm: ${t.placements.length} piezas en uno.</figcaption></figure>
+
+<h2>Cómo funciona</h2>
+<ol class="pasos">
+<li>Escribe cada pieza: nombre, material, largo, ancho y cuántas. O parte de uno de los <a href="./">planos de muebles</a> y cambia las medidas.</li>
+<li>La calculadora prueba cómo caben en tableros de 244×122 cm (o en listones si son de madera maciza), contando los 4 mm que se lleva cada corte de sierra.</li>
+<li>Compara el total en Leroy Merlin, Obramat y Brico Depôt, con IVA, y te dice cuál sale más barata.</li>
+<li>Te da la lista de cortes para el mostrador y avisa de las piezas de menos de 23 cm, que en tienda no suelen cortar.</li>
+</ol>
+
+<h2>Qué tiene en cuenta</h2>
+<ul class="lista">
+<li>El grosor de la sierra entre pieza y pieza.</li>
+<li>El sentido de la veta cuando importa (puertas, frentes, baldas vistas).</li>
+<li>Los retales que ya tengas en casa: si una pieza cabe en uno, no la compra.</li>
+<li>Cantos, tornillos, bisagras, guías y cola, según el mueble.</li>
+<li>El peso y el largo de lo que vas a cargar, para saber si cabe en tu coche.</li>
+</ul>
+
+<h2>Precios</h2>
+<p>Precios con IVA consultados en ${esc(FECHA_PRECIOS)}. Son orientativos y puedes corregir cualquiera en la app: cuando lo haces, nos ayudas a actualizarlo para todos.</p>
+
+<p class="cta"><a class="boton" href="${esc(enlace)}">Calcular mis cortes</a><small>¿Aún no tienes las medidas? Mira los <a href="./">planos de muebles</a> con todo calculado.</small></p>
+</article>` + pie;
 }
 
 /** Tarjeta 1200×630 para la vista previa de WhatsApp y redes. */
@@ -191,6 +241,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   mkdirSync(`${raiz}planos/img`, { recursive: true });
   for (const x of todos) writeFileSync(`${raiz}planos/${x.id}.html`, pagina(x, todos));
   writeFileSync(`${raiz}planos/index.html`, indice(todos));
+  writeFileSync(`${raiz}planos/calculadora.html`, calculadora(todos));
   writeFileSync(`${raiz}sitemap.xml`, sitemap(todos));
   if (!process.argv.includes('--sin-img')) await imagenes(todos);
   console.log(`${todos.length} páginas en planos/`);
