@@ -1,9 +1,9 @@
 // Comunidad: proyectos publicados por los usuarios en Supabase (REST, sin librerías).
 // La clave es la pública ("publishable"): solo deja hacer lo que permiten las reglas de la base de datos.
-import { estadoVacio } from './estado.js?v=42';
-import { leerEnlace } from './enlace.js?v=42';
-import { PLANTILLAS } from './model.js?v=42';
-import { porId, CATALOGO } from './catalogo.js?v=42';
+import { estadoVacio } from './estado.js?v=43';
+import { leerEnlace } from './enlace.js?v=43';
+import { PLANTILLAS } from './model.js?v=43';
+import { porId, CATALOGO } from './catalogo.js?v=43';
 
 export const CATEGORIAS = [['taller', 'Taller'], ['casa', 'Casa'], ['exterior', 'Exterior'], ['ninos', 'Niños'], ['otros', 'Otros']];
 const GRUPO_A_CAT = { taller: 'taller', casa: 'casa', exterior: 'exterior' };
@@ -223,15 +223,38 @@ export async function listarSiguiendo(ids, { limite = 60, desde = 0 } = {}) {
 // ---------- Avisos ----------
 const CLAVE_VISTO = 'despiece:avisos-visto';
 export const avisosVistos = () => { try { return Number(localStorage.getItem(CLAVE_VISTO)) || 0; } catch { return 0; } };
-export const marcarAvisosVistos = (t = Date.now()) => { try { localStorage.setItem(CLAVE_VISTO, String(t)); } catch { /* sin almacén */ } };
+export const marcarAvisosVistos = (t = Date.now()) => {
+  try { localStorage.setItem(CLAVE_VISTO, String(t)); if (ultimasCifras) localStorage.setItem(CLAVE_CIFRAS, JSON.stringify(ultimasCifras)); } catch { /* sin almacén */ }
+};
+// Me gusta y copias de mis proyectos, tal como los vi la última vez: lo que haya subido desde entonces es un aviso
+const CLAVE_CIFRAS = 'despiece:cifras-vistas';
+let ultimasCifras = null;
+const cifrasVistas = () => { try { const o = JSON.parse(localStorage.getItem(CLAVE_CIFRAS)); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch { return null; } };
+/**
+ * Compara las cifras de mis proyectos con las que vi: [{ tipo: 'cifras', proyecto, titulo, gustos, copias, creado }].
+ * La primera vez (sin foto guardada) no avisa de nada: solo toma la foto.
+ */
+export function avisosCifras(mios, vistas, ahora = Date.now()) {
+  const foto = {};
+  for (const p of mios) if (UUID.test(String(p.id))) foto[p.id] = { g: Math.max(0, Number(p.me_gusta) || 0), c: Math.max(0, Number(p.copias) || 0) };
+  if (!vistas) return { foto, lista: [] };
+  const lista = [];
+  for (const p of mios) {
+    const a = foto[p.id], v = vistas[p.id]; if (!a) continue;
+    const gustos = Math.max(0, a.g - (Number(v?.g) || 0)), copias = Math.max(0, a.c - (Number(v?.c) || 0));
+    if (gustos || copias) lista.push({ tipo: 'cifras', proyecto: p.id, titulo: String(p.titulo || ''), gustos, copias, creado: ahora });
+  }
+  return { foto, lista: lista.sort((x, y) => (y.copias * 3 + y.gustos) - (x.copias * 3 + x.gustos)) };
+}
 /**
  * Lo que ha pasado con lo mío: comentarios de otros en mis proyectos y gente nueva que me sigue (los últimos 30 días).
- * Devuelve [{ tipo: 'comentario'|'seguidor', quien, autor, texto, proyecto, titulo, hecho, creado }] de más nuevo a más viejo.
+ * Más los me gusta y copias nuevos desde la última vez (tipo 'cifras').
+ * Devuelve [{ tipo: 'comentario'|'seguidor'|'cifras', quien, autor, texto, proyecto, titulo, hecho, creado }] de más nuevo a más viejo.
  */
 export async function avisos() {
   const s = sesion(); if (!s) return [];
   const desde = new Date(Date.now() - 30 * 864e5).toISOString();
-  const mios = await api(`proyectos?select=id,titulo&autor=eq.${s.usuario}&limit=200`).catch(() => []);
+  const mios = await api(`proyectos?select=id,titulo,me_gusta,copias&autor=eq.${s.usuario}&limit=200`).catch(() => []);
   const titulos = new Map(mios.filter(x => UUID.test(String(x.id))).map(x => [x.id, String(x.titulo || '')]));
   const [coms, segs] = await Promise.all([
     titulos.size ? api(`comentarios?select=id,proyecto,autor,autor_nombre,texto,hecho,creado&proyecto=in.(${[...titulos.keys()].join(',')})&creado=gte.${desde}&order=creado.desc&limit=50`).catch(() => []) : [],
@@ -239,7 +262,11 @@ export async function avisos() {
   ]);
   const quienes = [...new Set(segs.map(x => x.seguidor).filter(x => UUID.test(x)))];
   const nombres = new Map(quienes.length ? (await api(`perfiles?select=id,nombre&id=in.(${quienes.join(',')})`).catch(() => [])).map(x => [x.id, String(x.nombre || '').slice(0, 40)]) : []);
+  const vistas = cifrasVistas(), cif = avisosCifras(mios, vistas);
+  ultimasCifras = cif.foto;
+  if (!vistas) try { localStorage.setItem(CLAVE_CIFRAS, JSON.stringify(cif.foto)); } catch { /* sin almacén */ }
   return [
+    ...cif.lista,
     ...coms.filter(c => c.autor !== s.usuario && !bloqueados().includes(c.autor)).map(c => ({ tipo: 'comentario', quien: String(c.autor_nombre || 'Alguien').slice(0, 40), autor: String(c.autor || ''), texto: String(c.texto || '').slice(0, 140), hecho: c.hecho === true, proyecto: c.proyecto, titulo: titulos.get(c.proyecto) || '', creado: Date.parse(c.creado) || 0 })),
     ...segs.filter(x => UUID.test(x.seguidor)).map(x => ({ tipo: 'seguidor', quien: nombres.get(x.seguidor) || 'Un carpintero', autor: x.seguidor, creado: Date.parse(x.creado) || 0 })),
   ].sort((a, b) => b.creado - a.creado);
@@ -308,5 +335,5 @@ export async function borrarMiCuenta() {
   } catch { /* si fallan las fotos se sigue: la cuenta es lo importante */ }
   await api('rpc/borrar_mi_cuenta', { method: 'POST', auth: true });
   salir();
-  try { for (const k of ['despiece:autor', 'despiece:avisos-visto']) localStorage.removeItem(k); } catch { /* sin almacén */ }
+  try { for (const k of ['despiece:autor', 'despiece:avisos-visto', 'despiece:cifras-vistas']) localStorage.removeItem(k); } catch { /* sin almacén */ }
 }

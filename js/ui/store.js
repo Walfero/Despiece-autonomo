@@ -1,11 +1,11 @@
 // Estado único de la app, con suscripción. Cada cambio pasa por cambiar(): recalcula, guarda y avisa a la pantalla.
-import { migrar, serializar } from '../estado.js?v=42';
-import { calcular, planActual } from '../calculo.js?v=42';
-import { sincronizarAbierto, conciliarAbierto } from '../acciones.js?v=42';
-import * as almacen from './almacen.js?v=42';
-import { toast } from './dom.js?v=42';
-import { construirRuta } from '../rutas.js?v=42';
-import { hashActual } from '../enlace.js?v=42';
+import { migrar, serializar } from '../estado.js?v=43';
+import { calcular, planActual } from '../calculo.js?v=43';
+import { sincronizarAbierto, conciliarAbierto } from '../acciones.js?v=43';
+import * as almacen from './almacen.js?v=43';
+import { toast } from './dom.js?v=43';
+import { construirRuta } from '../rutas.js?v=43';
+import { hashActual } from '../enlace.js?v=43';
 
 const crudo = almacen.leer();
 export const st = migrar(crudo);

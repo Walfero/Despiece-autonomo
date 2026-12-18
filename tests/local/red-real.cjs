@@ -68,6 +68,7 @@ async function usuario(b, nombre) {
   const pid = p.url().match(/comunidad\/([0-9a-f-]{36})/)[1];
   ok(sql(`select titulo || '|' || array_length(fotos, 1) from proyectos where id = '${pid}'`) === 'El banco de Ana|1', 'proyecto y foto guardados');
   ok(await p.locator('.c-galeria img').count() >= 1, 'la foto se ve en la ficha');
+  await p.goto(APP + '#/perfil/yo'); await p.waitForSelector('.c-avisos'); await p.waitForTimeout(2500); // foto de sus cifras: 0 y 0
 
   // Bruno lo encuentra, le da me gusta, lo sigue, lo copia y comenta «Lo he hecho» con foto
   const bruno = await usuario(b, 'Bruno'); p = bruno.p;
@@ -95,6 +96,9 @@ async function usuario(b, nombre) {
   await p.goto(APP + '#/perfil/yo'); await p.reload(); await p.waitForSelector('.c-avisos'); await p.waitForTimeout(1200);
   const avisos = await p.textContent('.c-avisos');
   ok(/Bruno/.test(avisos) && /seguirte/.test(avisos) && /lo ha hecho/.test(avisos), 'Ana recibe los avisos de Bruno');
+  ok(/1 persona ha copiado y 1 me gusta nuevo en El banco de Ana/.test(avisos), 'Ana ve la copia y el me gusta nuevos: ' + avisos.replace(/\s+/g, ' ').slice(0, 200));
+  await p.waitForTimeout(2500); await p.reload(); await p.waitForSelector('.c-avisos'); await p.waitForTimeout(2000);
+  ok(!/ha copiado/.test(await p.textContent('.c-avisos')), 'una vez vistos, no se repiten');
   await p.goto(APP + '#/'); await p.click('[data-accion="com-orden"][data-id="recientes"]'); await p.waitForSelector('text=El banco de Ana');
   ok(/1 lo ha hecho|lo han hecho/.test(await p.textContent('.c-post:has-text("El banco de Ana")')), 'la loseta dice que alguien lo ha hecho');
 
