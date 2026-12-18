@@ -1,13 +1,13 @@
 // Modo tienda: la lista de la compra y los cortes para el mostrador, para usar con una mano y sin cobertura.
-import { html, toast } from '../dom.js?v=50';
-import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=50';
-import { st, cambiar, calc, plan } from '../store.js?v=50';
-import { construirRuta } from '../../rutas.js?v=50';
-import { euros } from '../../plan.js?v=50';
-import { listaCompra, listaMostrador, textoMostrador, firmaCortes, unidadTexto } from '../../tienda.js?v=50';
-import { ponerTienda, marcarComprado, compradoDe, marcarCorte, cortesHechos, idActual, paramsDe } from '../../acciones.js?v=50';
-import { imprimirProyecto } from '../imprimir.js?v=50';
-import { cabeceraModo, avisoConexion, vigilarConexion, dejarDeVigilarConexion, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=50';
+import { html, toast } from '../dom.js?v=51';
+import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=51';
+import { st, cambiar, calc, plan } from '../store.js?v=51';
+import { construirRuta } from '../../rutas.js?v=51';
+import { euros } from '../../plan.js?v=51';
+import { listaCompra, listaMostrador, textoMostrador, firmaCortes, unidadTexto } from '../../tienda.js?v=51';
+import { ponerTienda, marcarComprado, compradoDe, marcarCorte, cortesHechos, idActual, paramsDe } from '../../acciones.js?v=51';
+import { imprimirProyecto } from '../imprimir.js?v=51';
+import { cabeceraModo, avisoConexion, vigilarConexion, dejarDeVigilarConexion, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=51';
 
 const rutaTienda = (pestana = 'compra') => construirRuta({ vista: 'tienda', id: idActual(st), pestana });
 const pestanaDe = ctx => (ctx.ruta.pestana === 'mostrador' ? 'mostrador' : 'compra');
