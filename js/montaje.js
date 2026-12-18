@@ -1,5 +1,5 @@
 // Esquemas de montaje (puro, sin DOM): qué piezas del dibujo ya están puestas, cuáles se añaden y cuáles se trabajan en cada paso.
-import { pasosConPiezas } from './taller.js?v=58';
+import { pasosConPiezas } from './taller.js?v=59';
 
 /** Herrajes que tienen su propia caja en el dibujo (material → id de caja). */
 const CAJA_HERRAJE = [[/^rueda/, 'R']];

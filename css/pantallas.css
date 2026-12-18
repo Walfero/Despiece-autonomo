@@ -1179,6 +1179,13 @@ body:has(.p-comunidad--ficha) .c-cabecera__titulo { position: absolute; width: 1
   .p-publicado > * { grid-column: 2; min-width: 0; }
   .p-publicado > .c-ficha-foto { grid-column: 1; grid-row: 1 / span 30; position: sticky; top: 72px; margin: 0; border-radius: var(--r-l); overflow: hidden; }
   .p-publicado > .c-ficha-foto .c-galeria__foto { max-height: calc(100vh - 180px); }
+  /* Diseñador: el 3D grande a la izquierda (fijo al bajar); piezas y medidas a la derecha */
+  .c-vista--disenar:has(.c-dis-3d) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--e6); align-items: start; }
+  .c-vista--disenar:has(.c-dis-3d) > * { grid-column: 2; min-width: 0; }
+  .c-vista--disenar:has(.c-dis-3d) > .c-titulo-pantalla { grid-column: 1 / -1; }
+  .c-vista--disenar > :has(> .c-dis-3d) { grid-column: 1; grid-row: 2 / span 20; position: sticky; top: 72px; }
+  .c-vista--disenar > :has(> .c-dis-3d) .c-dis-3d { position: static; }
+  .c-dis-3d__lienzo svg { height: max(26vh, calc(100vh - 340px)); max-height: 620px; }
   .p-comunidad--ficha .p-publicado .c-titulo-pantalla { margin-top: 0; font-size: var(--t-3xl, 2.5rem); }
 }
 @media (min-width: 1440px) {
