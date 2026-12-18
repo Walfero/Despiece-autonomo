@@ -1,9 +1,11 @@
 // Cálculo del proyecto en edición, con memoria (puro, sin DOM).
-import { PLANTILLAS } from './model.js?v=83';
+import { PLANTILLAS, MATERIALES } from './model.js?v=83';
 import { planTodas, planTienda, mejorMezcla } from './plan.js?v=83';
 import { conAcabado } from './extras.js?v=83';
 import { ficha } from './catalogo.js?v=83';
 import { copia, proyectoDe } from './estado.js?v=83';
+import { limpiarDis, medidasTotales, ejesPlano } from './diseno.js?v=83';
+const esLineal = m => MATERIALES[m]?.tipo === 'lineal';
 
 const MAX = 60;
 const memo = new Map();
@@ -123,5 +125,47 @@ export function ajusteQueAhorra(st) {
       if (menos && ahorro > 5 && (!mejor || ahorro > mejor.ahorro)) mejor = { k: d.k, label: d.label, valor: (p[d.k] - delta) / 10, ahorro };
     }
   }
+  return guardar(memoAjuste, clave, mejor);
+}
+
+/**
+ * Diseño propio: si el último tablero de un material se compra casi vacío, busca la pieza (y sus
+ * iguales) que, recortada de 1 a 5 cm en una medida, deja de necesitarlo.
+ * Devuelve { indices, k ('dx'|'dy'|'dz'), valor (cm), nombre, ahorro } o null.
+ */
+export function ajustePiezaQueAhorra(st) {
+  if (st.plantilla !== 'diseno') return null;
+  const c = calcular(st), actual = planActual(st, c), dis = paramsDe(st).dis || [];
+  const casi = actual.materiales.filter(m => m.tipo === 'tablero' && m.prod && m.tableros.length > 1
+    && m.tableros[m.tableros.length - 1].usedArea / (m.sheet.w * m.sheet.h) < 0.15);
+  if (!casi.length || !c.diseno.cajas || c.diseno.cajas.length !== dis.length) return null;
+  const clave = JSON.stringify(['pieza', paramsDe(st), st.acabado, st.kerf, st.precios, st.retales, actual.tienda.id]);
+  if (memoAjuste.has(clave)) return memoAjuste.get(clave);
+  const ids = new Set(casi.flatMap(m => m.tableros[m.tableros.length - 1].placements.map(p => p.id)));
+  const opts = { kerf: st.kerf, precios: st.precios, retales: st.retales };
+  const vistos = new Set();
+  let mejor = null;
+  for (let i = 0; i < dis.length; i++) {
+    const p = dis[i], id = c.diseno.cajas[i].id;
+    if (!ids.has(id) || vistos.has(id) || esLineal(p.m)) continue;
+    vistos.add(id);
+    const indices = dis.map((q, j) => (c.diseno.cajas[j].id === id ? j : -1)).filter(j => j >= 0);
+    for (const k of ejesPlano(p.t).map(e => 'd' + e)) {
+      for (let delta = 10; delta <= 50; delta += 10) {
+        if (p[k] - delta < 50) break;
+        const otroDis = limpiarDis(dis.map((q, j) => (indices.includes(j) ? { ...q, [k]: q[k] - delta } : q)));
+        const prm = { ...paramsDe(st), dis: otroDis, ...medidasTotales(otroDis) };
+        let otro;
+        try { otro = planTienda(conAcabado(PLANTILLAS.diseno.fn(prm), st.acabado), actual.tienda.id, opts); } catch { break; }
+        const ahorro = actual.total - otro.total;
+        const menos = casi.some(m => (otro.materiales.find(x => x.mat === m.mat)?.tableros.length ?? 0) < m.tableros.length);
+        if (menos && ahorro > 5) {
+          if (!mejor || delta < mejor.delta || (delta === mejor.delta && ahorro > mejor.ahorro)) mejor = { indices, k, valor: (p[k] - delta) / 10, nombre: p.n, ahorro, delta };
+          break;
+        }
+      }
+    }
+  }
+  if (mejor) delete mejor.delta;
   return guardar(memoAjuste, clave, mejor);
 }

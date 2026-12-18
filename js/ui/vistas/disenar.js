@@ -7,6 +7,8 @@ import { abrirVisor, botonVisor } from '../visor.js?v=83';
 import { miniatura } from '../miniatura.js?v=83';
 import { MATERIALES } from '../../model.js?v=83';
 import { avisosTamano } from '../../plan.js?v=83';
+import { tablerosCasiVacios } from '../../tienda.js?v=83';
+import { ajustePiezaQueAhorra } from '../../calculo.js?v=83';
 import { proyectoDe, progresoVacio } from '../../estado.js?v=83';
 import { idActual, marcarHito } from '../../acciones.js?v=83';
 import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=83';
@@ -137,9 +139,24 @@ function alSoltar(ev) {
 const anunciarPieza = () => { const p = dis()[sel]; if (p) toast(`Elegida: ${p.n}`); };
 const OYENTES = [['pointerdown', alPulsar], ['pointermove', alMover], ['pointerup', alSoltar], ['pointercancel', alSoltar]];
 
+/** Aviso de tablero comprado para una pieza suelta, con la pieza que conviene recortar. */
+function avisoCasiVacio() {
+  const casi = tablerosCasiVacios(plan());
+  if (!casi.length) return '';
+  const aj = ajustePiezaQueAhorra(st), num = v => String(v).replace('.', ',');
+  return casi.map((t, i) => {
+    const nombres = [...new Set(t.piezas.map(x => `«${x.nombre}»`))].join(', ');
+    return html`<div class="c-aviso" role="note">${icono('aviso')}<div>
+      <p>El último tablero de ${t.nombre.toLowerCase()} se compra solo para ${nombres}. ${i === 0 && aj
+        ? `Con ${nombres === `«${aj.nombre}»` ? '' : `«${aj.nombre}» a `}${num(aj.valor)} cm de ${NOMBRE_MEDIDA[aj.k].toLowerCase()} ya no hace falta y te ahorras ${euros0(Math.round(aj.ahorro))}.`
+        : `Si la acortas un poco o la cambias de material, te ahorras ${euros0(Math.round(t.precio))}.`}</p>
+      ${i === 0 && aj ? boton({ texto: `Dejar «${aj.nombre}» en ${num(aj.valor)} cm`, tipo: 'secundario', accion: 'dis-ajuste', datos: { k: aj.k, v: aj.valor * 10, i: aj.indices.join(',') }, foco: 'dis-ajuste' }) : ''}</div></div>`;
+  });
+}
+
 function listaPiezas() {
   const d = dis();
-  return html`${avisosTamano(plan()).map(a => html`<div class="c-aviso c-aviso--grave" role="note">${icono('aviso')}<p>${a}</p></div>`)}<div class="c-chips c-dis-piezas" role="group" aria-label="Piezas">${d.map((p, i) => html`<button type="button" class="c-chip" aria-pressed="${i === sel ? 'true' : 'false'}" data-accion="dis-sel" data-i="${i}" data-foco="dis-sel-${i}">
+  return html`${avisosTamano(plan()).map(a => html`<div class="c-aviso c-aviso--grave" role="note">${icono('aviso')}<p>${a}</p></div>`)}${avisoCasiVacio()}<div class="c-chips c-dis-piezas" role="group" aria-label="Piezas">${d.map((p, i) => html`<button type="button" class="c-chip" aria-pressed="${i === sel ? 'true' : 'false'}" data-accion="dis-sel" data-i="${i}" data-foco="dis-sel-${i}">
       <span class="c-chip__texto">${p.n}<small>${esLineal(p.m) ? `${cm(p['d' + p.t])} cm` : ejesPlano(p.t).map(k => cm(p['d' + k])).join(' × ')}</small></span></button>`)}</div>
     <details class="c-detalle c-dis-anadir"><summary>${icono('mas')}<span>Añadir pieza</span></summary>
       <div class="c-chips" role="group" aria-label="Añadir pieza">${[['balda', 'Balda'], ['tapa', 'Tapa'], ['lateral', 'Lateral'], ['trasera', 'Trasera'], ['frente', 'Frente'], ['pata', 'Pata'], ['travesano', 'Travesaño']]
@@ -257,6 +274,14 @@ export default {
         return;
       }
       toast(n ? `${n === 1 ? 'Pieza partida' : `${n} cortes hechos`}: une las partes con espigas, galletas o un listón por debajo` : 'No se ha podido partir más', { ms: 5000 });
+    },
+    'dis-ajuste': el => {
+      const { k } = el.dataset, v = Number(el.dataset.v), idx = String(el.dataset.i).split(',').map(Number);
+      if (!['dx', 'dy', 'dz'].includes(k) || !(v > 0)) return;
+      sel = idx[0] || 0;
+      editar(d => { for (const j of idx) if (d[j]) d[j][k] = v; }, ZONAS);
+      document.getElementById(`dis-${k}`)?.focus();
+      toast('Medida ajustada: un tablero menos');
     },
     'dis-altura': () => { enAltura = !enAltura; repintar(['dis3d']); },
     'dis-iman': () => { iman = !iman; repintar(['dis3d']); toast(iman ? 'Las piezas se encajan solas al moverlas' : 'Movimiento libre: no se encajan'); },

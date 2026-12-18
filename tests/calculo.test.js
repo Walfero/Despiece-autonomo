@@ -109,3 +109,16 @@ test('ajusteQueAhorra propone la medida que ahorra un tablero casi vacío', asyn
   assert.equal(aj.k, 'alto');
   assert.ok(aj.valor >= 70 && aj.valor < 80 && aj.ahorro > 5);
 });
+
+test('ajustePiezaQueAhorra recorta la pieza que va sola en un tablero del diseño propio', async () => {
+  const { ajustePiezaQueAhorra } = await import('../js/calculo.js');
+  const { medidasTotales } = await import('../js/diseno.js');
+  const base = { m: 'mel16', t: 'z', y: 0, z: 0, dz: 16, f: 'recta', r: 0, b: 0 };
+  const st = estadoVacio(); st.plantilla = 'diseno';
+  const dis = [{ ...base, n: 'Tapa', x: 0, dx: 2000, dy: 1000 }, { ...base, n: 'Balda', x: 0, z: 400, dx: 440, dy: 1000 }];
+  st.proyectos.diseno = { ...st.proyectos.diseno, dis, ...medidasTotales(dis) };
+  const aj = ajustePiezaQueAhorra(st);
+  assert.deepEqual([aj.nombre, aj.k, aj.valor, aj.indices], ['Balda', 'dx', 43, [1]]);
+  assert.ok(aj.ahorro > 5);
+  assert.equal(ajustePiezaQueAhorra(estadoVacio()), null);
+});
