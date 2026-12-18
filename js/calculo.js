@@ -81,7 +81,7 @@ const memoGuardado = new Map();
 /**
  * Coste de un proyecto guardado calculado con sus propias medidas (no con las del proyecto abierto):
  * la tienda elegida si vale, si no la más barata, y los precios, kerf, retales y acabado de la app.
- * Devuelve { total, aprox } o null si el guardado no se puede calcular.
+ * Devuelve { total, aprox, pasos } o null si el guardado no se puede calcular.
  */
 export function costeGuardado(st, g) {
   const pl = g && PLANTILLAS[g.plantilla];
@@ -94,7 +94,7 @@ export function costeGuardado(st, g) {
       const planes = planTodas(diseno, { kerf: st.kerf, precios: st.precios, retales: st.retales });
       const barata = planes.reduce((a, b) => (b.total < a.total ? b : a));
       const p = planes.find(x => x.tienda.id === st.tienda) || barata;
-      r = guardar(memoGuardado, clave, { total: p.total, aprox: p.aprox >= 0.5 });
+      r = guardar(memoGuardado, clave, { total: p.total, aprox: p.aprox >= 0.5, pasos: diseno.pasos?.length || 0 });
     } catch { return null; }
   }
   return r;
