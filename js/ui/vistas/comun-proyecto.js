@@ -1,12 +1,12 @@
 // Piezas compartidas por las etapas del proyecto: zonas, 3D, retales, planos de corte y herramientas.
-import { html, crudo, esc, poner, $$ } from '../dom.js?v=44';
-import { icono, boton } from '../componentes.js?v=44';
-import { vista3D, dibujoTablero, dibujoListon } from '../../dibujo.js?v=44';
-import { frase } from '../../tienda.js?v=44';
-import { MATERIALES } from '../../model.js?v=44';
-import { anadirRetal, quitarRetal, ponerRetal, ponerHerramienta } from '../../acciones.js?v=44';
-import { claveHerramienta, herramientasFaltan } from '../../filtros.js?v=44';
-import { st, cambiar, calc, mem } from '../store.js?v=44';
+import { html, crudo, esc, poner, $$ } from '../dom.js?v=45';
+import { icono, boton } from '../componentes.js?v=45';
+import { vista3D, dibujoTablero, dibujoListon } from '../../dibujo.js?v=45';
+import { frase } from '../../tienda.js?v=45';
+import { MATERIALES } from '../../model.js?v=45';
+import { anadirRetal, quitarRetal, ponerRetal, ponerHerramienta } from '../../acciones.js?v=45';
+import { claveHerramienta, herramientasFaltan } from '../../filtros.js?v=45';
+import { st, cambiar, calc, mem } from '../store.js?v=45';
 
 /** Marca una zona repintable: el contenido sale de zonas[nombre](ctx). */
 /** Tira de cifras clave al principio de cada paso: lo primero que se lee. items = [[valor, texto, destacado?]] */
@@ -95,7 +95,7 @@ const cotas = sheet => html`<span class="c-cota c-cota--h" aria-hidden="true"><s
 export function bloquesPlano(pl) {
   return pl.materiales.map(m => {
     const retales = (m.retales || []).length ? html`<div class="c-retales-usados"><h3>De tus retales (los cortas tú en casa)</h3>${m.retales.map((r, i) => m.tipo === 'tablero'
-      ? html`<figure class="c-plano">${crudo(dibujoTablero(r.sheet, r.placements))}<figcaption>Retal ${i + 1} de ${r.sheet.w}×${r.sheet.h} mm: ${r.placements.map(x => x.label).join(', ')}</figcaption></figure>`
+      ? html`<figure class="c-plano">${crudo(dibujoTablero(r.sheet, r.placements, { veta: !!m.info.veta }))}<figcaption>Retal ${i + 1} de ${r.sheet.w}×${r.sheet.h} mm: ${r.placements.map(x => x.label).join(', ')}</figcaption></figure>`
       : html`<div class="c-liston"><div class="c-liston__tit">Retal de ${r.largo} mm<span>sobran ${r.waste} mm</span></div>${crudo(dibujoListon(r.largo, r.cortes))}
          <div class="c-liston__pie">${r.cortes.map(c => `${c.label}: ${c.len}`).join(' · ')}</div></div>`)}</div>` : '';
     if (!m.prod) return html`<section class="c-bloque c-bloque--plano"><h2 class="c-bloque__titulo">${m.info.nombre}</h2><p class="c-nota">No hay que comprar: todo sale de tus retales.</p>${retales}</section>`;
@@ -104,9 +104,9 @@ export function bloquesPlano(pl) {
         <p class="c-nota">${m.prod.nombre} · ${m.sheet.w}×${m.sheet.h} mm · ${m.tableros.length} ${m.tableros.length === 1 ? 'tablero' : 'tableros'}</p>
         ${m.tableros.map((t, i) => {
           const apr = Math.round(100 * t.usedArea / (m.sheet.w * m.sheet.h));
-          return html`<figure class="c-plano c-plano--hoja"><p class="c-plano__cajetin" aria-hidden="true"><span>Tablero ${i + 1}/${m.tableros.length}</span><span>${m.sheet.w} × ${m.sheet.h}${m.info.grosor ? ` × ${m.info.grosor}` : ''}</span><span>Aprov. ${apr} %</span></p>
-            <div class="c-plano__dibujo">${cotas(m.sheet)}${crudo(dibujoTablero(m.sheet, t.placements))}</div>
-            <figcaption>Tablero ${i + 1}: se aprovecha el ${apr} %. ${apr < 60 ? 'El sobrante es grande: guárdalo para otro proyecto o pide que te lo corten en trozos manejables.' : ''}</figcaption></figure>
+          return html`<figure class="c-plano c-plano--hoja"><p class="c-plano__cajetin" aria-hidden="true"><span>Tablero ${i + 1}/${m.tableros.length}</span><span>${m.sheet.w} × ${m.sheet.h}${m.info.grosor ? ` × ${m.info.grosor}` : ''}</span><span>Aprov. ${apr} %</span>${m.info.veta ? html`<span>Veta →</span>` : ''}</p>
+            <div class="c-plano__dibujo">${cotas(m.sheet)}${crudo(dibujoTablero(m.sheet, t.placements, { veta: !!m.info.veta }))}</div>
+            <figcaption>Tablero ${i + 1}: se aprovecha el ${apr} %. ${m.info.veta ? 'Las piezas van con la veta a lo largo, como el tablero: no las gires al cortar. ' : ''}${apr < 60 ? 'El sobrante es grande: guárdalo para otro proyecto o pide que te lo corten en trozos manejables.' : ''}</figcaption></figure>
             <details class="c-detalle"><summary><span>Orden de cortes (${t.cuts.length})</span></summary><ol class="c-pasos">${t.cuts.map(c => html`<li>${frase(c)}</li>`)}</ol></details>`;
         })}</section>`;
     }

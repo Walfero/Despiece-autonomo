@@ -89,6 +89,7 @@
 .c-tienda__nombre { font-size: var(--t-xs); color: var(--tinta-2); font-weight: 600; }
 .c-tienda__total { font-size: var(--t-l); font-family: var(--fuente-titulo); letter-spacing: -0.01em; }
 .c-tienda small { color: var(--tinta-2); font-size: var(--t-xs); }
+.c-tienda__barata { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: inherit !important; } .c-tienda__barata svg { width: 13px; height: 13px; flex: none; }
 .c-tienda__margen { color: var(--aviso) !important; font-weight: 600; }
 .c-bloque--compra { margin-top: var(--e4); }
 
