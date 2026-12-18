@@ -3,9 +3,23 @@ import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc, pone
 import { icono, boton, vacio, barraTabs } from '../componentes.js?v=75';
 import { st, cambiar, mem, rutaProyecto } from '../store.js?v=75';
 import { PLANTILLAS } from '../../model.js?v=75';
-import { borrar, deshacerBorrado, duplicar, renombrar } from '../../acciones.js?v=75';
+import { borrar, deshacerBorrado, duplicar, renombrar, retomarTaller } from '../../acciones.js?v=75';
+import { costeGuardado } from '../../calculo.js?v=75';
 import { etapaDe, costeFila } from './inicio.js?v=75';
 import { leerPapelera, echarAPapelera, sacarDePapelera, vaciarPapelera, haceCuanto } from '../../papelera.js?v=75';
+
+/** Montaje del guardado: null si no se ha empezado; si no, { paso, n, hechos, terminado }. */
+function montajeDe(g) {
+  const n = costeGuardado(st, g)?.pasos || 0;
+  return retomarTaller(st.progreso[g.id]?.taller, n);
+}
+
+function estado(g, e) {
+  const m = montajeDe(g);
+  if (m?.terminado) return html`<span class="c-dato">Terminado</span>`;
+  if (m) return html`<span class="c-dato">Montando: paso ${m.paso + 1} de ${m.n}</span>`;
+  return e.nombre ? html`<span class="c-dato">Paso: ${e.nombre}</span>` : '';
+}
 
 function fila(g) {
   const e = etapaDe(g.id);
@@ -17,7 +31,7 @@ function fila(g) {
         <input id="nombre-${g.id}" class="c-input" value="${g.params.nombre}" maxlength="60" data-cambio="renombrar-fin" data-id="${g.id}" data-tecla="renombrar-tecla" autocomplete="off">`
         : html`<a class="c-tarjeta__titulo c-tarjeta__enlace" href="${rutaProyecto(g.id, e.etapa || 'elegir')}" data-foco="abrir-${g.id}">${g.params.nombre}</a>`}
       <small>${PLANTILLAS[g.plantilla].nombre}${fecha ? ` · ${fechaCorta(fecha)}` : ''}</small>
-      <span class="c-tarjeta__meta">${costeFila(g)}${e.nombre ? html`<span class="c-dato">Paso: ${e.nombre}</span>` : ''}</span>
+      <span class="c-tarjeta__meta">${costeFila(g)}${estado(g, e)}</span>
     </div>
     <div class="c-tarjeta__acciones">
       ${edita ? boton({ texto: 'Listo', tipo: 'primario', accion: 'renombrar-ok', datos: { id: g.id }, foco: `ok-${g.id}` })
@@ -33,7 +47,12 @@ const zonas = {
     if (!st.guardados.length) return vacio({ titulo: 'Aún no tienes proyectos guardados', texto: 'Elige una idea, ajústala y pulsa Guardar en el menú del proyecto.',
       accion: boton({ texto: 'Ver las ideas', tipo: 'primario', href: '#/catalogo' }) });
     const lista = [...st.guardados].sort((a, b) => (b.modificado || b.fecha) - (a.modificado || a.fecha));
-    return html`<ul class="c-lista-proyectos">${lista.map(fila)}</ul>`;
+    const hechos = lista.filter(g => montajeDe(g)?.terminado);
+    const enMarcha = lista.filter(g => !hechos.includes(g));
+    if (!hechos.length) return html`<ul class="c-lista-proyectos">${lista.map(fila)}</ul>`;
+    const grupo = (id, titulo, l) => l.length ? html`<section class="c-seccion" aria-labelledby="${id}"><div class="c-seccion__cab"><h2 id="${id}">${titulo} (${l.length})</h2></div>
+      <ul class="c-lista-proyectos">${l.map(fila)}</ul></section>` : '';
+    return html`${grupo('h-en-marcha', 'En marcha', enMarcha)}${grupo('h-terminados', 'Terminados', hechos)}`;
   },
   papelera: () => {
     const l = leerPapelera();

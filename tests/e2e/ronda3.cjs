@@ -66,6 +66,19 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
     ok(JSON.stringify(filas3) === JSON.stringify(filas2.map(f => f.eur)), 'abrir otro proyecto no cambia los costes de la lista ' + filas3.join(' / '));
     ok(!p.errs.length, 'sin errores ' + p.errs.join('|')); await ctx.close(); }
 
+  // ---- Mis proyectos: en marcha / terminados y paso de montaje ----
+  { const { ctx, p } = await nuevo();
+    const fx = JSON.parse(fs.readFileSync('/home/user/Despiece-autonomo/tests/fixtures/v12.json', 'utf8'));
+    const [a, e] = fx.guardados.map(g => g.id);
+    fx.progreso = { [a]: { etapa: 'montar', hitos: {}, taller: { paso: 2, pasos: { 0: true, 1: true } } }, [e]: { etapa: 'montar', hitos: {}, taller: { paso: 0, pasos: {}, fin: true } } };
+    await p.goto(B); await p.evaluate(t => localStorage.setItem('despiece:v1', t), JSON.stringify(fx)); await p.reload();
+    await p.goto(B + '#/proyectos'); await p.waitForSelector('#h-terminados');
+    const marcha = await txt(p, '[aria-labelledby=h-en-marcha]'), hech = await txt(p, '[aria-labelledby=h-terminados]');
+    ok(/En marcha \(1\)/.test(marcha) && /Montando: paso 3 de \d+/.test(marcha), 'Mis proyectos: en marcha con "Montando: paso 3 de N" (' + marcha.slice(0, 120) + ')');
+    ok(/Terminados \(1\)/.test(hech) && /Terminado/.test(hech), 'Mis proyectos: el terminado va a su grupo (' + hech.slice(0, 80) + ')');
+    await p.screenshot({ path: S + 'mis-proyectos.png', fullPage: true });
+    ok(!p.errs.length, 'sin errores ' + p.errs.join('|')); await ctx.close(); }
+
   // ---- Catálogo: contadores, chips sin resultados y quitar de uno en uno ----
   { const { ctx, p } = await nuevo();
     await p.goto(B + '#/catalogo'); await p.waitForSelector('.c-chip__n');
