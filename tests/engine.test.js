@@ -256,3 +256,14 @@ test('elegir una idea de exterior marca el lasur; una de interior lo quita', asy
   elegirCatalogo(st, 'banco-ruedas'); assert.equal(st.acabado, 'no');
   st.acabado = 'barniz'; elegirCatalogo(st, 'banco-ruedas'); assert.equal(st.acabado, 'barniz');
 });
+
+test('apartarSinGuardar: solo guarda en la papelera un mueble sin guardar en el que ya se trabajó', async () => {
+  const { elegirCatalogo, apartarSinGuardar, marcarHito } = await import('../js/acciones.js');
+  const { estadoVacio } = await import('../js/estado.js');
+  const st = estadoVacio(); elegirCatalogo(st, 'banco-ruedas');
+  assert.equal(apartarSinGuardar(st), null);
+  marcarHito(st, 'ajustar', 'ses');
+  const rec = apartarSinGuardar(st);
+  assert.equal(rec.g.plantilla, 'banco'); assert.equal(rec.g.params.nombre, 'Banco de trabajo con ruedas');
+  st.abierto = 'g1'; assert.equal(apartarSinGuardar(st), null);
+});
