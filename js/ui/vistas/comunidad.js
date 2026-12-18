@@ -128,19 +128,24 @@ function filtrada() {
     && (!q || sinAcentos(`${p.titulo} ${p.descripcion} ${p.autor_nombre} ${PLANTILLAS[p.plantilla].nombre}`).includes(q)));
 }
 function rejillaHtml() {
+  const reto = html`<div data-zona="reto">${retoHtml()}</div>`;
+  const lista = m.lista && filtrada();
+  return lista?.length ? resultadosHtml(lista, reto) : html`${resultadosHtml(lista)}${reto}`;
+}
+function resultadosHtml(l, reto) {
   if (!m.lista) return html`<ul class="c-feed c-feed--cargando" aria-hidden="true">${[1, 2, 3, 4].map(() => html`<li class="c-post c-post--hueco"></li>`)}</ul><p class="sr-only" role="status">Cargando proyectos…</p>`;
-  const l = filtrada();
   if (m.error && !l.length) return vacio({ titulo: 'No se pudo cargar la comunidad', texto: m.error, accion: boton({ texto: 'Reintentar', tipo: 'primario', accion: 'com-reintentar' }) });
   if (!l.length && m.fin && m.orden === 'siguiendo') return vacio({ titulo: m.sigo?.size ? 'La gente que sigues aún no ha subido nada' : 'Aún no sigues a nadie',
     texto: 'Entra en el perfil de alguien cuyos muebles te gusten y pulsa «Seguir». Aquí verás lo nuevo que suba.', accion: boton({ texto: 'Ver lo más gustado', tipo: 'primario', accion: 'com-orden', datos: { id: 'populares' } }) });
   if (!l.length && m.fin) return vacio({ titulo: m.q || m.cat !== 'todo' || m.precio ? 'Nada por aquí todavía' : 'Aún no hay proyectos publicados',
     texto: m.q || m.cat !== 'todo' || m.precio ? 'Prueba con otra palabra, otro tipo u otro presupuesto. O sube el tuyo y sé el primero.' : 'Sube el tuyo: unas fotos y sus piezas bastan.',
     accion: boton({ texto: 'Subir proyecto', tipo: 'primario', href: '#/subir', icono: 'mas' }) });
-  // Primero el premio (las primeras fotos) y después la pregunta de gustos, para que «Para ti» se entienda
+  // El reto se muestra después de los tres primeros proyectos.
   const corte = Math.min(3, l.length);
   return html`<ul class="c-feed">${l.slice(0, corte).map((p, i) => tarjeta(p, i))}</ul>
-    ${portadaHtml()}${tarjetaGustos() || tarjetaInstalar()}
+    ${reto}
     ${l.length > corte ? html`<ul class="c-feed c-feed--sigue">${l.slice(corte).map((p, i) => tarjeta(p, i + corte))}</ul>` : ''}
+    ${tarjetaGustos() || tarjetaInstalar() || portadaHtml()}
     ${m.fin ? html`<p class="c-feed__fin">Has llegado al final. ${crudo('<a class="c-enlace" href="#/subir">Sube el tuyo</a>')} y que te vean.</p>`
       : html`<div class="c-feed__mas" data-centinela>${m.cargando ? html`<p class="c-nota" role="status">Cargando más…</p>` : boton({ texto: 'Ver más', tipo: 'texto', accion: 'com-mas' })}</div>`}`;
 }
@@ -151,11 +156,17 @@ function filtrosHtml() {
   // Sus opciones comparten data-foco con el botón que lo abre: al elegir, el foco vuelve a él.
   const precio = PRECIOS.find(([v]) => v === m.precio) || PRECIOS[0];
   const opcion = ([v, t]) => html`<button type="button" class="c-chip" aria-pressed="${String(m.precio === v)}" data-accion="com-precio" data-id="${v}" data-foco="com-precio-menu">${t}</button>`;
-  const orden = html`<div class="c-chips c-chips--orden" role="group" aria-label="Ordenar">${chip('com-orden', 'parati', 'Para ti', m.orden === 'parati')}${sesion() ? chip('com-orden', 'siguiendo', 'Siguiendo', m.orden === 'siguiendo') : ''}${chip('com-orden', 'recientes', 'Recientes', m.orden === 'recientes')}${chip('com-orden', 'populares', 'Más gustados', m.orden === 'populares')}</div>`;
-  return html`${orden}<div class="c-filtros">
+  const ordenes = [['parati', 'Para ti'], ...(sesion() ? [['siguiendo', 'Siguiendo']] : []), ['recientes', 'Recientes'], ['populares', 'Más gustados']];
+  const tipos = [['todo', 'Todo'], ...CATEGORIAS];
+  const selector = (accion, etiqueta, opciones, valor) => html`<select class="c-filtro-movil" aria-label="${etiqueta}" data-cambio="${accion}" data-foco="${accion}-movil">
+    ${opciones.map(([id, t]) => html`<option value="${id}" ${id === valor ? 'selected' : ''}>${t}</option>`)}</select>`;
+  return html`${selector('com-orden', 'Ordenar', ordenes, m.orden)}
+    <div class="c-chips c-chips--orden" role="group" aria-label="Ordenar">${ordenes.map(([id, t]) => chip('com-orden', id, t, m.orden === id))}</div>
+    <div class="c-filtros">
       <details class="c-precio-filtro${m.precio ? ' es-activo' : ''}"><summary data-foco="com-precio-menu"><span class="sr-only">Presupuesto: </span>${m.precio ? '' : icono('ajustes')}<span>${m.precio ? precio[1] : 'Precio'}</span>${icono('abajo', 'c-precio-filtro__flecha')}</summary>
         <div class="c-precio-filtro__panel c-chips" role="group" aria-label="Presupuesto de material">${PRECIOS.map(opcion)}</div></details>
-      <div class="c-chips c-chips--fila" role="group" aria-label="Tipo de mueble">${chip('com-cat', 'todo', 'Todo', m.cat === 'todo')}${CATEGORIAS.map(([id, t]) => chip('com-cat', id, t, m.cat === id))}</div></div>`;
+      ${selector('com-cat', 'Tipo de mueble', tipos, m.cat)}
+      <div class="c-chips c-chips--fila" role="group" aria-label="Tipo de mueble">${tipos.map(([id, t]) => chip('com-cat', id, t, m.cat === id))}</div></div>`;
 }
 /** El ganador del reto de la semana pasada, si lo hubo. */
 function ganadorHtml() {
@@ -178,14 +189,12 @@ const portadaHtml = () => (sesion() ? '' : html`<section class="c-portada" aria-
 /** Primera visita (sin ningún proyecto empezado): qué hace la app y cómo empezar, antes que el feed. */
 const esNuevo = () => !Object.keys(st.progreso).length && !st.guardados.length && !st.abierto;
 const bienvenidaHtml = () => (esNuevo() ? html`<section class="c-bienvenida" aria-labelledby="h-bienvenida">
-    <h2 id="h-bienvenida">De la idea al mueble, con el precio antes de ir a la tienda</h2>
-    <ol class="c-bienvenida__pasos"><li><b>Elige</b> un mueble y ajústalo a tus medidas</li><li><b>Compara</b> precios de Leroy Merlin, Obramat y Brico Depôt</li><li><b>Lleva</b> la lista y los cortes a la tienda</li></ol>
-    <div class="c-bienvenida__botones">${boton({ texto: 'Elegir mueble', tipo: 'primario', href: '#/catalogo', icono: 'adelante' })}${boton({ texto: 'O uno a tu medida', tipo: 'texto', href: '#t=medida' })}</div></section>` : '');
+    <h2 id="h-bienvenida">Ajusta las medidas y compara el coste de la madera antes de comprar.</h2>
+    <div class="c-bienvenida__botones"><a href="#/catalogo">Elegir mueble ${icono('adelante')}</a><a href="#t=medida">Diseñar a medida ${icono('adelante')}</a></div></section>` : '');
 function explorarHtml() {
   return html`${tarjetaRetomar({ compacta: true })}${bienvenidaHtml()}
     <div class="c-buscador"><label class="sr-only" for="exp-q">Buscar proyectos</label>${icono('buscar')}
-      <input id="exp-q" class="c-input" type="search" placeholder="Buscar: banco, estantería, pino…" value="${m.q}" data-entrada="com-buscar" autocomplete="off" enterkeyhint="search"></div>
-    <div data-zona="reto">${retoHtml()}</div>
+      <input id="exp-q" class="c-input" type="search" placeholder="Buscar muebles, madera o autor…" value="${m.q}" data-entrada="com-buscar" autocomplete="off" enterkeyhint="search"></div>
     <div data-zona="filtros">${filtrosHtml()}</div>
     <div data-zona="rejilla">${rejillaHtml()}</div>
     <p class="c-nota c-pie-legal"><a class="c-enlace" href="planos/">Planos y guías</a> de muebles con lista de la compra</p>`;
@@ -480,8 +489,8 @@ export default {
   desmontar: () => { observador?.disconnect(); observador = null; },
   acciones: {
     'com-ir-coms': () => irAComentarios(false),
-    'com-orden': el => { if (m.orden === el.dataset.id) return; m.orden = el.dataset.id; reiniciarLista(); refrescar(['filtros', 'rejilla']); cargarMas(); },
-    'com-cat': el => { m.cat = el.dataset.id; refrescar(['filtros', 'rejilla']); if (!m.fin && filtrada().length < 8) cargarMas(); },
+    'com-orden': el => { const orden = el.dataset.id ?? el.value; if (m.orden === orden) return; m.orden = orden; reiniciarLista(); refrescar(['filtros', 'rejilla']); cargarMas(); },
+    'com-cat': el => { m.cat = el.dataset.id ?? el.value; refrescar(['filtros', 'rejilla']); if (!m.fin && filtrada().length < 8) cargarMas(); },
     'com-precio': el => { m.precio = Number(el.dataset.id) || 0; refrescar(['filtros', 'rejilla']); if (!m.fin && filtrada().length < 8) cargarMas(); },
     'com-instalar': async () => {
       const r = await instalar();
@@ -492,7 +501,7 @@ export default {
     'com-gustos-no': () => { gustosFuera = true; try { localStorage.setItem('despiece:gustos', 'null'); } catch { /* sin almacén */ } repintar('todo'); },
     'com-buscar': el => { m.q = el.value.slice(0, 60); refrescar(); },
     'com-mas': () => cargarMas(),
-    'com-reto-ver': () => { m.verReto = !m.verReto; repintar(['reto', 'rejilla']); },
+    'com-reto-ver': () => { m.verReto = !m.verReto; repintar(['rejilla']); },
     'com-reintentar': () => { m.error = ''; reiniciarLista(); m.pedidoDetalle = ''; m.detalle.clear(); repintar('todo'); },
     'com-salir': () => { salir(); m.gustan = new Set(); m.sigo = null; m.avisos = null; m.insigniasNuevas = null; m.perfiles.clear(); toast('Has salido de la comunidad'); ir('#/'); },
     'com-comentar': async form => {
