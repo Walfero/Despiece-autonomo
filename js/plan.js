@@ -104,7 +104,7 @@ export function planTienda(diseno, tiendaId, opts = {}) {
       const nCortes = r.sheets.reduce((s, sh) => s + sh.cuts.length, 0);
       cortes += nCortes;
       const peq = r.sheets.flatMap(sh => sh.placements).filter(pl => Math.min(pl.w, pl.h) < MIN_CORTE_TIENDA).map(pl => pl.label);
-      if (peq.length) avisos.push(`${peq.length === 1 ? 'La pieza' : 'Las piezas'} ${peq.join(', ')} ${peq.length === 1 ? 'mide' : 'miden'} menos de 23 cm de lado: algunas tiendas no cortan piezas tan pequeñas.`);
+      if (peq.length) avisos.push(`${peq.length === 1 ? 'La pieza' : 'Las piezas'} ${peq.join(', ')} ${peq.length === 1 ? 'mide' : 'miden'} menos de 23 cm de lado: algunas tiendas no cortan piezas tan pequeñas. Pide en el mostrador tiras de 23 cm o más que las contengan y termínalas en casa.`);
       materiales.push({ mat, info, prod, tipo: 'tablero', tableros: r.sheets, sheet, cortes: nCortes, retales: deRetal });
       lineas.push({ mat, nombre: prod.nombre, cantidad: r.sheets.length, unidad: 'ud', prod,
         subtotal: r.sheets.length * prod.precio });
