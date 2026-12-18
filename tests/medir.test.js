@@ -17,6 +17,7 @@ test('solo mide en la web publicada y nunca si el navegador pide no rastrear', (
   assert.equal(puedeMedir({ doNotTrack: '1' }, web), false);
   assert.equal(puedeMedir({ globalPrivacyControl: true }, web), false);
   assert.equal(puedeMedir({}, { hostname: 'localhost' }), false);
+  assert.equal(puedeMedir({}, { ...web, search: '?comprobar=75' }), false);
 });
 
 test('la tabla acepta exactamente los mismos pasos y solo guarda el paso', () => {
