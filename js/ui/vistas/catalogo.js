@@ -1,12 +1,12 @@
 // Catálogo: las ideas, con búsqueda por texto y filtros.
-import { html, $ } from '../dom.js?v=49';
-import { chips, vacio, boton, icono, barraTabs } from '../componentes.js?v=49';
-import { st, cambiar } from '../store.js?v=49';
-import { CATALOGO, GRUPOS } from '../../catalogo.js?v=49';
-import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=49';
-import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=49';
-import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=49';
-import { tarjetaIdea, rellenarPrecios } from './comun.js?v=49';
+import { html, $ } from '../dom.js?v=50';
+import { chips, vacio, boton, icono, barraTabs } from '../componentes.js?v=50';
+import { st, cambiar } from '../store.js?v=50';
+import { CATALOGO, GRUPOS } from '../../catalogo.js?v=50';
+import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=50';
+import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=50';
+import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=50';
+import { tarjetaIdea, rellenarPrecios } from './comun.js?v=50';
 
 const datos = c => {
   const info = costeDesdeCalculado(c, { precios: st.precios, kerf: st.kerf });
