@@ -1,16 +1,17 @@
 // Etapa 1-2: elegir material y ajustar las medidas.
-import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=60';
-import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=60';
-import { st, cambiar, calc, plan, mem } from '../store.js?v=60';
-import { precioPorMaterial } from '../../calculo.js?v=60';
-import { ficha, porId, textoHoras } from '../../catalogo.js?v=60';
-import { pesoMueble, kgTexto } from '../../extras.js?v=60';
-import { MATERIALES } from '../../model.js?v=60';
-import { letraPieza } from '../../model.js?v=60';
-import { colorPieza } from '../../dibujo.js?v=60';
-import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=60';
-import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=60';
-import { herramientasFaltan } from '../../filtros.js?v=60';
+import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=61';
+import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=61';
+import { st, cambiar, calc, plan, mem } from '../store.js?v=61';
+import { precioPorMaterial } from '../../calculo.js?v=61';
+import { avisosTamano } from '../../plan.js?v=61';
+import { ficha, porId, textoHoras } from '../../catalogo.js?v=61';
+import { pesoMueble, kgTexto } from '../../extras.js?v=61';
+import { MATERIALES } from '../../model.js?v=61';
+import { letraPieza } from '../../model.js?v=61';
+import { colorPieza } from '../../dibujo.js?v=61';
+import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=61';
+import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=61';
+import { herramientasFaltan } from '../../filtros.js?v=61';
 
 const ZONAS_VIVAS = ['vista3d', 'avisos', 'resumen', 'ficha', 'material'];
 
@@ -45,7 +46,7 @@ function ddCifra(v) {
 }
 function avisosHtml() {
   const { diseno } = calc();
-  return html`${diseno.avisos.map(a => html`<div class="c-aviso" role="note">${icono('aviso')}<p>${a}</p></div>`)}`;
+  return html`${avisosTamano(plan()).map(a => html`<div class="c-aviso c-aviso--grave" role="note">${icono('aviso')}<p>${a}</p></div>`)}${diseno.avisos.map(a => html`<div class="c-aviso" role="note">${icono('aviso')}<p>${a}</p></div>`)}`;
 }
 
 function resumenHtml() {
