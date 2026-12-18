@@ -311,3 +311,10 @@ test('listones de menos de 23 cm: aviso para cortarlos en casa', async () => {
   assert.ok(av.some(a => /^Las piezas R miden menos de 23 cm de largo: .* Pide un trozo de unos \d+ cm/.test(a)), av.join(' | '));
   assert.ok(!Object.values(planTodas(banco(BANCO_DEFECTO)))[0].avisos.some(a => /23 cm de largo/.test(a)));
 });
+
+test('estantería: el primer paso nombra el material elegido', () => {
+  const paso = t => estanteria({ ...ESTANTERIA_DEFECTO, tablero: t }).pasos.map(p => p.texto || p).find(x => /altura de cada balda/.test(x));
+  assert.match(paso('pino18'), /del pino/);
+  assert.doesNotMatch(paso('mel16'), /contrachapado|Lija/);
+  assert.match(paso('ply18'), /contrachapado/);
+});
