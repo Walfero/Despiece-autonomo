@@ -1,12 +1,13 @@
 // Mis proyectos: abrir, duplicar, renombrar y borrar (con deshacer).
-import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc, poner } from '../dom.js?v=75';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=75';
-import { st, cambiar, mem, rutaProyecto } from '../store.js?v=75';
-import { PLANTILLAS } from '../../model.js?v=75';
-import { borrar, deshacerBorrado, duplicar, renombrar, retomarTaller } from '../../acciones.js?v=75';
-import { costeGuardado } from '../../calculo.js?v=75';
-import { etapaDe, costeFila } from './inicio.js?v=75';
-import { leerPapelera, echarAPapelera, sacarDePapelera, vaciarPapelera, haceCuanto } from '../../papelera.js?v=75';
+import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc, poner } from '../dom.js?v=76';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=76';
+import { st, cambiar, mem, rutaProyecto } from '../store.js?v=76';
+import { PLANTILLAS } from '../../model.js?v=76';
+import { borrar, deshacerBorrado, duplicar, renombrar, retomarTaller } from '../../acciones.js?v=76';
+import { costeGuardado } from '../../calculo.js?v=76';
+import { etapaDe, costeFila } from './inicio.js?v=76';
+import { construirRuta } from '../../rutas.js?v=76';
+import { leerPapelera, echarAPapelera, sacarDePapelera, vaciarPapelera, haceCuanto } from '../../papelera.js?v=76';
 
 /** Montaje del guardado: null si no se ha empezado; si no, { paso, n, hechos, terminado }. */
 function montajeDe(g) {
@@ -14,8 +15,7 @@ function montajeDe(g) {
   return retomarTaller(st.progreso[g.id]?.taller, n);
 }
 
-function estado(g, e) {
-  const m = montajeDe(g);
+function estado(g, e, m) {
   if (m?.terminado) return html`<span class="c-dato">Terminado</span>`;
   if (m) return html`<span class="c-dato">Montando: paso ${m.paso + 1} de ${m.n}</span>`;
   return e.nombre ? html`<span class="c-dato">Paso: ${e.nombre}</span>` : '';
@@ -23,19 +23,23 @@ function estado(g, e) {
 
 function fila(g) {
   const e = etapaDe(g.id);
+  const m = montajeDe(g);
+  const seguir = m && !m.terminado ? construirRuta({ vista: 'taller', id: g.id, paso: m.paso }) : null;
+  const destino = seguir || rutaProyecto(g.id, e.etapa || 'elegir');
   const edita = mem.renombrando === g.id;
   const fecha = g.modificado || g.fecha;
   return html`<li class="c-tarjeta c-tarjeta--proyecto c-tarjeta--fila" data-g="${g.id}">
     <div class="c-tarjeta__cuerpo">
       ${edita ? html`<label class="sr-only" for="nombre-${g.id}">Nombre del proyecto</label>
         <input id="nombre-${g.id}" class="c-input" value="${g.params.nombre}" maxlength="60" data-cambio="renombrar-fin" data-id="${g.id}" data-tecla="renombrar-tecla" autocomplete="off">`
-        : html`<a class="c-tarjeta__titulo c-tarjeta__enlace" href="${rutaProyecto(g.id, e.etapa || 'elegir')}" data-foco="abrir-${g.id}">${g.params.nombre}</a>`}
+        : html`<a class="c-tarjeta__titulo c-tarjeta__enlace" href="${destino}" data-foco="abrir-${g.id}">${g.params.nombre}</a>`}
       <small>${PLANTILLAS[g.plantilla].nombre}${fecha ? ` · ${fechaCorta(fecha)}` : ''}</small>
-      <span class="c-tarjeta__meta">${costeFila(g)}${estado(g, e)}</span>
+      <span class="c-tarjeta__meta">${costeFila(g)}${estado(g, e, m)}</span>
     </div>
     <div class="c-tarjeta__acciones">
       ${edita ? boton({ texto: 'Listo', tipo: 'primario', accion: 'renombrar-ok', datos: { id: g.id }, foco: `ok-${g.id}` })
-        : html`${boton({ texto: 'Abrir', tipo: 'secundario', href: rutaProyecto(g.id, e.etapa || 'elegir'), extra: `aria-label="Abrir ${esc(g.params.nombre)}"` })}
+        : html`${(seguir ? boton({ texto: 'Seguir montando', tipo: 'primario', href: seguir, icono: 'taller', extra: `aria-label="Seguir montando ${esc(g.params.nombre)}"` })
+          : boton({ texto: 'Abrir', tipo: 'secundario', href: destino, extra: `aria-label="Abrir ${esc(g.params.nombre)}"` }))}
         ${boton({ texto: 'Duplicar', tipo: 'texto', accion: 'duplicar', datos: { id: g.id }, icono: 'duplicar', foco: `dup-${g.id}`, extra: `aria-label="Duplicar ${esc(g.params.nombre)}"` })}
         ${boton({ texto: 'Renombrar', tipo: 'texto', accion: 'renombrar', datos: { id: g.id }, icono: 'lapiz', foco: `ren-${g.id}`, extra: `aria-label="Renombrar ${esc(g.params.nombre)}"` })}
         ${boton({ texto: 'Borrar', tipo: 'texto', accion: 'borrar', datos: { id: g.id }, icono: 'papelera', foco: `bor-${g.id}`, extra: `aria-label="Borrar ${esc(g.params.nombre)}"` })}`}

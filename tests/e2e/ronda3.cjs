@@ -77,6 +77,10 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
     ok(/En marcha \(1\)/.test(marcha) && /Montando: paso 3 de \d+/.test(marcha), 'Mis proyectos: en marcha con "Montando: paso 3 de N" (' + marcha.slice(0, 120) + ')');
     ok(/Terminados \(1\)/.test(hech) && /Terminado/.test(hech), 'Mis proyectos: el terminado va a su grupo (' + hech.slice(0, 80) + ')');
     await p.screenshot({ path: S + 'mis-proyectos.png', fullPage: true });
+    const seguir = p.locator('[aria-labelledby=h-en-marcha] a:has-text("Seguir montando")');
+    ok((await seguir.getAttribute('href')) === `#/taller/${a}/2`, 'Mis proyectos: «Seguir montando» lleva al paso 3 del taller');
+    await seguir.click(); await p.waitForSelector('#titulo-paso');
+    ok(/Paso 3 de/.test(await txt(p, '#titulo-paso')), 'Seguir montando abre el paso 3 del guardado');
     ok(!p.errs.length, 'sin errores ' + p.errs.join('|')); await ctx.close(); }
 
   // ---- Catálogo: contadores, chips sin resultados y quitar de uno en uno ----
