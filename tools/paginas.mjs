@@ -3,6 +3,7 @@
 // («banco de trabajo medidas lista de la compra») y para que WhatsApp enseñe una vista previa con foto y precio.
 // Uso: node tools/paginas.mjs            (páginas + sitemap + imágenes)
 //      node tools/paginas.mjs --sin-img  (sin imágenes)
+//      node tools/paginas.mjs --solo-guias (imágenes solo de las guías)
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { estadoVacio } from '../js/estado.js';
@@ -249,13 +250,13 @@ export function paginaGuia(g, todos) {
   const url = `${BASE}planos/${g.id}.html`;
   const ld = [
     { '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.desc, inLanguage: 'es', url,
-      image: `${BASE}planos/img/${todos[0].id}.png`, publisher: { '@type': 'Organization', name: 'Despiece', url: BASE } },
+      image: `${BASE}planos/img/guia-${g.id}.png`, publisher: { '@type': 'Organization', name: 'Despiece', url: BASE } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.preguntas.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Planos', item: `${BASE}planos/` }, { '@type': 'ListItem', position: 2, name: g.h1, item: url }] },
   ];
   const otras = guias(todos).filter(o => o.id !== g.id);
-  return cabeza({ titulo: `${g.titulo} | Despiece`, desc: g.desc, url, img: `${BASE}planos/img/${todos[0].id}.png`,
+  return cabeza({ titulo: `${g.titulo} | Despiece`, desc: g.desc, url, img: `${BASE}planos/img/guia-${g.id}.png`,
     extra: ld.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>\n`).join('') }) + `
 <article>
 <p class="cat">Guía</p>
@@ -286,11 +287,27 @@ h1{font-size:${x.nombre.length > 30 ? 52 : 64}px;line-height:1.02;margin:0;lette
 <div class="der">${vista3D(x.c.diseno.cajas, { decorativo: true })}</div></body></html>`;
 }
 
-async function imagenes(todos) {
+// Mueble que ilustra la tarjeta de cada guía.
+const FOTO_GUIA = { 'tipos-de-tablero': 'libreria', 'cortar-madera-a-medida': 'cajonera', 'medidas-de-muebles': 'mesa-comedor',
+  'cuanto-cuesta-hacer-un-mueble': 'banco-ruedas', 'herramientas-basicas-carpinteria': 'caja-herramientas', 'como-poner-canto-melamina': 'zapatero',
+  'barnizar-pintar-o-lasur': 'mesita-auxiliar-redonda', 'uniones-con-tornillos': 'banco-fijo', 'como-hacer-un-armario-a-medida': 'armario-garaje',
+  'como-colgar-estanterias-en-la-pared': 'estanteria-de-pared-con-chaflanes', 'madera-para-exterior': 'banco-de-jardin-con-respaldo-en-curva' };
+
+/** Tarjeta 1200×630 de una guía: su título y el dibujo de un mueble relacionado. */
+function tarjetaGuia(g, todos) {
+  const x = todos.find(o => o.id === FOTO_GUIA[g.id]) || todos[0];
+  return tarjeta({ ...x, nombre: g.h1 }).replace(/<div class="precio">[\s\S]*?<\/small><\/div>/, '<div class="precio" style="font-size:56px">Guía<small>planos · medidas · precios</small></div>');
+}
+
+async function imagenes(todos, soloGuias = false) {
   const { chromium } = createRequire(import.meta.url)('playwright');
   const nav = await chromium.launch();
   const pag = await nav.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-  for (const x of todos) {
+  for (const g of guias(todos)) {
+    await pag.setContent(tarjetaGuia(g, todos));
+    await pag.screenshot({ path: `${raiz}planos/img/guia-${g.id}.png`, type: 'png' });
+  }
+  if (!soloGuias) for (const x of todos) {
     await pag.setContent(tarjeta(x));
     await pag.screenshot({ path: `${raiz}planos/img/${x.id}.png`, type: 'png' });
   }
@@ -306,6 +323,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   writeFileSync(`${raiz}planos/calculadora.html`, calculadora(todos));
   for (const g of guias(todos)) writeFileSync(`${raiz}planos/${g.id}.html`, paginaGuia(g, todos));
   writeFileSync(`${raiz}sitemap.xml`, sitemap(todos));
-  if (!process.argv.includes('--sin-img')) await imagenes(todos);
+  if (!process.argv.includes('--sin-img')) await imagenes(todos, process.argv.includes('--solo-guias'));
   console.log(`${todos.length} páginas en planos/`);
 }
