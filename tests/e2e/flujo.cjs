@@ -24,7 +24,8 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   }
   // medida + material en una estantería
   await p.goto(B + '#/catalogo'); await p.fill('#buscar', 'zapat'); await p.waitForTimeout(500);
-  ok((await p.$$('[data-accion=elegir-idea]')).length === 1, 'búsqueda: zapat → 1'); await p.screenshot({ path: S + 'catalogo-busqueda.png' });
+  { const ids = await p.$$eval('[data-accion=elegir-idea]', l => l.map(e => e.dataset.id).sort().join(','));
+    ok(ids === 'banco-recibidor,zapatero', 'búsqueda: zapat → zapatero y banco con zapatero (' + ids + ')'); } await p.screenshot({ path: S + 'catalogo-busqueda.png' });
   await p.fill('#buscar', 'zzzz'); await p.waitForTimeout(500); ok(/No hay ideas/.test(await txt(p, '[data-zona=resultados]')), 'sin resultados'); await p.screenshot({ path: S + 'catalogo-vacio.png' });
   await p.click('[data-accion=quitar-filtros]'); await p.click('[data-accion=elegir-idea][data-id=zapatero]'); await p.waitForTimeout(200);
   const t0 = await txt(p, '.c-pie-accion__total b');
