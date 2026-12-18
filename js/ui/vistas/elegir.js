@@ -2,8 +2,9 @@
 import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=82';
 import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=82';
 import { st, cambiar, calc, plan, mem } from '../store.js?v=82';
-import { precioPorMaterial } from '../../calculo.js?v=82';
+import { precioPorMaterial, ajusteQueAhorra } from '../../calculo.js?v=82';
 import { avisosTamano } from '../../plan.js?v=82';
+import { tablerosCasiVacios, textoCasiVacio } from '../../tienda.js?v=82';
 import { ficha, porId, textoHoras } from '../../catalogo.js?v=82';
 import { pesoMueble, kgTexto } from '../../extras.js?v=82';
 import { MATERIALES } from '../../model.js?v=82';
@@ -53,7 +54,11 @@ function ddCifra(v) {
 }
 function avisosHtml() {
   const { diseno } = calc();
-  return html`${avisosTamano(plan()).map(a => html`<div class="c-aviso c-aviso--grave" role="note">${icono('aviso')}<p>${a}</p></div>`)}${diseno.avisos.map(a => html`<div class="c-aviso" role="note">${icono('aviso')}<p>${a}</p></div>`)}`;
+  return html`${avisosTamano(plan()).map(a => html`<div class="c-aviso c-aviso--grave" role="note">${icono('aviso')}<p>${a}</p></div>`)}${tablerosCasiVacios(plan()).map(t => {
+    const aj = ajusteQueAhorra(st), num = v => String(v).replace('.', ',');
+    return html`<div class="c-aviso" role="note">${icono('aviso')}<div><p>${textoCasiVacio(t)}.${aj ? html` Con ${num(aj.valor)} cm de ${aj.label.toLowerCase()} ya no hace falta y te ahorras ${euros0(Math.round(aj.ahorro))}.` : html` Si recortas un poco alguna medida o tienes un retal de ese tamaño, te ahorras ${euros0(t.precio)}.`}</p>
+      ${aj ? boton({ texto: `Dejar el ${aj.label.toLowerCase()} en ${num(aj.valor)} cm`, tipo: 'secundario', accion: 'ajuste-ahorro', datos: { k: aj.k, v: aj.valor } }) : ''}</div></div>`;
+  })}${diseno.avisos.map(a => html`<div class="c-aviso" role="note">${icono('aviso')}<p>${a}</p></div>`)}`;
 }
 
 function resumenHtml() {
@@ -214,6 +219,14 @@ export default {
       const x = paramsDe(st).lista[i];
       if (el.tagName === 'INPUT') el.value = f === 'nombre' ? x.nombre : (x[f] || (f === 'cantidad' ? 1 : ''));
       if (f === 'material') fila.querySelector('[data-ancho]').hidden = MATERIALES[x.material]?.tipo === 'lineal';
+    },
+    // Aplica la medida que ahorra un tablero y deja el foco en su campo (el aviso desaparece al repintar)
+    'ajuste-ahorro': el => {
+      const { k, v } = el.dataset;
+      aplicarParam(k, v, null, { anuncio: true });
+      const inp = document.getElementById(`p-${k}`);
+      if (inp) { inp.value = v; inp.focus(); }
+      toast('Medida ajustada: un tablero menos');
     },
     'quitar-resalte': () => { mem.resaltar = null; cambiar(() => {}, { zonas: ['vista3d'] }); anunciar('Resalte quitado'); enfocarTitulo(); },
     'alternar-herr': el => { mem.herrAbierto = !el.parentElement.open; },

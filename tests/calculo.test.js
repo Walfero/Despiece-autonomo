@@ -97,3 +97,15 @@ test('ponerParam: al pasarse del límite deja el máximo y explica qué pasó', 
   assert.equal(ponerParam(st, 'ancho', 150).aviso, null);
   assert.match(ponerParam(st, 'ancho', 5).aviso, /mínimo/);
 });
+
+test('ajusteQueAhorra propone la medida que ahorra un tablero casi vacío', async () => {
+  const { ajusteQueAhorra } = await import('../js/calculo.js');
+  const st = estadoVacio();
+  assert.equal(ajusteQueAhorra(st), null);
+  const idea = CATALOGO.find(c => c.id === 'cajonera');
+  elegirCatalogo(st, idea.id);
+  const aj = ajusteQueAhorra(st);
+  assert.ok(aj, 'la cajonera por defecto deja un tablero casi vacío');
+  assert.equal(aj.k, 'alto');
+  assert.ok(aj.valor >= 70 && aj.valor < 80 && aj.ahorro > 5);
+});
