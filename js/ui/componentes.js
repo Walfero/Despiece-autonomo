@@ -1,7 +1,7 @@
 // Piezas de interfaz reutilizables (c-...). Todas devuelven html``.
-import { html, crudo, esc } from './dom.js?v=77';
-import { TEXTO_DIFICULTAD } from '../catalogo.js?v=77';
-import { HITOS } from '../rutas.js?v=77';
+import { html, crudo, esc } from './dom.js?v=78';
+import { TEXTO_DIFICULTAD } from '../catalogo.js?v=78';
+import { HITOS } from '../rutas.js?v=78';
 
 const ICONOS = {
   atras: '<path d="M15 5l-7 7 7 7"/>',

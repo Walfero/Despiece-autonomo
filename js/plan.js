@@ -1,7 +1,7 @@
 // De la lista de piezas a: plan de corte por material, lista de la compra y coste, por tienda.
-import { MATERIALES } from './model.js?v=77';
-import { packLinear, packSheets } from './pack.js?v=77';
-import { TIENDAS, PRODUCTOS, MARGEN_ESTIMADO } from './precios.js?v=77';
+import { MATERIALES } from './model.js?v=78';
+import { packLinear, packSheets } from './pack.js?v=78';
+import { TIENDAS, PRODUCTOS, MARGEN_ESTIMADO } from './precios.js?v=78';
 
 export const MIN_CORTE_TIENDA = 230; // Leroy Merlin: pieza mínima 23×23 cm
 

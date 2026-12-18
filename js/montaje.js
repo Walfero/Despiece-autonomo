@@ -1,5 +1,5 @@
 // Esquemas de montaje (puro, sin DOM): qué piezas del dibujo ya están puestas, cuáles se añaden y cuáles se trabajan en cada paso.
-import { pasosConPiezas } from './taller.js?v=77';
+import { pasosConPiezas } from './taller.js?v=78';
 
 /** Herrajes que tienen su propia caja en el dibujo (material → id de caja). */
 const CAJA_HERRAJE = [[/^rueda/, 'R']];
@@ -29,6 +29,23 @@ export function fasesMontaje(diseno) {
       return { i, nuevas, foco, visibles };
     });
   } catch { return []; }
+}
+
+/** Geometría completa, sin modificar la lista de compra ni el dibujo de impresión. */
+export function modeloVisor(diseno) {
+  const cajas = [...diseno.cajas, ...(diseno.interiores || [])];
+  const fases = fasesMontaje({ ...diseno, cajas });
+  // Los refuerzos centrales tienen el mismo corte C que los laterales, pero se montan después.
+  const paso = diseno.pasos?.findIndex(t => t.includes('travesaños cortos de refuerzo')) ?? -1;
+  if (paso < 0 || !cajas.some(c => c.refuerzo)) return { cajas, fases };
+  for (const f of fases) {
+    if (f.i >= paso) f.visibles.push('C-ref');
+    if (f.i === paso) {
+      f.nuevas.push('C-ref');
+      f.foco = f.foco.filter(id => id !== 'C');
+    }
+  }
+  return { cajas: cajas.map(c => c.refuerzo ? { ...c, id:'C-ref' } : c), fases };
 }
 
 /** Hacia dónde se separa una pieza nueva para verla "entrando": eje y signo respecto a lo ya montado. */

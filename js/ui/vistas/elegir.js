@@ -1,17 +1,17 @@
 // Etapa 1-2: elegir material y ajustar las medidas.
-import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=77';
-import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=77';
-import { st, cambiar, calc, plan, mem } from '../store.js?v=77';
-import { precioPorMaterial } from '../../calculo.js?v=77';
-import { avisosTamano } from '../../plan.js?v=77';
-import { ficha, porId, textoHoras } from '../../catalogo.js?v=77';
-import { pesoMueble, kgTexto } from '../../extras.js?v=77';
-import { MATERIALES } from '../../model.js?v=77';
-import { letraPieza } from '../../model.js?v=77';
-import { colorPieza } from '../../dibujo.js?v=77';
-import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=77';
-import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=77';
-import { herramientasFaltan } from '../../filtros.js?v=77';
+import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=78';
+import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=78';
+import { st, cambiar, calc, plan, mem } from '../store.js?v=78';
+import { precioPorMaterial } from '../../calculo.js?v=78';
+import { avisosTamano } from '../../plan.js?v=78';
+import { ficha, porId, textoHoras } from '../../catalogo.js?v=78';
+import { pesoMueble, kgTexto } from '../../extras.js?v=78';
+import { MATERIALES } from '../../model.js?v=78';
+import { letraPieza } from '../../model.js?v=78';
+import { colorPieza } from '../../dibujo.js?v=78';
+import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=78';
+import { zona, contenido3D, verProyecto3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=78';
+import { herramientasFaltan } from '../../filtros.js?v=78';
 
 const ZONAS_VIVAS = ['vista3d', 'avisos', 'resumen', 'ficha', 'material'];
 
@@ -171,6 +171,7 @@ export default {
   zonas,
   desmontar: () => { window.clearTimeout(tParam); window.clearTimeout(tAnuncioParam); },
   acciones: {
+    'abrir-visor': verProyecto3D,
     paso: el => {
       const d = plantillaDe(st).params.find(x => x.k === el.dataset.k);
       const inp = document.getElementById(`p-${d.k}`);

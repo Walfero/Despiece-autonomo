@@ -1,12 +1,13 @@
 // Piezas compartidas por las etapas del proyecto: zonas, 3D, retales, planos de corte y herramientas.
-import { html, crudo, esc, poner, $$ } from '../dom.js?v=77';
-import { icono, boton } from '../componentes.js?v=77';
-import { vista3D, dibujoTablero, dibujoListon } from '../../dibujo.js?v=77';
-import { frase } from '../../tienda.js?v=77';
-import { MATERIALES } from '../../model.js?v=77';
-import { anadirRetal, quitarRetal, ponerRetal, ponerHerramienta } from '../../acciones.js?v=77';
-import { claveHerramienta, herramientasFaltan } from '../../filtros.js?v=77';
-import { st, cambiar, calc, mem } from '../store.js?v=77';
+import { html, crudo, esc, poner, $$ } from '../dom.js?v=78';
+import { icono, boton } from '../componentes.js?v=78';
+import { vista3D, dibujoTablero, dibujoListon } from '../../dibujo.js?v=78';
+import { abrirVisor, botonVisor } from '../visor.js?v=78';
+import { frase } from '../../tienda.js?v=78';
+import { MATERIALES } from '../../model.js?v=78';
+import { anadirRetal, quitarRetal, ponerRetal, ponerHerramienta } from '../../acciones.js?v=78';
+import { claveHerramienta, herramientasFaltan } from '../../filtros.js?v=78';
+import { st, cambiar, calc, mem } from '../store.js?v=78';
 
 /** Marca una zona repintable: el contenido sale de zonas[nombre](ctx). */
 /** Tira de cifras clave al principio de cada paso: lo primero que se lee. items = [[valor, texto, destacado?]] */
@@ -28,12 +29,13 @@ export function zona(zonas, nombre, ctx, { clase = '', tag = 'div', atributos = 
 }
 
 // ---------- 3D ----------
+export const verProyecto3D = () => abrirVisor(calc().diseno, st.proyectos[st.plantilla].nombre);
 export function contenido3D({ cotas = false } = {}) {
   const { diseno } = calc();
   if (!diseno.cajas.length) return '';
   const nombre = st.proyectos[st.plantilla].nombre;
   return html`${crudo(vista3D(diseno.cajas, { resaltar: mem.resaltar, etiqueta: `Dibujo 3D de ${nombre}`, cotas: cotas && !mem.resaltar }))}
-    ${mem.resaltar ? boton({ texto: 'Ver todo', tipo: 'secundario', accion: 'quitar-resalte', foco: 'quitar-resalte' }) : ''}`;
+    ${mem.resaltar ? boton({ texto: 'Ver todo', tipo: 'secundario', accion: 'quitar-resalte', foco: 'quitar-resalte' }) : botonVisor()}`;
 }
 
 // ---------- Retales (se apuntan en Piezas y en Cortar) ----------

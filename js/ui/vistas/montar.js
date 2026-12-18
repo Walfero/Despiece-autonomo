@@ -1,16 +1,17 @@
 // Etapa 6: resumen para montar y entrada al modo taller (paso a paso).
-import { html, crudo } from '../dom.js?v=77';
-import { ensenaloHtml } from '../ensenalo.js?v=77';
-import { icono, boton } from '../componentes.js?v=77';
-import { st, calc, plan } from '../store.js?v=77';
-import { construirRuta } from '../../rutas.js?v=77';
-import { progresoTaller, tiemposPasos, textoMinutos } from '../../taller.js?v=77';
-import { ficha, textoHoras } from '../../catalogo.js?v=77';
-import { pesoMueble, kgTexto } from '../../extras.js?v=77';
-import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=77';
-import { vistaPaso } from '../../dibujo.js?v=77';
-import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=77';
-import { textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=77';
+import { html, crudo } from '../dom.js?v=78';
+import { ensenaloHtml } from '../ensenalo.js?v=78';
+import { icono, boton } from '../componentes.js?v=78';
+import { st, calc, plan } from '../store.js?v=78';
+import { construirRuta } from '../../rutas.js?v=78';
+import { progresoTaller, tiemposPasos, textoMinutos } from '../../taller.js?v=78';
+import { ficha, textoHoras } from '../../catalogo.js?v=78';
+import { pesoMueble, kgTexto } from '../../extras.js?v=78';
+import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=78';
+import { vistaPaso } from '../../dibujo.js?v=78';
+import { abrirVisor, botonVisor } from '../visor.js?v=78';
+import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=78';
+import { textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=78';
 
 /** Espacio que ocupa el mueble montado, en cm (ancho × fondo × alto). */
 function espacio(diseno) {
@@ -61,6 +62,7 @@ export default {
       <section class="c-bloque" aria-labelledby="h-her"><h2 id="h-her" class="c-bloque__titulo">Herramientas</h2>
         <div data-zona="herramientas">${herramientasHtml(f)}</div></section>
       ${diseno.pasos.length ? html`<section class="c-bloque" aria-labelledby="h-pasos"><h2 id="h-pasos" class="c-bloque__titulo">Cómo se monta</h2>
+        ${diseno.cajas.length ? botonVisor() : ''}
         ${pasosConEsquema(diseno, tiemposPasos(diseno.pasos, f.horas))}</section>` : ''}
       ${ensenaloHtml(st.plantilla)}
       <section class="c-bloque" aria-labelledby="h-fin"><h2 id="h-fin" class="c-bloque__titulo">Cuando termines</h2>
@@ -68,5 +70,6 @@ export default {
         ${boton({ texto: 'Guardar y terminar', tipo: 'texto', accion: 'terminar', icono: 'check' })}</section></div>`;
   },
   zonas: { herramientas: () => herramientasHtml(fichaActual()) },
-  acciones: { ...accionesHerramientas(['herramientas']) },
+  acciones: { ...accionesHerramientas(['herramientas']),
+    'abrir-visor': () => abrirVisor(calc().diseno, st.proyectos[st.plantilla].nombre, 'montaje') },
 };

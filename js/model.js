@@ -1,6 +1,6 @@
 // Plantillas de muebles: de unos pocos parámetros a una lista de piezas.
 // Medidas en mm. Ejes del modelo 3D: x = largo, y = fondo, z = alto.
-import { disenoPropio } from './diseno.js?v=77';
+import { disenoPropio } from './diseno.js?v=78';
 
 export const MATERIALES = {
   pata70: { tipo: 'lineal', nombre: 'Listón pino 70×70 mm', seccion: [70, 70], kgm: 2.4 },
@@ -147,7 +147,10 @@ export function banco(p) {
   if (nCentral) {
     for (let i = 1; i <= nCentral; i++) {
       const x = Math.round(i * Ls / (nCentral + 1) - S[0] / 2);
-      for (const z of niveles) box(x, S[0], z, S[0], largoTravCorto, S[1], 'C');
+      for (const z of niveles) {
+        box(x, S[0], z, S[0], largoTravCorto, S[1], 'C');
+        cajas.at(-1).refuerzo = true;
+      }
     }
   }
   if (p.balda) box(S[0] + P, 0, z0 + S[1], largoBalda, As, B, 'E');
@@ -375,9 +378,18 @@ export function cajonera(p) {
   if (altoCaja < 230) avisos.push(`Las piezas de las cajas miden ${altoCaja} mm de alto. Leroy Merlin no corta piezas de menos de 23 cm: pide en tienda tiras del largo del tablero y haz los cortes cortos en casa, o pregunta si te las cortan.`);
   if (anchoCaja > 850) avisos.push('Cajones de más de 85 cm de ancho: usa guías de carga alta (40 kg o más).');
 
+  const interiores = [];
   for (let i = 0; i < n; i++) {
     const z = Z + HOLGURA + i * (altoFrente + HOLGURA);
     box(HOLGURA, -T - 2, z, anchoFrente, T, altoFrente, 'F');
+    // Los fondos, costados y testeros se ocultan en las miniaturas SVG.
+    const x = T + GUIA, base = z + 20;
+    if (altoCaja <= 0 || anchoCaja <= 2*T || L <= 0) continue;
+    for (const lado of [0,1]) {
+      interiores.push({ id:'L', x:x+lado*(anchoCaja-T), y:0, z:base, dx:T, dy:L, dz:altoCaja, mat:M });
+      interiores.push({ id:'D', x:x+T, y:lado*(L-T), z:base, dx:anchoCaja-2*T, dy:T, dz:altoCaja, mat:M });
+    }
+    interiores.push({ id:'S', x, y:0, z:base-3, dx:anchoCaja, dy:L, dz:3, mat:'ply3' });
   }
   const herrajes = [
     { material: 'guia', nombre: `Guías de cajón de bolas de ${L / 10} cm (2 por cajón)`, cantidad: 2 * n },
@@ -396,7 +408,7 @@ export function cajonera(p) {
     'Pon la otra mitad de cada guía en las cajas y mételas en el cuerpo.',
     `Coloca los frentes (F) con calzos de ${HOLGURA} mm entre ellos y atorníllalos desde dentro de la caja. Pon los tiradores.`,
   ].filter(Boolean);
-  return anadirCantos({ piezas, herrajes, avisos, cajas, pasos,
+  return anadirCantos({ piezas, herrajes, avisos, cajas, pasos, interiores,
     cifras: [[`${W / 10}×${H / 10}`, 'cm de ancho × alto'], [`${n}`, n === 1 ? 'cajón' : 'cajones']] });
 }
 
@@ -616,7 +628,8 @@ export function escritorio(p) {
     `Atornilla las 6 escuadras por dentro${conCaj ? ', 2 en el costado, 2 en la cajonera y 2 en el faldón' : ', 2 en cada costado y 2 en el faldón'}, con tornillos de 3×16 al tablero (no más largos: lo atravesarían).`,
     'Dale la vuelta. Marca el pasacables detrás, a unos 10 cm del borde y donde vaya el ordenador, haz el agujero con una broca de corona de 60 mm y encaja el pasacables.',
   ].filter(Boolean);
-  return anadirCantos({ piezas, herrajes, avisos, cajas, pasos,
+  const interiores = (caj?.interiores || []).map(c => ({ ...c, x:c.x+L-CAJ, y:c.y+20 }));
+  return anadirCantos({ piezas, herrajes, avisos, cajas, pasos, interiores,
     cifras: [[`${L / 10}×${F / 10}`, 'cm de tablero'], [conCaj ? `${p.cajones || 2}` : '2', conCaj ? 'cajones' : 'costados']] });
 }
 
@@ -847,7 +860,8 @@ export function cama(p) {
     nCab ? 'Atornilla el cabecero (H) por fuera del testero de la cabeza (B), con 6 tornillos largos.' : null,
     `Parte cada tira (G) a lo largo en dos lamas de unos 11 cm con la sierra y una regla guía, y lija los cantos. Reparte las ${nLamas} lamas sobre los listones con unos 6 cm entre ellas (corta un taco de 6 cm para usarlo de guía) y atornilla cada punta con 2 tornillos${central ? ', y 1 más en la viga central' : ''}.`,
   ].filter(Boolean);
-  return { piezas, herrajes, avisos, cajas, pasos,
+  const interiores = central ? [{ id:'E', x:T, y:(YW-45)/2, z:zLama-70, dx:IL, dy:45, dz:70, mat:'trav45' }] : [];
+  return { piezas, herrajes, avisos, cajas, pasos, interiores,
     cifras: [[`${W / 10}×${Lc / 10}`, 'cm de colchón'], [`${nLamas}`, 'lamas']] };
 }
 
@@ -946,7 +960,7 @@ for (const pl of Object.values(PLANTILLAS)) {
   pl.fn = p => {
     const d = fn(p);
     const mat = Object.fromEntries((d.piezas || []).map(x => [x.id, x.material]));
-    for (const c of d.cajas || []) if (!c.mat) c.mat = c.id === 'R' ? 'rueda' : mat[c.id];
+    for (const c of d.cajas || []) if (!c.mat) c.mat = mat[c.id] ?? (c.id === 'R' ? 'rueda' : undefined);
     return d;
   };
 }
