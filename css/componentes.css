@@ -177,6 +177,8 @@ select { padding-right: var(--e2); }
 .c-precio-input { width: 104px; min-height: var(--toque); padding: 0 var(--e2); border: 2px solid var(--lapiz-accion); border-radius: var(--r-s); text-align: right; font-size: var(--t-m); background: var(--superficie); }
 .c-total { display: flex; justify-content: space-between; align-items: baseline; padding: var(--e4); background: var(--superficie-2); border: 1px solid var(--linea); border-top: 0; font-size: var(--t-l); }
 .c-total b { font-size: var(--t-xl); font-family: var(--fuente-titulo); }
+.c-queda { margin: 0; padding: var(--e2) var(--e4); background: var(--superficie-2); border: 1px solid var(--linea); border-top: 0; font-size: var(--t-s); }
+.c-queda[hidden] { display: none; }
 .c-fiabilidad { padding: var(--e3) var(--e4) var(--e4); background: var(--superficie-2); border: 1px solid var(--linea); border-top: 0; border-radius: 0 0 var(--r-m) var(--r-m); color: var(--tinta-2); font-size: var(--t-s); margin-bottom: var(--e3); }
 .c-fiabilidad p { margin: var(--e2) 0 0; }
 
