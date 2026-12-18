@@ -65,11 +65,15 @@ function lista() {
   const pl = plan();
   const comp = compradoDe(st, pl.tienda.id);
   const faltan = pl.avisos.filter(a => /no cabe|más larga|No hay precio/.test(a));
+  // Piezas demasiado pequeñas para la sierra de la tienda: mejor saberlo antes de ir, no al llegar al mostrador
+  const pequenas = pl.avisos.filter(a => /menos de 23 cm/.test(a))
+    .map(a => a.replace(/^Las piezas (.+?) miden/, (_, l) => `Las piezas ${[...new Set(l.split(', ').map(x => x.replace(/\d+$/, '')))].join(', ')} miden`));
   const pct = 100 * pl.seguro / (pl.total || 1);
   const corteSinConfirmar = !(pl.precioCorte > 0) && pl.tienda.corte.estado !== 'web' && st.precios?.[`${pl.tienda.id}.corte`] == null;
   const textoCorte = pl.precioCorte > 0 ? `${euros(pl.precioCorte)} por corte` : corteSinConfirmar ? '¿Gratis? Pregunta' : 'Corte gratis';
   const usaRetales = pl.materiales.some(m => (m.retales || []).length);
   return html`${faltan.length ? html`<div class="c-aviso c-aviso--grave" role="alert">${icono('aviso')}<p><b>Lista incompleta:</b> ${faltan.join(' ')} Esas piezas no están en el total.</p></div>` : ''}
+    ${pequenas.map(a => html`<div class="c-aviso" role="note">${icono('aviso')}<p>${a}</p></div>`)}
     <ul class="c-compra">${pl.lineas.filter(l => l.cantidad > 0).map(l => {
       const prod = l.prod;
       const url = prod.url || enlaceBusqueda(pl.tienda, prod.q || prod.nombre);
