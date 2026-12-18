@@ -55,3 +55,14 @@ test('las guías están al día, en el sitemap, con preguntas frecuentes válida
     for (const [, href] of h.matchAll(/href="([a-z0-9-]+\.html)"/g)) assert.ok(existsSync(join(raiz, 'planos', href)), `${g.id} enlaza a ${href}`);
   }
 });
+
+test('cada plano trae sus preguntas frecuentes (FAQPage) con el precio de su tienda más barata', () => {
+  for (const x of todos) {
+    const h = pagina(x, todos);
+    const ld = [...h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    const faq = ld.find(o => o['@type'] === 'FAQPage');
+    assert.equal(faq.mainEntity.length, 4, x.id);
+    assert.ok(faq.mainEntity[0].acceptedAnswer.text.includes(x.barato.tienda.nombre), x.id);
+    assert.ok(!/undefined|NaN/.test(JSON.stringify(faq)), x.id);
+  }
+});
