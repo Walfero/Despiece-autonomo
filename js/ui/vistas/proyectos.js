@@ -1,13 +1,15 @@
 // Mis proyectos: abrir, duplicar, renombrar y borrar (con deshacer).
-import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc, poner } from '../dom.js?v=79';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=79';
-import { st, cambiar, mem, rutaProyecto } from '../store.js?v=79';
-import { PLANTILLAS } from '../../model.js?v=79';
-import { borrar, deshacerBorrado, duplicar, renombrar, retomarTaller } from '../../acciones.js?v=79';
-import { costeGuardado } from '../../calculo.js?v=79';
-import { etapaDe, costeFila } from './inicio.js?v=79';
-import { construirRuta } from '../../rutas.js?v=79';
-import { leerPapelera, echarAPapelera, sacarDePapelera, vaciarPapelera, haceCuanto } from '../../papelera.js?v=79';
+import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc, poner } from '../dom.js?v=80';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=80';
+import { st, cambiar, mem, rutaProyecto } from '../store.js?v=80';
+import { PLANTILLAS } from '../../model.js?v=80';
+import { proyectoDe } from '../../estado.js?v=80';
+import { miniatura } from '../miniatura.js?v=80';
+import { borrar, deshacerBorrado, duplicar, renombrar, retomarTaller } from '../../acciones.js?v=80';
+import { costeGuardado } from '../../calculo.js?v=80';
+import { etapaDe, costeFila } from './inicio.js?v=80';
+import { construirRuta } from '../../rutas.js?v=80';
+import { leerPapelera, echarAPapelera, sacarDePapelera, vaciarPapelera, haceCuanto } from '../../papelera.js?v=80';
 
 /** Montaje del guardado: null si no se ha empezado; si no, { paso, n, hechos, terminado }. */
 function montajeDe(g) {
@@ -27,9 +29,11 @@ function fila(g) {
   const seguir = m && !m.terminado ? construirRuta({ vista: 'taller', id: g.id, paso: m.paso }) : null;
   const destino = seguir || rutaProyecto(g.id, e.etapa || 'elegir');
   const edita = mem.renombrando === g.id;
+  const modelo = PLANTILLAS[g.plantilla].fn(proyectoDe(g.plantilla, g.params));
   const fecha = g.modificado || g.fecha;
   return html`<li class="c-tarjeta c-tarjeta--proyecto c-tarjeta--fila" data-g="${g.id}">
     <div class="c-tarjeta__cuerpo">
+      ${modelo.cajas.length ? html`<span class="c-guardado-mini">${miniatura(modelo)}</span>` : ''}
       ${edita ? html`<label class="sr-only" for="nombre-${g.id}">Nombre del proyecto</label>
         <input id="nombre-${g.id}" class="c-input" value="${g.params.nombre}" maxlength="60" data-cambio="renombrar-fin" data-id="${g.id}" data-tecla="renombrar-tecla" autocomplete="off">`
         : html`<a class="c-tarjeta__titulo c-tarjeta__enlace" href="${destino}" data-foco="abrir-${g.id}">${g.params.nombre}</a>`}

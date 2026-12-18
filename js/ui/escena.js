@@ -1,7 +1,7 @@
 // Coordenadas del despiece en milímetros. Z es el eje vertical.
-import * as T from '../../vendor/three-180.js?v=79';
-import { perfil, ejesPlano } from '../diseno.js?v=79';
-import { direccionEntrada } from '../montaje.js?v=79';
+import * as T from '../../vendor/three-180.js?v=80';
+import { perfil, ejesPlano } from '../diseno.js?v=80';
+import { direccionEntrada } from '../montaje.js?v=80';
 
 const tonos = {
   pino18: 0xe7bd87,
@@ -152,12 +152,12 @@ function pieza(c, i, centro) {
   return { grupo, base: grupo.position.clone(), c };
 }
 
-export function escena(canvas, cajas) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+export function escena(canvas, cajas, foto = null) {
+  const renderer = foto || new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(32, 1, 1, 100000);
   camera.up.set(0, 0, 1);
-  const orbit = new T.OrbitControls(camera, canvas);
+  const orbit = foto ? null : new T.OrbitControls(camera, canvas);
   const lo = ejes.map((k) => Math.min(...cajas.map((c) => c[k]))),
     hi = ejes.map((k) => Math.max(...cajas.map((c) => c[k] + c['d' + k])));
   const centro = new T.Vector3(...lo.map((x, i) => (x + hi[i]) / 2));
@@ -165,7 +165,7 @@ export function escena(canvas, cajas) {
     tam = Math.max(w, d, h);
   const piezas = cajas.map((c, i) => pieza(c, i, centro));
   piezas.forEach((p) => scene.add(p.grupo));
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  if (!foto) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const sol = new T.DirectionalLight(0xfff6e8, 1.85);
@@ -183,6 +183,61 @@ export function escena(canvas, cajas) {
   suelo.receiveShadow = true;
   scene.add(sol, relleno, suelo, new T.HemisphereLight(0xfffaff, 0xdac6af, 1.7));
   const pintar = () => renderer.render(scene, camera);
+  function liberar() {
+    scene.traverse((o) => {
+      o.geometry?.dispose();
+      o.material?.dispose();
+    });
+    sol.shadow.dispose();
+  }
+  if (foto) {
+    // Encuadre a partir de las esquinas proyectadas, también en muebles altos o muy anchos.
+    try {
+      camera.position
+        .set(0.66, -1, 0.54)
+        .normalize()
+        .multiplyScalar(tam * 3);
+      camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld();
+      const xs = [],
+        ys = [];
+      for (const c of cajas)
+        for (const x of [c.x, c.x + c.dx])
+          for (const y of [c.y, c.y + c.dy])
+            for (const z of [c.z, c.z + c.dz]) {
+              const p = new T.Vector3(x, y, z).sub(centro).project(camera);
+              xs.push(p.x);
+              ys.push(p.y);
+            }
+      const ancho = Math.max(...xs) - Math.min(...xs),
+        alto = Math.max(...ys) - Math.min(...ys);
+      const lado = Math.max(ancho, alto);
+      const w = Math.ceil((canvas.width * ancho) / lado),
+        h = Math.ceil((canvas.width * alto) / lado);
+      camera.aspect = w / h;
+      camera.zoom = 1.8 / alto;
+      camera.updateProjectionMatrix();
+      camera.projectionMatrix.elements[8] =
+        ((Math.max(...xs) + Math.min(...xs)) * 0.5 * camera.zoom) / camera.aspect;
+      camera.projectionMatrix.elements[9] = (Math.max(...ys) + Math.min(...ys)) * 0.5 * camera.zoom;
+      renderer.setSize(w, h, false);
+      // Atenuar la sombra hacia el borde para evitar cortes rectos en las tarjetas.
+      suelo.material.opacity = 0.15;
+      suelo.material.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <tonemapping_fragment>',
+          `
+            vec2 borde = abs(2.0 * gl_FragCoord.xy / vec2(${w}.0, ${h}.0) - 1.0);
+            gl_FragColor.a *= 1.0 - smoothstep(.5,.99,max(borde.x,borde.y));
+            #include <tonemapping_fragment>`,
+        );
+      };
+      pintar();
+      return canvas.toDataURL('image/webp', 0.9);
+    } finally {
+      liberar();
+    }
+  }
   orbit.enablePan = false;
   orbit.maxPolarAngle = Math.PI * 0.495;
   orbit.minPolarAngle = 0.045;
@@ -261,11 +316,24 @@ export function escena(canvas, cajas) {
       cancelAnimationFrame(frame);
       observer.disconnect();
       orbit.dispose();
-      scene.traverse((o) => {
-        o.geometry?.dispose();
-        o.material?.dispose();
-      });
-      sol.shadow.dispose();
+      liberar();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+  };
+}
+
+// Una sola GPU para toda la tanda. No se crean visores interactivos en la lista.
+export function estudio(lado = 640) {
+  const canvas = document.createElement('canvas');
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  return {
+    foto(cajas) {
+      if (renderer.getContext().isContextLost()) throw new Error('WebGL no disponible');
+      renderer.setSize(lado, lado, false);
+      return escena(canvas, cajas, renderer);
+    },
+    cerrar() {
       renderer.dispose();
       renderer.forceContextLoss();
     },

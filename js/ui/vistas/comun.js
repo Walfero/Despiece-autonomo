@@ -1,15 +1,15 @@
 // Piezas que usa Inicio (y el catálogo): tarjetas de ideas y precios "desde". Lo demás está en comun-proyecto.js.
-import { html, crudo, esc, poner, euros0, $$ } from '../dom.js?v=79';
-import { icono, etiquetaDif } from '../componentes.js?v=79';
-import { previaCatalogo, costeDesdeInfo } from '../../calculo.js?v=79';
-import { vista3D } from '../../dibujo.js?v=79';
-import { textoHoras, porId } from '../../catalogo.js?v=79';
-import { st } from '../store.js?v=79';
+import { html, poner, euros0, $$ } from '../dom.js?v=80';
+import { icono, etiquetaDif } from '../componentes.js?v=80';
+import { previaCatalogo, costeDesdeInfo } from '../../calculo.js?v=80';
+import { miniatura } from '../miniatura.js?v=80';
+import { textoHoras, porId } from '../../catalogo.js?v=80';
+import { st } from '../store.js?v=80';
 
 export function tarjetaIdea(c, { actual = false } = {}) {
   const { diseno, ficha } = previaCatalogo(c);
   const libre = c.plantilla === 'medida';
-  const mini = diseno.cajas.length ? crudo(vista3D(diseno.cajas, { decorativo: true })) : icono('lapiz', 'c-icono--grande');
+  const mini = diseno.cajas.length ? miniatura(diseno) : icono('lapiz', 'c-icono--grande');
   return html`<button type="button" class="c-tarjeta c-tarjeta--idea${actual ? ' c-tarjeta--actual' : ''}" data-accion="elegir-idea" data-id="${c.id}">
     <span class="c-tarjeta__mini">${mini}</span>
     <span class="c-tarjeta__cuerpo">

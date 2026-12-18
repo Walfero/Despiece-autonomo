@@ -1,6 +1,6 @@
 // Ayudas de DOM: plantillas que escapan todo lo dinámico, avisos y foco.
 // Es el único módulo (junto con el router) que escribe HTML en la página.
-import { euros } from '../plan.js?v=79';
+import { euros } from '../plan.js?v=80';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = s => String(s).replace(/[&<>"']/g, ch => ESC[ch]);
@@ -54,7 +54,8 @@ function retocar(destino, origen) {
     for (const at of [...v.attributes]) if (!n.hasAttribute(at.name)) v.removeAttribute(at.name);
     for (const at of n.attributes) if (v.getAttribute(at.name) !== at.value) v.setAttribute(at.name, at.value);
     if (v.nodeName === 'svg' || n.nodeName === 'svg') { if (v.innerHTML !== n.innerHTML) v.innerHTML = n.innerHTML; continue; }
-    retocar(v, n);
+    // Los elementos personalizados administran sus propios hijos.
+    if (v.localName !== 'mini-mueble') retocar(v, n);
   }
   for (let i = a.length - 1; i >= b.length; i--) destino.removeChild(a[i]);
 }

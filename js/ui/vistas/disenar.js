@@ -1,14 +1,15 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, poner } from '../dom.js?v=79';
-import { icono, boton } from '../componentes.js?v=79';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=79';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=79';
-import { abrirVisor, botonVisor } from '../visor.js?v=79';
-import { MATERIALES } from '../../model.js?v=79';
-import { avisosTamano } from '../../plan.js?v=79';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=79';
-import { idActual, marcarHito } from '../../acciones.js?v=79';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=79';
+import { html, crudo, euros0, toast, poner } from '../dom.js?v=80';
+import { icono, boton } from '../componentes.js?v=80';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=80';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=80';
+import { abrirVisor, botonVisor } from '../visor.js?v=80';
+import { miniatura } from '../miniatura.js?v=80';
+import { MATERIALES } from '../../model.js?v=80';
+import { avisosTamano } from '../../plan.js?v=80';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=80';
+import { idActual, marcarHito } from '../../acciones.js?v=80';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=80';
 
 let sel = 0;
 const historia = []; // diseños anteriores para deshacer (los últimos 30)
@@ -69,7 +70,7 @@ function inicios() {
   return html`<h1 class="c-titulo-pantalla">Diseña tu mueble</h1>
     <p class="c-nota">Elige de qué partir. Luego añade piezas, cambia medidas y dales forma: esquinas redondas, chaflanes, arcos y biseles. La lista de cortes y el precio salen solos.</p>
     <ul class="c-inicios">${Object.entries(INICIOS).map(([k, x]) => html`<li><button type="button" class="c-inicio" data-accion="dis-empezar" data-id="${k}" data-foco="dis-empezar-${k}">
-      <span class="c-inicio__dibujo">${crudo(vista3D(disenoPropio({ dis: x.dis, ...medidasTotales(limpiarDis(x.dis)) }).cajas, { decorativo: true }))}</span>
+      <span class="c-inicio__dibujo">${x.dis.length ? miniatura(disenoPropio({ dis: x.dis, ...medidasTotales(limpiarDis(x.dis)) })) : icono('lapiz','c-icono--grande')}</span>
       <span class="c-inicio__texto">${x.nombre}</span></button></li>`)}</ul>
     ${otro ? html`<p class="c-nota">¿Prefieres partir de lo que estabas haciendo?</p>${boton({ texto: `Personalizar «${otro.nombre}»`, tipo: 'secundario', accion: 'dis-convertir', icono: 'lapiz', bloque: true })}` : ''}
     ${enDiseno() ? boton({ texto: 'Volver a mi diseño', tipo: 'primario', accion: 'dis-volver', bloque: true }) : ''}`;
