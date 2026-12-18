@@ -253,7 +253,8 @@ export function estanteria(p) {
   if (p.trasera) box(0, F, 0, W, 3, H, 'E');
 
   const pasos = [
-    'Lija los cantos del contrachapado y marca en los laterales (A) la altura de cada balda, los dos a la vez para que coincidan.',
+    // La melamina ya viene lisa (lleva canto); el resto se lija. Antes decía «contrachapado» fuera cual fuera el material
+    `${M === 'mel16' ? 'Marca' : `Lija los cantos ${({ ply18: 'del contrachapado', pino18: 'del pino', mdf16: 'del MDF' })[M] || 'de las piezas'} y marca`} en los laterales (A) la altura de cada balda, los dos a la vez para que coincidan.`,
     `Atornilla la base y el techo (B) entre los laterales, con cola y 3 tornillos de 4×50 por lado. Haz agujero guía y avellana.`,
     p.baldas ? 'Atornilla las baldas (C) en las marcas. Usa un taco de madera de la altura del hueco como tope para que queden paralelas.' : null,
     p.zocalo ? 'Atornilla los dos listones del zócalo (D) de canto entre los laterales, por debajo de la base: uno 2 cm hacia dentro por delante y otro enrasado detrás.' : null,
