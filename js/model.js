@@ -861,6 +861,8 @@ export function cama(p) {
   const box = (x, y, z, dx, dy, dz, id) => cajas.push({ x, y, z, dx, dy, dz, id });
   const central = W >= 1350;
   const LAMA = 110, nLamas = Math.ceil((IL + 60) / (LAMA + 60)), nTiras = Math.ceil(nLamas / 2);
+  // Hueco real entre lamas repartidas de punta a punta (a medio cm, por abajo para que quepan): con 6 cm fijos no cabían
+  const huecoLamas = String(nLamas > 1 ? Math.floor((IL - nLamas * LAMA) / (nLamas - 1) / 5) / 2 : 0).replace('.', ',');
   const avisos = ['Las lamas se sacan en casa: pide tiras de 23 cm y pártelas a lo largo en dos con sierra circular o de calar y una regla guía.'];
   if (central) avisos.push('Con colchón de 135 cm o más lleva una viga central con dos patas: sin ella las lamas ceden con el peso.');
   add('A', 'Lateral', M, { largo: IL + 2 * T, ancho: HL }, 2, 'De punta a punta, por fuera de los testeros.', { rotate: M !== 'pino18' });
@@ -904,7 +906,7 @@ export function cama(p) {
     'Une los laterales con los testeros (B): cada testero va entre los laterales y se atornilla a las patas (C). Mide las dos diagonales: deben ser iguales.',
     central ? 'Atornilla la viga central (E) de testero a testero (B), por el centro, y pon debajo las dos patas centrales (F), a un tercio de cada punta.' : null,
     nCab ? 'Atornilla el cabecero (H) por fuera del testero de la cabeza (B), con 6 tornillos largos.' : null,
-    `Parte cada tira (G) a lo largo en dos lamas de unos 11 cm con la sierra y una regla guía, y lija los cantos. Reparte las ${nLamas} lamas sobre los listones con unos 6 cm entre ellas (corta un taco de 6 cm para usarlo de guía) y atornilla cada punta con 2 tornillos${central ? ', y 1 más en la viga central' : ''}.`,
+    `Parte cada tira (G) a lo largo en dos lamas de unos 11 cm con la sierra y una regla guía, y lija los cantos. Reparte las ${nLamas} lamas sobre los listones con unos ${huecoLamas} cm entre ellas (corta un taco de ${huecoLamas} cm para usarlo de guía) y atornilla cada punta con 2 tornillos${central ? ', y 1 más en la viga central' : ''}.`,
   ].filter(Boolean);
   const interiores = central ? [{ id:'E', x:T, y:(YW-45)/2, z:zLama-70, dx:IL, dy:45, dz:70, mat:'trav45' }] : [];
   return { piezas, herrajes, avisos, cajas, pasos, interiores,

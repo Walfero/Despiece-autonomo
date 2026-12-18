@@ -292,3 +292,15 @@ test('lasur de exterior cambia los tornillos 4×40 por inoxidables', async () =>
   assert.match(inox.nombre, /inoxidables/);
   assert.ok(conAcabado(d, 'barniz').herrajes.some(h => h.material === 'tornillo4x40'));
 });
+
+test('cama: las lamas con el hueco que dice el paso caben en el largo', async () => {
+  const { cama, CAMA_DEFECTO, COLCHONES } = await import('../js/model.js');
+  for (const [colchon] of COLCHONES) {
+    const d = cama({ ...CAMA_DEFECTO, colchon });
+    const t = d.pasos.map(p => p.texto || p).join(' ');
+    const n = +t.match(/Reparte las (\d+) lamas/)[1], h = +t.match(/con unos ([\d,]+) cm entre/)[1].replace(',', '.') * 10;
+    const largo = +colchon.split('x')[1] * 10 + 10;
+    assert.ok(n * 110 + (n - 1) * h <= largo + 5, `${colchon}: ${n} lamas y ${h} mm en ${largo}`);
+    assert.ok(h >= 30 && h <= 70, `${colchon}: hueco ${h} mm`);
+  }
+});
