@@ -1,11 +1,11 @@
 // Etapa 3: revisar las piezas, herrajes, retales y pasos de montaje.
-import { html, mm, anunciar, enfocarClave, enfocarTitulo } from '../dom.js?v=50';
-import { icono, boton } from '../componentes.js?v=50';
-import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=50';
-import { MATERIALES, textoCantos } from '../../model.js?v=50';
-import { colorPieza } from '../../dibujo.js?v=50';
-import { idActual } from '../../acciones.js?v=50';
-import { contenido3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, cifrasEtapa, plural } from './comun-proyecto.js?v=50';
+import { html, crudo, mm, anunciar, enfocarClave, enfocarTitulo } from '../dom.js?v=51';
+import { icono, boton } from '../componentes.js?v=51';
+import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=51';
+import { MATERIALES, textoCantos } from '../../model.js?v=51';
+import { colorPieza } from '../../dibujo.js?v=51';
+import { idActual } from '../../acciones.js?v=51';
+import { contenido3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, cifrasEtapa, plural } from './comun-proyecto.js?v=51';
 
 function listaPiezas() {
   const { diseno } = calc();
@@ -55,9 +55,7 @@ export default {
       <section class="c-bloque" aria-labelledby="h-etiq"><h2 id="h-etiq" class="c-bloque__titulo">Etiquetas para las piezas</h2>
         <p class="c-nota">Imprímelas en un folio, recórtalas y pega cada una en su pieza al recoger los cortes: así no confundes piezas casi iguales al montar.</p>
         ${boton({ texto: 'Imprimir etiquetas', tipo: 'secundario', accion: 'etiquetas', icono: 'imprimir' })}</section>
-      ${diseno.pasos.length ? html`<section class="c-bloque" aria-labelledby="h-pasos"><h2 id="h-pasos" class="c-bloque__titulo">Cómo se monta</h2>
-        <ol class="c-pasos">${diseno.pasos.slice(0, 3).map(t => html`<li>${t}</li>`)}</ol>
-        ${diseno.pasos.length > 3 ? html`<a class="c-enlace" href="${rutaProyecto(idActual(st), 'montar')}">Ver los ${diseno.pasos.length} pasos</a>` : ''}</section>` : ''}</div>`;
+      ${diseno.pasos.length ? html`<p class="c-nota">Se monta en ${diseno.pasos.length} pasos, con un dibujo para cada uno: ${crudo(`<a class="c-enlace" href="${rutaProyecto(idActual(st), 'montar')}">`)}verlos en Montar${crudo('</a>')}.</p>` : ''}</div>`;
   },
   zonas,
   acciones: {

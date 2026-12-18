@@ -1,6 +1,6 @@
 // Plantillas de muebles: de unos pocos parámetros a una lista de piezas.
 // Medidas en mm. Ejes del modelo 3D: x = largo, y = fondo, z = alto.
-import { disenoPropio } from './diseno.js?v=50';
+import { disenoPropio } from './diseno.js?v=51';
 
 export const MATERIALES = {
   pata70: { tipo: 'lineal', nombre: 'Listón pino 70×70 mm', seccion: [70, 70], kgm: 2.4 },
@@ -60,11 +60,11 @@ export const PARAMS_BANCO = [
   { k: 'fondo', label: 'Fondo del tablero', unidad: 'cm', min: 40, max: 122, paso: 1 },
   { k: 'alto', label: 'Altura de trabajo', unidad: 'cm', min: 60, max: 110, paso: 1,
     ayuda: 'Suele ir bien a la altura de tu muñeca con el brazo estirado hacia abajo.' },
-  { k: 'vuelo', label: 'Vuelo del tablero', unidad: 'mm', min: 0, max: 150, paso: 5,
-    ayuda: 'Lo que sobresale el tablero de la estructura. Con 40 mm o más puedes sujetar piezas con sargentos.' },
+  { k: 'vuelo', label: 'Vuelo del tablero', unidad: 'cm', min: 0, max: 15, paso: 0.5,
+    ayuda: 'Lo que sobresale el tablero de la estructura. Con 4 cm o más puedes sujetar piezas con sargentos.' },
   { k: 'ruedas', label: 'Con ruedas', tipo: 'bool' },
-  { k: 'alturaRueda', label: 'Altura de la rueda montada', unidad: 'mm', min: 40, max: 250, paso: 5, si: 'ruedas',
-    ayuda: 'Desde el suelo hasta la pletina. Una rueda de 100 mm suele medir unos 125 mm.' },
+  { k: 'alturaRueda', label: 'Altura de la rueda montada', unidad: 'cm', min: 4, max: 25, paso: 0.5, si: 'ruedas',
+    ayuda: 'Desde el suelo hasta la pletina. Una rueda de 10 cm suele medir unos 12,5 cm.' },
   { k: 'balda', label: 'Balda inferior de OSB', tipo: 'bool' },
   { k: 'centrales', label: 'Travesaños centrales de refuerzo', tipo: 'bool' },
 ];
@@ -303,8 +303,8 @@ export const PARAMS_MESA = [
   { k: 'fondo', label: 'Fondo del tablero', unidad: 'cm', min: 40, max: 122, paso: 1 },
   { k: 'alto', label: 'Altura', unidad: 'cm', min: 40, max: 110, paso: 1,
     ayuda: 'Mesa de comer o escritorio: 73-76 cm. Mesa alta de cocina: 90 cm.' },
-  { k: 'vuelo', label: 'Vuelo del tablero', unidad: 'mm', min: 0, max: 200, paso: 5,
-    ayuda: 'Con 60 mm o más las rodillas no chocan con los travesaños al sentarte.' },
+  { k: 'vuelo', label: 'Vuelo del tablero', unidad: 'cm', min: 0, max: 20, paso: 0.5,
+    ayuda: 'Con 6 cm o más las rodillas no chocan con los travesaños al sentarte.' },
   { k: 'centrales', label: 'Travesaños centrales de refuerzo', tipo: 'bool' },
 ];
 export function mesa(p) {
