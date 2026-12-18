@@ -66,7 +66,8 @@ function lista() {
   const comp = compradoDe(st, pl.tienda.id);
   const faltan = pl.avisos.filter(a => /no cabe|más larga|No hay precio/.test(a));
   const pct = 100 * pl.seguro / (pl.total || 1);
-  const textoCorte = pl.precioCorte > 0 ? `${euros(pl.precioCorte)} por corte` : 'Corte gratis';
+  const corteSinConfirmar = !(pl.precioCorte > 0) && pl.tienda.corte.estado !== 'web' && st.precios?.[`${pl.tienda.id}.corte`] == null;
+  const textoCorte = pl.precioCorte > 0 ? `${euros(pl.precioCorte)} por corte` : corteSinConfirmar ? '¿Gratis? Pregunta' : 'Corte gratis';
   const usaRetales = pl.materiales.some(m => (m.retales || []).length);
   return html`${faltan.length ? html`<div class="c-aviso c-aviso--grave" role="alert">${icono('aviso')}<p><b>Lista incompleta:</b> ${faltan.join(' ')} Esas piezas no están en el total.</p></div>` : ''}
     <ul class="c-compra">${pl.lineas.filter(l => l.cantidad > 0).map(l => {
