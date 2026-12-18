@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seccionDe, listaCompra, listaMostrador, textoMostrador, textoCompra, textoDespiece, firmaCortes, SECCIONES } from '../js/tienda.js';
+import { seccionDe, listaCompra, listaMostrador, textoMostrador, textoCompra, quedaPorComprar, textoDespiece, firmaCortes, SECCIONES } from '../js/tienda.js';
 import { estadoVacio } from '../js/estado.js';
 import { elegirCatalogo } from '../js/acciones.js';
 import { calcular } from '../js/calculo.js';
@@ -44,6 +44,18 @@ test('textoMostrador y textoCompra: idénticos a la v12 en las 20 ideas y las 3 
       assert.equal(textoCompra(pl, 'N', 'https://x'), textoCompraV12('N', pl, 'https://x'), c.id);
     }
   }
+});
+
+test('textoCompra con «Ya lo tengo»: marca lo que tienes y dice lo que queda', () => {
+  const st = estadoVacio(); elegirCatalogo(st, 'banco-ruedas');
+  const pl = calcular(st).planes[0], l0 = pl.lineas[0];
+  const comp = { [l0.mat]: true };
+  const t = textoCompra(pl, 'N', 'https://x', comp);
+  assert.ok(t.includes(`- ✓ ${l0.cantidad}`) && t.includes('(ya lo tengo)'), t);
+  const queda = quedaPorComprar(pl, comp);
+  assert.ok(Math.abs(queda - (pl.total - l0.subtotal)) < 0.01, `${queda} vs ${pl.total - l0.subtotal}`);
+  assert.ok(t.includes(`Queda por comprar: ${euros(queda)}`), t);
+  assert.equal(textoCompra(pl, 'N', 'https://x', {}), textoCompraV12('N', pl, 'https://x'));
 });
 
 test('texto del mostrador del banco por defecto', () => {

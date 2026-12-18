@@ -24,7 +24,8 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   }
   // medida + material en una estantería
   await p.goto(B + '#/catalogo'); await p.fill('#buscar', 'zapat'); await p.waitForTimeout(500);
-  ok((await p.$$('[data-accion=elegir-idea]')).length === 1, 'búsqueda: zapat → 1'); await p.screenshot({ path: S + 'catalogo-busqueda.png' });
+  { const ids = await p.$$eval('[data-accion=elegir-idea]', l => l.map(e => e.dataset.id).sort().join(','));
+    ok(ids === 'banco-recibidor,zapatero', 'búsqueda: zapat → zapatero y banco con zapatero (' + ids + ')'); } await p.screenshot({ path: S + 'catalogo-busqueda.png' });
   await p.fill('#buscar', 'zzzz'); await p.waitForTimeout(500); ok(/No hay ideas/.test(await txt(p, '[data-zona=resultados]')), 'sin resultados'); await p.screenshot({ path: S + 'catalogo-vacio.png' });
   await p.click('[data-accion=quitar-filtros]'); await p.click('[data-accion=elegir-idea][data-id=zapatero]'); await p.waitForTimeout(200);
   const t0 = await txt(p, '.c-pie-accion__total b');
@@ -48,6 +49,9 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   await p.click('.c-precio >> nth=0'); await p.fill('.c-precio-input', '99'); await p.press('.c-precio-input', 'Enter'); await p.waitForTimeout(200);
   ok(await txt(p, '.c-total b') !== tc && /Tuyo/.test(await txt(p, '.c-compra')), 'precio editable');
   await p.check('.c-check >> nth=0'); await p.reload(); await p.waitForTimeout(300); ok(await p.isChecked('.c-check >> nth=0'), 'comprado persiste');
+  ok(await p.isVisible('#c-queda') && /te queda por comprar \d/.test(await txt(p, '#c-queda')), 'con algo marcado dice cuánto queda: ' + await txt(p, '#c-queda'));
+  await p.uncheck('.c-check >> nth=0'); ok(!(await p.isVisible('#c-queda')) && await p.evaluate(() => document.activeElement.classList.contains('c-check')), 'sin marcas se oculta y el foco sigue en la casilla');
+  await p.check('.c-check >> nth=0');
   // enviar el despiece desde Piezas
   await p.goto(B + '#/p/ses/piezas'); await p.waitForTimeout(300);
   await p.evaluate(() => { window.__compartido = null; navigator.share = d => { window.__compartido = d; return Promise.resolve(); }; });
@@ -60,6 +64,7 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   await p.click('[data-accion=enviar-compra]'); await p.waitForTimeout(200);
   const comp = await p.evaluate(() => { const d = window.__compartido; delete navigator.share; return d; });
   ok(comp && /· compra en /.test(comp.text) && /Total: /.test(comp.text) && /^Lista de la compra: /.test(comp.title), 'enviar lista comparte el texto de la compra');
+  ok(/- ✓ .*\(ya lo tengo\)/.test(comp.text) && /Queda por comprar: \d/.test(comp.text), 'la lista enviada marca lo que ya tengo y lo que queda');
   await p.click('[data-accion=reset-precios]'); ok(await txt(p, '.c-total b') === tc, 'precios originales');
   // guardar / abrir
   await p.click('[data-accion=menu-proyecto]'); await p.waitForTimeout(250); await p.screenshot({ path: S + 'menu.png' }); await p.click('[data-accion=guardar]'); await p.waitForTimeout(400);

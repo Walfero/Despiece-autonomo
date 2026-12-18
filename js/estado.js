@@ -1,11 +1,11 @@
 // Estado de la app (puro, sin DOM): cargar, sanear, migrar y serializar lo guardado en localStorage 'despiece:v1'.
 // Lo guardado por la v12 se lee tal cual; los campos nuevos (ui, progreso) las versiones viejas los ignoran.
-import { PLANTILLAS, MATERIALES } from './model.js?v=79';
-import { ACABADOS } from './extras.js?v=79';
-import { GRUPOS, porId } from './catalogo.js?v=79';
-import { TIENDAS } from './precios.js?v=79';
-import { idValido, ETAPAS, HITOS } from './rutas.js?v=79';
-import { limpiarDis } from './diseno.js?v=79';
+import { PLANTILLAS, MATERIALES } from './model.js?v=80';
+import { ACABADOS } from './extras.js?v=80';
+import { GRUPOS, porId } from './catalogo.js?v=80';
+import { TIENDAS } from './precios.js?v=80';
+import { idValido, ETAPAS, HITOS } from './rutas.js?v=80';
+import { limpiarDis } from './diseno.js?v=80';
 
 export const CLAVE = 'despiece:v1';
 export const VERSION = 13;

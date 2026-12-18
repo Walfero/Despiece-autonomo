@@ -1,6 +1,6 @@
 // Listas para la compra y el mostrador de corte (puro, sin DOM).
-import { MATERIALES, textoCantos } from './model.js?v=79';
-import { euros } from './plan.js?v=79';
+import { MATERIALES, textoCantos } from './model.js?v=80';
+import { euros } from './plan.js?v=80';
 
 export const SECCIONES = ['Tableros', 'Listones', 'Herrajes', 'Tornillería', 'Ruedas', 'Cantos', 'Acabado'];
 
@@ -86,12 +86,19 @@ export function textoMostrador(plan, nombre) {
   return out.join('\n');
 }
 
-/** Texto de la lista de la compra para copiar (idéntico al de la v12). */
-export function textoCompra(plan, nombre, enlace) {
+/** Lo que queda por pagar: las líneas que no están marcadas como «Ya lo tengo» y los cortes. */
+export function quedaPorComprar(plan, comprado = {}) {
+  return plan.lineas.reduce((t, l) => t + (comprado[l.mat] ? 0 : l.subtotal), 0) + (plan.costeCortes || 0);
+}
+
+/** Texto de la lista de la compra para copiar. Sin nada marcado es idéntico al de la v12; con marcas, señala lo que ya tienes y lo que queda. */
+export function textoCompra(plan, nombre, enlace, comprado = {}) {
+  const hay = plan.lineas.some(l => comprado[l.mat]);
   return [`${nombre} · compra en ${plan.tienda.nombre}`, '',
-    ...plan.lineas.map(l => `- ${l.cantidad} ${unidadTexto(l)} ${l.nombre}: ${euros(l.subtotal)}`),
+    ...plan.lineas.map(l => `- ${hay && comprado[l.mat] ? '✓ ' : ''}${l.cantidad} ${unidadTexto(l)} ${l.nombre}: ${euros(l.subtotal)}${hay && comprado[l.mat] ? ' (ya lo tengo)' : ''}`),
     plan.cortes ? `- ${plan.cortes} cortes en tienda: ${euros(plan.costeCortes)}` : null,
-    '', `Total: ${euros(plan.total)} (precios orientativos)`, enlace].filter(x => x !== null).join('\n');
+    '', `Total: ${euros(plan.total)} (precios orientativos)`,
+    hay ? `Queda por comprar: ${euros(quedaPorComprar(plan, comprado))}` : null, enlace].filter(x => x !== null).join('\n');
 }
 
 /** Huella de los cortes: si cambia el plan, las marcas de "corte hecho" dejan de valer. */

@@ -1,17 +1,17 @@
 // Etapa 4: comparar tiendas, acabado, precios editables y lista de la compra.
-import { html, toast, invalidar, enfocarClave } from '../dom.js?v=79';
-import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=79';
-import { st, cambiar, calc, plan } from '../store.js?v=79';
-import { construirRuta } from '../../rutas.js?v=79';
-import { euros } from '../../plan.js?v=79';
-import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=79';
-import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=79';
-import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=79';
-import { enlaceCompartir } from '../../enlace.js?v=79';
-import { textoCompra, unidadTexto } from '../../tienda.js?v=79';
-import { imprimirProyecto } from '../imprimir.js?v=79';
-import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=79';
-import { enviarTexto } from '../enviar.js?v=79';
+import { html, toast, invalidar, enfocarClave, poner } from '../dom.js?v=80';
+import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=80';
+import { st, cambiar, calc, plan } from '../store.js?v=80';
+import { construirRuta } from '../../rutas.js?v=80';
+import { euros } from '../../plan.js?v=80';
+import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=80';
+import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=80';
+import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=80';
+import { enlaceCompartir } from '../../enlace.js?v=80';
+import { textoCompra, unidadTexto, quedaPorComprar } from '../../tienda.js?v=80';
+import { imprimirProyecto } from '../imprimir.js?v=80';
+import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=80';
+import { enviarTexto } from '../enviar.js?v=80';
 
 const TODAS = ['resumen', 'comparativa', 'acabado', 'lista', 'transporte'];
 const opts = { zonas: TODAS, proyecto: true };
@@ -58,6 +58,9 @@ function transporteHtml() {
     <p class="c-nota">${consejoCoche(tr.largo)} Si no tienes coche, pregunta por el envío a domicilio.${tr.sobrante > Math.max(tr.largo, 1000) ? ` El sobrante más largo mide ${largo(tr.sobrante)} m: pide que te lo corten en trozos que te quepan.` : ''}${tr.tableroMasPesado > 25 ? ` Un tablero entero pesa ${kgTexto(tr.tableroMasPesado)}: pide ayuda para cargarlo o que te lo corten antes de moverlo.` : ''}</p>`;
 }
 
+/** «Te queda por comprar», solo cuando hay algo marcado como «Ya lo tengo». */
+const textoQueda = (pl, comp) => html`Ya tienes parte: te queda por comprar <b>${euros(quedaPorComprar(pl, comp))}</b>`;
+
 function lista() {
   const pl = plan();
   const comp = compradoDe(st, pl.tienda.id);
@@ -86,6 +89,7 @@ function lista() {
       <div class="c-linea__precio"><button type="button" class="c-precio" data-accion="editar-precio" data-mat="corte" data-nombre="el corte" data-foco="precio-corte" aria-label="${textoCorte}. Cambiar precio del corte">${textoCorte}</button><b>${euros(pl.costeCortes)}</b></div></li>
     </ul>
     <div class="c-total"><span>Total en ${pl.tienda.nombre}</span><b>${euros(pl.total)}</b></div>
+    <p class="c-queda" id="c-queda" role="status"${Object.values(comp).some(Boolean) ? '' : ' hidden'}>${textoQueda(pl, comp)}</p>
     <div class="c-fiabilidad">
       <div class="c-barra c-barra--ok" role="img" aria-label="${Math.round(pct)} % del total con precio visto en la web"><span style="width:${pct.toFixed(1)}%"></span></div>
       <p><b>${euros(pl.seguro)}</b> con precio visto en la web o puesto por ti.
@@ -135,8 +139,8 @@ function editarPrecio(btn) {
     if (guardado) {
       toast(mat === 'corte' ? 'Precio guardado en este móvil' : 'Precio guardado. Gracias: nos sirve para corregirlo a todos');
       // Sin nombre ni cuenta: producto, tienda y precio. Si no hay conexión, no pasa nada.
-      if (mat !== 'corte') import('../../comunidad.js?v=79').then(m => m.avisarPrecio({ tienda: pl.tienda.id, producto: mat, antes: actual, ahora: v })).catch(() => {});
-      if (mat !== 'corte') import('../../medir.js?v=79').then(m => m.medir('precio')).catch(() => {});
+      if (mat !== 'corte') import('../../comunidad.js?v=80').then(m => m.avisarPrecio({ tienda: pl.tienda.id, producto: mat, antes: actual, ahora: v })).catch(() => {});
+      if (mat !== 'corte') import('../../medir.js?v=80').then(m => m.medir('precio')).catch(() => {});
     }
     enfocarClave(document, `precio-${mat}`);
   };
@@ -173,11 +177,14 @@ export default {
       const pl = plan();
       cambiar(s => marcarComprado(s, pl.tienda.id, el.dataset.mat, el.checked), { zonas: [] });
       el.closest('.c-linea').classList.toggle('c-linea--hecha', el.checked);
+      // Se actualiza solo la línea de lo que queda: repintar la lista movería el foco de la casilla
+      const q = document.getElementById('c-queda'), comp = compradoDe(st, pl.tienda.id);
+      if (q) { q.hidden = !Object.values(comp).some(Boolean); poner(q, textoQueda(pl, comp)); }
     },
     // Al móvil de quien va a la tienda (o al grupo de casa)
-    'enviar-compra': () => enviarTexto(`Lista de la compra: ${paramsDe(st).nombre}`, textoCompra(plan(), paramsDe(st).nombre, enlaceCompartir(st, location.origin + location.pathname))),
+    'enviar-compra': () => enviarTexto(`Lista de la compra: ${paramsDe(st).nombre}`, textoCompra(plan(), paramsDe(st).nombre, enlaceCompartir(st, location.origin + location.pathname), compradoDe(st, plan().tienda.id))),
     'copiar-compra': async () => {
-      const txt = textoCompra(plan(), paramsDe(st).nombre, enlaceCompartir(st, location.origin + location.pathname));
+      const txt = textoCompra(plan(), paramsDe(st).nombre, enlaceCompartir(st, location.origin + location.pathname), compradoDe(st, plan().tienda.id));
       try { await navigator.clipboard.writeText(txt); toast('Lista copiada'); } catch { toast('No se pudo copiar'); }
     },
     pdf: () => imprimirProyecto(),

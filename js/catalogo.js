@@ -50,8 +50,19 @@ export const CATALOGO = [
       { n: 'Trasera', m: 'pino18', t: 'y', x: 18, y: 382, z: 60, dx: 364, dz: 372 },
       { n: 'Escalón alto', m: 'pino18', t: 'z', x: 0, y: 180, z: 432, dx: 400, dy: 220, f: 'redondeada', r: 20, b: 1 }],
       ancho: 400, fondo: 400, alto: 450 } },
+  { id: 'banco-recibidor', grupo: 'casa', plantilla: 'diseno', nombre: 'Banco de recibidor con zapatero',
+    desc: '110×35 cm y 45 de alto: para sentarte a calzarte, con balda abajo para 6-8 pares. Pino macizo, laterales con arco.',
+    params: { dis: [
+      { n: 'Lateral', m: 'pino18', t: 'x', x: 0, y: 0, z: 0, dy: 350, dz: 432, f: 'arco', r: 60 },
+      { n: 'Lateral', m: 'pino18', t: 'x', x: 1082, y: 0, z: 0, dy: 350, dz: 432, f: 'arco', r: 60 },
+      { n: 'Balda', m: 'pino18', t: 'z', x: 18, y: 20, z: 100, dx: 1064, dy: 310 },
+      { n: 'Trasera', m: 'pino18', t: 'y', x: 18, y: 332, z: 202, dx: 1064, dz: 230 },
+      { n: 'Asiento', m: 'pino18', t: 'z', x: 0, y: 0, z: 432, dx: 1100, dy: 350, f: 'redondeada', r: 15, b: 1 }],
+      ancho: 1100, fondo: 350, alto: 450 } },
   { id: 'flotante', grupo: 'casa', plantilla: 'flotante', nombre: 'Estantería flotante de pared',
     desc: 'Baldas gruesas sin soportes a la vista: van encajadas sobre listones atornillados a la pared. Para libros y plantas.', params: {} },
+  { id: 'perchero', grupo: 'casa', plantilla: 'perchero', nombre: 'Perchero de pared con balda',
+    desc: 'Para la entrada: tabla de pino con 5 colgadores y una balda encima para gorros y llaves. Se hace en una tarde.', params: {} },
   { id: 'escritorio-cajonera', grupo: 'casa', plantilla: 'escritorio', nombre: 'Escritorio con cajonera',
     desc: 'Tablero sobre un costado y una cajonera de 2 cajones hondos, con faldón trasero y pasacables para los cables del ordenador.', params: {} },
   { id: 'empotrado', grupo: 'casa', plantilla: 'empotrado', nombre: 'Armario empotrado a medida',
@@ -67,6 +78,14 @@ export const CATALOGO = [
     desc: 'Mesa de cultivo con patas: se trabaja sin agacharse.', params: { nombre: 'Huerto urbano alto', largo: 1200, fondo: 500, alto: 300, patas: 550 } },
   { id: 'caja-lena', grupo: 'exterior', plantilla: 'caja', nombre: 'Leñero o arcón de terraza',
     desc: 'Caja grande con tapa para leña o cojines.', params: { nombre: 'Arcón de terraza', tablero: 'pino18', largo: 1000, fondo: 500, alto: 500, tapa: true, asas: true } },
+  { id: 'banco-terraza', grupo: 'exterior', plantilla: 'diseno', nombre: 'Banco de terraza o jardín',
+    desc: '140×40 cm y 45 de alto, para 2-3 personas. Pino macizo con laterales en arco y travesaño que lo rigidiza. Dale lasur de exterior.',
+    params: { dis: [
+      { n: 'Lateral', m: 'pino18', t: 'x', x: 60, y: 0, z: 0, dy: 400, dz: 432, f: 'arco', r: 80 },
+      { n: 'Lateral', m: 'pino18', t: 'x', x: 1322, y: 0, z: 0, dy: 400, dz: 432, f: 'arco', r: 80 },
+      { n: 'Travesaño', m: 'pino18', t: 'y', x: 78, y: 191, z: 150, dx: 1244, dz: 230, f: 'arco', r: 40 },
+      { n: 'Asiento', m: 'pino18', t: 'z', x: 0, y: 0, z: 432, dx: 1400, dy: 400, f: 'redondeada', r: 25, b: 1 }],
+      ancho: 1400, fondo: 400, alto: 450 } },
   { id: 'mesa-terraza', grupo: 'exterior', plantilla: 'diseno', nombre: 'Mesa baja de terraza',
     desc: '80×50 cm y 40 de alto, con tapa redondeada y balda abajo para macetas o cojines. Pino macizo: dale barniz de exterior.',
     params: { dis: [
@@ -87,7 +106,7 @@ export const CATALOGO = [
 export const porId = id => CATALOGO.find(c => c.id === id);
 
 // 1 fácil, 2 media, 3 con más precisión (cajones, puertas)
-const DIFICULTAD = { flotante: 2, escritorio: 3, empotrado: 3, cama: 2, banco: 2, mesa: 2, estanteria: 1, cajonera: 3, armario: 3, caja: 1, jardinera: 1, panel: 1, medida: 0 };
+const DIFICULTAD = { perchero: 1, flotante: 2, escritorio: 3, empotrado: 3, cama: 2, banco: 2, mesa: 2, estanteria: 1, cajonera: 3, armario: 3, caja: 1, jardinera: 1, panel: 1, medida: 0 };
 export const TEXTO_DIFICULTAD = ['', 'Fácil', 'Media', 'Requiere precisión'];
 
 /** Ficha práctica de un diseño ya calculado: dificultad, horas y herramientas. */
@@ -109,6 +128,7 @@ export function ficha(plantilla, p, diseno, plan) {
   ];
   if (plantilla === 'panel') herramientas.push('Sierra circular o de calar que incline a 45°');
   else if (plantilla === 'cama') herramientas.push('Sierra circular o de calar con regla guía (para las lamas)');
+  else if (plantilla === 'perchero' && p.balda) herramientas.push('Sierra de calar (para partir el cuadrado de las escuadras)');
   else if (plantilla === 'flotante') herramientas.push('Sierra circular o de calar con regla guía (frentes y costados)');
   else if (cortesEnCasa) herramientas.push('Sierra de calar o serrucho para los cortes pequeños');
   if (her.has('pasacables')) herramientas.push('Broca de corona de 60 mm (pasacables)');
