@@ -1,6 +1,6 @@
 // Plantillas de muebles: de unos pocos parámetros a una lista de piezas.
 // Medidas en mm. Ejes del modelo 3D: x = largo, y = fondo, z = alto.
-import { disenoPropio } from './diseno.js?v=54';
+import { disenoPropio } from './diseno.js?v=55';
 
 export const MATERIALES = {
   pata70: { tipo: 'lineal', nombre: 'Listón pino 70×70 mm', seccion: [70, 70], kgm: 2.4 },
@@ -259,7 +259,7 @@ export function estanteria(p) {
   ].filter(Boolean);
 
   return anadirCantos({ piezas, herrajes, avisos, cajas, pasos,
-    cifras: [[`${W / 10}×${H / 10}`, 'cm (ancho×alto)'], [`${nH}`, 'baldas en total']] });
+    cifras: [[`${W / 10}×${H / 10}`, 'cm de ancho × alto'], [`${nH}`, 'baldas en total']] });
 }
 
 // ---------------- Piezas a medida ----------------
@@ -397,7 +397,7 @@ export function cajonera(p) {
     `Coloca los frentes (F) con calzos de ${HOLGURA} mm entre ellos y atorníllalos desde dentro de la caja. Pon los tiradores.`,
   ].filter(Boolean);
   return anadirCantos({ piezas, herrajes, avisos, cajas, pasos,
-    cifras: [[`${W / 10}×${H / 10}`, 'cm (ancho×alto)'], [`${n}`, n === 1 ? 'cajón' : 'cajones']] });
+    cifras: [[`${W / 10}×${H / 10}`, 'cm de ancho × alto'], [`${n}`, n === 1 ? 'cajón' : 'cajones']] });
 }
 
 export const ARMARIO_DEFECTO = { nombre: 'Armario', tablero: 'mel16', alto: 900, ancho: 800, fondo: 400, puertas: 2, baldas: 1, zocalo: true };
@@ -462,7 +462,7 @@ export function armario(p) {
     'Cuelga las puertas, ajusta los tornillos de las bisagras hasta que las holguras queden iguales y pon los tiradores.',
   ].filter(Boolean);
   return anadirCantos({ piezas, herrajes, avisos, cajas, pasos,
-    cifras: [[`${W / 10}×${H / 10}`, 'cm (ancho×alto)'], [`${n}`, n === 1 ? 'puerta' : 'puertas']] });
+    cifras: [[`${W / 10}×${H / 10}`, 'cm de ancho × alto'], [`${n}`, n === 1 ? 'puerta' : 'puertas']] });
 }
 
 // ---------------- Caja o baúl ----------------
