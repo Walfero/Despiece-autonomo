@@ -186,6 +186,11 @@ export const PRODUCTOS = {
     obramat: { nombre: 'Asa de baúl', unidades: 1, precio: 4.50, estado: 'estimado', q: 'asa baul' },
     bricodepot: { nombre: 'Asa de baúl', unidades: 1, precio: 3.95, estado: 'estimado', q: 'asa baul' },
   },
+  gancho: {
+    leroy: { nombre: 'Colgador doble de pared', unidades: 1, precio: 2.99, estado: 'estimado', q: 'colgador doble pared' },
+    obramat: { nombre: 'Colgador doble de pared', unidades: 1, precio: 1.95, estado: 'estimado', q: 'colgador doble' },
+    bricodepot: { nombre: 'Colgador doble', unidades: 1, precio: 1.79, estado: 'estimado', q: 'colgador doble' },
+  },
   taco: {
     leroy: { nombre: 'Taco de nylon 8 mm con tornillo, bolsa de 10', unidades: 10, precio: 3.49, estado: 'estimado', q: 'taco nylon 8 tornillo' },
     obramat: { nombre: 'Taco de nylon 8 mm con tornillo, bolsa de 10', unidades: 10, precio: 2.50, estado: 'estimado', q: 'taco nylon 8 tornillo' },
