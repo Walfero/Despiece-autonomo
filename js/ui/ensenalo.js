@@ -1,6 +1,6 @@
 // Cerrar el ciclo: quien termina un mueble lo enseña («Lo he hecho» con foto) y eso anima a otros a hacerlo.
-import { html } from './dom.js?v=45';
-import { boton } from './componentes.js?v=45';
+import { html } from './dom.js?v=46';
+import { boton } from './componentes.js?v=46';
 
 /** El proyecto de la comunidad que se copió por última vez, si es de la misma plantilla y de los últimos 90 días. */
 export function copiadoDe(plantilla) {
