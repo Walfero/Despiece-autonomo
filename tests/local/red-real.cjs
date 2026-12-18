@@ -96,6 +96,7 @@ async function usuario(b, nombre) {
   await p.goto(APP + '#/perfil/yo'); await p.reload(); await p.waitForSelector('.c-avisos'); await p.waitForTimeout(1200);
   const avisos = await p.textContent('.c-avisos');
   ok(/Bruno/.test(avisos) && /seguirte/.test(avisos) && /lo ha hecho/.test(avisos), 'Ana recibe los avisos de Bruno');
+  ok(/Has ganado la insignia Le copian/.test(avisos), 'Ana recibe el aviso de su insignia nueva');
   ok(/1 persona ha copiado y 1 me gusta nuevo en El banco de Ana/.test(avisos), 'Ana ve la copia y el me gusta nuevos: ' + avisos.replace(/\s+/g, ' ').slice(0, 200));
   await p.waitForTimeout(2500); await p.reload(); await p.waitForSelector('.c-avisos'); await p.waitForTimeout(2000);
   ok(!/ha copiado/.test(await p.textContent('.c-avisos')), 'una vez vistos, no se repiten');
