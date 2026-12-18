@@ -1,9 +1,9 @@
 // Cálculo del proyecto en edición, con memoria (puro, sin DOM).
-import { PLANTILLAS } from './model.js?v=69';
-import { planTodas, mejorMezcla } from './plan.js?v=69';
-import { conAcabado } from './extras.js?v=69';
-import { ficha } from './catalogo.js?v=69';
-import { copia, proyectoDe } from './estado.js?v=69';
+import { PLANTILLAS } from './model.js?v=70';
+import { planTodas, mejorMezcla } from './plan.js?v=70';
+import { conAcabado } from './extras.js?v=70';
+import { ficha } from './catalogo.js?v=70';
+import { copia, proyectoDe } from './estado.js?v=70';
 
 const MAX = 60;
 const memo = new Map();

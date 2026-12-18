@@ -1,6 +1,6 @@
 // Plantillas de muebles: de unos pocos parámetros a una lista de piezas.
 // Medidas en mm. Ejes del modelo 3D: x = largo, y = fondo, z = alto.
-import { disenoPropio } from './diseno.js?v=69';
+import { disenoPropio } from './diseno.js?v=70';
 
 export const MATERIALES = {
   pata70: { tipo: 'lineal', nombre: 'Listón pino 70×70 mm', seccion: [70, 70], kgm: 2.4 },
@@ -465,6 +465,101 @@ export function armario(p) {
     cifras: [[`${W / 10}×${H / 10}`, 'cm de ancho × alto'], [`${n}`, n === 1 ? 'puerta' : 'puertas']] });
 }
 
+// ---------------- Armario empotrado ----------------
+export const EMPOTRADO_DEFECTO = { nombre: 'Armario empotrado', tablero: 'mel16', ancho: 1600, alto: 2450, fondo: 600, altillo: true, uso: 'ropa' };
+export const PARAMS_EMPOTRADO = [
+  PARAM_TABLERO,
+  { k: 'ancho', label: 'Ancho del hueco', unidad: 'cm', min: 60, max: 300, paso: 1,
+    ayuda: 'Mide arriba, en medio y abajo, y pon la medida más pequeña: las paredes nunca están rectas. El armario sale 1 cm más estrecho.' },
+  { k: 'alto', label: 'Alto del hueco (suelo a techo)', unidad: 'cm', min: 180, max: 270, paso: 1,
+    ayuda: 'Mide en las dos esquinas y pon la más baja. Sale 1 cm más bajo para poder ponerlo de pie.' },
+  { k: 'fondo', label: 'Fondo', unidad: 'cm', min: 35, max: 65, paso: 1, ayuda: 'Para colgar perchas hacen falta 55 o 60 cm.' },
+  { k: 'altillo', label: 'Altillo arriba con sus puertas', tipo: 'bool' },
+  { k: 'uso', label: 'Por dentro', tipo: 'select', opciones: [['ropa', 'Barra para colgar ropa', 'Una barra en cada hueco y una balda encima.'], ['baldas', 'Baldas', 'Cuatro baldas en cada hueco, para ropa doblada o cosas.']] },
+];
+
+/** Empotrado: sin trasera (va contra la pared), laterales y separadores de arriba abajo; puertas hasta el altillo y puertas del altillo. */
+export function empotrado(p) {
+  const M = MATERIALES[p.tablero] ? p.tablero : 'mel16';
+  const T = MATERIALES[M].grosor;
+  const W = p.ancho - 10, H = Math.min(p.alto - 10, 2440), F = p.fondo;
+  const Z = MATERIALES.trav45.seccion[1];
+  const piezas = [], avisos = [], cajas = [];
+  const add = (id, nombre, material, dims, cantidad, nota, extra = {}) => piezas.push({ id, nombre, material, cantidad, nota, ...dims, ...extra });
+  const box = (x, y, z, dx, dy, dz, id) => cajas.push({ x, y, z, dx, dy, dz, id });
+  const nSec = Math.max(1, Math.ceil((W - 2 * T) / 1000));
+  const k = nSec - 1;
+  const sec = Math.floor((W - 2 * T - k * T) / nSec);
+  const porSec = sec > 600 ? 2 : 1, n = nSec * porSec;
+  const ALT = p.altillo ? Math.min(450, Math.max(300, Math.round((H - 2000) / 10) * 10)) : 0;
+  const zAlt = H - ALT; // altura de la balda del altillo (cara de arriba)
+  const anchoPuerta = Math.floor((W - HOLGURA * (n + 1)) / n);
+  const altoPuerta = (p.altillo ? zAlt - T / 2 : H) - Z - 2 * HOLGURA;
+  const altoPuertaAlt = p.altillo ? ALT - T / 2 - 2 * HOLGURA : 0;
+  if (p.alto - 10 > 2440) avisos.push(`Los tableros miden 244 cm: el armario sale de 244 cm y quedan ${Math.round((p.alto - 2440) / 10)} cm hasta el techo. Tápalos con un listón de remate.`);
+  if (altoPuerta > 2000) avisos.push(`Las puertas miden ${Math.round(altoPuerta / 10)} cm de alto: pon el altillo para que no se alabeen.`);
+  if (F < 550 && p.uso === 'ropa') avisos.push('Con menos de 55 cm de fondo las perchas rozan la puerta: pon baldas o más fondo.');
+  avisos.push('Va contra la pared, sin trasera: fija cada lateral a la pared con 3 escuadras y tacos.');
+  const alto = H;
+  add('A', 'Lateral', M, { largo: alto, ancho: F }, 2, 'Contra la pared, de arriba abajo.', { rotate: true, cantos: { l: 1 } });
+  if (k) add('M', 'Separador', M, { largo: alto - Z - T, ancho: F }, k, 'De la base al techo: divide los huecos y sostiene las puertas.', { rotate: true, cantos: { l: 1 } });
+  add('B', 'Techo y base', M, { largo: sec, ancho: F }, 2 * nSec, nSec > 1 ? 'Uno arriba y otro abajo en cada hueco.' : 'Entre los laterales.', { rotate: true, cantos: { l: 1 } });
+  add('Z', 'Zócalo', 'trav45', { largo: sec }, 2 * nSec, 'De canto bajo cada base, delante (retranqueado 20 mm) y detrás.');
+  if (p.altillo) add('C', 'Balda del altillo', M, { largo: sec, ancho: F }, nSec, 'Separa el altillo. Fija con tornillos: refuerza el armario.', { rotate: true, cantos: { l: 1 } });
+  const nBaldas = p.uso === 'ropa' ? 1 : 4;
+  const fondoBalda = F - 20;
+  add('D', 'Balda', M, { largo: sec, ancho: fondoBalda }, nBaldas * nSec,
+    p.uso === 'ropa' ? 'Encima de la barra, para jerséis o cajas.' : 'Sobre soportes de balda, para poder moverlas.', { rotate: true, cantos: { l: 1 } });
+  add('P', 'Puerta', M, { largo: altoPuerta, ancho: anchoPuerta }, n, `Superpuesta, con ${HOLGURA} mm de holgura entre puertas.`, { rotate: true, cantos: { l: 2, a: 2 } });
+  if (p.altillo) add('Q', 'Puerta del altillo', M, { largo: altoPuertaAlt, ancho: anchoPuerta }, n, 'Igual de ancha que las de abajo, para que coincidan.', { rotate: true, cantos: { l: 2, a: 2 } });
+  // Dibujo: x a lo ancho, y fondo (0 = delante), z arriba
+  box(0, 0, 0, T, F, alto, 'A'); box(W - T, 0, 0, T, F, alto, 'A');
+  const x0 = j => T + j * (sec + T);
+  for (let j = 0; j < nSec; j++) {
+    if (j) box(x0(j) - T, 0, Z + T, T, F, alto - Z - 2 * T, 'M');
+    box(x0(j), 20, 0, sec, 45, Z, 'Z'); box(x0(j), F - 45, 0, sec, 45, Z, 'Z');
+    box(x0(j), 0, Z, sec, F, T, 'B'); box(x0(j), 0, alto - T, sec, F, T, 'B');
+    if (p.altillo) box(x0(j), 0, zAlt - T, sec, F, T, 'C');
+    const techo = p.altillo ? zAlt - T : alto - T;
+    if (p.uso === 'ropa') box(x0(j), 20, techo - 320, sec, fondoBalda, T, 'D');
+    else for (let i = 1; i <= 4; i++) box(x0(j), 20, Math.round(Z + T + i * (techo - Z - T) / 5), sec, fondoBalda, T, 'D');
+  }
+  for (let i = 0; i < n; i++) {
+    const x = HOLGURA + i * (anchoPuerta + HOLGURA);
+    box(x, -T - 2, Z + HOLGURA, anchoPuerta, T, altoPuerta, 'P');
+    if (p.altillo) box(x, -T - 2, zAlt - T / 2 + HOLGURA, anchoPuerta, T, altoPuertaAlt, 'Q');
+  }
+  const bis = h => h <= 900 ? 2 : h <= 1600 ? 3 : h <= 2000 ? 4 : 5;
+  const enSep = n - 2; // las puertas que cuelgan de un separador llevan bisagra acodada
+  const filas = [[altoPuerta, 'puertas']].concat(p.altillo ? [[altoPuertaAlt, 'altillo']] : []);
+  const herrajes = [];
+  for (const [h, q] of filas) {
+    herrajes.push({ material: 'bisagra', nombre: `Bisagras de cazoleta 35 mm rectas (${bis(h)} por puerta, ${q === 'altillo' ? 'altillo' : 'puertas de abajo'})`, cantidad: bis(h) * Math.min(2, n) });
+    if (enSep > 0) herrajes.push({ material: 'bisagra', nombre: `Bisagras de cazoleta 35 mm acodadas para las puertas que cuelgan de un separador (${q === 'altillo' ? 'altillo' : 'abajo'})`, cantidad: bis(h) * enSep });
+  }
+  if (p.uso === 'ropa') herrajes.push({ material: 'barra', nombre: `Barra de armario con soportes (córtala a ${Math.round(sec / 10)} cm)`, cantidad: Math.ceil(nSec / Math.floor(1500 / (sec + 10))) });
+  else herrajes.push({ material: 'soporteBalda', nombre: 'Soportes de balda (4 por balda)', cantidad: 4 * nBaldas * nSec });
+  const nPuertasTot = n * (p.altillo ? 2 : 1);
+  herrajes.push(
+    { material: 'tirador', nombre: 'Tiradores', cantidad: nPuertasTot },
+    { material: 'escuadra', nombre: 'Escuadras para fijar a la pared', cantidad: 6 + 2 * k },
+    { material: 'tornillo4x50', nombre: 'Tornillos 4×50 mm (cuerpo, baldas y escuadras)', cantidad: Math.ceil((nSec * (12 + (p.altillo ? 6 : 0) + (p.uso === 'ropa' ? 6 : 0) + 8) + (6 + 2 * k) * 2) * 1.1) },
+    { material: 'tornillo3x16', nombre: 'Tornillos 3×16 mm (bisagras y tiradores)', cantidad: herrajes.filter(h => h.material === 'bisagra').reduce((s, h) => s + h.cantidad, 0) * 4 + nPuertasTot * 2 },
+    { material: 'cola', nombre: 'Cola blanca para madera', cantidad: 1 },
+  );
+  const pasos = [
+    'Comprueba el suelo con el nivel. Atornilla los zócalos (Z) bajo cada base (B), de canto, y calza con cuñas si el suelo no está plano.',
+    'Monta el cuerpo de pie, ya dentro del hueco (tumbado no podrías levantarlo: choca con el techo). Atornilla las bases (B) a los zócalos y luego los laterales (A)' + (k ? ', los separadores (M)' : '') + ' y los techos (B), con cola y 3 tornillos de 4×50 por lado.',
+    'Empújalo contra la pared y fija cada lateral con 3 escuadras y tacos. Mide las dos diagonales del frente: deben ser iguales.',
+    p.altillo ? 'Atornilla la balda del altillo (C) en cada hueco, a la misma altura en todos.' : null,
+    p.uso === 'ropa' ? `Atornilla la balda (D) y, 5 cm por debajo, los soportes de la barra. Corta la barra a ${Math.round(sec / 10)} cm y colócala.` : 'Pon los soportes y las baldas (D) a la altura que quieras.',
+    `En cada puerta (P${p.altillo ? ' y Q' : ''}) haz los agujeros de las bisagras con broca Forstner de 35 mm, a 22 mm del canto y a 100 mm de los extremos (y el resto repartidos).`,
+    'Cuelga las puertas, ajusta las bisagras hasta que las holguras queden iguales y pon los tiradores.',
+  ].filter(Boolean);
+  return anadirCantos({ piezas, herrajes, avisos, cajas, pasos,
+    cifras: [[`${p.ancho / 10}×${p.alto / 10}`, 'cm de hueco'], [`${nPuertasTot}`, 'puertas']] });
+}
+
 // ---------------- Caja o baúl ----------------
 export const CAJA_DEFECTO = { nombre: 'Baúl con tapa', tablero: 'ply18', largo: 800, fondo: 400, alto: 400, tapa: true, asas: true };
 export const PARAMS_CAJA = [
@@ -705,6 +800,8 @@ export const PLANTILLAS = {
     sub: 'Estantería de baldas fijas. Cambia las medidas o el material y se recalcula todo.' },
   cajonera: { nombre: 'Cajonera', defecto: CAJONERA_DEFECTO, params: PARAMS_CAJONERA, fn: cajonera,
     sub: 'Cuerpo y cajones con guías de bolas y frentes superpuestos.' },
+  empotrado: { nombre: 'Armario empotrado', defecto: EMPOTRADO_DEFECTO, params: PARAMS_EMPOTRADO, fn: empotrado,
+    sub: 'Para un hueco entre paredes, de suelo a techo: barra o baldas, altillo y puertas. Mide el hueco y se recalcula todo.' },
   armario: { nombre: 'Armario', defecto: ARMARIO_DEFECTO, params: PARAMS_ARMARIO, fn: armario,
     sub: 'Armario con puertas de bisagra de cazoleta y baldas.' },
   caja: { nombre: 'Caja o baúl', defecto: CAJA_DEFECTO, params: PARAMS_CAJA, fn: caja,
