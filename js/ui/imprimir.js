@@ -3,7 +3,8 @@ import { html, crudo, poner, $, $$, mm, fechaCorta } from './dom.js?v=82';
 import { st, calc, plan } from './store.js?v=82';
 import { MATERIALES, PLANTILLAS, textoCantos } from '../model.js?v=82';
 import { euros } from '../plan.js?v=82';
-import { colorPieza, vista3D } from '../dibujo.js?v=82';
+import { colorPieza, vista3D, vistaPaso } from '../dibujo.js?v=82';
+import { fasesMontaje, direccionEntrada } from '../montaje.js?v=82';
 import { enlaceCompartir } from '../enlace.js?v=82';
 import { paramsDe } from '../acciones.js?v=82';
 import { textoMostrador, unidadTexto } from '../tienda.js?v=82';
@@ -33,7 +34,7 @@ export function contenidoInforme() {
         <td>${pz.nombre} ×${pz.cantidad}${pz.cantos ? html`<br><small>${textoCantos(pz.cantos)}</small>` : ''}</td>
         <td class="i-num">${pz.ancho ? `${mm(pz.largo)} × ${mm(pz.ancho)} mm` : `${mm(pz.largo)} mm`}</td></tr>`)}</tbody></table>`)}</section>
     ${diseno.herrajes.length ? html`<section><h2>Herrajes</h2><table class="i-tabla"><tbody>${diseno.herrajes.map(h => html`<tr><td>${h.nombre}</td><td class="i-num">${h.cantidad}${h.unidad === 'm' ? ' m' : ''}</td></tr>`)}</tbody></table></section>` : ''}
-    ${diseno.pasos.length ? html`<section><h2>Cómo se monta</h2><ol>${diseno.pasos.map(t => html`<li>${t}</li>`)}</ol></section>` : ''}
+    ${diseno.pasos.length ? pasosImpresos(diseno) : ''}
     <section class="i-nueva-pagina"><h2>Plano de corte · ${pl.tienda.nombre}</h2>${bloquesPlano(pl)}
       <h3>Para el mostrador</h3><pre>${textoMostrador(pl, p.nombre)}</pre></section>
     <section class="i-nueva-pagina"><h2>Compra en ${pl.tienda.nombre}</h2>
@@ -42,6 +43,15 @@ export function contenidoInforme() {
       <tr class="i-total"><th scope="row">Total</th><td class="i-num">${euros(pl.total)}</td></tr></tbody></table>
       <p>${euros(pl.seguro)} con precio visto en la web o puesto por ti.${pl.aprox >= 0.5 ? ` ${euros(pl.aprox)} es aproximado (±20 %): el total puede ir de ${euros(pl.total - pl.margen)} a ${euros(pl.total + pl.margen)}.` : ' Todo el total está confirmado.'}</p>
       ${tr.kg ? html`<p>Para llevarlo: ${kgTexto(tr.kg)} de material, la pieza más larga mide ${(tr.largo / 1000).toFixed(2).replace('.', ',')} m. ${consejoCoche(tr.largo)}</p>` : ''}</section>`;
+}
+
+/** Pasos de montaje con su esquema, en dos columnas: es lo que se lleva al taller impreso. */
+function pasosImpresos(diseno) {
+  const fases = diseno.cajas.length ? fasesMontaje(diseno) : [];
+  const nombres = Object.fromEntries(diseno.piezas.map(p => [p.id, p.nombre]));
+  return html`<section class="i-nueva-pagina"><h2>Cómo se monta</h2>
+    ${fases.length ? html`<p class="i-nota">En cada esquema, en color va lo que pones en ese paso y en gris lo que ya está montado.</p>` : ''}
+    <ol class="i-pasos">${diseno.pasos.map((t, i) => html`<li class="i-paso"><p><b>${i + 1}.</b> ${t}</p>${fases[i] ? html`<figure>${crudo(vistaPaso(diseno.cajas, fases[i], { direccion: direccionEntrada, nombres, numero: i + 1 }))}</figure>` : ''}</li>`)}</ol></section>`;
 }
 
 export function imprimirProyecto() {
