@@ -76,6 +76,14 @@ export const CATALOGO = [
     desc: 'Mesa de cultivo con patas: se trabaja sin agacharse.', params: { nombre: 'Huerto urbano alto', largo: 1200, fondo: 500, alto: 300, patas: 550 } },
   { id: 'caja-lena', grupo: 'exterior', plantilla: 'caja', nombre: 'Leñero o arcón de terraza',
     desc: 'Caja grande con tapa para leña o cojines.', params: { nombre: 'Arcón de terraza', tablero: 'pino18', largo: 1000, fondo: 500, alto: 500, tapa: true, asas: true } },
+  { id: 'banco-terraza', grupo: 'exterior', plantilla: 'diseno', nombre: 'Banco de terraza o jardín',
+    desc: '140×40 cm y 45 de alto, para 2-3 personas. Pino macizo con laterales en arco y travesaño que lo rigidiza. Dale lasur de exterior.',
+    params: { dis: [
+      { n: 'Lateral', m: 'pino18', t: 'x', x: 60, y: 0, z: 0, dy: 400, dz: 432, f: 'arco', r: 80 },
+      { n: 'Lateral', m: 'pino18', t: 'x', x: 1322, y: 0, z: 0, dy: 400, dz: 432, f: 'arco', r: 80 },
+      { n: 'Travesaño', m: 'pino18', t: 'y', x: 78, y: 191, z: 150, dx: 1244, dz: 230, f: 'arco', r: 40 },
+      { n: 'Asiento', m: 'pino18', t: 'z', x: 0, y: 0, z: 432, dx: 1400, dy: 400, f: 'redondeada', r: 25, b: 1 }],
+      ancho: 1400, fondo: 400, alto: 450 } },
   { id: 'mesa-terraza', grupo: 'exterior', plantilla: 'diseno', nombre: 'Mesa baja de terraza',
     desc: '80×50 cm y 40 de alto, con tapa redondeada y balda abajo para macetas o cojines. Pino macizo: dale barniz de exterior.',
     params: { dis: [
