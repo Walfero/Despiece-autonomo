@@ -20,7 +20,7 @@ export const CATALOGO = [
   { id: 'armario-garaje', grupo: 'taller', plantilla: 'armario', nombre: 'Armario de garaje',
     desc: 'Alto, con puertas, para guardar pinturas y máquinas lejos del polvo.', params: { tablero: 'mel16', alto: 1800, ancho: 800, fondo: 450, puertas: 2, baldas: 4 } },
   { id: 'caja-herramientas', grupo: 'taller', plantilla: 'caja', nombre: 'Caja de herramientas',
-    desc: 'Caja abierta con asas para llevar lo básico.', params: { tablero: 'ply18', largo: 500, fondo: 250, alto: 230, tapa: false, asas: true } },
+    desc: 'Caja abierta con asas para llevar lo básico.', params: { tablero: 'ply18', largo: 500, fondo: 270, alto: 230, tapa: false, asas: true } },
 
   { id: 'libreria', grupo: 'casa', plantilla: 'estanteria', nombre: 'Librería',
     desc: 'Estantería de pino macizo de 1,8 m con cuatro huecos.', params: {} },
@@ -33,7 +33,7 @@ export const CATALOGO = [
   { id: 'mesa-centro', grupo: 'casa', plantilla: 'mesa', nombre: 'Mesa de centro',
     desc: 'Baja, para el salón.', params: { nombre: 'Mesa de centro', largo: 1000, fondo: 550, alto: 450, vuelo: 40, centrales: false } },
   { id: 'mesita', grupo: 'casa', plantilla: 'cajonera', nombre: 'Mesita de noche',
-    desc: 'Dos cajones con guías de bolas.', params: { nombre: 'Mesita de noche', alto: 550, ancho: 450, fondo: 400, cajones: 2, zocalo: true } },
+    desc: 'Dos cajones con guías de bolas.', params: { nombre: 'Mesita de noche', alto: 620, ancho: 450, fondo: 400, cajones: 2, zocalo: true } },
   { id: 'cajonera', grupo: 'casa', plantilla: 'cajonera', nombre: 'Cajonera',
     desc: 'Cuatro cajones grandes con frentes superpuestos.', params: {} },
   { id: 'mueble-tv', grupo: 'casa', plantilla: 'armario', nombre: 'Mueble de televisión',
