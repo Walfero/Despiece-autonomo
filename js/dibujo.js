@@ -1,5 +1,5 @@
 // Dibujos SVG: vista 3D del mueble, tableros y listones con sus cortes.
-import { perfil, ejesPlano } from './diseno.js?v=56';
+import { perfil, ejesPlano } from './diseno.js?v=57';
 
 const COLORES = {
   A: '#d6a86c', B: '#e3bf8a', C: '#e3bf8a', D: '#ecd3a4', E: '#c49a5c', R: '#55595e',
