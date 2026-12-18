@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { insignias } from '../js/insignias.js';
+
+test('sin nada: ninguna ganada y las dos primeras como siguientes', () => {
+  const r = insignias();
+  assert.deepEqual(r.ganadas, []);
+  assert.deepEqual(r.siguientes.map(i => i.id), ['primero', 'hecho']);
+});
+test('cuenta proyectos, me gusta, copias, «lo he hecho» y reto', () => {
+  const mie = new Date(2026, 11, 16, 12).getTime(); // semana del reto «exterior»
+  const lista = [{ categoria: 'exterior', creado: mie, me_gusta: 7, copias: 1 }, { categoria: 'casa', creado: mie, me_gusta: 4, copias: 0 }, { categoria: 'exterior', creado: mie, me_gusta: 50, copias: 9, ejemplo: true }];
+  const r = insignias({ lista, hechos: 1, seguidores: 3 });
+  assert.deepEqual(r.datos, { proyectos: 2, hechos: 1, seguidores: 3, gustos: 11, copias: 1, retos: 1 });
+  assert.deepEqual(r.ganadas.map(i => i.id), ['primero', 'hecho', 'reto', 'copiado', 'gustos10']);
+  assert.deepEqual(r.siguientes.map(i => i.id), ['taller5', 'seguido']);
+});

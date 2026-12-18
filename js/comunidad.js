@@ -1,9 +1,9 @@
 // Comunidad: proyectos publicados por los usuarios en Supabase (REST, sin librerías).
 // La clave es la pública ("publishable"): solo deja hacer lo que permiten las reglas de la base de datos.
-import { estadoVacio } from './estado.js?v=46';
-import { leerEnlace } from './enlace.js?v=46';
-import { PLANTILLAS } from './model.js?v=46';
-import { porId, CATALOGO } from './catalogo.js?v=46';
+import { estadoVacio } from './estado.js?v=47';
+import { leerEnlace } from './enlace.js?v=47';
+import { PLANTILLAS } from './model.js?v=47';
+import { porId, CATALOGO } from './catalogo.js?v=47';
 
 export const CATEGORIAS = [['taller', 'Taller'], ['casa', 'Casa'], ['exterior', 'Exterior'], ['ninos', 'Niños'], ['otros', 'Otros']];
 const GRUPO_A_CAT = { taller: 'taller', casa: 'casa', exterior: 'exterior' };
@@ -209,6 +209,11 @@ export async function seguir(id, si = true) {
   else await api(`seguidores?seguidor=eq.${s.usuario}&seguido=eq.${id}`, { method: 'DELETE', auth: true });
 }
 /** Cuánta gente sigue a un usuario y a cuántos sigue él. */
+/** Cuántos «Lo he hecho» ha comentado alguien (para sus insignias). */
+export async function hechosDe(id) {
+  if (!UUID.test(id)) return 0;
+  return (await api(`comentarios?select=id&autor=eq.${id}&hecho=is.true&limit=100`).catch(() => [])).length;
+}
 export async function cifrasSeguir(id) {
   if (!UUID.test(id)) return { seguidores: 0, siguiendo: 0 };
   try {

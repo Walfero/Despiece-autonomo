@@ -99,6 +99,9 @@ async function usuario(b, nombre) {
   ok(/1 persona ha copiado y 1 me gusta nuevo en El banco de Ana/.test(avisos), 'Ana ve la copia y el me gusta nuevos: ' + avisos.replace(/\s+/g, ' ').slice(0, 200));
   await p.waitForTimeout(2500); await p.reload(); await p.waitForSelector('.c-avisos'); await p.waitForTimeout(2000);
   ok(!/ha copiado/.test(await p.textContent('.c-avisos')), 'una vez vistos, no se repiten');
+  const ins = await p.textContent('.c-insignias');
+  if (process.env.CAPTURA) { await p.locator('.c-insignias').scrollIntoViewIfNeeded(); await p.screenshot({ path: process.env.CAPTURA }); }
+  ok(/Primer proyecto/.test(ins) && /Le copian/.test(ins) && /Manos a la obra/.test(ins), 'Ana ve sus insignias y la siguiente: ' + ins.replace(/\s+/g, ' ').slice(0, 160));
   await p.goto(APP + '#/'); await p.click('[data-accion="com-orden"][data-id="recientes"]'); await p.waitForSelector('text=El banco de Ana');
   ok(/1 lo ha hecho|lo han hecho/.test(await p.textContent('.c-post:has-text("El banco de Ana")')), 'la loseta dice que alguien lo ha hecho');
 
