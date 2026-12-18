@@ -2,7 +2,7 @@
 import { medir, eventoDeRuta } from '../medir.js?v=83';
 import { parseRuta } from '../rutas.js?v=83';
 import { leerEnlace, hashActual } from '../enlace.js?v=83';
-import { abrirGuardado, idActual, marcarHito, progresoDe, ponerEtapa, apartarSinGuardar } from '../acciones.js?v=83';
+import { abrirGuardado, idActual, marcarHito, progresoDe, ponerEtapa, apartarSinGuardar, soltarRetalesSes } from '../acciones.js?v=83';
 import { echarAPapelera } from '../papelera.js?v=83';
 import { progresoVacio } from '../estado.js?v=83';
 import { st, cambiar, suscribir, mem, rutaCanonica } from './store.js?v=83';
@@ -32,7 +32,7 @@ function resolver(hash) {
     const rec = apartarSinGuardar(st);
     cambiar(s => {
       ok = leerEnlace(s, query);
-      if (ok) { s.abierto = null; s.progreso.ses = progresoVacio(); marcarHito(s, 'elegir', 'ses'); }
+      if (ok) { s.abierto = null; s.progreso.ses = progresoVacio(); soltarRetalesSes(s); marcarHito(s, 'elegir', 'ses'); }
     }, { notificar: false });
     if (ok && rec) { echarAPapelera(rec); aviso = AVISO_APARTADO(rec); }
     return ok;

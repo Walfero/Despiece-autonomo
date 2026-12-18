@@ -155,7 +155,7 @@ function packSheetsUna(pieces, sheet, kerf, orden, regla) {
   }
 
   return {
-    sheets: sheets.map(s => ({ placements: s.placements, cuts: s.cuts, usedArea: s.usedArea })),
+    sheets: sheets.map(s => ({ placements: s.placements, cuts: s.cuts, usedArea: s.usedArea, libres: s.free.map(f => ({ ...f })) })),
     tooBig,
   };
 }

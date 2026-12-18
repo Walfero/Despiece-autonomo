@@ -162,8 +162,11 @@ export function elegirCatalogo(st, id) {
   else if (st.acabado === 'lasur') st.acabado = 'no';
   st.abierto = null;
   st.progreso.ses = progresoVacio();
+  soltarRetalesSes(st);
   return true;
 }
+/** Empieza otro mueble sin guardar: lo que sobró del anterior ya vale para él. */
+export function soltarRetalesSes(st) { for (const r of st.retales) if (r.de === 'ses') delete r.de; }
 
 function nuevoId(st) {
   let id;
@@ -182,7 +185,7 @@ export function guardarProyecto(st, total, { nombre, nuevo = false } = {}) {
   st.guardados.push({ id, ...snap });
   const anterior = st.abierto || 'ses';
   if (st.progreso[anterior]) st.progreso[id] = anterior === 'ses' ? st.progreso.ses : copia(st.progreso[anterior]);
-  if (anterior === 'ses') delete st.progreso.ses;
+  if (anterior === 'ses') { delete st.progreso.ses; for (const r of st.retales) if (r.de === 'ses') r.de = id; }
   st.abierto = id;
   return id;
 }
@@ -278,4 +281,17 @@ export function retomarTaller(prog, nPasos) {
   const fin = prog.fin === true;
   if (!fin && recordado === 0 && hechos === 0) return null;
   return { paso: recordado, n, hechos: hechos, terminado: fin || hechos === n };
+}
+
+/** Pasa a «Tus retales» los trozos que sobraron (sin repetir los ya apuntados), marcados con su proyecto
+ * para que no se usen en él mismo. Devuelve cuántos añade. */
+export function guardarSobrantes(st, lista) {
+  let n = 0;
+  for (const s of lista) {
+    if (st.retales.length >= 50) break;
+    if (st.retales.some(r => r.material === s.material && r.largo === s.largo && (r.ancho || 0) === (s.ancho || 0))) continue;
+    st.retales.push(limpiarRetal({ material: s.material, largo: s.largo, ancho: s.ancho, cantidad: s.cantidad, de: idActual(st) }));
+    n++;
+  }
+  return n;
 }

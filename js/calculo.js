@@ -16,16 +16,19 @@ const guardar = (m, k, v) => { if (m.size >= MAX * 4) m.delete(m.keys().next().v
 
 export function limpiarCache() { memo.clear(); memoMat.clear(); memoDesde.clear(); memoPrevia.clear(); memoGuardado.clear(); memoAjuste.clear(); }
 
+/** Retales que valen para un proyecto: no los que sobraron de él mismo (se guardaron al terminarlo). */
+export const retalesPara = (st, id = st.abierto || 'ses') => st.retales.filter(r => r.de !== id);
+
 export const paramsDe = st => st.proyectos[st.plantilla];
 export const plantillaDe = st => PLANTILLAS[st.plantilla];
 
 /** Diseño, planes por tienda y mezcla para el proyecto en edición. Mismo objeto mientras no cambien las entradas. */
 export function calcular(st) {
-  const clave = JSON.stringify([st.plantilla, paramsDe(st), st.acabado, st.kerf, st.precios, st.retales]);
+  const clave = JSON.stringify([st.plantilla, paramsDe(st), st.acabado, st.kerf, st.precios, retalesPara(st)]);
   const hit = memo.get(clave);
   if (hit) return hit;
   const diseno = conAcabado(plantillaDe(st).fn(paramsDe(st)), st.acabado);
-  const planes = planTodas(diseno, { kerf: st.kerf, precios: st.precios, retales: st.retales });
+  const planes = planTodas(diseno, { kerf: st.kerf, precios: st.precios, retales: retalesPara(st) });
   const ordenadas = [...planes].sort((a, b) => a.total - b.total);
   const r = { diseno, planes, tiendaBarata: ordenadas[0].tienda.id, minTotal: ordenadas[0].total, mezcla: mejorMezcla(planes) };
   return guardar(memo, clave, r);
@@ -103,12 +106,12 @@ const memoGuardado = new Map();
 export function costeGuardado(st, g) {
   const pl = g && PLANTILLAS[g.plantilla];
   if (!pl || !g.params) return null;
-  const clave = JSON.stringify([g.plantilla, g.params, st.acabado, st.kerf, st.precios, st.retales, st.tienda]);
+  const clave = JSON.stringify([g.plantilla, g.params, st.acabado, st.kerf, st.precios, retalesPara(st, g.id), st.tienda]);
   let r = memoGuardado.get(clave);
   if (!r) {
     try {
       const diseno = conAcabado(pl.fn(proyectoDe(g.plantilla, g.params)), st.acabado);
-      const planes = planTodas(diseno, { kerf: st.kerf, precios: st.precios, retales: st.retales });
+      const planes = planTodas(diseno, { kerf: st.kerf, precios: st.precios, retales: retalesPara(st, g.id) });
       const barata = planes.reduce((a, b) => (b.total < a.total ? b : a));
       const p = planes.find(x => x.tienda.id === st.tienda) || barata;
       r = guardar(memoGuardado, clave, { total: p.total, aprox: p.aprox >= 0.5, pasos: diseno.pasos?.length || 0 });
@@ -127,9 +130,9 @@ export function ajusteQueAhorra(st) {
   const casi = actual.materiales.filter(m => m.tipo === 'tablero' && m.prod && m.tableros.length > 1
     && m.tableros[m.tableros.length - 1].usedArea / (m.sheet.w * m.sheet.h) < 0.15);
   if (!casi.length) return null;
-  const clave = JSON.stringify([st.plantilla, paramsDe(st), st.acabado, st.kerf, st.precios, st.retales, actual.tienda.id]);
+  const clave = JSON.stringify([st.plantilla, paramsDe(st), st.acabado, st.kerf, st.precios, retalesPara(st), actual.tienda.id]);
   if (memoAjuste.has(clave)) return memoAjuste.get(clave);
-  const pl = plantillaDe(st), p = paramsDe(st), opts = { kerf: st.kerf, precios: st.precios, retales: st.retales };
+  const pl = plantillaDe(st), p = paramsDe(st), opts = { kerf: st.kerf, precios: st.precios, retales: retalesPara(st) };
   let mejor = null;
   for (let delta = 10; delta <= 50 && !mejor; delta += 10) {
     for (const d of pl.params) {
@@ -154,10 +157,10 @@ export function ajustePiezaQueAhorra(st) {
   const casi = actual.materiales.filter(m => m.tipo === 'tablero' && m.prod && m.tableros.length > 1
     && m.tableros[m.tableros.length - 1].usedArea / (m.sheet.w * m.sheet.h) < 0.15);
   if (!casi.length || !c.diseno.cajas || c.diseno.cajas.length !== dis.length) return null;
-  const clave = JSON.stringify(['pieza', paramsDe(st), st.acabado, st.kerf, st.precios, st.retales, actual.tienda.id]);
+  const clave = JSON.stringify(['pieza', paramsDe(st), st.acabado, st.kerf, st.precios, retalesPara(st), actual.tienda.id]);
   if (memoAjuste.has(clave)) return memoAjuste.get(clave);
   const ids = new Set(casi.flatMap(m => m.tableros[m.tableros.length - 1].placements.map(p => p.id)));
-  const opts = { kerf: st.kerf, precios: st.precios, retales: st.retales };
+  const opts = { kerf: st.kerf, precios: st.precios, retales: retalesPara(st) };
   const vistos = new Set();
   let mejor = null;
   for (let i = 0; i < dis.length; i++) {

@@ -6,7 +6,7 @@ import { avisosTamano } from '../../plan.js?v=83';
 import { MATERIALES, textoCantos } from '../../model.js?v=83';
 import { colorPieza } from '../../dibujo.js?v=83';
 import { idActual, paramsDe } from '../../acciones.js?v=83';
-import { textoDespiece } from '../../tienda.js?v=83';
+import { textoDespiece, sobrantesUtiles, textoSobrante } from '../../tienda.js?v=83';
 import { enlaceCompartir } from '../../enlace.js?v=83';
 import { enviarTexto } from '../enviar.js?v=83';
 import { contenido3D, verProyecto3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, cifrasEtapa, plural } from './comun-proyecto.js?v=83';
@@ -34,6 +34,16 @@ function herrajes() {
     <dl class="c-filas">${diseno.herrajes.map(h => html`<div><dt>${h.nombre}</dt><dd>${h.cantidad}${h.unidad === 'm' ? ' m' : ''}</dd></div>`)}</dl></section>`;
 }
 
+/** Trozos aprovechables que quedarán tras los cortes: para que no acaben en la basura. */
+function sobrantesHtml() {
+  const lista = sobrantesUtiles(plan());
+  if (!lista.length) return '';
+  return html`<section class="c-bloque" aria-labelledby="h-sobra"><h2 id="h-sobra" class="c-bloque__titulo">Lo que te sobrará</h2>
+    <p class="c-nota">Trozos aprovechables que quedan tras los cortes (medidas aproximadas). Pide en la tienda que te los den y guárdalos.</p>
+    <ul class="c-filas c-filas--lista">${lista.map(x => html`<li><span>${textoSobrante(x)}</span></li>`)}</ul>
+    <p class="c-nota">Al terminar el montaje podrás pasarlos a «Tus retales» con un toque, y se usarán en tu próximo mueble.</p></section>`;
+}
+
 const zonas = {
   vista3d: contenido3D,
   lista: listaPiezas,
@@ -57,6 +67,7 @@ export default {
       <div data-zona="lista">${listaPiezas()}</div>
       ${herrajes()}
       <div class="c-botones">${boton({ texto: 'Enviar despiece', tipo: 'secundario', accion: 'enviar-despiece', icono: 'compartir' })}</div>
+      ${sobrantesHtml()}
       ${bloqueRetales()}
       <section class="c-bloque" aria-labelledby="h-etiq"><h2 id="h-etiq" class="c-bloque__titulo">Etiquetas para las piezas</h2>
         <p class="c-nota">Imprímelas en un folio, recórtalas y pega cada una en su pieza al recoger los cortes: así no confundes piezas casi iguales al montar.</p>

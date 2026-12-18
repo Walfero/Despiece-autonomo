@@ -9,7 +9,8 @@ import { vistaPaso, colorPieza } from '../../dibujo.js?v=83';
 import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=83';
 import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas, tiemposPasos, minutosQuedan, textoMinutos } from '../../taller.js?v=83';
 import { ficha } from '../../catalogo.js?v=83';
-import { idActual, tallerDe, marcarPaso, ponerPasoTaller, ponerPiezaTengo, terminarTaller, ponerNotaTaller, reiniciarTaller, ponerLetraTaller } from '../../acciones.js?v=83';
+import { sobrantesUtiles, textoSobrante } from '../../tienda.js?v=83';
+import { idActual, tallerDe, marcarPaso, ponerPasoTaller, ponerPiezaTengo, terminarTaller, ponerNotaTaller, reiniciarTaller, ponerLetraTaller, guardarSobrantes } from '../../acciones.js?v=83';
 import { cabeceraModo, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=83';
 
 const rutaPaso = i => construirRuta({ vista: 'taller', id: idActual(st), paso: i });
@@ -126,6 +127,18 @@ function vacioHtml(s) {
     <section class="c-bloque" data-zona="wake">${bloqueWake()}</section></div>`;
 }
 
+// Lo que sobró, calculado antes de guardarlo (después ya se usaría como retal en este mismo proyecto)
+let sobrantesGuardados = null;
+function sobrantesFin() {
+  if (sobrantesGuardados?.id === idActual(st)) return html`<section class="c-bloque" aria-labelledby="h-sobra-fin"><h2 class="p-taller__sub" id="h-sobra-fin">Trozos que te sobran</h2>
+    <p class="p-taller__texto" id="sobrantes-hecho" tabindex="-1">${sobrantesGuardados.n ? `Guardados en Tus retales: ${sobrantesGuardados.n === 1 ? '1 trozo' : `${sobrantesGuardados.n} trozos`}. Se usarán solos en tu próximo mueble.` : 'Ya estaban en Tus retales.'}</p></section>`;
+  const lista = sobrantesUtiles(plan());
+  if (!lista.length) return '';
+  return html`<section class="c-bloque" aria-labelledby="h-sobra-fin"><h2 class="p-taller__sub" id="h-sobra-fin">Trozos que te sobran</h2>
+    <ul class="c-filas c-filas--lista">${lista.map(x => html`<li><span>${textoSobrante(x)}</span></li>`)}</ul>
+    <div class="c-botones">${boton({ texto: 'Guardarlos en Tus retales', tipo: 'secundario', accion: 'guardar-sobrantes', icono: 'guardar', foco: 'guardar-sobrantes' })}</div></section>`;
+}
+
 function finHtml(s) {
   const faltan = s.n - s.prog.hechos;
   return html`<div class="p-taller p-taller--fin p-taller--${NIVELES[st.ui.letraTaller]}">
@@ -134,6 +147,7 @@ function finHtml(s) {
     <p class="p-taller__texto">${st.proyectos[st.plantilla].nombre}: ${s.prog.hechos} de ${s.n} pasos hechos.${faltan > 0 ? ` Te ${faltan === 1 ? 'falta 1 paso' : `faltan ${faltan} pasos`} por marcar.` : ' Buen trabajo.'}</p>
     ${faltan > 0 ? boton({ texto: `Ir al paso ${s.prog.siguiente + 1}`, tipo: 'secundario', href: rutaPaso(s.prog.siguiente), icono: 'atras' }) : ''}
     ${faltan > 0 ? '' : ensenaloHtml(st.plantilla)}
+    ${sobrantesFin()}
     <section class="c-bloque"><h2 class="p-taller__sub"><label for="nota-taller">Una nota para la próxima vez (opcional)</label></h2>
       <textarea id="nota-taller" class="c-input c-nota-taller" rows="4" maxlength="500" data-cambio="nota-taller" placeholder="Qué cambiarías, qué tornillos te sobraron…">${s.t.nota || ''}</textarea>
       <div class="c-botones">${boton({ texto: 'Guardar nota', tipo: 'secundario', accion: 'guardar-nota', icono: 'guardar' })}</div></section>
@@ -217,6 +231,15 @@ export const taller = {
       if (cuenta) cuenta.textContent = `Tengo ${c.tengo} de ${c.total}. Marca cada pieza cuando la tengas cortada y a mano.`;
     },
     'nota-taller': el => { cambiar(x => ponerNotaTaller(x, el.value), { zonas: [] }); },
+    'guardar-sobrantes': () => {
+      const lista = sobrantesUtiles(plan()); let n = 0;
+      sobrantesGuardados = { id: idActual(st), n: 0 };
+      cambiar(x => { n = guardarSobrantes(x, lista); });
+      sobrantesGuardados.n = n;
+      cambiar(() => {}, { zonas: 'todo' });
+      document.getElementById('sobrantes-hecho')?.focus();
+      toast(n ? 'Trozos guardados en Tus retales' : 'Ya estaban en Tus retales');
+    },
     'guardar-nota': () => { const t = document.getElementById('nota-taller'); cambiar(x => ponerNotaTaller(x, t?.value), { zonas: [] }); toast('Nota guardada'); },
     'fin-inicio': () => ir('#/'),
     reiniciar: () => { cambiar(x => reiniciarTaller(x), { zonas: [] }); ir(rutaPaso(0), { reemplazar: true }); toast('Empiezas de nuevo desde el paso 1'); },

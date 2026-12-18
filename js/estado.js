@@ -39,7 +39,7 @@ export function limpiarFila(x) {
     largo: Math.round(acota(x?.largo, 0, LIM_PIEZA.largo, 0)), ancho: Math.round(acota(x?.ancho, 0, LIM_PIEZA.ancho, 0)),
     cantidad: Math.round(acota(x?.cantidad, 1, LIM_PIEZA.cantidad, 1)) };
 }
-export const limpiarRetal = r => ({ ...limpiarFila(r), cantidad: Math.round(acota(r?.cantidad, 1, 100, 1)) });
+export const limpiarRetal = r => ({ ...limpiarFila(r), cantidad: Math.round(acota(r?.cantidad, 1, 100, 1)), ...(idValido(r?.de) ? { de: r.de } : {}) });
 
 /** Proyecto limpio de una plantilla a partir de datos guardados: solo las claves conocidas. */
 export function proyectoDe(id, crudo) {

@@ -130,3 +130,34 @@ test('tablerosCasiVacios: avisa del tablero que se compra para una pieza suelta'
   assert.ok(t[0].piezas.length >= 1 && t[0].precio > 0);
   assert.deepEqual(tablerosCasiVacios(Object.values(planTodas(banco(BANCO_DEFECTO)))[0]), []);
 });
+
+test('sobrantesUtiles lista trozos aprovechables y guardarSobrantes no los usa en su propio proyecto', async () => {
+  const { sobrantesUtiles, textoSobrante } = await import('../js/tienda.js');
+  const { estadoVacio } = await import('../js/estado.js');
+  const { elegirCatalogo, guardarSobrantes } = await import('../js/acciones.js');
+  const { planActual, retalesPara, limpiarCache } = await import('../js/calculo.js');
+  const st = estadoVacio(); elegirCatalogo(st, 'cajonera'); st.abierto = 'p1';
+  const antes = planActual(st).total;
+  const lista = sobrantesUtiles(planActual(st));
+  assert.ok(lista.length > 0 && lista.every(x => x.largo >= x.ancho && (x.ancho === 0 || x.ancho >= 100)));
+  assert.match(textoSobrante(lista[0]), /cm de /);
+  assert.equal(guardarSobrantes(st, lista), lista.length);
+  assert.equal(guardarSobrantes(st, lista), 0, 'no repite');
+  assert.ok(st.retales.every(r => r.de === 'p1'));
+  limpiarCache();
+  assert.equal(planActual(st).total, antes, 'su propio proyecto no cambia');
+  assert.equal(retalesPara(st, 'otro').length, lista.length);
+});
+
+test('los sobrantes de un mueble sin guardar pasan a valer al empezar otro', async () => {
+  const { sobrantesUtiles } = await import('../js/tienda.js');
+  const { estadoVacio } = await import('../js/estado.js');
+  const { elegirCatalogo, guardarSobrantes } = await import('../js/acciones.js');
+  const { planActual, retalesPara } = await import('../js/calculo.js');
+  const st = estadoVacio(); elegirCatalogo(st, 'perchero');
+  guardarSobrantes(st, sobrantesUtiles(planActual(st)));
+  assert.ok(st.retales.length && st.retales.every(r => r.de === 'ses'));
+  assert.equal(retalesPara(st).length, 0);
+  elegirCatalogo(st, 'banco-ruedas');
+  assert.equal(retalesPara(st).length, st.retales.length);
+});

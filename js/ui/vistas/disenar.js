@@ -10,7 +10,7 @@ import { avisosTamano } from '../../plan.js?v=83';
 import { tablerosCasiVacios } from '../../tienda.js?v=83';
 import { ajustePiezaQueAhorra } from '../../calculo.js?v=83';
 import { proyectoDe, progresoVacio } from '../../estado.js?v=83';
-import { idActual, marcarHito } from '../../acciones.js?v=83';
+import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=83';
 import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=83';
 
 let sel = 0;
@@ -61,7 +61,7 @@ function empezar(lista, nombre) {
     s.plantilla = 'diseno';
     s.proyectos.diseno = proyectoDe('diseno', { nombre, dis: d, ...medidasTotales(d) });
     s.abierto = null;
-    s.progreso.ses = progresoVacio();
+    s.progreso.ses = progresoVacio(); soltarRetalesSes(s);
     marcarHito(s, 'elegir', 'ses');
   });
 }

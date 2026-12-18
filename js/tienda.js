@@ -143,3 +143,32 @@ export function textoCasiVacio(t) {
   const cm = v => String(v / 10).replace('.', ',');
   return `El último tablero de ${t.nombre.toLowerCase()} se compra solo para ${t.piezas.length === 1 ? 'la pieza' : 'las piezas'} ${t.piezas.map(p => `${p.label} (${cm(p.w)}×${cm(p.h)} cm)`).join(', ')}`;
 }
+
+/**
+ * Trozos que sobrarán y merecen guardarse: rectángulos libres de los tableros (lado ≥ 10 cm y al
+ * menos 300 cm²) y puntas de listón de 30 cm o más. Iguales agrupados, los más grandes primero.
+ * Devuelve [{ material, nombre, largo, ancho, cantidad }] en mm (ancho 0 en listones).
+ */
+export function sobrantesUtiles(plan, max = 8) {
+  const grupos = new Map();
+  const sumar = (material, nombre, largo, ancho) => {
+    const k = `${material}|${largo}|${ancho}`;
+    const g = grupos.get(k) || grupos.set(k, { material, nombre, largo, ancho, cantidad: 0 }).get(k);
+    g.cantidad++;
+  };
+  const util = v => Math.floor((v - 5) / 10) * 10; // fuera el grueso del corte, a cm enteros
+  for (const m of plan.materiales) {
+    if (m.tipo === 'tablero') for (const s of m.tableros || []) for (const f of s.libres || []) {
+      const a = util(f.w), b = util(f.h), largo = Math.max(a, b), ancho = Math.min(a, b);
+      if (ancho >= 100 && largo * ancho >= 30000) sumar(m.mat, m.info.nombre, largo, ancho);
+    }
+    if (m.tipo === 'lineal') for (const b of m.barras || []) { const l = util(b.waste); if (l >= 300) sumar(m.mat, m.info.nombre, l, 0); }
+  }
+  return [...grupos.values()].sort((x, y) => (y.largo * (y.ancho || 45)) - (x.largo * (x.ancho || 45))).slice(0, max);
+}
+
+/** «2 × 60×40 cm de melamina blanca 16 mm». */
+export function textoSobrante(s) {
+  const cm = v => String(v / 10).replace('.', ',');
+  return `${s.cantidad > 1 ? `${s.cantidad} × ` : ''}${s.ancho ? `${cm(s.largo)}×${cm(s.ancho)} cm` : `${cm(s.largo)} cm`} de ${s.nombre.toLowerCase()}`;
+}
