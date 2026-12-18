@@ -21,6 +21,11 @@
   #informe .i-vista { text-align: center; break-inside: avoid; }
   #informe .vista3d { max-height: 70mm; }
   #informe .i-nueva-pagina { break-before: page; }
+  #informe .i-pasos { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 10pt; }
+  #informe .i-paso { break-inside: avoid; border: 1px solid #ccc; padding: 5pt; font-size: 9.5pt; }
+  #informe .i-paso p { margin: 0 0 4pt; }
+  #informe .i-paso figure { margin: 0; }
+  #informe .i-paso svg { display: block; width: 100%; height: auto; max-height: 50mm; }
   #informe .i-tabla { width: 100%; border-collapse: collapse; margin-bottom: 6pt; }
   #informe .i-tabla th, #informe .i-tabla td { padding: 3pt 4pt; border-bottom: 1px solid #ccc; text-align: left; vertical-align: top; }
   #informe .i-num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
