@@ -1328,3 +1328,19 @@ body:has(.p-comunidad--ficha) .c-cabecera__titulo { position: absolute; width: 1
   .v3-herr button { padding:0 8px; }
 }
 @media print { .v3-abrir { display:none; } }
+
+/* El modelo se encuadra en la tarjeta sin recortar los muebles altos. */
+mini-mueble { display:block; width:100%; height:100%; min-width:0; min-height:0; pointer-events:none; }
+mini-mueble > img, mini-mueble > svg.vista3d { display:block; width:100%; height:100%; max-height:none; object-fit:contain; }
+mini-mueble > img:not([src]) { visibility:hidden; }
+.c-post--dibujo .c-post__img mini-mueble { position:absolute; inset:0; }
+.p-comunidad--explorar .c-post--dibujo .c-post__img { background:radial-gradient(ellipse at 42% 34%,var(--superficie), color-mix(in srgb,var(--c) 9%,var(--papel))) !important; }
+.c-ficha-foto .c-vista:has(mini-mueble), .c-detalle .c-vista:has(mini-mueble) { background:radial-gradient(ellipse at 42% 34%,var(--superficie),var(--superficie-2)); }
+.c-vista mini-mueble { height:clamp(210px,38vh,450px); }
+.c-rejilla .c-tarjeta--idea .c-tarjeta__mini:has(mini-mueble), .c-inicio__dibujo:has(mini-mueble),
+.c-retomar-mini__img:has(mini-mueble), .c-guardado-mini { background:linear-gradient(145deg,var(--papel),var(--superficie-2)); }
+.c-inicio__dibujo mini-mueble { height:110px; }
+.c-guardado-mini { display:block; grid-column:1; grid-row:1/4; width:76px; height:76px; align-self:center; border-radius:var(--r-m); }
+.c-tarjeta__cuerpo:has(.c-guardado-mini) { grid-template-columns:76px minmax(0,1fr); column-gap:12px; }
+.c-tarjeta__cuerpo:has(.c-guardado-mini) > :not(.c-guardado-mini) { grid-column:2; min-width:0; }
+@media (min-width:900px) { .c-tarjeta--idea:has(mini-mueble) { grid-template-columns:122px minmax(0,1fr); } .c-tarjeta--idea .c-tarjeta__mini:has(mini-mueble) { width:122px; height:116px; } }
