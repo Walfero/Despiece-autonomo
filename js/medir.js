@@ -20,6 +20,7 @@ export function eventoDeRuta(r) {
 export function puedeMedir(nav = globalThis.navigator, loc = globalThis.location) {
   if (!nav || !loc) return false;
   if (nav.doNotTrack === '1' || nav.globalPrivacyControl === true) return false;
+  if (/[?&]comprobar=/.test(loc.search || '')) return false; // nuestras comprobaciones tras publicar no son visitas
   return /\.github\.io$/.test(loc.hostname) || globalThis.__medirEnPruebas === true;
 }
 

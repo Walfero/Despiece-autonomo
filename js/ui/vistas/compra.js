@@ -1,16 +1,17 @@
 // Etapa 4: comparar tiendas, acabado, precios editables y lista de la compra.
-import { html, toast, invalidar, enfocarClave } from '../dom.js?v=74';
-import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=74';
-import { st, cambiar, calc, plan } from '../store.js?v=74';
-import { construirRuta } from '../../rutas.js?v=74';
-import { euros } from '../../plan.js?v=74';
-import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=74';
-import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=74';
-import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=74';
-import { enlaceCompartir } from '../../enlace.js?v=74';
-import { textoCompra, unidadTexto } from '../../tienda.js?v=74';
-import { imprimirProyecto } from '../imprimir.js?v=74';
-import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=74';
+import { html, toast, invalidar, enfocarClave } from '../dom.js?v=77';
+import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=77';
+import { st, cambiar, calc, plan } from '../store.js?v=77';
+import { construirRuta } from '../../rutas.js?v=77';
+import { euros } from '../../plan.js?v=77';
+import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=77';
+import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=77';
+import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=77';
+import { enlaceCompartir } from '../../enlace.js?v=77';
+import { textoCompra, unidadTexto } from '../../tienda.js?v=77';
+import { imprimirProyecto } from '../imprimir.js?v=77';
+import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=77';
+import { enviarTexto } from '../enviar.js?v=77';
 
 const TODAS = ['resumen', 'comparativa', 'acabado', 'lista', 'transporte'];
 const opts = { zonas: TODAS, proyecto: true };
@@ -92,6 +93,7 @@ function lista() {
     </div>
     <p class="c-nota">No incluye herramientas ni transporte.${st.acabado === 'no' ? ' Si vas a barnizar o pintar, elige el acabado y se añade a la lista.' : ''}${usaRetales ? ' Ya descuenta lo que sale de tus retales.' : ''}</p>
     <div class="c-botones">
+      ${boton({ texto: 'Enviar lista', tipo: 'secundario', accion: 'enviar-compra', icono: 'compartir' })}
       ${boton({ texto: 'Copiar lista', tipo: 'secundario', accion: 'copiar-compra', icono: 'copiar' })}
       ${boton({ texto: 'PDF del proyecto', tipo: 'secundario', accion: 'pdf', icono: 'imprimir' })}
       ${Object.keys(st.precios).length ? boton({ texto: 'Volver a los precios originales', tipo: 'texto', accion: 'reset-precios', foco: 'reset-precios' }) : ''}</div>`;
@@ -133,8 +135,8 @@ function editarPrecio(btn) {
     if (guardado) {
       toast(mat === 'corte' ? 'Precio guardado en este móvil' : 'Precio guardado. Gracias: nos sirve para corregirlo a todos');
       // Sin nombre ni cuenta: producto, tienda y precio. Si no hay conexión, no pasa nada.
-      if (mat !== 'corte') import('../../comunidad.js?v=74').then(m => m.avisarPrecio({ tienda: pl.tienda.id, producto: mat, antes: actual, ahora: v })).catch(() => {});
-      if (mat !== 'corte') import('../../medir.js?v=74').then(m => m.medir('precio')).catch(() => {});
+      if (mat !== 'corte') import('../../comunidad.js?v=77').then(m => m.avisarPrecio({ tienda: pl.tienda.id, producto: mat, antes: actual, ahora: v })).catch(() => {});
+      if (mat !== 'corte') import('../../medir.js?v=77').then(m => m.medir('precio')).catch(() => {});
     }
     enfocarClave(document, `precio-${mat}`);
   };
@@ -172,6 +174,8 @@ export default {
       cambiar(s => marcarComprado(s, pl.tienda.id, el.dataset.mat, el.checked), { zonas: [] });
       el.closest('.c-linea').classList.toggle('c-linea--hecha', el.checked);
     },
+    // Al móvil de quien va a la tienda (o al grupo de casa)
+    'enviar-compra': () => enviarTexto(`Lista de la compra: ${paramsDe(st).nombre}`, textoCompra(plan(), paramsDe(st).nombre, enlaceCompartir(st, location.origin + location.pathname))),
     'copiar-compra': async () => {
       const txt = textoCompra(plan(), paramsDe(st).nombre, enlaceCompartir(st, location.origin + location.pathname));
       try { await navigator.clipboard.writeText(txt); toast('Lista copiada'); } catch { toast('No se pudo copiar'); }

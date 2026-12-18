@@ -146,6 +146,11 @@ export const PRODUCTOS = {
       url: 'https://www.obramat.es/bisagra-de-cazoleta-35mm-apertura-105-recta-2-uds-25047084.html' },
     bricodepot: { nombre: 'Bisagra de cazoleta 35 mm recta, pack de 2', unidades: 2, precio: 4.95, estado: 'estimado', q: 'bisagra cazoleta 35' },
   },
+  bisagraAcodada: {
+    leroy: { nombre: 'Bisagra de cazoleta 35 mm acodada (semisuperpuesta), pack de 2', unidades: 2, precio: 6.99, estado: 'estimado', q: 'bisagra cazoleta 35 acodada' },
+    obramat: { nombre: 'Bisagra de cazoleta 35 mm acodada (semisuperpuesta), pack de 2', unidades: 2, precio: 5.30, estado: 'estimado', q: 'bisagra cazoleta 35 acodada' },
+    bricodepot: { nombre: 'Bisagra de cazoleta 35 mm acodada, pack de 2', unidades: 2, precio: 4.95, estado: 'estimado', q: 'bisagra cazoleta acodada' },
+  },
   tirador: {
     leroy: { nombre: 'Tirador o pomo de mueble', unidades: 1, precio: 2.95, estado: 'estimado', q: 'tirador mueble' },
     obramat: { nombre: 'Tirador o pomo de mueble', unidades: 1, precio: 1.95, estado: 'estimado', q: 'tirador mueble' },

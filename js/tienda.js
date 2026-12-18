@@ -1,6 +1,6 @@
 // Listas para la compra y el mostrador de corte (puro, sin DOM).
-import { MATERIALES } from './model.js?v=74';
-import { euros } from './plan.js?v=74';
+import { MATERIALES, textoCantos } from './model.js?v=77';
+import { euros } from './plan.js?v=77';
 
 export const SECCIONES = ['Tableros', 'Listones', 'Herrajes', 'Tornillería', 'Ruedas', 'Cantos', 'Acabado'];
 
@@ -100,4 +100,20 @@ export function firmaCortes(plan) {
   let h = 5381;
   for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
   return h.toString(36);
+}
+
+/** Texto del despiece para mandar a quien corta o monta: piezas por material, con medidas y cantos, y los herrajes. */
+export function textoDespiece(diseno, nombre, enlace) {
+  const porMat = {};
+  for (const pz of diseno.piezas) (porMat[pz.material] ||= []).push(pz);
+  const out = [`${nombre} · despiece`, ''];
+  for (const [mat, piezas] of Object.entries(porMat)) {
+    out.push(`${MATERIALES[mat].nombre}:`);
+    for (const pz of piezas) out.push(`- ${pz.id} ${pz.nombre} ×${pz.cantidad}: ${pz.ancho ? `${pz.largo} × ${pz.ancho}` : `${pz.largo} de largo`}${pz.cantos ? ` (${textoCantos(pz.cantos).toLowerCase()})` : ''}`);
+    out.push('');
+  }
+  if (diseno.herrajes.length) out.push('Herrajes:', ...diseno.herrajes.map(h => `- ${h.nombre}: ${h.cantidad}${h.unidad === 'm' ? ' m' : ''}`), '');
+  out.push('Medidas en mm.');
+  if (enlace) out.push(enlace);
+  return out.join('\n');
 }

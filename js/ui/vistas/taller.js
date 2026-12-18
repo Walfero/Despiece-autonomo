@@ -1,15 +1,16 @@
 // Modo taller: el montaje paso a paso, con letra grande, las piezas de cada paso y la pantalla encendida.
-import { html, crudo, toast } from '../dom.js?v=74';
-import { ensenaloHtml } from '../ensenalo.js?v=74';
-import { icono, boton } from '../componentes.js?v=74';
-import { st, cambiar, calc, mem, rutaProyecto } from '../store.js?v=74';
-import { ir, abrirHoja, cerrarHoja } from '../nav.js?v=74';
-import { construirRuta } from '../../rutas.js?v=74';
-import { vistaPaso, colorPieza } from '../../dibujo.js?v=74';
-import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=74';
-import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas } from '../../taller.js?v=74';
-import { idActual, tallerDe, marcarPaso, ponerPasoTaller, ponerPiezaTengo, terminarTaller, ponerNotaTaller, reiniciarTaller, ponerLetraTaller } from '../../acciones.js?v=74';
-import { cabeceraModo, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=74';
+import { html, crudo, toast } from '../dom.js?v=77';
+import { ensenaloHtml } from '../ensenalo.js?v=77';
+import { icono, boton } from '../componentes.js?v=77';
+import { st, cambiar, calc, plan, mem, rutaProyecto } from '../store.js?v=77';
+import { ir, abrirHoja, cerrarHoja } from '../nav.js?v=77';
+import { construirRuta } from '../../rutas.js?v=77';
+import { vistaPaso, colorPieza } from '../../dibujo.js?v=77';
+import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=77';
+import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas, tiemposPasos, minutosQuedan, textoMinutos } from '../../taller.js?v=77';
+import { ficha } from '../../catalogo.js?v=77';
+import { idActual, tallerDe, marcarPaso, ponerPasoTaller, ponerPiezaTengo, terminarTaller, ponerNotaTaller, reiniciarTaller, ponerLetraTaller } from '../../acciones.js?v=77';
+import { cabeceraModo, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=77';
 
 const rutaPaso = i => construirRuta({ vista: 'taller', id: idActual(st), paso: i });
 const NIVELES = ['pequena', 'media', 'grande'];
@@ -27,11 +28,20 @@ function situacion(ctx) {
 const letra = id => crudo(`<span class="c-letra" style="background:${colorPieza(id)}">${id}</span>`);
 
 // ---------- Zonas ----------
+/** «· te quedan ~1,5 h» con lo que falta por marcar (nada si ya está todo). */
+function quedan(ctx) {
+  const { diseno, t, n } = situacion(ctx);
+  if (!n) return '';
+  const f = ficha(st.plantilla, st.proyectos[st.plantilla], diseno, plan());
+  const m = minutosQuedan(tiemposPasos(diseno.pasos, f.horas), t);
+  return m > 0 ? ` · te quedan ~${textoMinutos(m)}` : '';
+}
+
 function barra(ctx) {
   const { n, i, prog } = situacion(ctx);
   const pct = n ? Math.round(100 * prog.hechos / n) : 0;
   return html`<div class="c-barra" role="img" aria-label="${prog.hechos} de ${n} pasos hechos"><span style="width:${pct}%"></span></div>
-    <p class="p-taller__hechos">${prog.hechos} de ${n} pasos hechos${i < n && prog.siguiente !== null && prog.siguiente !== i ? html` · <a class="c-enlace" href="${rutaPaso(prog.siguiente)}">Ir al paso ${prog.siguiente + 1}</a>` : ''}</p>`;
+    <p class="p-taller__hechos">${prog.hechos} de ${n} pasos hechos${quedan(ctx)}${i < n && prog.siguiente !== null && prog.siguiente !== i ? html` · <a class="c-enlace" href="${rutaPaso(prog.siguiente)}">Ir al paso ${prog.siguiente + 1}</a>` : ''}</p>`;
 }
 
 function hecho(ctx) {

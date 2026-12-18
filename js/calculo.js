@@ -1,9 +1,9 @@
 // Cálculo del proyecto en edición, con memoria (puro, sin DOM).
-import { PLANTILLAS } from './model.js?v=74';
-import { planTodas, mejorMezcla } from './plan.js?v=74';
-import { conAcabado } from './extras.js?v=74';
-import { ficha } from './catalogo.js?v=74';
-import { copia, proyectoDe } from './estado.js?v=74';
+import { PLANTILLAS } from './model.js?v=77';
+import { planTodas, mejorMezcla } from './plan.js?v=77';
+import { conAcabado } from './extras.js?v=77';
+import { ficha } from './catalogo.js?v=77';
+import { copia, proyectoDe } from './estado.js?v=77';
 
 const MAX = 60;
 const memo = new Map();
@@ -81,7 +81,7 @@ const memoGuardado = new Map();
 /**
  * Coste de un proyecto guardado calculado con sus propias medidas (no con las del proyecto abierto):
  * la tienda elegida si vale, si no la más barata, y los precios, kerf, retales y acabado de la app.
- * Devuelve { total, aprox } o null si el guardado no se puede calcular.
+ * Devuelve { total, aprox, pasos } o null si el guardado no se puede calcular.
  */
 export function costeGuardado(st, g) {
   const pl = g && PLANTILLAS[g.plantilla];
@@ -94,7 +94,7 @@ export function costeGuardado(st, g) {
       const planes = planTodas(diseno, { kerf: st.kerf, precios: st.precios, retales: st.retales });
       const barata = planes.reduce((a, b) => (b.total < a.total ? b : a));
       const p = planes.find(x => x.tienda.id === st.tienda) || barata;
-      r = guardar(memoGuardado, clave, { total: p.total, aprox: p.aprox >= 0.5 });
+      r = guardar(memoGuardado, clave, { total: p.total, aprox: p.aprox >= 0.5, pasos: diseno.pasos?.length || 0 });
     } catch { return null; }
   }
   return r;

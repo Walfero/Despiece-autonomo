@@ -24,6 +24,10 @@
   #informe .i-tabla { width: 100%; border-collapse: collapse; margin-bottom: 6pt; }
   #informe .i-tabla th, #informe .i-tabla td { padding: 3pt 4pt; border-bottom: 1px solid #ccc; text-align: left; vertical-align: top; }
   #informe .i-num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  /* Columnas iguales en todas las tablas de piezas: si no, cada material alinea el nombre a una altura distinta */
+  #informe .i-tabla { table-layout: fixed; }
+  #informe .i-tabla tr:first-child > th[scope="row"] { width: 12mm; }
+  #informe .i-tabla tr:first-child > .i-num { width: 36mm; }
   #informe .i-total th, #informe .i-total td { font-weight: 700; font-size: 12pt; border-top: 2px solid #000; }
   #informe .c-letra { width: 8mm; height: 8mm; border-radius: 2mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   #informe pre { white-space: pre-wrap; font-size: 9pt; border: 1px solid #ccc; padding: 4pt; }

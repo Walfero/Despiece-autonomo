@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas, medidaPieza } from '../js/taller.js';
+import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas, medidaPieza, tiemposPasos, minutosQuedan, textoMinutos } from '../js/taller.js';
 import { PLANTILLAS } from '../js/model.js';
 import { CATALOGO } from '../js/catalogo.js';
 
@@ -102,4 +102,18 @@ test('retomarTaller: acota el paso, ignora pasos fuera de rango y detecta el fin
   assert.equal(retomarTaller({ paso: 2, pasos: todos, piezas: {} }, 3).terminado, true);
   assert.equal(retomarTaller({ paso: 0, pasos: {}, piezas: {}, fin: true }, 3).terminado, true);
   assert.equal(retomarTaller('x', 3), null);
+});
+
+test('tiempo por paso: suma ≈ horas del mueble, baja al marcar y se escribe bien', () => {
+  for (const c of CATALOGO.filter(x => x.plantilla !== 'diseno' && x.plantilla !== 'medida')) {
+    const d = PLANTILLAS[c.plantilla].fn({ ...PLANTILLAS[c.plantilla].defecto, ...c.params });
+    const t = tiemposPasos(d.pasos, 4);
+    assert.equal(t.length, d.pasos.length, c.id);
+    assert.ok(t.every(m => m >= 5 && m % 5 === 0), c.id);
+    const tot = t.reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(tot - 240) <= 5 * t.length, `${c.id}: ${tot}`);
+    assert.equal(minutosQuedan(t, { pasos: { 0: true } }), tot - t[0], c.id);
+  }
+  assert.equal(minutosQuedan([10, 20], null), 30);
+  assert.deepEqual([textoMinutos(20), textoMinutos(60), textoMinutos(95)], ['20 min', '1 h', '1 h 35 min']);
 });

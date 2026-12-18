@@ -1,12 +1,15 @@
 // Etapa 3: revisar las piezas, herrajes, retales y pasos de montaje.
-import { html, crudo, mm, anunciar, enfocarClave, enfocarTitulo } from '../dom.js?v=74';
-import { icono, boton } from '../componentes.js?v=74';
-import { st, cambiar, calc, plan, mem, rutaProyecto } from '../store.js?v=74';
-import { avisosTamano } from '../../plan.js?v=74';
-import { MATERIALES, textoCantos } from '../../model.js?v=74';
-import { colorPieza } from '../../dibujo.js?v=74';
-import { idActual } from '../../acciones.js?v=74';
-import { contenido3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, cifrasEtapa, plural } from './comun-proyecto.js?v=74';
+import { html, crudo, mm, anunciar, enfocarClave, enfocarTitulo } from '../dom.js?v=77';
+import { icono, boton } from '../componentes.js?v=77';
+import { st, cambiar, calc, plan, mem, rutaProyecto } from '../store.js?v=77';
+import { avisosTamano } from '../../plan.js?v=77';
+import { MATERIALES, textoCantos } from '../../model.js?v=77';
+import { colorPieza } from '../../dibujo.js?v=77';
+import { idActual, paramsDe } from '../../acciones.js?v=77';
+import { textoDespiece } from '../../tienda.js?v=77';
+import { enlaceCompartir } from '../../enlace.js?v=77';
+import { enviarTexto } from '../enviar.js?v=77';
+import { contenido3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, cifrasEtapa, plural } from './comun-proyecto.js?v=77';
 
 function listaPiezas() {
   const { diseno } = calc();
@@ -53,6 +56,7 @@ export default {
       ${avisosTamano(plan()).map(a => html`<div class="c-aviso c-aviso--grave" role="note">${icono('aviso')}<p>${a}</p></div>`)}
       <div data-zona="lista">${listaPiezas()}</div>
       ${herrajes()}
+      <div class="c-botones">${boton({ texto: 'Enviar despiece', tipo: 'secundario', accion: 'enviar-despiece', icono: 'compartir' })}</div>
       ${bloqueRetales()}
       <section class="c-bloque" aria-labelledby="h-etiq"><h2 id="h-etiq" class="c-bloque__titulo">Etiquetas para las piezas</h2>
         <p class="c-nota">Imprímelas en un folio, recórtalas y pega cada una en su pieza al recoger los cortes: así no confundes piezas casi iguales al montar.</p>
@@ -77,6 +81,8 @@ export default {
       anunciar('Resalte quitado');
       if (!enfocarClave(document, `pieza-${id}`)) enfocarTitulo();
     },
+    // Para el carpintero, el amigo que corta o el grupo de casa
+    'enviar-despiece': () => enviarTexto(`Despiece: ${paramsDe(st).nombre}`, textoDespiece(calc().diseno, paramsDe(st).nombre, enlaceCompartir(st, location.origin + location.pathname))),
     ...accionesRetales(['retales-casa']),
   },
 };

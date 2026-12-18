@@ -1,16 +1,16 @@
 // Etapa 6: resumen para montar y entrada al modo taller (paso a paso).
-import { html, crudo } from '../dom.js?v=74';
-import { ensenaloHtml } from '../ensenalo.js?v=74';
-import { icono, boton } from '../componentes.js?v=74';
-import { st, calc, plan } from '../store.js?v=74';
-import { construirRuta } from '../../rutas.js?v=74';
-import { progresoTaller } from '../../taller.js?v=74';
-import { ficha, textoHoras } from '../../catalogo.js?v=74';
-import { pesoMueble, kgTexto } from '../../extras.js?v=74';
-import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=74';
-import { vistaPaso } from '../../dibujo.js?v=74';
-import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=74';
-import { textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=74';
+import { html, crudo } from '../dom.js?v=77';
+import { ensenaloHtml } from '../ensenalo.js?v=77';
+import { icono, boton } from '../componentes.js?v=77';
+import { st, calc, plan } from '../store.js?v=77';
+import { construirRuta } from '../../rutas.js?v=77';
+import { progresoTaller, tiemposPasos, textoMinutos } from '../../taller.js?v=77';
+import { ficha, textoHoras } from '../../catalogo.js?v=77';
+import { pesoMueble, kgTexto } from '../../extras.js?v=77';
+import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=77';
+import { vistaPaso } from '../../dibujo.js?v=77';
+import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=77';
+import { textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=77';
 
 /** Espacio que ocupa el mueble montado, en cm (ancho × fondo × alto). */
 function espacio(diseno) {
@@ -24,12 +24,12 @@ const herramientasHtml = f => html`<p class="c-nota c-nota--faltan" role="status
   <h3 class="c-detalle__sub">Las básicas</h3>${listaHerramientas(f.basicas)}
   ${f.extra.length ? html`<h3 class="c-detalle__sub">Además, para este proyecto</h3>${listaHerramientas(f.extra)}` : ''}`;
 /** Lista de pasos, cada uno con su esquema pequeño (lo ya montado en gris y lo nuevo en color). */
-function pasosConEsquema(diseno) {
+function pasosConEsquema(diseno, tiempos = []) {
   const fases = diseno.cajas.length ? fasesMontaje(diseno) : [];
   const nombres = Object.fromEntries(diseno.piezas.map(p => [p.id, p.nombre]));
   return html`${fases.length ? html`<p class="c-nota">En cada esquema, en color está lo que pones en ese paso, en gris lo que ya está montado y la línea roja discontinua marca dónde va.</p>` : ''}<ol class="c-pasos c-pasos--esquema">${diseno.pasos.map((t, i) => {
     const svg = fases[i] ? vistaPaso(diseno.cajas, fases[i], { direccion: direccionEntrada, nombres, numero: i + 1 }) : '';
-    return html`<li><p>${t}</p>${svg ? html`<figure class="c-esquema-paso">${crudo(svg)}</figure>` : ''}</li>`;
+    return html`<li><p>${t}${tiempos[i] ? html` <small class="c-paso__tiempo">(~${textoMinutos(tiempos[i])})</small>` : ''}</p>${svg ? html`<figure class="c-esquema-paso">${crudo(svg)}</figure>` : ''}</li>`;
   })}</ol>`;
 }
 const fichaActual = () => ficha(st.plantilla, paramsDe(st), calc().diseno, plan());
@@ -61,7 +61,7 @@ export default {
       <section class="c-bloque" aria-labelledby="h-her"><h2 id="h-her" class="c-bloque__titulo">Herramientas</h2>
         <div data-zona="herramientas">${herramientasHtml(f)}</div></section>
       ${diseno.pasos.length ? html`<section class="c-bloque" aria-labelledby="h-pasos"><h2 id="h-pasos" class="c-bloque__titulo">Cómo se monta</h2>
-        ${pasosConEsquema(diseno)}</section>` : ''}
+        ${pasosConEsquema(diseno, tiemposPasos(diseno.pasos, f.horas))}</section>` : ''}
       ${ensenaloHtml(st.plantilla)}
       <section class="c-bloque" aria-labelledby="h-fin"><h2 id="h-fin" class="c-bloque__titulo">Cuando termines</h2>
         <p class="c-nota">Guarda el proyecto en Mis proyectos para volver a él cuando quieras.</p>

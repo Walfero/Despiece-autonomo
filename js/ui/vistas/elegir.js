@@ -1,17 +1,17 @@
 // Etapa 1-2: elegir material y ajustar las medidas.
-import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=74';
-import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=74';
-import { st, cambiar, calc, plan, mem } from '../store.js?v=74';
-import { precioPorMaterial } from '../../calculo.js?v=74';
-import { avisosTamano } from '../../plan.js?v=74';
-import { ficha, porId, textoHoras } from '../../catalogo.js?v=74';
-import { pesoMueble, kgTexto } from '../../extras.js?v=74';
-import { MATERIALES } from '../../model.js?v=74';
-import { letraPieza } from '../../model.js?v=74';
-import { colorPieza } from '../../dibujo.js?v=74';
-import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=74';
-import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=74';
-import { herramientasFaltan } from '../../filtros.js?v=74';
+import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=77';
+import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=77';
+import { st, cambiar, calc, plan, mem } from '../store.js?v=77';
+import { precioPorMaterial } from '../../calculo.js?v=77';
+import { avisosTamano } from '../../plan.js?v=77';
+import { ficha, porId, textoHoras } from '../../catalogo.js?v=77';
+import { pesoMueble, kgTexto } from '../../extras.js?v=77';
+import { MATERIALES } from '../../model.js?v=77';
+import { letraPieza } from '../../model.js?v=77';
+import { colorPieza } from '../../dibujo.js?v=77';
+import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=77';
+import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=77';
+import { herramientasFaltan } from '../../filtros.js?v=77';
 
 const ZONAS_VIVAS = ['vista3d', 'avisos', 'resumen', 'ficha', 'material'];
 
@@ -29,13 +29,20 @@ function fichaHtml() {
       <p class="c-nota">Los cortes rectos los hace la tienda: no necesitas sierra para ellos.</p></details>`;
 }
 
+/** Cuánto cambia el total al pasar a otro material (vacío en el actual o si apenas cambia). */
+export function difMaterial(o, sel) {
+  if (!sel || o.valor === sel.valor) return '';
+  const d = Math.round(o.desde - sel.desde);
+  return Math.abs(d) < 1 ? ' · igual' : ` · ${d > 0 ? '+' : '−'}${euros0(Math.abs(d))}`;
+}
+
 function materialHtml() {
   const opciones = precioPorMaterial(st);
   if (!opciones) return '';
   const actual = paramsDe(st).tablero;
   const sel = opciones.find(o => o.valor === actual);
   return html`<h2 class="c-bloque__titulo" id="h-material">Material</h2>
-    ${chips({ etiqueta: 'Material', accion: 'material', clase: 'c-chips--material', items: opciones.map(o => ({ id: o.valor, texto: o.nombre, sub: `desde ${euros0(o.desde)}`, pulsado: o.valor === actual, muestra: o.valor })) })}
+    ${chips({ etiqueta: 'Material', accion: 'material', clase: 'c-chips--material', items: opciones.map(o => ({ id: o.valor, texto: o.nombre, sub: difMaterial(o, sel) ? `${euros0(o.desde)}${difMaterial(o, sel)}` : `desde ${euros0(o.desde)}`, pulsado: o.valor === actual, muestra: o.valor })) })}
     <p class="c-nota" aria-live="polite">${sel?.ayuda || ''}</p>`;
 }
 

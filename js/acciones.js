@@ -1,12 +1,12 @@
 // Cambios sobre el estado (puros, sin DOM). Cada función modifica `st` y devuelve lo que la interfaz necesita.
-import { PLANTILLAS } from './model.js?v=74';
-import { ACABADOS } from './extras.js?v=74';
-import { porId } from './catalogo.js?v=74';
-import { TIENDAS } from './precios.js?v=74';
-import { copia, limpiarFila, limpiarRetal, proyectoDe, limpiarProgresoUno, progresoVacio, tiene, acota } from './estado.js?v=74';
-import { HITOS, ETAPAS } from './rutas.js?v=74';
-import { medidasTotales, limpiarDis } from './diseno.js?v=74';
-import { FILTROS_VACIOS, sinFiltro, claveHerramienta } from './filtros.js?v=74';
+import { PLANTILLAS } from './model.js?v=77';
+import { ACABADOS } from './extras.js?v=77';
+import { porId } from './catalogo.js?v=77';
+import { TIENDAS } from './precios.js?v=77';
+import { copia, limpiarFila, limpiarRetal, proyectoDe, limpiarProgresoUno, progresoVacio, tiene, acota } from './estado.js?v=77';
+import { HITOS, ETAPAS } from './rutas.js?v=77';
+import { medidasTotales, limpiarDis } from './diseno.js?v=77';
+import { FILTROS_VACIOS, sinFiltro, claveHerramienta } from './filtros.js?v=77';
 
 export const paramsDe = st => st.proyectos[st.plantilla];
 export const plantillaDe = st => PLANTILLAS[st.plantilla];

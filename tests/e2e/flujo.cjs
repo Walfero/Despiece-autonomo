@@ -31,6 +31,8 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   const t1 = Date.now(); await p.fill('#p-ancho', '175'); await p.fill('#p-alto', '120'); await p.dispatchEvent('#p-ancho', 'change'); await p.dispatchEvent('#p-alto', 'change');
   await p.waitForFunction(() => /120×120/.test(document.querySelector('.c-resumen').textContent)); console.log('  respuesta medida ms', Date.now() - t1);
   ok(await p.inputValue('#p-ancho') === '120', 'el ancho se limita al máximo (120)'); const t2 = await txt(p, '.c-pie-accion__total b');
+  { const sub = async id => txt(p, `[data-accion=material][data-id=${id}]`);
+    ok(!/· [+−]/.test(await sub('mel16')) && /· [+−]\d/.test(await sub('pino18')), 'cada material dice cuánto cambia el precio frente al actual'); }
   await p.click('[data-accion=material][data-id=pino18]'); await p.waitForTimeout(150);
   console.log('  material', t2, '->', await txt(p, '.c-pie-accion__total b')); ok(await txt(p, '.c-pie-accion__total b') !== t2 && /pino/i.test(await p.textContent('#app')), 'cambiar material cambia el total');
   ok(/#\/p\/ses\/elegir\?t=estanteria.*alto=1200.*tablero=pino18|tablero=pino18.*alto=1200/.test(decodeURIComponent(p.url())) || /alto=1200/.test(p.url()), 'la URL refleja el cambio');
@@ -46,6 +48,18 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   await p.click('.c-precio >> nth=0'); await p.fill('.c-precio-input', '99'); await p.press('.c-precio-input', 'Enter'); await p.waitForTimeout(200);
   ok(await txt(p, '.c-total b') !== tc && /Tuyo/.test(await txt(p, '.c-compra')), 'precio editable');
   await p.check('.c-check >> nth=0'); await p.reload(); await p.waitForTimeout(300); ok(await p.isChecked('.c-check >> nth=0'), 'comprado persiste');
+  // enviar el despiece desde Piezas
+  await p.goto(B + '#/p/ses/piezas'); await p.waitForTimeout(300);
+  await p.evaluate(() => { window.__compartido = null; navigator.share = d => { window.__compartido = d; return Promise.resolve(); }; });
+  await p.click('[data-accion=enviar-despiece]'); await p.waitForTimeout(200);
+  { const d = await p.evaluate(() => { const x = window.__compartido; delete navigator.share; return x; });
+    ok(d && /^Despiece: /.test(d.title) && /· despiece/.test(d.text) && /Medidas en mm/.test(d.text), 'enviar despiece comparte las piezas'); }
+  await p.goto(B + '#/p/ses/compra'); await p.waitForTimeout(300);
+  // enviar la lista: menú de compartir del móvil con el texto de la compra
+  await p.evaluate(() => { window.__compartido = null; navigator.share = d => { window.__compartido = d; return Promise.resolve(); }; });
+  await p.click('[data-accion=enviar-compra]'); await p.waitForTimeout(200);
+  const comp = await p.evaluate(() => { const d = window.__compartido; delete navigator.share; return d; });
+  ok(comp && /· compra en /.test(comp.text) && /Total: /.test(comp.text) && /^Lista de la compra: /.test(comp.title), 'enviar lista comparte el texto de la compra');
   await p.click('[data-accion=reset-precios]'); ok(await txt(p, '.c-total b') === tc, 'precios originales');
   // guardar / abrir
   await p.click('[data-accion=menu-proyecto]'); await p.waitForTimeout(250); await p.screenshot({ path: S + 'menu.png' }); await p.click('[data-accion=guardar]'); await p.waitForTimeout(400);
