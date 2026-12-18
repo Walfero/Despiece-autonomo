@@ -1,17 +1,17 @@
 // Etapa 1-2: elegir material y ajustar las medidas.
-import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=65';
-import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=65';
-import { st, cambiar, calc, plan, mem } from '../store.js?v=65';
-import { precioPorMaterial } from '../../calculo.js?v=65';
-import { avisosTamano } from '../../plan.js?v=65';
-import { ficha, porId, textoHoras } from '../../catalogo.js?v=65';
-import { pesoMueble, kgTexto } from '../../extras.js?v=65';
-import { MATERIALES } from '../../model.js?v=65';
-import { letraPieza } from '../../model.js?v=65';
-import { colorPieza } from '../../dibujo.js?v=65';
-import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=65';
-import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=65';
-import { herramientasFaltan } from '../../filtros.js?v=65';
+import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=66';
+import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=66';
+import { st, cambiar, calc, plan, mem } from '../store.js?v=66';
+import { precioPorMaterial } from '../../calculo.js?v=66';
+import { avisosTamano } from '../../plan.js?v=66';
+import { ficha, porId, textoHoras } from '../../catalogo.js?v=66';
+import { pesoMueble, kgTexto } from '../../extras.js?v=66';
+import { MATERIALES } from '../../model.js?v=66';
+import { letraPieza } from '../../model.js?v=66';
+import { colorPieza } from '../../dibujo.js?v=66';
+import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=66';
+import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=66';
+import { herramientasFaltan } from '../../filtros.js?v=66';
 
 const ZONAS_VIVAS = ['vista3d', 'avisos', 'resumen', 'ficha', 'material'];
 

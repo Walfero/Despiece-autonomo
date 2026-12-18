@@ -1,10 +1,11 @@
 // Lo que el aficionado necesita además del despiece: acabado, peso y transporte, etiquetas.
-import { MATERIALES } from './model.js?v=65';
+import { MATERIALES } from './model.js?v=66';
 
 export const ACABADOS = [
   ['no', 'Sin acabado'],
   ['barniz', 'Barniz'],
   ['pintura', 'Pintura'],
+  ['lasur', 'Lasur de exterior'],
 ];
 const RENDIMIENTO = 10; // m² por litro y mano (barniz o esmalte al agua)
 const BOTE = 0.75;      // litros por bote
@@ -31,6 +32,7 @@ export function conAcabado(diseno, tipo) {
   const mdf = diseno.piezas.some(p => p.material === 'mdf16');
   const nombre = tipo === 'barniz'
     ? `Barniz al agua para madera (${m2.toFixed(1).replace('.', ',')} m² a ${MANOS} manos)`
+    : tipo === 'lasur' ? `Lasur para exterior (${m2.toFixed(1).replace('.', ',')} m² a ${MANOS} manos, también en los cantos)`
     : `Esmalte al agua (${m2.toFixed(1).replace('.', ',')} m² a ${MANOS} manos)${mdf ? '. En MDF da antes una mano de imprimación' : ''}`;
   return { ...diseno, herrajes: [...diseno.herrajes,
     { material: tipo, nombre, cantidad: botes },

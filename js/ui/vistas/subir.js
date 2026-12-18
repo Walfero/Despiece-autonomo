@@ -1,15 +1,15 @@
 // Subir proyecto: fotos, título, tipo, descripción y sus piezas (escritas a mano o sacadas de un proyecto mío).
-import { medir } from '../../medir.js?v=65';
-import { html, crudo, euros0, toast, esc } from '../dom.js?v=65';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=65';
-import { st, repintar as pintarZonas } from '../store.js?v=65';
-import { ir } from '../nav.js?v=65';
-import { MATERIALES, PLANTILLAS } from '../../model.js?v=65';
-import { estadoVacio, proyectoDe } from '../../estado.js?v=65';
-import { hashActual } from '../../enlace.js?v=65';
-import { calcular } from '../../calculo.js?v=65';
-import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=65';
-import { retoDeLaSemana } from '../../retos.js?v=65';
+import { medir } from '../../medir.js?v=66';
+import { html, crudo, euros0, toast, esc } from '../dom.js?v=66';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=66';
+import { st, repintar as pintarZonas } from '../store.js?v=66';
+import { ir } from '../nav.js?v=66';
+import { MATERIALES, PLANTILLAS } from '../../model.js?v=66';
+import { estadoVacio, proyectoDe } from '../../estado.js?v=66';
+import { hashActual } from '../../enlace.js?v=66';
+import { calcular } from '../../calculo.js?v=66';
+import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=66';
+import { retoDeLaSemana } from '../../retos.js?v=66';
 
 const MAX_FOTOS = 6, MAX_FILAS = 40;
 const filaVacia = () => ({ nombre: '', material: 'ply18', largo: '', ancho: '', cantidad: 1 });
@@ -160,7 +160,7 @@ export default {
         for (const [i, x] of f.fotos.entries()) { toast(`Subiendo foto ${i + 1} de ${f.fotos.length}…`); fotos.push(await subirFoto(x.file)); }
         medir('publicar');
         const p = await publicar({ titulo, descripcion: String(e.descripcion.value).trim().slice(0, 1000), autor_nombre: autor, enlace, plantilla: tmp.plantilla, coste: coste(tmp), fotos, categoria: e.categoria.value });
-        (await import('./comunidad.js?v=65')).hayNuevo();
+        (await import('./comunidad.js?v=66')).hayNuevo();
         f.fotos.forEach(x => URL.revokeObjectURL(x.url));
         Object.assign(f, { fotos: [], filas: [filaVacia(), filaVacia()], origen: 'piezas', proyecto: '', enviando: false });
         toast('¡Publicado! Ya lo puede ver todo el mundo.');
