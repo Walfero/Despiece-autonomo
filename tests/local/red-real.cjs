@@ -121,6 +121,11 @@ async function usuario(b, nombre) {
   ok(sql(`select count(*) from auth.users where id = '${bruno.id}'`) === '0', 'la cuenta de Bruno se ha borrado');
   ok(sql(`select count(*) from seguidores where seguidor = '${bruno.id}'`) === '0' && sql(`select count(*) from comentarios where autor = '${bruno.id}'`) === '0', 'y con ella sus comentarios y a quién seguía');
 
+  // Reto de la semana: Carla pulsa «Participar» y llega a Subir con el reto puesto
+  p = carla.p; await p.goto(APP + '#/'); await p.reload(); await p.waitForSelector('.c-reto');
+  await p.click('.c-reto a:has-text("Participar")'); await p.waitForSelector('.c-reto-nota');
+  ok(/Participas en el reto/.test(await p.textContent('.c-reto-nota')), 'el reto llega a Subir');
+
   // Avisos de precio sin cuenta
   p = dani.p;
   ok(await p.evaluate(async () => (await import('./js/comunidad.js?v=' + (document.querySelector('script[type=module]').src.match(/v=(\d+)/) || [, ''])[1])).avisarPrecio({ tienda: 'leroy', producto: 'ply18', antes: 52.99, ahora: 49.5 })), 'aviso de precio aceptado');

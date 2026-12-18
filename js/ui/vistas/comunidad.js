@@ -1,19 +1,20 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=43';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=43';
-import { repintar, st } from '../store.js?v=43';
-import { ir, abrirHoja } from '../nav.js?v=43';
-import { vista3D } from '../../dibujo.js?v=43';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=43';
-import { tarjetaRetomar } from './inicio.js?v=43';
-import { medir } from '../../medir.js?v=43';
-import { sePuedeOfrecer, instalar, descartar, alPoderInstalar } from '../instalar.js?v=43';
-import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=43';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=43';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=44';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=44';
+import { repintar, st } from '../store.js?v=44';
+import { ir, abrirHoja } from '../nav.js?v=44';
+import { vista3D } from '../../dibujo.js?v=44';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=44';
+import { tarjetaRetomar } from './inicio.js?v=44';
+import { medir } from '../../medir.js?v=44';
+import { sePuedeOfrecer, instalar, descartar, alPoderInstalar } from '../instalar.js?v=44';
+import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=44';
+import { retoDeLaSemana, participantes } from '../../retos.js?v=44';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, listarDesde, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=44';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
-const m = { orden: 'parati', cat: 'todo', precio: 0, q: '', lista: null, fin: false, error: '', cargando: false, detalle: new Map(), gustan: null, pedidoDetalle: '', coms: new Map(), perfiles: new Map(), enviando: false, pop: '', sigo: null, avisos: null, guardados: null };
+const m = { orden: 'parati', cat: 'todo', precio: 0, q: '', lista: null, fin: false, error: '', cargando: false, detalle: new Map(), gustan: null, pedidoDetalle: '', coms: new Map(), perfiles: new Map(), enviando: false, pop: '', sigo: null, avisos: null, guardados: null, reto: null, verReto: false };
 const sinRed = e => (navigator.onLine === false ? 'Sin conexión: la comunidad necesita internet.' : e.message);
 const refrescar = (z = ['rejilla']) => repintar(z);
 
@@ -107,6 +108,7 @@ if (typeof document !== 'undefined') {
 }
 const sinAcentos = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function filtrada() {
+  if (m.verReto) return participantes(Array.isArray(m.reto) ? m.reto : [], retoDeLaSemana());
   const q = sinAcentos(m.q.trim());
   return (m.lista || []).filter(p => (m.cat === 'todo' || p.categoria === m.cat) && (!m.precio || (p.coste != null && p.coste <= m.precio))
     && (!q || sinAcentos(`${p.titulo} ${p.descripcion} ${p.autor_nombre} ${PLANTILLAS[p.plantilla].nombre}`).includes(q)));
@@ -141,6 +143,15 @@ function filtrosHtml() {
         <div class="c-precio-filtro__panel c-chips" role="group" aria-label="Presupuesto de material">${PRECIOS.map(opcion)}</div></details>
       <div class="c-chips c-chips--fila" role="group" aria-label="Tipo de mueble">${chip('com-cat', 'todo', 'Todo', m.cat === 'todo')}${CATEGORIAS.map(([id, t]) => chip('com-cat', id, t, m.cat === id))}</div></div>`;
 }
+/** Reto de la semana: un tema para todos, con los proyectos de esta semana que lo cumplen. */
+function retoHtml() {
+  const r = retoDeLaSemana(), l = Array.isArray(m.reto) ? participantes(m.reto, r) : [], n = l.length;
+  const cuenta = m.reto === null || m.reto === 'cargando' ? '' : n ? `${n} ${n === 1 ? 'proyecto participa' : 'proyectos participan'}` : 'Aún nadie: sé el primero';
+  return html`<section class="c-reto" aria-labelledby="h-reto"><div class="c-reto__txt">
+      <p class="c-reto__eti">${icono('estrella')}Reto de la semana · ${r.quedan === 1 ? 'último día' : `quedan ${r.quedan} días`}</p>
+      <h2 id="h-reto">${r.titulo}</h2><p>${r.texto}${cuenta ? html` <b>${cuenta}.</b>` : ''}</p></div>
+    <div class="c-reto__botones">${n ? crudo(`<button type="button" class="c-boton c-boton--texto" data-accion="com-reto-ver" data-foco="com-reto-ver" aria-pressed="${m.verReto}"><span>${m.verReto ? 'Ver todo' : 'Ver'}</span></button>`) : ''}${boton({ texto: 'Participar', tipo: 'secundario', href: `#/subir?reto=${r.id}` })}</div></section>`;
+}
 /** Invitación a entrar: va dentro del feed, después de las primeras losetas, para que lo primero sean muebles. */
 const portadaHtml = () => (sesion() ? '' : html`<section class="c-portada" aria-labelledby="h-portada"><div class="c-portada__txt"><h2 id="h-portada">Muebles de aficionados como tú</h2>
       <p>Cópialo con sus piezas y su precio.</p></div>
@@ -149,6 +160,7 @@ function explorarHtml() {
   return html`${tarjetaRetomar({ compacta: true })}
     <div class="c-buscador"><label class="sr-only" for="exp-q">Buscar proyectos</label>${icono('buscar')}
       <input id="exp-q" class="c-input" type="search" placeholder="Buscar: banco, estantería, pino…" value="${m.q}" data-entrada="com-buscar" autocomplete="off" enterkeyhint="search"></div>
+    <div data-zona="reto">${retoHtml()}</div>
     <div data-zona="filtros">${filtrosHtml()}</div>
     <div data-zona="rejilla">${rejillaHtml()}</div>`;
 }
@@ -332,7 +344,7 @@ export const avisosNuevos = () => (m.avisos || []).filter(a => a.creado > avisos
 
 export { tarjeta, imagen };
 /** La pantalla de subir avisa de que hay algo nuevo: el feed y los perfiles se vuelven a pedir. */
-export const hayNuevo = () => { m.lista = null; m.fin = false; m.perfiles.clear(); };
+export const hayNuevo = () => { m.reto = null; m.lista = null; m.fin = false; m.perfiles.clear(); };
 /** Tras guardar los gustos: «Para ti» se vuelve a ordenar. */
 export const gustosCambiados = () => { m.orden = 'parati'; reiniciarLista(); repintar('todo'); };
 let gustosFuera = false;
@@ -355,7 +367,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=43')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=44')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {
@@ -392,13 +404,14 @@ export default {
     return html`<div class="c-pie-accion__botones">${boton({ texto: 'Hacer este proyecto', tipo: 'primario', accion: 'com-copiar', datos: { id: p.id }, icono: 'adelante', bloque: true })}</div>`;
   },
   get clasePie() { return location.hash.startsWith('#/comunidad/') ? '' : 'c-pie-accion--tabs'; },
-  zonas: { contenido, rejilla: () => rejillaHtml(), filtros: () => filtrosHtml() },
+  zonas: { contenido, rejilla: () => rejillaHtml(), filtros: () => filtrosHtml(), reto: () => retoHtml() },
   montar: (raiz, ctx) => {
     if (ctx.ruta.entrado) { ctx.ruta.entrado = false; m.gustan = null; hayNuevo(); toast('Has entrado. Ya puedes subir proyectos, comentar y dar me gusta.'); }
     const k = modo(ctx);
     if (k === 'perfil') cargarPerfil(idPerfil(ctx));
     else if (k === 'ficha') { if (!m.detalle.has(ctx.ruta.id)) cargarDetalle(ctx.ruta.id); }
     else if (!m.lista && !m.cargando) cargarMas();
+    if (k === 'explorar' && m.reto === null) { m.reto = 'cargando'; listarDesde(retoDeLaSemana().inicio).then(l => { m.reto = l; repintar(['reto']); }).catch(() => { m.reto = []; repintar(['reto']); }); }
     if (k === 'explorar' && sesion() && !m.avisos) { m.avisos = []; avisos().then(l => { m.avisos = l; if (avisosNuevos()) repintar('todo'); }).catch(() => {}); }
     if (k === 'perfil' && ctx.ruta.id === 'yo') refrescarMio();
     // Scroll infinito: al acercarse al final se pide la página siguiente
@@ -430,6 +443,7 @@ export default {
     'com-gustos-no': () => { gustosFuera = true; try { localStorage.setItem('despiece:gustos', 'null'); } catch { /* sin almacén */ } repintar('todo'); },
     'com-buscar': el => { m.q = el.value.slice(0, 60); refrescar(); },
     'com-mas': () => cargarMas(),
+    'com-reto-ver': () => { m.verReto = !m.verReto; repintar(['reto', 'rejilla']); },
     'com-reintentar': () => { m.error = ''; reiniciarLista(); m.pedidoDetalle = ''; m.detalle.clear(); repintar('todo'); },
     'com-salir': () => { salir(); m.gustan = new Set(); m.sigo = null; m.avisos = null; m.perfiles.clear(); toast('Has salido de la comunidad'); ir('#/'); },
     'com-comentar': async form => {
@@ -478,7 +492,7 @@ export default {
         const datos = { title: p && p !== 'no' ? p.titulo : 'Despiece', text: p && p !== 'no' ? `${p.titulo}: piezas, lista de la compra y precio en Despiece` : '', url };
         if (p && p !== 'no' && navigator.canShare) {
           const d = disenoPublicado(p);
-          const { imagenProyecto } = await import('../compartir-imagen.js?v=43');
+          const { imagenProyecto } = await import('../compartir-imagen.js?v=44');
           const png = await imagenProyecto({ titulo: p.titulo, autor: p.autor_nombre, precio: p.coste != null ? euros0(p.coste) : '', foto: p.foto ? urlFoto(p.foto) : '', svg: d?.cajas.length ? vista3D(d.cajas, { decorativo: true }) : '' });
           const f = png && new File([png], 'despiece.png', { type: 'image/png' });
           if (f && navigator.canShare({ files: [f] })) datos.files = [f];
@@ -495,7 +509,7 @@ export default {
       toast(si ? 'Guardado: lo tienes en tu perfil' : 'Quitado de guardados');
     },
     'com-seguir': async el => {
-      if (!sesion()) { (await import('../globales.js?v=43')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=44')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
       const id = el.dataset.id, si = !m.sigo?.has(id);
       try {
         await seguir(id, si);
@@ -508,7 +522,7 @@ export default {
       } catch (e) { toast(/42P01|404/.test(e.message) ? 'Seguir aún no está activado en el servidor.' : e.message); }
     },
     'com-denunciar': async el => {
-      if (!sesion()) { (await import('../globales.js?v=43')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=44')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
       const { tipo, id, motivo } = el.dataset;
       try {
         const r = await denunciar(tipo, id, motivo);

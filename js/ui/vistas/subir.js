@@ -1,14 +1,15 @@
 // Subir proyecto: fotos, título, tipo, descripción y sus piezas (escritas a mano o sacadas de un proyecto mío).
-import { medir } from '../../medir.js?v=43';
-import { html, crudo, euros0, toast, esc } from '../dom.js?v=43';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=43';
-import { st, repintar as pintarZonas } from '../store.js?v=43';
-import { ir } from '../nav.js?v=43';
-import { MATERIALES, PLANTILLAS } from '../../model.js?v=43';
-import { estadoVacio, proyectoDe } from '../../estado.js?v=43';
-import { hashActual } from '../../enlace.js?v=43';
-import { calcular } from '../../calculo.js?v=43';
-import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=43';
+import { medir } from '../../medir.js?v=44';
+import { html, crudo, euros0, toast, esc } from '../dom.js?v=44';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=44';
+import { st, repintar as pintarZonas } from '../store.js?v=44';
+import { ir } from '../nav.js?v=44';
+import { MATERIALES, PLANTILLAS } from '../../model.js?v=44';
+import { estadoVacio, proyectoDe } from '../../estado.js?v=44';
+import { hashActual } from '../../enlace.js?v=44';
+import { calcular } from '../../calculo.js?v=44';
+import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=44';
+import { retoDeLaSemana } from '../../retos.js?v=44';
 
 const MAX_FOTOS = 6, MAX_FILAS = 40;
 const filaVacia = () => ({ nombre: '', material: 'ply18', largo: '', ancho: '', cantidad: 1 });
@@ -83,15 +84,22 @@ function costeHtml() {
   return c != null ? html`<p class="c-subir-coste">${icono('carro')}<span>Material: <b>≈ ${euros0(c)}</b> en la tienda más barata hoy</span></p>` : html`<p class="c-nota">Añade piezas con sus medidas para ver cuánto cuesta.</p>`;
 }
 
+/** Si se llega desde «Participar», el reto de esta semana (y su tipo de mueble ya elegido). */
+function retoPedido() {
+  const r = retoDeLaSemana(), id = (location.hash.match(/[?&]reto=([a-z]+)/) || [])[1];
+  return id === r.id ? r : null;
+}
 function formHtml() {
+  const reto = retoPedido();
   return html`<form class="c-subir" data-envio="sub-publicar" novalidate>
+    ${reto ? html`<p class="c-reto-nota">${icono('estrella')}<span>Participas en el reto <b>«${reto.titulo}»</b>. ${reto.texto} Cuenta si lo publicas antes del lunes.</span></p>` : ''}
     <h2 class="c-bloque__titulo">Fotos</h2>
     <p class="c-nota">La primera es la portada. Las fotos del mueble terminado son las que más gustan.</p>
     <div data-zona="fotos">${fotosHtml()}</div>
     <label class="c-campo__label" for="sub-titulo">Título</label>
     <input id="sub-titulo" name="titulo" class="c-input" maxlength="80" required placeholder="p. ej. Banco de trabajo plegable para el balcón">
     <label class="c-campo__label" for="sub-cat">Tipo</label>
-    <select id="sub-cat" name="categoria" class="c-input">${CATEGORIAS.map(([id, t]) => html`<option value="${id}">${t}</option>`)}</select>
+    <select id="sub-cat" name="categoria" class="c-input">${CATEGORIAS.map(([id, t]) => html`<option value="${id}"${crudo(reto?.cat === id ? ' selected' : '')}>${t}</option>`)}</select>
     <label class="c-campo__label" for="sub-desc">Cuéntalo</label>
     <textarea id="sub-desc" name="descripcion" class="c-input" rows="4" maxlength="1000" placeholder="Qué madera usaste, cuánto tardaste, qué harías distinto…"></textarea>
     <h2 class="c-bloque__titulo">Piezas</h2>
@@ -152,7 +160,7 @@ export default {
         for (const [i, x] of f.fotos.entries()) { toast(`Subiendo foto ${i + 1} de ${f.fotos.length}…`); fotos.push(await subirFoto(x.file)); }
         medir('publicar');
         const p = await publicar({ titulo, descripcion: String(e.descripcion.value).trim().slice(0, 1000), autor_nombre: autor, enlace, plantilla: tmp.plantilla, coste: coste(tmp), fotos, categoria: e.categoria.value });
-        (await import('./comunidad.js?v=43')).hayNuevo();
+        (await import('./comunidad.js?v=44')).hayNuevo();
         f.fotos.forEach(x => URL.revokeObjectURL(x.url));
         Object.assign(f, { fotos: [], filas: [filaVacia(), filaVacia()], origen: 'piezas', proyecto: '', enviando: false });
         toast('¡Publicado! Ya lo puede ver todo el mundo.');
