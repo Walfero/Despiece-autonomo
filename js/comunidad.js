@@ -1,9 +1,9 @@
 // Comunidad: proyectos publicados por los usuarios en Supabase (REST, sin librerías).
 // La clave es la pública ("publishable"): solo deja hacer lo que permiten las reglas de la base de datos.
-import { estadoVacio } from './estado.js?v=63';
-import { leerEnlace } from './enlace.js?v=63';
-import { PLANTILLAS } from './model.js?v=63';
-import { porId, CATALOGO } from './catalogo.js?v=63';
+import { estadoVacio } from './estado.js?v=64';
+import { leerEnlace } from './enlace.js?v=64';
+import { PLANTILLAS } from './model.js?v=64';
+import { porId, CATALOGO } from './catalogo.js?v=64';
 
 export const CATEGORIAS = [['taller', 'Taller'], ['casa', 'Casa'], ['exterior', 'Exterior'], ['ninos', 'Niños'], ['otros', 'Otros']];
 const GRUPO_A_CAT = { taller: 'taller', casa: 'casa', exterior: 'exterior' };
