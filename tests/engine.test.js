@@ -281,3 +281,14 @@ test('perchero: tabla, colgadores y balda opcional, todo por encima de 23 cm', (
   assert.ok(!sin.herrajes.some(h => h.material === 'cola'));
   for (const pl of planTodas(d, { kerf: 3, precios: {}, retales: [] })) assert.ok(pl.lineas.some(l => l.mat === 'gancho' && l.subtotal > 0), pl.tienda.id);
 });
+
+test('lasur de exterior cambia los tornillos 4×40 por inoxidables', async () => {
+  const { conAcabado } = await import('../js/extras.js');
+  const d = perchero(PERCHERO_DEFECTO);
+  const l = conAcabado(d, 'lasur');
+  assert.ok(!l.herrajes.some(h => h.material === 'tornillo4x40'));
+  const inox = l.herrajes.find(h => h.material === 'tornilloInox');
+  assert.equal(inox.cantidad, d.herrajes.find(h => h.material === 'tornillo4x40').cantidad);
+  assert.match(inox.nombre, /inoxidables/);
+  assert.ok(conAcabado(d, 'barniz').herrajes.some(h => h.material === 'tornillo4x40'));
+});
