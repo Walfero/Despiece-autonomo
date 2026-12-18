@@ -1,16 +1,16 @@
 // Modo taller: el montaje paso a paso, con letra grande, las piezas de cada paso y la pantalla encendida.
-import { html, crudo, toast } from '../dom.js?v=82';
-import { ensenaloHtml } from '../ensenalo.js?v=82';
-import { icono, boton } from '../componentes.js?v=82';
-import { st, cambiar, calc, plan, mem, rutaProyecto } from '../store.js?v=82';
-import { ir, abrirHoja, cerrarHoja } from '../nav.js?v=82';
-import { construirRuta } from '../../rutas.js?v=82';
-import { vistaPaso, colorPieza } from '../../dibujo.js?v=82';
-import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=82';
-import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas, tiemposPasos, minutosQuedan, textoMinutos } from '../../taller.js?v=82';
-import { ficha } from '../../catalogo.js?v=82';
-import { idActual, tallerDe, marcarPaso, ponerPasoTaller, ponerPiezaTengo, terminarTaller, ponerNotaTaller, reiniciarTaller, ponerLetraTaller } from '../../acciones.js?v=82';
-import { cabeceraModo, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=82';
+import { html, crudo, toast } from '../dom.js?v=83';
+import { ensenaloHtml } from '../ensenalo.js?v=83';
+import { icono, boton } from '../componentes.js?v=83';
+import { st, cambiar, calc, plan, mem, rutaProyecto } from '../store.js?v=83';
+import { ir, abrirHoja, cerrarHoja } from '../nav.js?v=83';
+import { construirRuta } from '../../rutas.js?v=83';
+import { vistaPaso, colorPieza } from '../../dibujo.js?v=83';
+import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=83';
+import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas, tiemposPasos, minutosQuedan, textoMinutos } from '../../taller.js?v=83';
+import { ficha } from '../../catalogo.js?v=83';
+import { idActual, tallerDe, marcarPaso, ponerPasoTaller, ponerPiezaTengo, terminarTaller, ponerNotaTaller, reiniciarTaller, ponerLetraTaller } from '../../acciones.js?v=83';
+import { cabeceraModo, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=83';
 
 const rutaPaso = i => construirRuta({ vista: 'taller', id: idActual(st), paso: i });
 const NIVELES = ['pequena', 'media', 'grande'];
