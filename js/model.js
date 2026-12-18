@@ -449,7 +449,7 @@ export function armario(p) {
     { material: 'tornillo3x16', nombre: 'Tornillos 3×16 mm (trasera y bisagras)', cantidad: Math.ceil((2 * (H + W)) / 150) + bisagrasPorPuerta * n * 4 },
     { material: 'cola', nombre: 'Cola blanca para madera', cantidad: 1 },
   ];
-  if (enSeparador) herrajes.splice(1, 0, { material: 'bisagra', nombre: `Bisagras de cazoleta 35 mm acodadas (semisuperpuestas) para las puertas que se juntan en el separador`, cantidad: bisagrasPorPuerta * enSeparador });
+  if (enSeparador) herrajes.splice(1, 0, { material: 'bisagraAcodada', nombre: `Bisagras de cazoleta 35 mm acodadas (semisuperpuestas) para las puertas que se juntan en el separador`, cantidad: bisagrasPorPuerta * enSeparador });
   if (k) herrajes.find(h => h.material === 'tornillo4x50').cantidad += k * 8;
   if (H > 1200) herrajes.push({ material: 'escuadra', nombre: 'Escuadra antivuelco para pared', cantidad: 2 });
   const pasos = [
@@ -535,7 +535,7 @@ export function empotrado(p) {
   const porPuerta = filas.map(([h, q]) => `${bis(h)} por puerta${q === 'altillo' ? ' del altillo' : p.altillo ? ' de abajo' : ''}`).join(', ');
   const sumaBis = m => filas.reduce((t, [h]) => t + bis(h) * m, 0);
   const herrajes = [{ material: 'bisagra', nombre: `Bisagras de cazoleta 35 mm rectas (${porPuerta})`, cantidad: sumaBis(Math.min(2, n)) }];
-  if (enSep > 0) herrajes.push({ material: 'bisagra', nombre: 'Bisagras de cazoleta 35 mm acodadas, para las puertas que cuelgan de un separador', cantidad: sumaBis(enSep) });
+  if (enSep > 0) herrajes.push({ material: 'bisagraAcodada', nombre: 'Bisagras de cazoleta 35 mm acodadas, para las puertas que cuelgan de un separador', cantidad: sumaBis(enSep) });
   if (p.uso === 'ropa') herrajes.push({ material: 'barra', nombre: `Barra de armario con soportes (córtala a ${Math.round(sec / 10)} cm)`, cantidad: Math.ceil(nSec / Math.floor(1500 / (sec + 10))) });
   else herrajes.push({ material: 'soporteBalda', nombre: 'Soportes de balda (4 por balda)', cantidad: 4 * nBaldas * nSec });
   const nPuertasTot = n * (p.altillo ? 2 : 1);
@@ -543,7 +543,7 @@ export function empotrado(p) {
     { material: 'tirador', nombre: 'Tiradores', cantidad: nPuertasTot },
     { material: 'escuadra', nombre: 'Escuadras para fijar a la pared', cantidad: 6 + 2 * k },
     { material: 'tornillo4x50', nombre: 'Tornillos 4×50 mm (cuerpo, baldas y escuadras)', cantidad: Math.ceil((nSec * (12 + (p.altillo ? 6 : 0) + (p.uso === 'ropa' ? 6 : 0) + 8) + (6 + 2 * k) * 2) * 1.1) },
-    { material: 'tornillo3x16', nombre: 'Tornillos 3×16 mm (bisagras y tiradores)', cantidad: herrajes.filter(h => h.material === 'bisagra').reduce((s, h) => s + h.cantidad, 0) * 4 + nPuertasTot * 2 },
+    { material: 'tornillo3x16', nombre: 'Tornillos 3×16 mm (bisagras y tiradores)', cantidad: herrajes.filter(h => h.material.startsWith('bisagra')).reduce((s, h) => s + h.cantidad, 0) * 4 + nPuertasTot * 2 },
     { material: 'cola', nombre: 'Cola blanca para madera', cantidad: 1 },
   );
   const pasos = [
