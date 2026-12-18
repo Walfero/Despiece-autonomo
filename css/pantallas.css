@@ -1174,6 +1174,12 @@ body:has(.p-comunidad--ficha) .c-cabecera__titulo { position: absolute; width: 1
   .c-pie-accion--tabs .c-tabs__item--subir { order: 9; min-height: 40px; margin: 0 0 0 var(--e2); color: #161614; }
   .c-pie-accion--tabs .c-tabs__item--subir:hover { background: var(--amarillo-osc); color: #161614; }
   .p-proyecto--2col .c-vista:not(.c-vista--mini) > .vista3d { max-height: min(44vh, 420px); }
+  /* Ficha de un proyecto de la comunidad: fotos a la izquierda (fijas al bajar), datos, piezas y comentarios a la derecha */
+  .p-publicado { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--e6); align-items: start; padding-top: var(--e7, 64px); }
+  .p-publicado > * { grid-column: 2; min-width: 0; }
+  .p-publicado > .c-ficha-foto { grid-column: 1; grid-row: 1 / span 30; position: sticky; top: 72px; margin: 0; border-radius: var(--r-l); overflow: hidden; }
+  .p-publicado > .c-ficha-foto .c-galeria__foto { max-height: calc(100vh - 180px); }
+  .p-comunidad--ficha .p-publicado .c-titulo-pantalla { margin-top: 0; font-size: var(--t-3xl, 2.5rem); }
 }
 @media (min-width: 1440px) {
   :root { --ancho-ancho: 1360px; }

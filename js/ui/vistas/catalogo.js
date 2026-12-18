@@ -1,12 +1,12 @@
 // Catálogo: las ideas, con búsqueda por texto y filtros.
-import { html, $ } from '../dom.js?v=57';
-import { chips, vacio, boton, icono, barraTabs } from '../componentes.js?v=57';
-import { st, cambiar } from '../store.js?v=57';
-import { CATALOGO, GRUPOS } from '../../catalogo.js?v=57';
-import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=57';
-import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=57';
-import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=57';
-import { tarjetaIdea, rellenarPrecios } from './comun.js?v=57';
+import { html, $ } from '../dom.js?v=58';
+import { chips, vacio, boton, icono, barraTabs } from '../componentes.js?v=58';
+import { st, cambiar } from '../store.js?v=58';
+import { CATALOGO, GRUPOS } from '../../catalogo.js?v=58';
+import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=58';
+import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=58';
+import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=58';
+import { tarjetaIdea, rellenarPrecios } from './comun.js?v=58';
 
 /** Con herramientas marcadas en tus gustos el filtro las tiene en cuenta, y lo dice. */
 const textoExtra = () => (Object.values(st.ui.herramientas || {}).some(Boolean) ? 'Con mis herramientas' : 'Sin herramientas extra');
