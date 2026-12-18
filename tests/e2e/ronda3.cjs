@@ -19,9 +19,12 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
     await idea(p, 'banco-ruedas'); await p.goto(B + '#/taller/ses/0'); await p.waitForSelector('#titulo-paso');
     const n = Number((await txt(p, '#titulo-paso')).match(/de (\d+)/)[1]);
     ok(/Hecho, siguiente/.test(await txt(p, '#pie')), 'taller: el botón principal es "Hecho, siguiente"');
+    const antes = await txt(p, '[data-zona=barra]'); ok(/te quedan ~\d+ (h|min)/.test(antes), 'taller: dice cuánto queda');
     await p.click('#pie [data-accion=paso-hecho-ir]'); await p.waitForTimeout(300);
     ok(/taller\/ses\/1/.test(p.url()) && /Paso 2 de/.test(await txt(p, '#titulo-paso')), 'taller: un toque marca y pasa al paso 2');
     ok(/1 de \d+ pasos hechos/.test(await txt(p, '[data-zona=barra]')), 'taller: el paso 1 queda marcado');
+    { const m = t => { const x = t.match(/te quedan ~(?:(\d+) h)? ?(?:(\d+) min)?/); return x ? (+x[1] || 0) * 60 + (+x[2] || 0) : 0; };
+      ok(m(await txt(p, '[data-zona=barra]')) < m(antes), 'taller: al marcar un paso queda menos'); }
     await p.click('#pie [data-accion=paso-hecho-ir]'); await p.waitForTimeout(300);
     await p.click('#toast [data-toast]'); await p.waitForTimeout(300);
     ok(/Paso 2 de/.test(await txt(p, '#titulo-paso')) && /1 de \d+ pasos hechos/.test(await txt(p, '[data-zona=barra]')), 'taller: Deshacer vuelve al paso y lo desmarca');

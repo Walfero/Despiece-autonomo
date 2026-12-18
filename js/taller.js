@@ -101,3 +101,23 @@ export function cuentaPiezas(check, tengo) {
   for (const p of check) { total += p.cantidad; t += Math.min(p.cantidad, Math.max(0, Math.round(Number(tengo?.[p.id]) || 0))); }
   return { tengo: t, total };
 }
+
+/** Minutos estimados de cada paso de montaje, repartiendo las horas del mueble según lo que hay que hacer en cada uno
+ *  (piezas que se nombran y si hay que encolar o esperar a que seque). Múltiplos de 5, mínimo 5. */
+export function tiemposPasos(pasos, horas) {
+  const peso = (pasos || []).map(t => 1 + (String(t).match(/\([A-Z]\)/g) || []).length + (/secar|encola|cola/i.test(t) ? 1 : 0));
+  const tot = peso.reduce((a, b) => a + b, 0) || 1, min = Math.max(0, Number(horas) || 0) * 60;
+  return peso.map(x => Math.max(5, Math.round(x / tot * min / 5) * 5));
+}
+
+/** Minutos de los pasos que faltan por marcar en el modo taller. */
+export function minutosQuedan(tiempos, prog) {
+  const marcas = prog && typeof prog.pasos === 'object' && prog.pasos ? prog.pasos : {};
+  return tiempos.reduce((s, m, i) => s + (marcas[i] === true ? 0 : m), 0);
+}
+
+/** «20 min», «1 h», «1 h 35 min» (de 5 en 5 minutos). */
+export function textoMinutos(m) {
+  const t = Math.round(m / 5) * 5, h = Math.floor(t / 60), r = t % 60;
+  return !h ? `${t} min` : r ? `${h} h ${r} min` : `${h} h`;
+}
