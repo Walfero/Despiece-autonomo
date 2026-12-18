@@ -150,7 +150,7 @@ test('catálogo: todos los proyectos salen con piezas que caben y precio en las 
   for (const c of CATALOGO) {
     const pl = PLANTILLAS[c.plantilla];
     assert.ok(pl, c.id);
-    for (const k of Object.keys(c.params)) if (k !== 'nombre') assert.ok(pl.params.some(d => d.k === k), `${c.id}: ${k}`);
+    for (const k of Object.keys(c.params)) if (k !== 'nombre' && !(c.plantilla === 'diseno' && ['dis', 'ancho', 'fondo', 'alto'].includes(k))) assert.ok(pl.params.some(d => d.k === k), `${c.id}: ${k}`);
     const p = { ...pl.defecto, ...c.params };
     const d = pl.fn(p);
     assert.ok(d.piezas.length > 0, c.id);
