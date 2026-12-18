@@ -50,6 +50,8 @@ export const CATALOGO = [
       { n: 'Trasera', m: 'pino18', t: 'y', x: 18, y: 382, z: 60, dx: 364, dz: 372 },
       { n: 'Escalón alto', m: 'pino18', t: 'z', x: 0, y: 180, z: 432, dx: 400, dy: 220, f: 'redondeada', r: 20, b: 1 }],
       ancho: 400, fondo: 400, alto: 450 } },
+  { id: 'empotrado', grupo: 'casa', plantilla: 'empotrado', nombre: 'Armario empotrado a medida',
+    desc: 'Para el hueco entre dos paredes, de suelo a techo, sin trasera. Barra o baldas, altillo y puertas. Mide el hueco y se recalcula todo.', params: {} },
   { id: 'cama', grupo: 'casa', plantilla: 'cama', nombre: 'Cama con somier de lamas',
     desc: 'Para tu colchón (de 90 a 180 cm), con lamas, patas de pino y cabecero de contrachapado. Elige la medida del colchón y se recalcula todo.', params: {} },
   { id: 'baul', grupo: 'casa', plantilla: 'caja', nombre: 'Baúl para juguetes',
@@ -81,7 +83,7 @@ export const CATALOGO = [
 export const porId = id => CATALOGO.find(c => c.id === id);
 
 // 1 fácil, 2 media, 3 con más precisión (cajones, puertas)
-const DIFICULTAD = { cama: 2, banco: 2, mesa: 2, estanteria: 1, cajonera: 3, armario: 3, caja: 1, jardinera: 1, panel: 1, medida: 0 };
+const DIFICULTAD = { empotrado: 3, cama: 2, banco: 2, mesa: 2, estanteria: 1, cajonera: 3, armario: 3, caja: 1, jardinera: 1, panel: 1, medida: 0 };
 export const TEXTO_DIFICULTAD = ['', 'Fácil', 'Media', 'Requiere precisión'];
 
 /** Ficha práctica de un diseño ya calculado: dificultad, horas y herramientas. */

@@ -151,6 +151,16 @@ export const PRODUCTOS = {
     obramat: { nombre: 'Tirador o pomo de mueble', unidades: 1, precio: 1.95, estado: 'estimado', q: 'tirador mueble' },
     bricodepot: { nombre: 'Tirador o pomo de mueble', unidades: 1, precio: 1.75, estado: 'estimado', q: 'tirador mueble' },
   },
+  barra: {
+    leroy: { nombre: 'Barra de armario ovalada cromada 1,5 m con 2 soportes', unidades: 1, precio: 9.99, estado: 'estimado', q: 'barra armario ovalada soportes' },
+    obramat: { nombre: 'Barra de armario ovalada 1,5 m con 2 soportes', unidades: 1, precio: 7.95, estado: 'estimado', q: 'barra armario ovalada' },
+    bricodepot: { nombre: 'Barra de armario ovalada 1,5 m con soportes', unidades: 1, precio: 6.95, estado: 'estimado', q: 'barra armario' },
+  },
+  soporteBalda: {
+    leroy: { nombre: 'Soporte de balda de 5 mm, bolsa de 20', unidades: 20, precio: 2.99, estado: 'estimado', q: 'soporte balda 5 mm' },
+    obramat: { nombre: 'Soporte de balda de 5 mm, bolsa de 20', unidades: 20, precio: 1.95, estado: 'estimado', q: 'soporte balda' },
+    bricodepot: { nombre: 'Soporte de balda, bolsa de 20', unidades: 20, precio: 1.95, estado: 'estimado', q: 'soporte balda' },
+  },
   bisagraLibro: {
     leroy: { nombre: 'Bisagra de libro 60 mm, pack de 2', unidades: 2, precio: 2.99, estado: 'estimado', q: 'bisagra libro 60' },
     obramat: { nombre: 'Bisagra de libro 60 mm, pack de 2', unidades: 2, precio: 1.95, estado: 'estimado', q: 'bisagra libro 60' },
