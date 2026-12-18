@@ -50,6 +50,8 @@ export const CATALOGO = [
       { n: 'Trasera', m: 'pino18', t: 'y', x: 18, y: 382, z: 60, dx: 364, dz: 372 },
       { n: 'Escalón alto', m: 'pino18', t: 'z', x: 0, y: 180, z: 432, dx: 400, dy: 220, f: 'redondeada', r: 20, b: 1 }],
       ancho: 400, fondo: 400, alto: 450 } },
+  { id: 'escritorio-cajonera', grupo: 'casa', plantilla: 'escritorio', nombre: 'Escritorio con cajonera',
+    desc: 'Tablero sobre un costado y una cajonera de 2 cajones hondos, con faldón trasero y pasacables para los cables del ordenador.', params: {} },
   { id: 'empotrado', grupo: 'casa', plantilla: 'empotrado', nombre: 'Armario empotrado a medida',
     desc: 'Para el hueco entre dos paredes, de suelo a techo, sin trasera. Barra o baldas, altillo y puertas. Mide el hueco y se recalcula todo.', params: {} },
   { id: 'cama', grupo: 'casa', plantilla: 'cama', nombre: 'Cama con somier de lamas',
@@ -83,7 +85,7 @@ export const CATALOGO = [
 export const porId = id => CATALOGO.find(c => c.id === id);
 
 // 1 fácil, 2 media, 3 con más precisión (cajones, puertas)
-const DIFICULTAD = { empotrado: 3, cama: 2, banco: 2, mesa: 2, estanteria: 1, cajonera: 3, armario: 3, caja: 1, jardinera: 1, panel: 1, medida: 0 };
+const DIFICULTAD = { escritorio: 3, empotrado: 3, cama: 2, banco: 2, mesa: 2, estanteria: 1, cajonera: 3, armario: 3, caja: 1, jardinera: 1, panel: 1, medida: 0 };
 export const TEXTO_DIFICULTAD = ['', 'Fácil', 'Media', 'Requiere precisión'];
 
 /** Ficha práctica de un diseño ya calculado: dificultad, horas y herramientas. */
@@ -106,10 +108,11 @@ export function ficha(plantilla, p, diseno, plan) {
   if (plantilla === 'panel') herramientas.push('Sierra circular o de calar que incline a 45°');
   else if (plantilla === 'cama') herramientas.push('Sierra circular o de calar con regla guía (para las lamas)');
   else if (cortesEnCasa) herramientas.push('Sierra de calar o serrucho para los cortes pequeños');
+  if (her.has('pasacables')) herramientas.push('Broca de corona de 60 mm (pasacables)');
   if (her.has('bisagra')) herramientas.push('Broca Forstner de 35 mm (bisagras)');
   if (her.has('guia')) herramientas.push('Listón recto como tope para las guías');
   if (her.has('canto')) herramientas.push('Plancha y cúter o lima de cantos');
-  if (her.has('taco') || her.has('escuadra')) herramientas.push('Taladro percutor, broca de pared de 8 mm y nivel');
+  if (her.has('taco') || (her.has('escuadra') && plantilla !== 'escritorio')) herramientas.push('Taladro percutor, broca de pared de 8 mm y nivel');
   if (her.has('lasur') || (p.tablero && p.tablero !== 'mel16')) herramientas.push('Brocha o paletina para el acabado');
   if (her.has('lamina')) herramientas.push('Grapadora');
   // Las cinco primeras son las básicas; el resto depende del proyecto
