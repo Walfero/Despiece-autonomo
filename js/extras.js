@@ -34,7 +34,11 @@ export function conAcabado(diseno, tipo) {
     ? `Barniz al agua para madera (${m2.toFixed(1).replace('.', ',')} m² a ${MANOS} manos)`
     : tipo === 'lasur' ? `Lasur para exterior (${m2.toFixed(1).replace('.', ',')} m² a ${MANOS} manos, también en los cantos)`
     : `Esmalte al agua (${m2.toFixed(1).replace('.', ',')} m² a ${MANOS} manos)${mdf ? '. En MDF da antes una mano de imprimación' : ''}`;
-  return { ...diseno, herrajes: [...diseno.herrajes,
+  // Fuera, los tornillos normales se oxidan y manchan la madera: se cambian por inoxidables
+  const herrajes = tipo === 'lasur'
+    ? diseno.herrajes.map(h => h.material === 'tornillo4x40' ? { ...h, material: 'tornilloInox', nombre: h.nombre.replace('4×40 mm', '4×40 mm inoxidables') } : h)
+    : diseno.herrajes;
+  return { ...diseno, herrajes: [...herrajes,
     { material: tipo, nombre, cantidad: botes },
     { material: 'lija', nombre: 'Lija de grano 120 y 240 (entre manos)', cantidad: 1 }] };
 }

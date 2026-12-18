@@ -94,7 +94,7 @@ export function perfil(f, r, U, V) {
   return [[0, 0], [U, 0], [U, V], [0, V]];
 }
 
-const cm = mm => `${Math.round(mm / 10)} cm`;
+const cm = mm => `${String(Math.round(mm / 5) / 2).replace('.', ',')} cm`; // a medio cm: un radio de 25 mm es 2,5 cm, no 3
 function notaForma(p) {
   const t = [];
   if (p.f === 'redondeada' && p.r) t.push(`esquinas redondeadas de ${cm(p.r)} de radio`);
