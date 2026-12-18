@@ -1,10 +1,10 @@
 // Mis proyectos: abrir, duplicar, renombrar y borrar (con deshacer).
-import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc } from '../dom.js?v=56';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=56';
-import { st, cambiar, mem, rutaProyecto } from '../store.js?v=56';
-import { PLANTILLAS } from '../../model.js?v=56';
-import { borrar, deshacerBorrado, duplicar, renombrar } from '../../acciones.js?v=56';
-import { etapaDe, costeFila } from './inicio.js?v=56';
+import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc } from '../dom.js?v=57';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=57';
+import { st, cambiar, mem, rutaProyecto } from '../store.js?v=57';
+import { PLANTILLAS } from '../../model.js?v=57';
+import { borrar, deshacerBorrado, duplicar, renombrar } from '../../acciones.js?v=57';
+import { etapaDe, costeFila } from './inicio.js?v=57';
 
 function fila(g) {
   const e = etapaDe(g.id);
@@ -48,7 +48,7 @@ export default {
   titulo: () => 'Mis proyectos',
   cabecera: () => html`<div class="c-cabecera__fila"><a class="c-cabecera__atras" href="#/" aria-label="Volver a Explorar">${icono('atras')}</a><span class="c-cabecera__titulo">Mis proyectos</span></div>`,
   pintar: () => html`<div class="p-proyectos"><h1 class="c-titulo-pantalla">Mis proyectos</h1>
-    <p class="c-nota">Se guardan en este móvil. Para pasarlos a otro, usa Compartir dentro del proyecto.</p>
+    <p class="c-nota">Se guardan en este aparato. Para pasarlos a otro, usa Compartir dentro del proyecto.</p>
     <div data-zona="lista">${zonas.lista()}</div></div>`,
   zonas,
   montar: () => { mem.renombrando = null; },
