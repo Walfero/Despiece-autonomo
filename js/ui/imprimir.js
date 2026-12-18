@@ -45,13 +45,14 @@ export function contenidoInforme() {
       ${tr.kg ? html`<p>Para llevarlo: ${kgTexto(tr.kg)} de material, la pieza más larga mide ${(tr.largo / 1000).toFixed(2).replace('.', ',')} m. ${consejoCoche(tr.largo)}</p>` : ''}</section>`;
 }
 
-/** Pasos de montaje con su esquema, en dos columnas: es lo que se lleva al taller impreso. */
+/** Pasos de montaje con su esquema, en dos columnas: es lo que se lleva al taller impreso.
+ * Un paso sin piezas nuevas ni resaltadas (p. ej. montar las cajas de los cajones, que no se dibujan) va sin esquema: ahorra papel. */
 function pasosImpresos(diseno) {
   const fases = diseno.cajas.length ? fasesMontaje(diseno) : [];
   const nombres = Object.fromEntries(diseno.piezas.map(p => [p.id, p.nombre]));
-  return html`<section class="i-nueva-pagina"><h2>Cómo se monta</h2>
+  return html`<section class="i-montaje"><h2>Cómo se monta</h2>
     ${fases.length ? html`<p class="i-nota">En cada esquema, en color va lo que pones en ese paso y en gris lo que ya está montado.</p>` : ''}
-    <ol class="i-pasos">${diseno.pasos.map((t, i) => html`<li class="i-paso"><p><b>${i + 1}.</b> ${t}</p>${fases[i] ? html`<figure>${crudo(vistaPaso(diseno.cajas, fases[i], { direccion: direccionEntrada, nombres, numero: i + 1 }))}</figure>` : ''}</li>`)}</ol></section>`;
+    <ol class="i-pasos">${diseno.pasos.map((t, i) => html`<li class="i-paso"><p><b>${i + 1}.</b> ${t}</p>${fases[i] && (fases[i].nuevas.length || fases[i].foco.length) ? html`<figure>${crudo(vistaPaso(diseno.cajas, fases[i], { direccion: direccionEntrada, nombres, numero: i + 1 }))}</figure>` : ''}</li>`)}</ol></section>`;
 }
 
 export function imprimirProyecto() {

@@ -124,3 +124,16 @@ export function textoDespiece(diseno, nombre, enlace) {
   if (enlace) out.push(enlace);
   return out.join('\n');
 }
+
+/**
+ * Tableros que se compran casi solo para una o dos piezas pequeñas (el último usa menos del 15 %).
+ * Con un retal de esas medidas el aficionado se ahorra el tablero entero.
+ */
+export function tablerosCasiVacios(plan, umbral = 0.15) {
+  return plan.materiales.filter(m => m.tipo === 'tablero' && m.prod && m.tableros.length > 1).flatMap(m => {
+    const ult = m.tableros[m.tableros.length - 1];
+    if (ult.usedArea / (m.sheet.w * m.sheet.h) >= umbral) return [];
+    const piezas = ult.placements.map(p => ({ label: p.label, w: Math.max(p.w, p.h), h: Math.min(p.w, p.h) }));
+    return [{ mat: m.mat, nombre: m.info.nombre, precio: m.prod.precio, piezas }];
+  });
+}
