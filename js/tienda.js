@@ -133,7 +133,7 @@ export function tablerosCasiVacios(plan, umbral = 0.15) {
   return plan.materiales.filter(m => m.tipo === 'tablero' && m.prod && m.tableros.length > 1).flatMap(m => {
     const ult = m.tableros[m.tableros.length - 1];
     if (ult.usedArea / (m.sheet.w * m.sheet.h) >= umbral) return [];
-    const piezas = ult.placements.map(p => ({ label: p.label, w: Math.max(p.w, p.h), h: Math.min(p.w, p.h) }));
+    const piezas = ult.placements.map(p => ({ label: p.label, nombre: p.nombre, w: Math.max(p.w, p.h), h: Math.min(p.w, p.h) }));
     return [{ mat: m.mat, nombre: m.info.nombre, precio: m.prod.precio, piezas }];
   });
 }
