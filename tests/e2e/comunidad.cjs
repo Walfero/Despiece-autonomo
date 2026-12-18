@@ -79,7 +79,7 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
   await p.click('button:has-text("Hacer este proyecto")'); await p.waitForURL(/#\/p\/ses\/elegir/); await p.waitForSelector('h1');
   ok(/largo=1400/.test(p.url()), 'copia abre el proyecto con sus medidas');
   await p.goto('http://localhost:8123/#/p/ses/montar'); await p.waitForSelector('.c-ensenalo');
-  ok(await p.locator('.c-ensenalo a[href="#/comunidad/11111111-1111-4111-8111-111111111111"]').count() === 1, 'al montar invita a subir «Lo he hecho» al proyecto copiado'); ok(log.some(x => x.includes('contar_copia')), 'cuenta la copia');
+  ok(await p.locator('.c-ensenalo a[href="#/comunidad/11111111-1111-4111-8111-111111111111?hecho=1"]').count() === 1, 'al montar invita a subir «Lo he hecho» al proyecto copiado'); ok(log.some(x => x.includes('contar_copia')), 'cuenta la copia');
   // publicar sin sesión → pantalla de subir → correo
   await p.click('[data-accion="menu-proyecto"]'); await p.click('text=Publicar en la comunidad'); await p.waitForURL(/#\/subir/);
   await p.click('button:has-text("Entrar con mi correo")');
@@ -113,6 +113,11 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
   ok(/^t=medida/.test(db[0].enlace) && db[0].plantilla === 'medida', 'proyecto con piezas libres');
   await p.goto('http://localhost:8123/#/comunidad/33333333-3333-4333-8333-333333333333'); await p.waitForSelector('.p-publicado');
   await p.click('.c-acciones-post [data-accion="com-gusta"]'); await p.waitForTimeout(300); ok(log.some(x => x.includes('alternar_me_gusta')), 'me gusta');
+  // desde Montar: el formulario sale con «Lo he hecho» marcado y a la vista
+  await p.goto('http://localhost:8123/#/comunidad/11111111-1111-4111-8111-111111111111?hecho=1'); await p.waitForSelector('.c-form-comentario'); await p.waitForTimeout(900);
+  ok(await p.isChecked('input[name="hecho"]') && await p.evaluate(() => document.activeElement?.id === 'com-texto'), '«Lo he hecho» marcado y con el foco desde Montar');
+  ok(await p.evaluate(() => { const r = document.querySelector('.c-form-comentario').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }), 'formulario a la vista');
+  await p.goto('http://localhost:8123/#/comunidad/33333333-3333-4333-8333-333333333333'); await p.waitForSelector('.p-publicado');
   // comentar con «Lo he hecho» y foto
   await p.fill('#com-texto', 'Me quedó genial'); await p.check('input[name="hecho"]');
   await p.setInputFiles('#com-foto-c', { name: 'f.png', mimeType: 'image/png', buffer: png });

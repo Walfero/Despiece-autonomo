@@ -1,13 +1,13 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, poner } from '../dom.js?v=72';
-import { icono, boton } from '../componentes.js?v=72';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=72';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=72';
-import { MATERIALES } from '../../model.js?v=72';
-import { avisosTamano } from '../../plan.js?v=72';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=72';
-import { idActual, marcarHito } from '../../acciones.js?v=72';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber } from '../../diseno.js?v=72';
+import { html, crudo, euros0, toast, poner } from '../dom.js?v=73';
+import { icono, boton } from '../componentes.js?v=73';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=73';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=73';
+import { MATERIALES } from '../../model.js?v=73';
+import { avisosTamano } from '../../plan.js?v=73';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=73';
+import { idActual, marcarHito } from '../../acciones.js?v=73';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber } from '../../diseno.js?v=73';
 
 let sel = 0;
 const historia = []; // diseños anteriores para deshacer (los últimos 30)
