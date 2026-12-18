@@ -1,14 +1,14 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, poner } from '../dom.js?v=78';
-import { icono, boton } from '../componentes.js?v=78';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=78';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=78';
-import { abrirVisor, botonVisor } from '../visor.js?v=78';
-import { MATERIALES } from '../../model.js?v=78';
-import { avisosTamano } from '../../plan.js?v=78';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=78';
-import { idActual, marcarHito } from '../../acciones.js?v=78';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=78';
+import { html, crudo, euros0, toast, poner } from '../dom.js?v=79';
+import { icono, boton } from '../componentes.js?v=79';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=79';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=79';
+import { abrirVisor, botonVisor } from '../visor.js?v=79';
+import { MATERIALES } from '../../model.js?v=79';
+import { avisosTamano } from '../../plan.js?v=79';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=79';
+import { idActual, marcarHito } from '../../acciones.js?v=79';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=79';
 
 let sel = 0;
 const historia = []; // diseños anteriores para deshacer (los últimos 30)
