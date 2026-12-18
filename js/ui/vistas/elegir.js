@@ -29,13 +29,20 @@ function fichaHtml() {
       <p class="c-nota">Los cortes rectos los hace la tienda: no necesitas sierra para ellos.</p></details>`;
 }
 
+/** Cuánto cambia el total al pasar a otro material (vacío en el actual o si apenas cambia). */
+export function difMaterial(o, sel) {
+  if (!sel || o.valor === sel.valor) return '';
+  const d = Math.round(o.desde - sel.desde);
+  return Math.abs(d) < 1 ? ' · igual' : ` · ${d > 0 ? '+' : '−'}${euros0(Math.abs(d))}`;
+}
+
 function materialHtml() {
   const opciones = precioPorMaterial(st);
   if (!opciones) return '';
   const actual = paramsDe(st).tablero;
   const sel = opciones.find(o => o.valor === actual);
   return html`<h2 class="c-bloque__titulo" id="h-material">Material</h2>
-    ${chips({ etiqueta: 'Material', accion: 'material', clase: 'c-chips--material', items: opciones.map(o => ({ id: o.valor, texto: o.nombre, sub: `desde ${euros0(o.desde)}`, pulsado: o.valor === actual, muestra: o.valor })) })}
+    ${chips({ etiqueta: 'Material', accion: 'material', clase: 'c-chips--material', items: opciones.map(o => ({ id: o.valor, texto: o.nombre, sub: difMaterial(o, sel) ? `${euros0(o.desde)}${difMaterial(o, sel)}` : `desde ${euros0(o.desde)}`, pulsado: o.valor === actual, muestra: o.valor })) })}
     <p class="c-nota" aria-live="polite">${sel?.ayuda || ''}</p>`;
 }
 
