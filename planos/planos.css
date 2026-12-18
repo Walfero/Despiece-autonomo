@@ -47,3 +47,4 @@ h2 { font-size: 22px; margin: 36px 0 10px; padding-top: 14px; border-top: 3px so
 .pie a { color: var(--amarillo); }
 .dib--plano { background-image: none; background-color: #f7f5ef; }
 .dib--plano figcaption { margin-top: 8px; font-size: 14px; color: var(--suave); }
+@media (max-width: 420px) { .tabla { font-size: 14px; } .tabla th, .tabla td { padding: 7px 6px; } .tabla td:nth-child(3) { white-space: normal; } }

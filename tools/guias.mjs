@@ -205,7 +205,187 @@ ${orden.map(x => `<tr><td><a href="${x.id}.html">${esc(x.nombre)}</a></td><td><s
   };
 }
 
+/** «de X a Y €» con el precio de un producto en las tres tiendas. */
+function rango(mat) {
+  const ps = TIENDAS.map(t => PRODUCTOS[mat]?.[t.id]?.precio).filter(Boolean);
+  const a = Math.min(...ps), b = Math.max(...ps);
+  return a === b ? euros(a) : `${euros(a)} a ${euros(b)}`;
+}
+const conHerraje = (todos, mat) => todos.filter(x => x.c.diseno.herrajes.some(h => h.material === mat));
+
+function herramientasBasicas(todos) {
+  const cuenta = new Map();
+  for (const x of todos) for (const h of x.f.herramientas) cuenta.set(h, (cuenta.get(h) || 0) + 1);
+  const filas = [...cuenta].sort((a, b) => b[1] - a[1]);
+  const sinSierra = todos.filter(x => !x.f.herramientas.some(h => /sierra/i.test(h)));
+  return {
+    id: 'herramientas-basicas-carpinteria',
+    titulo: 'Herramientas básicas para empezar en carpintería (sin taller)',
+    h1: 'Herramientas para empezar a hacer muebles',
+    desc: `Qué herramientas necesitas de verdad para hacer tus primeros muebles en casa: las cinco básicas, cuáles puedes dejar para después y en cuántos de nuestros ${todos.length} planos hace falta cada una.`,
+    preguntas: [
+      ['¿Necesito una sierra para hacer muebles?', `No siempre. Si pides los cortes en la tienda, ${sinSierra.length} de nuestros ${todos.length} planos se hacen sin sierra. Una sierra de calar sirve para los cortes pequeños y las curvas.`],
+      ['¿Qué herramienta comprar primero?', 'Un taladro atornillador de batería. Con él taladras, avellanas y atornillas, que es casi todo el montaje de un mueble de tablero.'],
+      ['¿Para qué sirven los sargentos?', 'Sujetan las piezas mientras taladras o mientras seca la cola. Con dos sargentos montas una caja tú solo sin que se te mueva.'],
+    ],
+    cuerpo: `
+<p class="intro">Para hacer un mueble de tablero no hace falta un taller. Si te cortan las piezas en la tienda, con cinco herramientas montas casi cualquier cosa. Esta es la lista, ordenada por cuántos de nuestros planos la necesitan.</p>
+
+<h2>Lo que piden nuestros ${todos.length} planos</h2>
+<table class="tabla tabla--texto"><thead><tr><th scope="col">Herramienta</th><th scope="col">Planos</th></tr></thead><tbody>
+${filas.map(([h, n]) => `<tr><td>${esc(h)}</td><td>${n} de ${todos.length}</td></tr>`).join('\n')}
+</tbody></table>
+
+<h2>Las cinco básicas</h2>
+<ul class="lista">
+<li><b>Taladro atornillador de batería.</b> El de 18 V con dos baterías es el más versátil. Con embrague para no pasar los tornillos.</li>
+<li><b>Brocas de madera y avellanador.</b> Brocas de 3, 4 y 5 mm para el agujero guía y un avellanador para que la cabeza del tornillo quede enrasada.</li>
+<li><b>Metro, lápiz y escuadra.</b> Una escuadra de carpintero de 30 cm para marcar y comprobar que todo queda a 90°.</li>
+<li><b>Dos sargentos.</b> De 30 cm o más de apertura. Son tu segunda mano.</li>
+<li><b>Lija de grano 120.</b> Para matar cantos y quitar astillas. Un taco de corcho ayuda a lijar plano.</li>
+</ul>
+
+<h2>Lo que puedes dejar para después</h2>
+<ul class="lista">
+<li><b>Sierra de calar:</b> para curvas y piezas de menos de 23 cm, que en tienda no cortan.</li>
+<li><b>Broca Forstner de 35 mm:</b> solo si el mueble lleva puertas con bisagra de cazoleta.</li>
+<li><b>Lijadora orbital:</b> ahorra mucho tiempo si vas a barnizar o pintar madera.</li>
+<li><b>Sierra circular:</b> cuando quieras cortar tú los tableros. Con una guía recta corta tan bien como la tienda.</li>
+</ul>
+
+<h2>Empieza por un plano fácil</h2>
+<p>Estos se hacen con las básicas: ${enlaces([...new Set(sinSierra.filter(x => x.f.dificultad === 1).concat(sinSierra))])}. Si tienes dudas con los tornillos, mira <a href="uniones-con-tornillos.html">cómo atornillar madera sin que se raje</a>.</p>`,
+  };
+}
+
+function cantoMelamina(todos) {
+  const lista = conHerraje(todos, 'canto');
+  return {
+    id: 'como-poner-canto-melamina',
+    titulo: 'Cómo poner canto a la melamina con la plancha (canto preencolado)',
+    h1: 'Cómo poner canto a la melamina',
+    desc: `Cómo pegar canto preencolado a un tablero de melamina con una plancha de casa, cortar lo que sobra y dejarlo limpio. Cuánto canto comprar y cuánto cuesta el rollo (${rango('canto')}).`,
+    preguntas: [
+      ['¿Se puede poner canto con una plancha de ropa?', 'Sí. El canto preencolado lleva una cola que se funde con el calor: plancha sin vapor, a temperatura media-alta, y presiona con un trapo mientras se enfría.'],
+      ['¿Cuánto canto necesito?', 'Suma el largo de todos los lados que se ven y añade un 10 % para recortes. La app lo calcula sola para cada mueble.'],
+      ['¿Qué hago si el canto se despega?', 'Vuelve a pasar la plancha caliente y presiona con un taco de madera hasta que se enfríe. Si no agarra, usa cola de contacto.'],
+    ],
+    cuerpo: `
+<p class="intro">Al cortar la melamina queda a la vista el aglomerado de dentro. El canto lo tapa, protege el tablero de la humedad y hace que el mueble parezca de tienda. Con canto preencolado y una plancha se hace en casa sin herramientas especiales.</p>
+
+<h2>Qué necesitas</h2>
+<ul class="lista">
+<li>Canto preencolado del mismo color y 22 mm de ancho para tablero de 16 o 19 mm. Un rollo de 5 m cuesta de ${rango('canto')}.</li>
+<li>Una plancha sin vapor y un trapo de algodón.</li>
+<li>Un cúter o una cuchilla de cortar canto, y una lima fina o lija de grano 180.</li>
+<li>Un taco de madera para presionar.</li>
+</ul>
+
+<h2>Paso a paso</h2>
+<ol class="pasos">
+<li>Limpia el canto del tablero: sin polvo ni astillas. Si la tienda lo dejó áspero, pasa la lija.</li>
+<li>Corta un trozo de canto 2 cm más largo que el lado.</li>
+<li>Pon la pieza de lado, sujeta con un sargento, y coloca el canto centrado, con la cola hacia el tablero.</li>
+<li>Pasa la plancha despacio con el trapo en medio, de un extremo a otro. Justo detrás, presiona con el taco.</li>
+<li>Deja enfriar un minuto. Corta los sobrantes de las puntas con el cúter, apoyando la hoja en el tablero.</li>
+<li>Recorta lo que sobresale por los lados con la cuchilla y repasa la arista con la lima en ángulo, siempre hacia el tablero.</li>
+</ol>
+
+<h2>Qué lados llevan canto</h2>
+<p>Solo los que se ven. Los cantos que van contra la pared o tapados por otra pieza no hace falta cubrirlos. En cada plano de melamina la lista de piezas te dice qué lados llevan canto. Por ejemplo: ${enlaces(lista)}.</p>
+<p>¿Dudas entre melamina y otro tablero? Mira la guía de <a href="tipos-de-tablero.html">tipos de tablero</a>.</p>`,
+  };
+}
+
+function acabados(todos) {
+  const exterior = todos.filter(x => x.grupo === 'exterior');
+  return {
+    id: 'barnizar-pintar-o-lasur',
+    titulo: 'Barniz, lasur o pintura: cómo acabar un mueble de madera',
+    h1: 'Barnizar, pintar o lasur: qué acabado elegir',
+    desc: `Qué acabado dar a tu mueble de madera: barniz al agua para interior, lasur para exterior o esmalte para pintar. Cómo aplicarlo, cuántas manos y cuánto cuesta (${FECHA_PRECIOS}).`,
+    preguntas: [
+      ['¿Qué diferencia hay entre barniz y lasur?', 'El barniz forma una capa que protege del roce: es para interior. El lasur penetra en la madera y deja que respire: es para exterior, porque no se cuartea con el sol ni la lluvia.'],
+      ['¿Cuántas manos de barniz hay que dar?', 'Dos o tres. Lija suave con grano 240 entre mano y mano para quitar el pelo que levanta la madera.'],
+      ['¿Se puede pintar el MDF directamente?', 'Mejor con una mano de imprimación antes: el MDF absorbe mucho, sobre todo por los cantos. Luego dos manos de esmalte al agua.'],
+    ],
+    cuerpo: `
+<p class="intro">El acabado protege la madera y decide cómo se ve el mueble. Estas son las tres opciones habituales y cuándo usar cada una.</p>
+
+<table class="tabla tabla--texto"><thead><tr><th scope="col">Acabado</th><th scope="col">Para</th><th scope="col">750 ml</th></tr></thead><tbody>
+<tr><td>Barniz al agua</td><td>Interior: mesas, estanterías, muebles de pino o contrachapado.</td><td>${rango('barniz')}</td></tr>
+<tr><td>Lasur</td><td>Exterior: jardineras, bancos de jardín, leñeros.</td><td>${rango('lasur')}</td></tr>
+<tr><td>Esmalte al agua</td><td>Pintar MDF o pino de un color.</td><td>${rango('pintura')}</td></tr>
+</tbody></table>
+<p class="nota">Precios aproximados con IVA en Leroy Merlin, Obramat y Brico Depôt (${esc(FECHA_PRECIOS)}). Un bote de 750 ml cubre unos 8–10 m² por mano.</p>
+
+<h2>Antes de empezar</h2>
+<ol class="pasos">
+<li>Lija todo con grano 120 y luego con 180 o 240, siempre a favor de la veta.</li>
+<li>Quita el polvo con un trapo apenas húmedo.</li>
+<li>Prueba el acabado en un retal o en una parte que no se vea.</li>
+</ol>
+
+<h2>Barniz al agua</h2>
+<p>Seca rápido, casi no huele y no amarillea. Da la primera mano con brocha o rodillo de espuma, deja secar, lija suave con grano 240 y da la segunda. En una mesa de uso diario, una tercera.</p>
+
+<h2>Lasur para exterior</h2>
+<p>Aplícalo con brocha, sobre madera seca, por todas las caras y sobre todo en los cortes, que es por donde entra el agua. Dos manos, y repasa cada uno o dos años. Planos de exterior: ${enlaces(exterior)}.</p>
+
+<h2>Esmalte</h2>
+<p>Sobre MDF o madera nueva da primero una imprimación. Después, dos manos finas de esmalte con rodillo de espuma. Mejor dos finas que una gruesa: así no gotea.</p>
+
+<h2>¿La melamina se pinta?</h2>
+<p>No hace falta, y la pintura normal agarra mal sobre ella: necesitarías una imprimación especial para superficies lisas. Si quieres otro color, elige melamina de ese color o usa MDF. Mira los <a href="tipos-de-tablero.html">tipos de tablero</a>.</p>`,
+  };
+}
+
+function uniones(todos) {
+  return {
+    id: 'uniones-con-tornillos',
+    titulo: 'Cómo atornillar madera sin que se raje: tornillos, brocas y uniones',
+    h1: 'Cómo unir madera con tornillos',
+    desc: 'Cómo atornillar madera y tablero sin que se raje: qué tornillo usar para cada grosor, qué broca para el agujero guía, cómo avellanar y cuándo añadir cola. Con precios de cajas de tornillos.',
+    preguntas: [
+      ['¿Por qué se raja la madera al atornillar?', 'Porque el tornillo empuja las fibras. Se evita con un agujero guía algo más fino que el tornillo, sobre todo cerca del borde y en el canto de los tableros.'],
+      ['¿Qué largo de tornillo uso?', 'Unas dos veces y media el grosor de la pieza que atraviesas. Para tablero de 16–18 mm, tornillos de 4×40 mm; para listones de 45 mm, de 6×80 mm.'],
+      ['¿Hace falta cola además de tornillos?', 'En madera maciza y contrachapado, sí: la cola hace la unión fuerte y el tornillo la aprieta mientras seca. En melamina la cola no agarra en la cara plastificada.'],
+    ],
+    cuerpo: `
+<p class="intro">Casi todos los muebles de nuestros planos van atornillados: es la unión más fácil para empezar y aguanta muy bien si se hace con cuidado. Estas son las reglas que evitan las rajas y los tornillos flojos.</p>
+
+<h2>Qué tornillo para cada caso</h2>
+<table class="tabla tabla--texto"><thead><tr><th scope="col">Unión</th><th scope="col">Tornillo</th><th scope="col">Broca guía</th></tr></thead><tbody>
+<tr><td>Tablero de 16–18 mm a tope</td><td>4×40 mm</td><td>2,5–3 mm</td></tr>
+<tr><td>Tablero a listón</td><td>5×40 mm</td><td>3 mm</td></tr>
+<tr><td>Listón a pata (45 o 70 mm)</td><td>6×80 mm</td><td>4 mm</td></tr>
+<tr><td>Trasera de 3 mm</td><td>3×16 mm o grapas</td><td>—</td></tr>
+</tbody></table>
+<p class="nota">Cajas de 100 tornillos de 4×40 mm: de ${rango('tornillo4x40')}. De 6×80 mm: de ${rango('tornillo6x80')} (cajas de 50 o 100). Precios aproximados de ${esc(FECHA_PRECIOS)}.</p>
+
+<h2>Paso a paso</h2>
+<ol class="pasos">
+<li>Marca y sujeta las dos piezas con un sargento, en su sitio.</li>
+<li>Taladra el agujero guía atravesando la primera pieza y entrando en la segunda.</li>
+<li>Avellana para que la cabeza quede enrasada o un poco hundida.</li>
+<li>Si la unión lleva cola, separa, pon un cordón fino y vuelve a juntar.</li>
+<li>Atornilla con el embrague del taladro bajo y termina a mano si hace falta. No pases el tornillo: pierde agarre.</li>
+</ol>
+
+<h2>Los errores más comunes</h2>
+<ul class="lista">
+<li><b>Atornillar a menos de 2 cm del extremo</b> sin agujero guía: la madera se abre.</li>
+<li><b>En el canto del aglomerado o del MDF</b>, sin guía, el tablero se hincha y se parte. Siempre con broca.</li>
+<li><b>Tornillos demasiado cortos:</b> menos de 2 cm dentro de la segunda pieza no aguantan peso.</li>
+</ul>
+
+<h2>Practica con un plano</h2>
+<p>Todos nuestros planos traen el montaje paso a paso y la lista de tornillos. Para empezar: ${enlaces(todos.filter(x => x.f.dificultad === 1))}. ¿Te faltan herramientas? Mira las <a href="herramientas-basicas-carpinteria.html">herramientas básicas</a>.</p>`,
+  };
+}
+
 /** Todas las guías: [{ id, titulo, h1, desc, preguntas, cuerpo }]. */
 export function guias(todos) {
-  return [tiposDeTablero(todos), cortarAMedida(todos), medidasDeMuebles(todos), cuantoCuesta(todos)];
+  return [tiposDeTablero(todos), cortarAMedida(todos), medidasDeMuebles(todos), cuantoCuesta(todos),
+    herramientasBasicas(todos), cantoMelamina(todos), acabados(todos), uniones(todos)];
 }
