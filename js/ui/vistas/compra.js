@@ -92,6 +92,7 @@ function lista() {
     </div>
     <p class="c-nota">No incluye herramientas ni transporte.${st.acabado === 'no' ? ' Si vas a barnizar o pintar, elige el acabado y se añade a la lista.' : ''}${usaRetales ? ' Ya descuenta lo que sale de tus retales.' : ''}</p>
     <div class="c-botones">
+      ${boton({ texto: 'Enviar lista', tipo: 'secundario', accion: 'enviar-compra', icono: 'compartir' })}
       ${boton({ texto: 'Copiar lista', tipo: 'secundario', accion: 'copiar-compra', icono: 'copiar' })}
       ${boton({ texto: 'PDF del proyecto', tipo: 'secundario', accion: 'pdf', icono: 'imprimir' })}
       ${Object.keys(st.precios).length ? boton({ texto: 'Volver a los precios originales', tipo: 'texto', accion: 'reset-precios', foco: 'reset-precios' }) : ''}</div>`;
@@ -171,6 +172,12 @@ export default {
       const pl = plan();
       cambiar(s => marcarComprado(s, pl.tienda.id, el.dataset.mat, el.checked), { zonas: [] });
       el.closest('.c-linea').classList.toggle('c-linea--hecha', el.checked);
+    },
+    // Al móvil de quien va a la tienda (o al grupo de casa): menú de compartir; sin él, WhatsApp Web.
+    'enviar-compra': async () => {
+      const txt = textoCompra(plan(), paramsDe(st).nombre, enlaceCompartir(st, location.origin + location.pathname));
+      if (navigator.share) { try { await navigator.share({ title: `Lista de la compra: ${paramsDe(st).nombre}`, text: txt }); } catch { /* cancelado */ } return; }
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
     },
     'copiar-compra': async () => {
       const txt = textoCompra(plan(), paramsDe(st).nombre, enlaceCompartir(st, location.origin + location.pathname));

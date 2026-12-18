@@ -46,6 +46,11 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   await p.click('.c-precio >> nth=0'); await p.fill('.c-precio-input', '99'); await p.press('.c-precio-input', 'Enter'); await p.waitForTimeout(200);
   ok(await txt(p, '.c-total b') !== tc && /Tuyo/.test(await txt(p, '.c-compra')), 'precio editable');
   await p.check('.c-check >> nth=0'); await p.reload(); await p.waitForTimeout(300); ok(await p.isChecked('.c-check >> nth=0'), 'comprado persiste');
+  // enviar la lista: menú de compartir del móvil con el texto de la compra
+  await p.evaluate(() => { window.__compartido = null; navigator.share = d => { window.__compartido = d; return Promise.resolve(); }; });
+  await p.click('[data-accion=enviar-compra]'); await p.waitForTimeout(200);
+  const comp = await p.evaluate(() => { const d = window.__compartido; delete navigator.share; return d; });
+  ok(comp && /· compra en /.test(comp.text) && /Total: /.test(comp.text) && /^Lista de la compra: /.test(comp.title), 'enviar lista comparte el texto de la compra');
   await p.click('[data-accion=reset-precios]'); ok(await txt(p, '.c-total b') === tc, 'precios originales');
   // guardar / abrir
   await p.click('[data-accion=menu-proyecto]'); await p.waitForTimeout(250); await p.screenshot({ path: S + 'menu.png' }); await p.click('[data-accion=guardar]'); await p.waitForTimeout(400);
