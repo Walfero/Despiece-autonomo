@@ -1136,3 +1136,4 @@ body:has(.p-comunidad--ficha) .c-cabecera__titulo { position: absolute; width: 1
 .c-reto .c-boton--texto[aria-pressed="true"] { text-decoration: underline; }
 .c-reto-nota { display: flex; gap: var(--e2); align-items: flex-start; margin: 0 0 var(--e3); padding: var(--e3); border-radius: var(--r-m); background: #fff7d6; color: #3d3000; font-size: var(--t-xs); }
 .c-reto-nota svg { flex: none; width: 18px; height: 18px; color: #b38600; }
+.c-guias-estatico { margin: var(--e3) var(--e4); font-size: var(--t-xs); color: var(--tinta-2); }
