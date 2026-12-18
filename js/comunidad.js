@@ -1,9 +1,9 @@
 // Comunidad: proyectos publicados por los usuarios en Supabase (REST, sin librerías).
 // La clave es la pública ("publishable"): solo deja hacer lo que permiten las reglas de la base de datos.
-import { estadoVacio } from './estado.js?v=48';
-import { leerEnlace } from './enlace.js?v=48';
-import { PLANTILLAS } from './model.js?v=48';
-import { porId, CATALOGO } from './catalogo.js?v=48';
+import { estadoVacio } from './estado.js?v=49';
+import { leerEnlace } from './enlace.js?v=49';
+import { PLANTILLAS } from './model.js?v=49';
+import { porId, CATALOGO } from './catalogo.js?v=49';
 
 export const CATEGORIAS = [['taller', 'Taller'], ['casa', 'Casa'], ['exterior', 'Exterior'], ['ninos', 'Niños'], ['otros', 'Otros']];
 const GRUPO_A_CAT = { taller: 'taller', casa: 'casa', exterior: 'exterior' };
@@ -345,5 +345,5 @@ export async function borrarMiCuenta() {
   } catch { /* si fallan las fotos se sigue: la cuenta es lo importante */ }
   await api('rpc/borrar_mi_cuenta', { method: 'POST', auth: true });
   salir();
-  try { for (const k of ['despiece:autor', 'despiece:avisos-visto', 'despiece:cifras-vistas']) localStorage.removeItem(k); } catch { /* sin almacén */ }
+  try { for (const k of ['despiece:autor', 'despiece:avisos-visto', 'despiece:cifras-vistas', 'despiece:insignias-vistas']) localStorage.removeItem(k); } catch { /* sin almacén */ }
 }

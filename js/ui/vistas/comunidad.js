@@ -1,21 +1,21 @@
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=48';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=48';
-import { repintar, st } from '../store.js?v=48';
-import { ir, abrirHoja } from '../nav.js?v=48';
-import { vista3D } from '../../dibujo.js?v=48';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=48';
-import { tarjetaRetomar } from './inicio.js?v=48';
-import { medir } from '../../medir.js?v=48';
-import { sePuedeOfrecer, instalar, descartar, alPoderInstalar } from '../instalar.js?v=48';
-import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=48';
-import { retoDeLaSemana, participantes, retoAnterior, ganador, semanasConReto } from '../../retos.js?v=48';
-import { insignias } from '../../insignias.js?v=48';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, listarDesde, hechosDe, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=48';
+import { html, crudo, euros0, fechaCorta, toast } from '../dom.js?v=49';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=49';
+import { repintar, st } from '../store.js?v=49';
+import { ir, abrirHoja } from '../nav.js?v=49';
+import { vista3D } from '../../dibujo.js?v=49';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=49';
+import { tarjetaRetomar } from './inicio.js?v=49';
+import { medir } from '../../medir.js?v=49';
+import { sePuedeOfrecer, instalar, descartar, alPoderInstalar } from '../instalar.js?v=49';
+import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=49';
+import { retoDeLaSemana, participantes, retoAnterior, ganador, semanasConReto } from '../../retos.js?v=49';
+import { insignias, insigniasNuevas } from '../../insignias.js?v=49';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, listarDesde, hechosDe, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=49';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
-const m = { orden: 'parati', cat: 'todo', precio: 0, q: '', lista: null, fin: false, error: '', cargando: false, detalle: new Map(), gustan: null, pedidoDetalle: '', coms: new Map(), perfiles: new Map(), enviando: false, pop: '', sigo: null, avisos: null, guardados: null, reto: null, verReto: false };
+const m = { orden: 'parati', cat: 'todo', precio: 0, q: '', lista: null, fin: false, error: '', cargando: false, detalle: new Map(), gustan: null, pedidoDetalle: '', coms: new Map(), perfiles: new Map(), enviando: false, pop: '', sigo: null, avisos: null, insigniasNuevas: null, guardados: null, reto: null, verReto: false };
 const sinRed = e => (navigator.onLine === false ? 'Sin conexión: la comunidad necesita internet.' : e.message);
 const refrescar = (z = ['rejilla']) => repintar(z);
 
@@ -278,6 +278,15 @@ async function cargarPerfil(id) {
     const semanas = taller ? [] : semanasConReto(lista);
     const ganados = (await Promise.all(semanas.map(r => listarDesde(r.inicio, r.fin).then(l => ganador(l, r)?.autor === id).catch(() => false)))).filter(Boolean).length;
     m.perfiles.set(id, { pf, lista, cifras, hechos, ganados });
+    // Insignias recién ganadas: un aviso arriba en mi perfil y un toast
+    if (yo) {
+      const nuevas = insigniasNuevas(insignias({ lista, hechos, seguidores: cifras?.seguidores || 0, ganados }).ganadas);
+      if (nuevas.length) {
+        const ahora = Date.now();
+        m.insigniasNuevas = nuevas.map(i => ({ tipo: 'insignia', nombre: i.nombre, icono: i.icono, creado: ahora }));
+        toast(nuevas.length === 1 ? `¡Nueva insignia: ${nuevas[0].nombre}!` : `¡${nuevas.length} insignias nuevas!`);
+      }
+    }
   } catch (e) { m.perfiles.set(id, { error: sinRed(e) }); }
   repintar('todo');
 }
@@ -338,8 +347,8 @@ function textoCifras(a) {
   return html`${partes.join(' y ')} en ${crudo(`<a class="c-enlace" href="#/comunidad/${a.proyecto}">`)}${a.titulo}${crudo('</a>')}`;
 }
 function avisosHtml() {
-  const l = m.avisos || [], visto = avisosVistos();
-  const fila = a => html`<li class="c-aviso-fila${a.creado > visto ? ' c-aviso-fila--nuevo' : ''}">${a.tipo === 'cifras' ? html`<span class="c-avatar c-avatar--s c-avatar--icono" aria-hidden="true">${icono(a.copias ? 'copiar' : 'corazon')}</span>` : avatar(a.quien, 'c-avatar--s')}<p>${a.tipo === 'cifras' ? textoCifras(a) : a.tipo === 'seguidor'
+  const l = [...(m.insigniasNuevas || []), ...(m.avisos || [])], visto = avisosVistos();
+  const fila = a => html`<li class="c-aviso-fila${a.creado > visto ? ' c-aviso-fila--nuevo' : ''}">${a.tipo === 'cifras' || a.tipo === 'insignia' ? html`<span class="c-avatar c-avatar--s c-avatar--icono" aria-hidden="true">${icono(a.tipo === 'insignia' ? a.icono : a.copias ? 'copiar' : 'corazon')}</span>` : avatar(a.quien, 'c-avatar--s')}<p>${a.tipo === 'insignia' ? html`Has ganado la insignia <b>${a.nombre}</b>. ¡Enhorabuena!` : a.tipo === 'cifras' ? textoCifras(a) : a.tipo === 'seguidor'
     ? html`${crudo(`<a class="c-enlace" href="#/perfil/${a.autor}">`)}${a.quien}${crudo('</a>')} ha empezado a seguirte`
     : html`<b>${a.quien}</b> ${a.hecho ? 'lo ha hecho y comenta' : 'ha comentado'} en ${crudo(`<a class="c-enlace" href="#/comunidad/${a.proyecto}">`)}${a.titulo}${crudo('</a>')}: «${a.texto}»`}
     <small>${fechaCorta(a.creado)}</small></p></li>`;
@@ -387,7 +396,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=48')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=49')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {
@@ -465,7 +474,7 @@ export default {
     'com-mas': () => cargarMas(),
     'com-reto-ver': () => { m.verReto = !m.verReto; repintar(['reto', 'rejilla']); },
     'com-reintentar': () => { m.error = ''; reiniciarLista(); m.pedidoDetalle = ''; m.detalle.clear(); repintar('todo'); },
-    'com-salir': () => { salir(); m.gustan = new Set(); m.sigo = null; m.avisos = null; m.perfiles.clear(); toast('Has salido de la comunidad'); ir('#/'); },
+    'com-salir': () => { salir(); m.gustan = new Set(); m.sigo = null; m.avisos = null; m.insigniasNuevas = null; m.perfiles.clear(); toast('Has salido de la comunidad'); ir('#/'); },
     'com-comentar': async form => {
       if (m.enviando) return;
       const id = form.dataset.id, f = form.elements, texto = String(f.texto.value).trim().slice(0, 500);
@@ -512,7 +521,7 @@ export default {
         const datos = { title: p && p !== 'no' ? p.titulo : 'Despiece', text: p && p !== 'no' ? `${p.titulo}: piezas, lista de la compra y precio en Despiece` : '', url };
         if (p && p !== 'no' && navigator.canShare) {
           const d = disenoPublicado(p);
-          const { imagenProyecto } = await import('../compartir-imagen.js?v=48');
+          const { imagenProyecto } = await import('../compartir-imagen.js?v=49');
           const png = await imagenProyecto({ titulo: p.titulo, autor: p.autor_nombre, precio: p.coste != null ? euros0(p.coste) : '', foto: p.foto ? urlFoto(p.foto) : '', svg: d?.cajas.length ? vista3D(d.cajas, { decorativo: true }) : '' });
           const f = png && new File([png], 'despiece.png', { type: 'image/png' });
           if (f && navigator.canShare({ files: [f] })) datos.files = [f];
@@ -529,7 +538,7 @@ export default {
       toast(si ? 'Guardado: lo tienes en tu perfil' : 'Quitado de guardados');
     },
     'com-seguir': async el => {
-      if (!sesion()) { (await import('../globales.js?v=48')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=49')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
       const id = el.dataset.id, si = !m.sigo?.has(id);
       try {
         await seguir(id, si);
@@ -542,7 +551,7 @@ export default {
       } catch (e) { toast(/42P01|404/.test(e.message) ? 'Seguir aún no está activado en el servidor.' : e.message); }
     },
     'com-denunciar': async el => {
-      if (!sesion()) { (await import('../globales.js?v=48')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=49')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
       const { tipo, id, motivo } = el.dataset;
       try {
         const r = await denunciar(tipo, id, motivo);

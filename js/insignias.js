@@ -1,5 +1,5 @@
 // Insignias del perfil: se calculan con lo que ya está publicado, sin tablas nuevas.
-import { retoDeLaSemana } from './retos.js?v=48';
+import { retoDeLaSemana } from './retos.js?v=49';
 
 export const INSIGNIAS = [
   { id: 'primero', nombre: 'Primer proyecto', icono: 'estrella', pista: 'Sube tu primer proyecto', ok: d => d.proyectos >= 1 },
@@ -21,4 +21,15 @@ export function insignias({ lista = [], hechos = 0, seguidores = 0, ganados = 0 
     retos: propios.filter(p => p.creado && retoDeLaSemana(p.creado).cumple(p)).length,
   };
   return { datos, ganadas: INSIGNIAS.filter(i => i.ok(datos)), siguientes: INSIGNIAS.filter(i => !i.ok(datos)).slice(0, 2) };
+}
+
+// Las insignias que ya enseñamos como aviso en este móvil
+const CLAVE = 'despiece:insignias-vistas';
+/** Insignias ganadas que aún no se habían avisado; las deja apuntadas como vistas. */
+export function insigniasNuevas(ganadas) {
+  let vistas = [];
+  try { const l = JSON.parse(localStorage.getItem(CLAVE)); if (Array.isArray(l)) vistas = l; } catch { /* sin almacén */ }
+  const nuevas = ganadas.filter(i => !vistas.includes(i.id));
+  if (nuevas.length) try { localStorage.setItem(CLAVE, JSON.stringify([...vistas, ...nuevas.map(i => i.id)])); } catch { /* sin almacén */ }
+  return nuevas;
 }

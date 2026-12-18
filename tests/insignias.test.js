@@ -18,3 +18,12 @@ test('cuenta proyectos, me gusta, copias, «lo he hecho» y reto', () => {
 test('ganar un reto da su insignia', () => {
   assert.ok(insignias({ lista: [{ creado: 1 }], ganados: 1 }).ganadas.some(i => i.id === 'ganador'));
 });
+test('cada insignia se avisa una sola vez', async () => {
+  const datos = new Map();
+  globalThis.localStorage = { getItem: k => datos.get(k) ?? null, setItem: (k, v) => datos.set(k, v), removeItem: k => datos.delete(k) };
+  const { insigniasNuevas } = await import('../js/insignias.js');
+  const g = insignias({ lista: [{ creado: 1, copias: 1 }] }).ganadas;
+  assert.deepEqual(insigniasNuevas(g).map(i => i.id), ['primero', 'copiado']);
+  assert.deepEqual(insigniasNuevas(g), []);
+  assert.deepEqual(insigniasNuevas(insignias({ lista: [{ creado: 1, copias: 1 }], hechos: 1 }).ganadas).map(i => i.id), ['hecho']);
+});
