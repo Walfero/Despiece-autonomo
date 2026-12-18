@@ -1,17 +1,18 @@
 // Etapa 4: comparar tiendas, acabado, precios editables y lista de la compra.
-import { html, toast, invalidar, enfocarClave, poner } from '../dom.js?v=83';
+import { html, toast, invalidar, enfocarClave, poner, euros0 } from '../dom.js?v=83';
 import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=83';
 import { st, cambiar, calc, plan } from '../store.js?v=83';
 import { construirRuta } from '../../rutas.js?v=83';
 import { euros } from '../../plan.js?v=83';
 import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=83';
 import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=83';
-import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=83';
+import { ponerTienda, ponerAcabado, ponerParam, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=83';
 import { enlaceCompartir } from '../../enlace.js?v=83';
 import { textoCompra, unidadTexto, quedaPorComprar, tablerosCasiVacios, textoCasiVacio } from '../../tienda.js?v=83';
 import { imprimirProyecto } from '../imprimir.js?v=83';
 import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=83';
 import { enviarTexto } from '../enviar.js?v=83';
+import { materialQueAhorra } from '../../calculo.js?v=83';
 
 const TODAS = ['resumen', 'comparativa', 'acabado', 'lista', 'transporte'];
 const opts = { zonas: TODAS, proyecto: true };
@@ -40,7 +41,17 @@ function comparativa() {
     </button>`)}</div>
     ${mezcla.tiendas.length > 1 && ahorro >= 5 ? html`<details class="c-detalle c-detalle--tarjeta"><summary>Mezclando tiendas ahorras ${euros(ahorro)}, pero irás a ${mezcla.tiendas.length} tiendas</summary>
       <p class="c-nota">Total mezclando: <b>${euros(mezcla.total)}</b></p>
-      <ul class="c-filas c-filas--lista">${mezcla.elegidas.map(e => html`<li><span>${e.linea.nombre} ×${e.linea.cantidad}</span><span>${e.tienda.nombre} · ${euros(e.linea.subtotal)}</span></li>`)}</ul></details>` : ''}`;
+      <ul class="c-filas c-filas--lista">${mezcla.elegidas.map(e => html`<li><span>${e.linea.nombre} ×${e.linea.cantidad}</span><span>${e.tienda.nombre} · ${euros(e.linea.subtotal)}</span></li>`)}</ul></details>` : ''}
+    ${materialBarato()}`;
+}
+
+/** Otro material de la plantilla bastante más barato: se dice con su pega y se cambia con un toque. */
+function materialBarato() {
+  const m = materialQueAhorra(st);
+  if (!m) return '';
+  return html`<div class="c-aviso" role="note">${icono('estrella')}<div>
+    <p>Con <b>${m.nombre.toLowerCase()}</b> en vez de ${m.actual.toLowerCase()} te ahorras unos <b>${euros0(Math.round(m.ahorro))}</b>. ${m.ayuda || ''}</p>
+    ${boton({ texto: `Cambiar a ${m.nombre.toLowerCase()}`, tipo: 'secundario', accion: 'material-barato', datos: { id: m.valor }, foco: 'material-barato' })}</div></div>`;
 }
 
 function acabado() {
@@ -176,6 +187,12 @@ export default {
   zonas,
   acciones: {
     tienda: el => cambiar(s => ponerTienda(s, el.dataset.id), opts),
+    'material-barato': el => {
+      const nombre = materialQueAhorra(st)?.nombre;
+      cambiar(s => ponerParam(s, 'tablero', el.dataset.id), opts);
+      document.querySelector('[data-foco="tienda-' + plan().tienda.id + '"]')?.focus();
+      toast(`Material cambiado${nombre ? ` a ${nombre.toLowerCase()}` : ''}. Puedes volver a cambiarlo en Elegir.`, { ms: 5000 });
+    },
     acabado: el => cambiar(s => ponerAcabado(s, el.dataset.id), opts),
     'editar-precio': el => editarPrecio(el),
     'reset-precios': () => { cambiar(restablecerPrecios, opts); toast('Precios originales'); },

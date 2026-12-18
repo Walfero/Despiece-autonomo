@@ -122,3 +122,14 @@ test('ajustePiezaQueAhorra recorta la pieza que va sola en un tablero del diseñ
   assert.ok(aj.ahorro > 5);
   assert.equal(ajustePiezaQueAhorra(estadoVacio()), null);
 });
+
+test('materialQueAhorra propone otro material solo si ahorra de verdad y sirve', async () => {
+  const { materialQueAhorra } = await import('../js/calculo.js');
+  const st = estadoVacio(); elegirCatalogo(st, 'estanteria-garaje');
+  const m = materialQueAhorra(st);
+  assert.equal(m.valor, 'mel16'); assert.ok(m.ahorro >= 10);
+  ponerAcabado(st, 'lasur');
+  assert.notEqual(materialQueAhorra(st)?.valor, 'mel16', 'en exterior no se propone melamina');
+  const st2 = estadoVacio(); elegirCatalogo(st2, 'cajonera');
+  assert.notEqual(materialQueAhorra(st2)?.valor, 'mdf16', 'MDF solo si se pinta');
+});

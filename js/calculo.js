@@ -51,6 +51,21 @@ export function precioPorMaterial(st) {
   });
 }
 
+/**
+ * Otro material de la misma plantilla que sale bastante más barato (≥ 10 € y ≥ 8 %), o null.
+ * El MDF solo si se va a pintar; con lasur (exterior) tampoco melamina. Devuelve { valor, nombre, ayuda, ahorro, actual }.
+ */
+export function materialQueAhorra(st) {
+  const opciones = precioPorMaterial(st);
+  if (!opciones) return null;
+  const act = opciones.find(o => o.valor === paramsDe(st).tablero);
+  const validas = opciones.filter(o => o !== act && !(o.valor === 'mdf16' && st.acabado !== 'pintura') && !(o.valor === 'mel16' && st.acabado === 'lasur'));
+  if (!act || !validas.length) return null;
+  const mejor = validas.reduce((a, b) => (b.desde < a.desde ? b : a));
+  const ahorro = act.desde - mejor.desde;
+  return ahorro >= 10 && ahorro >= act.desde * 0.08 ? { valor: mejor.valor, nombre: mejor.nombre, ayuda: mejor.ayuda, ahorro, actual: act.nombre } : null;
+}
+
 const baseCatalogo = c => { const pl = PLANTILLAS[c.plantilla]; return { ...copia(pl.defecto), ...copia(c.params) }; };
 
 /** Diseño y ficha de una idea del catálogo (para la miniatura y la dificultad). */
