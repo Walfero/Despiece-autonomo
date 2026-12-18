@@ -119,3 +119,14 @@ test('textoDespiece: todas las piezas con medidas, cantos y herrajes', async () 
   for (const h of d.herrajes) assert.ok(t.includes(h.nombre), h.nombre);
   assert.match(t, /^Armario · despiece\n/); assert.match(t, /canto en/); assert.match(t, /Medidas en mm\.\nhttps:\/\/x$/);
 });
+
+test('tablerosCasiVacios: avisa del tablero que se compra para una pieza suelta', async () => {
+  const { tablerosCasiVacios } = await import('../js/tienda.js');
+  const { cajonera, CAJONERA_DEFECTO, banco, BANCO_DEFECTO } = await import('../js/model.js');
+  const { planTodas } = await import('../js/plan.js');
+  const t = tablerosCasiVacios(Object.values(planTodas(cajonera(CAJONERA_DEFECTO)))[0]);
+  assert.equal(t.length, 1);
+  assert.equal(t[0].mat, 'mel16');
+  assert.ok(t[0].piezas.length >= 1 && t[0].precio > 0);
+  assert.deepEqual(tablerosCasiVacios(Object.values(planTodas(banco(BANCO_DEFECTO)))[0]), []);
+});
