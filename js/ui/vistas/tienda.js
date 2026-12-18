@@ -1,13 +1,13 @@
 // Modo tienda: la lista de la compra y los cortes para el mostrador, para usar con una mano y sin cobertura.
-import { html, toast } from '../dom.js?v=75';
-import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=75';
-import { st, cambiar, calc, plan } from '../store.js?v=75';
-import { construirRuta } from '../../rutas.js?v=75';
-import { euros } from '../../plan.js?v=75';
-import { listaCompra, listaMostrador, textoMostrador, firmaCortes, unidadTexto } from '../../tienda.js?v=75';
-import { ponerTienda, marcarComprado, compradoDe, marcarCorte, cortesHechos, idActual, paramsDe } from '../../acciones.js?v=75';
-import { imprimirProyecto } from '../imprimir.js?v=75';
-import { cabeceraModo, avisoConexion, vigilarConexion, dejarDeVigilarConexion, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=75';
+import { html, toast } from '../dom.js?v=76';
+import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=76';
+import { st, cambiar, calc, plan } from '../store.js?v=76';
+import { construirRuta } from '../../rutas.js?v=76';
+import { euros } from '../../plan.js?v=76';
+import { listaCompra, listaMostrador, textoMostrador, firmaCortes, unidadTexto } from '../../tienda.js?v=76';
+import { ponerTienda, marcarComprado, compradoDe, marcarCorte, cortesHechos, idActual, paramsDe } from '../../acciones.js?v=76';
+import { imprimirProyecto } from '../imprimir.js?v=76';
+import { cabeceraModo, avisoConexion, vigilarConexion, dejarDeVigilarConexion, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=76';
 
 const rutaTienda = (pestana = 'compra') => construirRuta({ vista: 'tienda', id: idActual(st), pestana });
 const pestanaDe = ctx => (ctx.ruta.pestana === 'mostrador' ? 'mostrador' : 'compra');
@@ -109,7 +109,7 @@ export const tienda = {
     wake: accionWake,
     // La hoja como imagen: en el móvil se comparte (WhatsApp…); si no se puede, se descarga
     'imagen-mostrador': async () => {
-      const { imagenCortes } = await import('../compartir-imagen.js?v=75');
+      const { imagenCortes } = await import('../compartir-imagen.js?v=76');
       const { pl, grupos } = datosMostrador();
       const png = await imagenCortes({ titulo: paramsDe(st).nombre || 'Mi mueble', tienda: pl.tienda.nombre, grupos });
       if (!png) { toast('No se pudo crear la imagen'); return; }
