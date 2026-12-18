@@ -1,6 +1,6 @@
 // Plantillas de muebles: de unos pocos parámetros a una lista de piezas.
 // Medidas en mm. Ejes del modelo 3D: x = largo, y = fondo, z = alto.
-import { disenoPropio } from './diseno.js?v=68';
+import { disenoPropio } from './diseno.js?v=69';
 
 export const MATERIALES = {
   pata70: { tipo: 'lineal', nombre: 'Listón pino 70×70 mm', seccion: [70, 70], kgm: 2.4 },
@@ -567,6 +567,77 @@ export function jardinera(p) {
     cifras: [[`${L / 10}×${F / 10}`, 'cm'], [`${Math.round((L - 2 * T) * (F - 2 * T) * (H - T - 20) / 1e6)}`, 'litros de tierra']] };
 }
 
+// ---------------- Cama ----------------
+export const COLCHONES = [['90x190', '90×190 (individual)'], ['105x190', '105×190'], ['135x190', '135×190 (matrimonio)'], ['150x190', '150×190'], ['150x200', '150×200'], ['160x200', '160×200'], ['180x200', '180×200']];
+export const CAMA_DEFECTO = { nombre: 'Cama', tablero: 'pino18', colchon: '135x190', alto: 350, cabecero: true, altoCabecero: 600 };
+export const PARAMS_CAMA = [
+  { k: 'colchon', label: 'Colchón (cm)', tipo: 'select', opciones: COLCHONES.map(([id, t]) => [id, t, 'Mide tu colchón: la cama sale 1 cm más holgada para que entre sin forzar.']) },
+  { k: 'tablero', label: 'Material del marco', tipo: 'select', opciones: OPCIONES_TABLERO.filter(o => o[0] === 'pino18' || o[0] === 'ply18') },
+  { k: 'alto', label: 'Alto del marco', unidad: 'cm', min: 25, max: 50, paso: 1,
+    ayuda: 'Del suelo al borde de arriba. Con el colchón encima, sube unos 20 cm más. Entre 35 y 45 cm es cómodo para sentarse.' },
+  { k: 'cabecero', label: 'Con cabecero', tipo: 'bool' },
+  { k: 'altoCabecero', label: 'Alto del cabecero sobre el marco', unidad: 'cm', min: 30, max: 90, paso: 1, si: 'cabecero' },
+];
+
+export function cama(p) {
+  const M = MATERIALES[p.tablero] ? p.tablero : 'pino18';
+  const T = MATERIALES[M].grosor;
+  const [W, Lc] = (COLCHONES.some(c => c[0] === p.colchon) ? p.colchon : '135x190').split('x').map(n => Number(n) * 10);
+  const IW = W + 10, IL = Lc + 10, HL = 230, H = p.alto, zL = H - HL, zLama = H - 48;
+  const piezas = [], cajas = [];
+  const add = (id, nombre, material, dims, cantidad, nota, extra = {}) => piezas.push({ id, nombre, material, cantidad, nota, ...dims, ...extra });
+  const box = (x, y, z, dx, dy, dz, id) => cajas.push({ x, y, z, dx, dy, dz, id });
+  const central = W >= 1350;
+  const LAMA = 110, nLamas = Math.ceil((IL + 60) / (LAMA + 60)), nTiras = Math.ceil(nLamas / 2);
+  const avisos = ['Las lamas se sacan en casa: pide tiras de 23 cm y pártelas a lo largo en dos con sierra circular o de calar y una regla guía.'];
+  if (central) avisos.push('Con colchón de 135 cm o más lleva una viga central con dos patas: sin ella las lamas ceden con el peso.');
+  add('A', 'Lateral', M, { largo: IL + 2 * T, ancho: HL }, 2, 'De punta a punta, por fuera de los testeros.', { rotate: M !== 'pino18' });
+  add('B', 'Testero (pie y cabeza)', M, { largo: IW, ancho: HL }, 2, 'Entre los dos laterales.', { rotate: M !== 'pino18' });
+  add('C', 'Pata', 'pata70', { largo: zLama }, 4, 'En cada esquina, por dentro. Queda 48 mm por debajo del borde: ahí apoyan las lamas.');
+  add('D', 'Listón de apoyo de las lamas', 'trav45', { largo: IL - 140 }, 2, 'Por dentro de cada lateral, entre las patas, de canto.');
+  if (central) {
+    add('E', 'Viga central', 'trav45', { largo: IL }, 1, 'De testero a testero, por el centro y de canto.');
+    add('F', 'Pata central', 'pata70', { largo: zLama - 70 }, 2, 'Debajo de la viga central, a un tercio de cada punta.');
+  }
+  add('G', 'Tira para lamas', 'ply18', { largo: IW, ancho: 230 }, nTiras, `Pídela de 23 cm. En casa pártela a lo largo en dos lamas de unos 11 cm: salen ${nLamas} lamas (alguna sobra).`, { rotate: true });
+  // El cabecero va de contrachapado de una pieza: cabe en el sobrante del tablero de las lamas y ahorra dos tableros de pino.
+  const nCab = p.cabecero ? 1 : 0;
+  if (nCab) add('H', 'Cabecero', 'ply18', { largo: IW + 2 * T, ancho: p.altoCabecero + HL }, 1,
+    'De contrachapado, de una pieza. Atornillado por fuera del testero de la cabeza.', { rotate: true });
+  // Dibujo: x a lo largo, y a lo ancho, z hacia arriba
+  const XL = IL + 2 * T, YW = IW + 2 * T;
+  box(0, 0, zL, XL, T, HL, 'A'); box(0, YW - T, zL, XL, T, HL, 'A');
+  box(0, T, zL, T, IW, HL, 'B'); box(XL - T, T, zL, T, IW, HL, 'B');
+  for (const x of [T, XL - T - 70]) for (const y of [T, YW - T - 70]) box(x, y, 0, 70, 70, zLama, 'C');
+  box(T + 70, T, zLama - 70, IL - 140, 45, 70, 'D'); box(T + 70, YW - T - 45, zLama - 70, IL - 140, 45, 70, 'D');
+  if (central) {
+    // la viga central (E) queda tapada por las lamas: no se dibuja (el orden de pintado la sacaría por encima)
+    for (const x of [T + IL / 3, T + 2 * IL / 3]) box(Math.round(x - 35), YW / 2 - 35, 0, 70, 70, zLama - 70, 'F');
+  }
+  const paso = nLamas > 1 ? (IL - LAMA) / (nLamas - 1) : 0;
+  for (let i = 0; i < nLamas; i++) box(Math.round(T + i * paso), T, zLama, LAMA, IW, 18, 'G');
+  if (nCab) {
+    const hT = Math.round((p.altoCabecero + HL) / nCab);
+    for (let i = 0; i < nCab; i++) box(-T, 0, zL + i * hT, T, YW, hT, 'H');
+  }
+  const tornLargos = 16 + (central ? 8 : 0) + (nCab ? 6 : 0);
+  const herrajes = [
+    { material: 'tornillo6x80', nombre: 'Tornillos 6×80 mm (patas, testeros y cabecero)', cantidad: tornLargos },
+    { material: 'tornillo4x40', nombre: 'Tornillos 4×40 mm (listones y lamas)', cantidad: Math.ceil((2 * Math.ceil(IL / 250) + nLamas * (central ? 5 : 4) + nCab * 4) * 1.1) },
+    { material: 'cola', nombre: 'Cola blanca para madera', cantidad: 1 },
+  ];
+  const pasos = [
+    'Atornilla el listón de apoyo (D) por dentro de cada lateral (A), de canto y a 48 mm del borde de arriba, con cola y un tornillo desde fuera cada 25 cm.',
+    'Atornilla una pata (C) por dentro de cada punta de los laterales (A), pegada al listón, con 2 tornillos largos.',
+    'Une los laterales con los testeros (B): cada testero va entre los laterales y se atornilla a las patas (C). Mide las dos diagonales: deben ser iguales.',
+    central ? 'Atornilla la viga central (E) de testero a testero (B), por el centro, y pon debajo las dos patas centrales (F), a un tercio de cada punta.' : null,
+    nCab ? 'Atornilla el cabecero (H) por fuera del testero de la cabeza (B), con 6 tornillos largos.' : null,
+    `Parte cada tira (G) a lo largo en dos lamas de unos 11 cm con la sierra y una regla guía, y lija los cantos. Reparte las ${nLamas} lamas sobre los listones con unos 6 cm entre ellas (corta un taco de 6 cm para usarlo de guía) y atornilla cada punta con 2 tornillos${central ? ', y 1 más en la viga central' : ''}.`,
+  ].filter(Boolean);
+  return { piezas, herrajes, avisos, cajas, pasos,
+    cifras: [[`${W / 10}×${Lc / 10}`, 'cm de colchón'], [`${nLamas}`, 'lamas']] };
+}
+
 // ---------------- Panel de herramientas ----------------
 export const PANEL_DEFECTO = { nombre: 'Panel de herramientas', tablero: 'ply18', ancho: 1200, alto: 800, filas: 4 };
 export const PARAMS_PANEL = [
@@ -642,6 +713,8 @@ export const PLANTILLAS = {
     sub: 'Cajón de cultivo con fondo drenante, con o sin patas.' },
   panel: { nombre: 'Panel de herramientas', defecto: PANEL_DEFECTO, params: PARAMS_PANEL, fn: panel,
     sub: 'Panel de pared con listones a 45° para colgar y mover las herramientas.' },
+  cama: { nombre: 'Cama', defecto: CAMA_DEFECTO, params: PARAMS_CAMA, fn: cama,
+    sub: 'Cama de matrimonio o individual con somier de lamas y cabecero. Elige tu colchón y se recalcula todo.' },
   medida: { nombre: 'A medida', defecto: MEDIDA_DEFECTO, params: [], fn: aMedida,
     sub: 'Escribe tus propias piezas y calcula cortes y compra.' },
   diseno: { nombre: 'Diseño propio', defecto: DISENO_DEFECTO, params: PARAMS_DISENO, fn: disenoPropio,
