@@ -99,8 +99,11 @@ export function pagina(x, todos) {
     step: pasos.map((t, i) => ({ '@type': 'HowToStep', position: i + 1, text: t })),
   };
   const otros = todos.filter(o => o.id !== x.id && o.grupo === x.grupo).slice(0, 6);
+  const miga = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Planos', item: `${BASE}planos/` },
+    { '@type': 'ListItem', position: 2, name: x.nombre, item: url }] };
   return cabeza({ titulo: `Planos de ${x.nombre.charAt(0).toLowerCase() + x.nombre.slice(1)}: medidas, despiece y precio | Despiece`, desc, url, img: `${BASE}planos/img/${x.id}.png`,
-    extra: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n` }) + `
+    extra: [ld, miga].map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>\n`).join('') }) + `
 <article>
 <p class="cat">${esc(GRUPOS.find(g => g[0] === x.grupo)?.[1] || '')}${x.diseno ? ' · Hecho con el diseñador' : ''}</p>
 <h1>${esc(x.nombre)}</h1>
@@ -137,7 +140,7 @@ ${pasos.length ? `<h2>Montaje paso a paso</h2>
 
 <p class="cta"><a class="boton" href="${esc(x.enlace)}">Abrir el plano de corte</a><small>Con las piezas colocadas en cada tablero para pedir los cortes en la tienda.</small></p>
 <h2>Guías para hacerlo bien</h2>
-<ul class="lista"><li><a href="cortar-madera-a-medida.html">Cómo pedir los cortes en la tienda</a></li><li><a href="tipos-de-tablero.html">Qué tablero elegir</a></li><li><a href="medidas-de-muebles.html">Medidas estándar de muebles</a></li></ul>
+<ul class="lista"><li><a href="cortar-madera-a-medida.html">Cómo pedir los cortes en la tienda</a></li><li><a href="tipos-de-tablero.html">Qué tablero elegir</a></li><li><a href="medidas-de-muebles.html">Medidas estándar de muebles</a></li><li><a href="uniones-con-tornillos.html">Cómo atornillar sin que se raje</a></li></ul>
 ${otros.length ? `<h2>Otros proyectos parecidos</h2>
 <ul class="rel">${otros.map(o => `<li><a href="${o.id}.html">${esc(o.nombre)}</a> <span>desde ${eurosRedondo(o.c.minTotal)}</span></li>`).join('')}</ul>` : ''}
 </article>` + pie;
