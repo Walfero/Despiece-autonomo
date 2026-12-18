@@ -1,10 +1,10 @@
 // Enlaces compartibles (puro, sin DOM). Formato v12, que no cambia:
 //   #t=plantilla&c=catalogo&n=nombre&param=valor  (+ d=JSON en "a medida")  y los viejos #l=... (solo banco).
-import { PLANTILLAS } from './model.js?v=66';
-import { porId } from './catalogo.js?v=66';
-import { tiene, limpiar, copia } from './estado.js?v=66';
-import { esEnlaceV12 } from './rutas.js?v=66';
-import { compactar, expandir } from './diseno.js?v=66';
+import { PLANTILLAS } from './model.js?v=67';
+import { porId } from './catalogo.js?v=67';
+import { tiene, limpiar, copia } from './estado.js?v=67';
+import { esEnlaceV12 } from './rutas.js?v=67';
+import { compactar, expandir } from './diseno.js?v=67';
 
 export { esEnlaceV12 };
 
@@ -55,6 +55,9 @@ export function leerEnlace(st, texto) {
   }
   limpiar(pl, p);
   st.tienda = null; // la tienda elegida antes en este móvil no cuenta: se vuelve a la más barata
+  // Lasur para lo de exterior, como al elegir la idea (mismo total que ve quien lo comparte)
+  if (porId(p.catalogo)?.grupo === 'exterior') st.acabado = 'lasur';
+  else if (st.acabado === 'lasur') st.acabado = 'no';
   return true;
 }
 

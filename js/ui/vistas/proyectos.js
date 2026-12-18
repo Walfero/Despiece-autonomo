@@ -1,11 +1,11 @@
 // Mis proyectos: abrir, duplicar, renombrar y borrar (con deshacer).
-import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc, poner } from '../dom.js?v=66';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=66';
-import { st, cambiar, mem, rutaProyecto } from '../store.js?v=66';
-import { PLANTILLAS } from '../../model.js?v=66';
-import { borrar, deshacerBorrado, duplicar, renombrar } from '../../acciones.js?v=66';
-import { etapaDe, costeFila } from './inicio.js?v=66';
-import { leerPapelera, echarAPapelera, sacarDePapelera, vaciarPapelera, haceCuanto } from '../../papelera.js?v=66';
+import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc, poner } from '../dom.js?v=67';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=67';
+import { st, cambiar, mem, rutaProyecto } from '../store.js?v=67';
+import { PLANTILLAS } from '../../model.js?v=67';
+import { borrar, deshacerBorrado, duplicar, renombrar } from '../../acciones.js?v=67';
+import { etapaDe, costeFila } from './inicio.js?v=67';
+import { leerPapelera, echarAPapelera, sacarDePapelera, vaciarPapelera, haceCuanto } from '../../papelera.js?v=67';
 
 function fila(g) {
   const e = etapaDe(g.id);

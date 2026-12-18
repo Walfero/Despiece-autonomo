@@ -247,3 +247,12 @@ test('acabado «Lasur de exterior»: añade botes de lasur y lija', async () => 
   assert.ok(d.herrajes.some(h => h.material === 'lasur' && h.cantidad >= 1));
   assert.ok(d.herrajes.some(h => h.material === 'lija'));
 });
+
+test('elegir una idea de exterior marca el lasur; una de interior lo quita', async () => {
+  const { elegirCatalogo } = await import('../js/acciones.js');
+  const { estadoVacio } = await import('../js/estado.js');
+  const st = estadoVacio();
+  elegirCatalogo(st, 'mesa-terraza'); assert.equal(st.acabado, 'lasur');
+  elegirCatalogo(st, 'banco-ruedas'); assert.equal(st.acabado, 'no');
+  st.acabado = 'barniz'; elegirCatalogo(st, 'banco-ruedas'); assert.equal(st.acabado, 'barniz');
+});
