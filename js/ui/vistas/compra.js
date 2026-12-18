@@ -1,16 +1,17 @@
 // Etapa 4: comparar tiendas, acabado, precios editables y lista de la compra.
-import { html, toast, invalidar, enfocarClave } from '../dom.js?v=74';
-import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=74';
-import { st, cambiar, calc, plan } from '../store.js?v=74';
-import { construirRuta } from '../../rutas.js?v=74';
-import { euros } from '../../plan.js?v=74';
-import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=74';
-import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=74';
-import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=74';
-import { enlaceCompartir } from '../../enlace.js?v=74';
-import { textoCompra, unidadTexto } from '../../tienda.js?v=74';
-import { imprimirProyecto } from '../imprimir.js?v=74';
-import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=74';
+import { html, toast, invalidar, enfocarClave } from '../dom.js?v=75';
+import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=75';
+import { st, cambiar, calc, plan } from '../store.js?v=75';
+import { construirRuta } from '../../rutas.js?v=75';
+import { euros } from '../../plan.js?v=75';
+import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=75';
+import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=75';
+import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=75';
+import { enlaceCompartir } from '../../enlace.js?v=75';
+import { textoCompra, unidadTexto } from '../../tienda.js?v=75';
+import { imprimirProyecto } from '../imprimir.js?v=75';
+import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=75';
+import { enviarTexto } from '../enviar.js?v=75';
 
 const TODAS = ['resumen', 'comparativa', 'acabado', 'lista', 'transporte'];
 const opts = { zonas: TODAS, proyecto: true };
@@ -134,8 +135,8 @@ function editarPrecio(btn) {
     if (guardado) {
       toast(mat === 'corte' ? 'Precio guardado en este móvil' : 'Precio guardado. Gracias: nos sirve para corregirlo a todos');
       // Sin nombre ni cuenta: producto, tienda y precio. Si no hay conexión, no pasa nada.
-      if (mat !== 'corte') import('../../comunidad.js?v=74').then(m => m.avisarPrecio({ tienda: pl.tienda.id, producto: mat, antes: actual, ahora: v })).catch(() => {});
-      if (mat !== 'corte') import('../../medir.js?v=74').then(m => m.medir('precio')).catch(() => {});
+      if (mat !== 'corte') import('../../comunidad.js?v=75').then(m => m.avisarPrecio({ tienda: pl.tienda.id, producto: mat, antes: actual, ahora: v })).catch(() => {});
+      if (mat !== 'corte') import('../../medir.js?v=75').then(m => m.medir('precio')).catch(() => {});
     }
     enfocarClave(document, `precio-${mat}`);
   };
@@ -173,12 +174,8 @@ export default {
       cambiar(s => marcarComprado(s, pl.tienda.id, el.dataset.mat, el.checked), { zonas: [] });
       el.closest('.c-linea').classList.toggle('c-linea--hecha', el.checked);
     },
-    // Al móvil de quien va a la tienda (o al grupo de casa): menú de compartir; sin él, WhatsApp Web.
-    'enviar-compra': async () => {
-      const txt = textoCompra(plan(), paramsDe(st).nombre, enlaceCompartir(st, location.origin + location.pathname));
-      if (navigator.share) { try { await navigator.share({ title: `Lista de la compra: ${paramsDe(st).nombre}`, text: txt }); } catch { /* cancelado */ } return; }
-      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
-    },
+    // Al móvil de quien va a la tienda (o al grupo de casa)
+    'enviar-compra': () => enviarTexto(`Lista de la compra: ${paramsDe(st).nombre}`, textoCompra(plan(), paramsDe(st).nombre, enlaceCompartir(st, location.origin + location.pathname))),
     'copiar-compra': async () => {
       const txt = textoCompra(plan(), paramsDe(st).nombre, enlaceCompartir(st, location.origin + location.pathname));
       try { await navigator.clipboard.writeText(txt); toast('Lista copiada'); } catch { toast('No se pudo copiar'); }

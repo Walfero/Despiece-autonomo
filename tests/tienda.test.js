@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seccionDe, listaCompra, listaMostrador, textoMostrador, textoCompra, firmaCortes, SECCIONES } from '../js/tienda.js';
+import { seccionDe, listaCompra, listaMostrador, textoMostrador, textoCompra, textoDespiece, firmaCortes, SECCIONES } from '../js/tienda.js';
 import { estadoVacio } from '../js/estado.js';
 import { elegirCatalogo } from '../js/acciones.js';
 import { calcular } from '../js/calculo.js';
@@ -97,4 +97,13 @@ test('listaMostrador y firma: coherentes con el plan y estables', () => {
   assert.equal(firmaCortes(pl), firmaCortes(pl));
   const st2 = estadoVacio(); st2.proyectos.banco.largo = 1800;
   assert.notEqual(firmaCortes(calcular(st2).planes[0]), firmaCortes(pl));
+});
+
+test('textoDespiece: todas las piezas con medidas, cantos y herrajes', async () => {
+  const { PLANTILLAS } = await import('../js/model.js');
+  const d = PLANTILLAS.armario.fn(PLANTILLAS.armario.defecto);
+  const t = textoDespiece(d, 'Armario', 'https://x');
+  for (const pz of d.piezas) assert.ok(t.includes(`- ${pz.id} ${pz.nombre} ×${pz.cantidad}: `), pz.id);
+  for (const h of d.herrajes) assert.ok(t.includes(h.nombre), h.nombre);
+  assert.match(t, /^Armario · despiece\n/); assert.match(t, /canto en/); assert.match(t, /Medidas en mm\.\nhttps:\/\/x$/);
 });

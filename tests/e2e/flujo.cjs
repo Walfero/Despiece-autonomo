@@ -48,6 +48,13 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   await p.click('.c-precio >> nth=0'); await p.fill('.c-precio-input', '99'); await p.press('.c-precio-input', 'Enter'); await p.waitForTimeout(200);
   ok(await txt(p, '.c-total b') !== tc && /Tuyo/.test(await txt(p, '.c-compra')), 'precio editable');
   await p.check('.c-check >> nth=0'); await p.reload(); await p.waitForTimeout(300); ok(await p.isChecked('.c-check >> nth=0'), 'comprado persiste');
+  // enviar el despiece desde Piezas
+  await p.goto(B + '#/p/ses/piezas'); await p.waitForTimeout(300);
+  await p.evaluate(() => { window.__compartido = null; navigator.share = d => { window.__compartido = d; return Promise.resolve(); }; });
+  await p.click('[data-accion=enviar-despiece]'); await p.waitForTimeout(200);
+  { const d = await p.evaluate(() => { const x = window.__compartido; delete navigator.share; return x; });
+    ok(d && /^Despiece: /.test(d.title) && /· despiece/.test(d.text) && /Medidas en mm/.test(d.text), 'enviar despiece comparte las piezas'); }
+  await p.goto(B + '#/p/ses/compra'); await p.waitForTimeout(300);
   // enviar la lista: menú de compartir del móvil con el texto de la compra
   await p.evaluate(() => { window.__compartido = null; navigator.share = d => { window.__compartido = d; return Promise.resolve(); }; });
   await p.click('[data-accion=enviar-compra]'); await p.waitForTimeout(200);
