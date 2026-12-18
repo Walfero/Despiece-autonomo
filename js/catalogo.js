@@ -40,6 +40,16 @@ export const CATALOGO = [
     desc: 'Bajo y ancho, de 160 cm, con cuatro puertas y separador central.', params: { nombre: 'Mueble de televisión', alto: 500, ancho: 1600, fondo: 400, puertas: 4, baldas: 1 } },
   { id: 'aparador', grupo: 'casa', plantilla: 'armario', nombre: 'Aparador',
     desc: 'Armario de 90 cm con puertas y baldas.', params: {} },
+  { id: 'taburete-escalon', grupo: 'casa', plantilla: 'diseno', nombre: 'Taburete-escalón de cocina',
+    desc: 'Dos alturas (22 y 45 cm) para llegar a los armarios altos. Pino macizo, escalón de arriba redondeado y patas con arco.',
+    params: { dis: [
+      { n: 'Lateral', m: 'pino18', t: 'x', x: 0, y: 0, z: 0, dy: 400, dz: 432, f: 'arco', r: 60 },
+      { n: 'Lateral', m: 'pino18', t: 'x', x: 382, y: 0, z: 0, dy: 400, dz: 432, f: 'arco', r: 60 },
+      { n: 'Escalón bajo', m: 'pino18', t: 'z', x: 18, y: 0, z: 202, dx: 364, dy: 180, b: 1 },
+      { n: 'Tabica', m: 'pino18', t: 'y', x: 18, y: 180, z: 220, dx: 364, dz: 212 },
+      { n: 'Trasera', m: 'pino18', t: 'y', x: 18, y: 382, z: 60, dx: 364, dz: 372 },
+      { n: 'Escalón alto', m: 'pino18', t: 'z', x: 0, y: 180, z: 432, dx: 400, dy: 220, f: 'redondeada', r: 20, b: 1 }],
+      ancho: 400, fondo: 400, alto: 450 } },
   { id: 'baul', grupo: 'casa', plantilla: 'caja', nombre: 'Baúl para juguetes',
     desc: 'Con tapa y compás de freno para que no pille los dedos.', params: { nombre: 'Baúl para juguetes' } },
 
@@ -67,7 +77,7 @@ export function ficha(plantilla, p, diseno, plan) {
   const cant = m => diseno.herrajes.filter(h => h.material === m).reduce((s, h) => s + h.cantidad, 0);
   let horas = 1 + nPiezas * 0.15 + cant('guia') * 0.3 + cant('bisagra') * 0.3 + cant('canto') * 0.04
     + (her.has('lasur') ? 1.5 : 0) + (plantilla === 'panel' ? p.filas * 0.3 : 0);
-  const cortesEnCasa = (plan && plan.avisos || []).some(a => /23 cm/.test(a)) || diseno.avisos.some(a => /cortes cortos en casa|23 cm/.test(a));
+  const cortesEnCasa = (plan && plan.avisos || []).some(a => /23 cm/.test(a)) || diseno.avisos.some(a => /cortes cortos en casa|23 cm|curvas no las corta/.test(a));
   if (cortesEnCasa) horas += 0.5;
   horas = Math.max(1, Math.round(horas * 2) / 2);
   const herramientas = [
@@ -86,7 +96,9 @@ export function ficha(plantilla, p, diseno, plan) {
   if (her.has('lasur') || (p.tablero && p.tablero !== 'mel16')) herramientas.push('Brocha o paletina para el acabado');
   if (her.has('lamina')) herramientas.push('Grapadora');
   // Las cinco primeras son las básicas; el resto depende del proyecto
-  return { dificultad: DIFICULTAD[plantilla] ?? 0, horas, herramientas, basicas: herramientas.slice(0, 5), extra: herramientas.slice(5) };
+  // Un diseño propio: media si lleva curvas (caladora), fácil si todo es recto
+  const dif = plantilla === 'diseno' ? (diseno.avisos.some(a => /curvas no las corta/.test(a)) ? 2 : 1) : DIFICULTAD[plantilla] ?? 0;
+  return { dificultad: dif, horas, herramientas, basicas: herramientas.slice(0, 5), extra: herramientas.slice(5) };
 }
 
 export function textoHoras(h) {

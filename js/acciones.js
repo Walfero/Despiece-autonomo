@@ -1,12 +1,12 @@
 // Cambios sobre el estado (puros, sin DOM). Cada función modifica `st` y devuelve lo que la interfaz necesita.
-import { PLANTILLAS } from './model.js?v=55';
-import { ACABADOS } from './extras.js?v=55';
-import { porId } from './catalogo.js?v=55';
-import { TIENDAS } from './precios.js?v=55';
-import { copia, limpiarFila, limpiarRetal, proyectoDe, limpiarProgresoUno, progresoVacio, tiene, acota } from './estado.js?v=55';
-import { HITOS, ETAPAS } from './rutas.js?v=55';
-import { medidasTotales } from './diseno.js?v=55';
-import { FILTROS_VACIOS, sinFiltro, claveHerramienta } from './filtros.js?v=55';
+import { PLANTILLAS } from './model.js?v=56';
+import { ACABADOS } from './extras.js?v=56';
+import { porId } from './catalogo.js?v=56';
+import { TIENDAS } from './precios.js?v=56';
+import { copia, limpiarFila, limpiarRetal, proyectoDe, limpiarProgresoUno, progresoVacio, tiene, acota } from './estado.js?v=56';
+import { HITOS, ETAPAS } from './rutas.js?v=56';
+import { medidasTotales, limpiarDis } from './diseno.js?v=56';
+import { FILTROS_VACIOS, sinFiltro, claveHerramienta } from './filtros.js?v=56';
 
 export const paramsDe = st => st.proyectos[st.plantilla];
 export const plantillaDe = st => PLANTILLAS[st.plantilla];
@@ -144,6 +144,7 @@ export function elegirCatalogo(st, id) {
   st.plantilla = c.plantilla;
   if (c.plantilla !== 'medida' || !st.proyectos.medida?.lista?.length)
     st.proyectos[c.plantilla] = { ...copia(pl.defecto), ...copia(c.params), nombre: c.nombre };
+  if (c.plantilla === 'diseno') st.proyectos.diseno.dis = limpiarDis(st.proyectos.diseno.dis); // igual que al leerlo de un enlace
   st.proyectos[c.plantilla].catalogo = c.id;
   st.abierto = null;
   st.progreso.ses = progresoVacio();

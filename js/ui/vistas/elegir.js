@@ -1,16 +1,16 @@
 // Etapa 1-2: elegir material y ajustar las medidas.
-import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=55';
-import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=55';
-import { st, cambiar, calc, plan, mem } from '../store.js?v=55';
-import { precioPorMaterial } from '../../calculo.js?v=55';
-import { ficha, porId, textoHoras } from '../../catalogo.js?v=55';
-import { pesoMueble, kgTexto } from '../../extras.js?v=55';
-import { MATERIALES } from '../../model.js?v=55';
-import { letraPieza } from '../../model.js?v=55';
-import { colorPieza } from '../../dibujo.js?v=55';
-import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=55';
-import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=55';
-import { herramientasFaltan } from '../../filtros.js?v=55';
+import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=56';
+import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=56';
+import { st, cambiar, calc, plan, mem } from '../store.js?v=56';
+import { precioPorMaterial } from '../../calculo.js?v=56';
+import { ficha, porId, textoHoras } from '../../catalogo.js?v=56';
+import { pesoMueble, kgTexto } from '../../extras.js?v=56';
+import { MATERIALES } from '../../model.js?v=56';
+import { letraPieza } from '../../model.js?v=56';
+import { colorPieza } from '../../dibujo.js?v=56';
+import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=56';
+import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=56';
+import { herramientasFaltan } from '../../filtros.js?v=56';
 
 const ZONAS_VIVAS = ['vista3d', 'avisos', 'resumen', 'ficha', 'material'];
 
@@ -51,7 +51,8 @@ function avisosHtml() {
 function resumenHtml() {
   const { diseno } = calc();
   const pl = plan();
-  const cifras = [...diseno.cifras, [diseno.piezas.reduce((s, x) => s + x.cantidad, 0), 'piezas'], [euros0(pl.total), `en ${pl.tienda.nombre}`]];
+  const yaPiezas = diseno.cifras.some(([, t]) => t === 'piezas'); // el diseño propio ya trae sus piezas
+  const cifras = [...diseno.cifras, ...(yaPiezas ? [] : [[diseno.piezas.reduce((s, x) => s + x.cantidad, 0), 'piezas']]), [euros0(pl.total), `en ${pl.tienda.nombre}`]];
   return html`<dl class="c-kpis">${cifras.map(([v, t], i) => html`<div${i === cifras.length - 1 ? crudo(' class="es-destacada"') : ''}><dt>${t}</dt>${ddCifra(v)}</div>`)}</dl>`;
 }
 
