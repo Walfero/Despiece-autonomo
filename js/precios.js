@@ -109,7 +109,8 @@ export const PRODUCTOS = {
     bricodepot: { nombre: 'Tornillo madera 6×80 mm, caja de 50', unidades: 50, precio: 7.50, estado: 'estimado', q: 'tornillo 6x80' },
   },
   tornillo4x40: {
-    leroy: { nombre: 'Tornillo madera 4×40 mm, caja de 100', unidades: 100, precio: 5.95, estado: 'estimado', q: 'tornillo madera 4x40' },
+    leroy: { nombre: 'Tornillo madera Spax 4×40 mm, blíster de 125', unidades: 125, precio: 7.49, estado: 'web', q: 'tornillo madera 4x40',
+      url: 'https://www.leroymerlin.es/productos/125-tornillo-para-madera-spax-pozidriv-con-cabeza-avellanada-4-x-l-40-mm-14675885.html' },
     obramat: { nombre: 'Tornillo madera 4×40 mm, caja de 100', unidades: 100, precio: 4.95, estado: 'estimado', q: 'tornillo madera 4x40' },
     bricodepot: { nombre: 'Tornillo madera 4×40 mm, caja de 100', unidades: 100, precio: 4.50, estado: 'estimado', q: 'tornillo 4x40' },
   },
@@ -194,7 +195,8 @@ export const PRODUCTOS = {
   },
   taco: {
     leroy: { nombre: 'Taco de nylon 8 mm con tornillo, bolsa de 10', unidades: 10, precio: 3.49, estado: 'estimado', q: 'taco nylon 8 tornillo' },
-    obramat: { nombre: 'Taco de nylon 8 mm con tornillo, bolsa de 10', unidades: 10, precio: 2.50, estado: 'estimado', q: 'taco nylon 8 tornillo' },
+    obramat: { nombre: 'Taco universal nylon 8×40 mm con tornillo Noutac, caja de 15', unidades: 15, precio: 2.95, estado: 'web', q: 'taco nylon 8 tornillo',
+      url: 'https://www.obramat.es/productos/taco-universal-de-nylon-diametro-8mm-longitud-40mm-con-tornillo-noutac-15uds-10120852.html' },
     bricodepot: { nombre: 'Taco de nylon 8 mm con tornillo, bolsa de 10', unidades: 10, precio: 2.49, estado: 'estimado', q: 'taco nylon 8 tornillo' },
   },
   tornilloInox: {
