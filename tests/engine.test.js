@@ -239,3 +239,11 @@ test('avisosTamano: una pieza más grande que el tablero de la tienda avisa con 
   assert.equal(a.length, 1);
   assert.match(a[0], /Tablero.*pártela en dos piezas/);
 });
+
+test('acabado «Lasur de exterior»: añade botes de lasur y lija', async () => {
+  const { conAcabado, ACABADOS } = await import('../js/extras.js');
+  assert.ok(ACABADOS.some(a => a[0] === 'lasur'));
+  const d = conAcabado(banco(BANCO_DEFECTO), 'lasur');
+  assert.ok(d.herrajes.some(h => h.material === 'lasur' && h.cantidad >= 1));
+  assert.ok(d.herrajes.some(h => h.material === 'lija'));
+});
