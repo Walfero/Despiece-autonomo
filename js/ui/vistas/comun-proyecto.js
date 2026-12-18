@@ -1,12 +1,12 @@
 // Piezas compartidas por las etapas del proyecto: zonas, 3D, retales, planos de corte y herramientas.
-import { html, crudo, esc, poner, $$ } from '../dom.js?v=66';
-import { icono, boton } from '../componentes.js?v=66';
-import { vista3D, dibujoTablero, dibujoListon } from '../../dibujo.js?v=66';
-import { frase } from '../../tienda.js?v=66';
-import { MATERIALES } from '../../model.js?v=66';
-import { anadirRetal, quitarRetal, ponerRetal, ponerHerramienta } from '../../acciones.js?v=66';
-import { claveHerramienta, herramientasFaltan } from '../../filtros.js?v=66';
-import { st, cambiar, calc, mem } from '../store.js?v=66';
+import { html, crudo, esc, poner, $$ } from '../dom.js?v=67';
+import { icono, boton } from '../componentes.js?v=67';
+import { vista3D, dibujoTablero, dibujoListon } from '../../dibujo.js?v=67';
+import { frase } from '../../tienda.js?v=67';
+import { MATERIALES } from '../../model.js?v=67';
+import { anadirRetal, quitarRetal, ponerRetal, ponerHerramienta } from '../../acciones.js?v=67';
+import { claveHerramienta, herramientasFaltan } from '../../filtros.js?v=67';
+import { st, cambiar, calc, mem } from '../store.js?v=67';
 
 /** Marca una zona repintable: el contenido sale de zonas[nombre](ctx). */
 /** Tira de cifras clave al principio de cada paso: lo primero que se lee. items = [[valor, texto, destacado?]] */
