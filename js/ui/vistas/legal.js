@@ -1,9 +1,9 @@
 // Privacidad (RGPD), cookies y condiciones de uso, en una sola pantalla. También «Borrar mi cuenta».
-import { html, toast } from '../dom.js?v=73';
-import { icono, boton } from '../componentes.js?v=73';
-import { repintar } from '../store.js?v=73';
-import { ir } from '../nav.js?v=73';
-import { sesion, borrarMiCuenta } from '../../comunidad.js?v=73';
+import { html, toast } from '../dom.js?v=74';
+import { icono, boton } from '../componentes.js?v=74';
+import { repintar } from '../store.js?v=74';
+import { ir } from '../nav.js?v=74';
+import { sesion, borrarMiCuenta } from '../../comunidad.js?v=74';
 
 /** Quién responde de los datos. Mientras esté vacío se dice que está pendiente. */
 /** PROVISIONAL: datos inventados hasta el lanzamiento; sustituir por los reales antes de abrir al público. */
@@ -85,7 +85,7 @@ export default {
       try {
         await borrarMiCuenta();
         confirmando = false; borrando = false;
-        (await import('./comunidad.js?v=73')).hayNuevo();
+        (await import('./comunidad.js?v=74')).hayNuevo();
         toast('Cuenta borrada. Lo que tenías en el móvil sigue aquí.');
         ir('#/');
         return;

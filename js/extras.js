@@ -1,5 +1,5 @@
 // Lo que el aficionado necesita además del despiece: acabado, peso y transporte, etiquetas.
-import { MATERIALES } from './model.js?v=73';
+import { MATERIALES } from './model.js?v=74';
 
 export const ACABADOS = [
   ['no', 'Sin acabado'],

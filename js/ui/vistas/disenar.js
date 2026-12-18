@@ -1,13 +1,13 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, poner } from '../dom.js?v=73';
-import { icono, boton } from '../componentes.js?v=73';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=73';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=73';
-import { MATERIALES } from '../../model.js?v=73';
-import { avisosTamano } from '../../plan.js?v=73';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=73';
-import { idActual, marcarHito } from '../../acciones.js?v=73';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber } from '../../diseno.js?v=73';
+import { html, crudo, euros0, toast, poner } from '../dom.js?v=74';
+import { icono, boton } from '../componentes.js?v=74';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=74';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=74';
+import { MATERIALES } from '../../model.js?v=74';
+import { avisosTamano } from '../../plan.js?v=74';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=74';
+import { idActual, marcarHito } from '../../acciones.js?v=74';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=74';
 
 let sel = 0;
 const historia = []; // diseños anteriores para deshacer (los últimos 30)
@@ -246,8 +246,13 @@ export default {
       if (dis().length >= MAX_PIEZAS) { toast(`Máximo ${MAX_PIEZAS} piezas`); return; }
       const prod = plan().materiales.find(x => x.mat === dis()[sel]?.m)?.prod;
       if (!prod) return;
+      const mat = dis()[sel].m, stock = { largo: prod.largo, ancho: prod.ancho || 0 };
       let n = 0;
-      editar(d => { n = partirHastaCaber(d, d[sel].m, { largo: prod.largo, ancho: prod.ancho || 0 }); }, ZONAS);
+      editar(d => { n = partirHastaCaber(d, mat, stock); }, ZONAS);
+      if (dis().length >= MAX_PIEZAS && dis().some(p => p.m === mat && !cabe(p, stock))) {
+        toast(`Has alcanzado el máximo de ${MAX_PIEZAS} piezas. Algunas aún no caben en el material elegido.`, { ms: 7000 });
+        return;
+      }
       toast(n ? `${n === 1 ? 'Pieza partida' : `${n} cortes hechos`}: une las partes con espigas, galletas o un listón por debajo` : 'No se ha podido partir más', { ms: 5000 });
     },
     'dis-altura': () => { enAltura = !enAltura; repintar(['dis3d']); },

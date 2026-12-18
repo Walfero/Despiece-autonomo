@@ -1,7 +1,7 @@
 // Diseño propio (puro, sin DOM): piezas colocadas en 3D con forma y bisel, que se estiran al cambiar las medidas totales.
 // Pieza: { n nombre, m material, t eje (grosor del tablero o largo del listón: 'x'|'y'|'z'), x,y,z esquina, dx,dy,dz tamaño (mm),
 //          f forma ('recta'|'redondeada'|'chaflan'|'arco'|'curva'), r tamaño de la forma (mm), b canto biselado (0|1) }
-import { MATERIALES, letraPieza } from './model.js?v=73';
+import { MATERIALES, letraPieza } from './model.js?v=74';
 
 export const FORMAS = [
   ['recta', 'Recta', 'Rectangular, como sale de la tienda.'],
@@ -259,7 +259,7 @@ export function cabe(p, stock) {
 /** Parte, hasta que quepan, todas las piezas de un material que no salen del stock. Devuelve cuántos cortes hizo. */
 export function partirHastaCaber(dis, mat, stock) {
   let n = 0;
-  for (let vuelta = 0; vuelta < 4; vuelta++) {
+  while (dis.length < MAX_PIEZAS) {
     let hubo = false;
     for (let i = dis.length - 1; i >= 0; i--) if (dis[i].m === mat && !cabe(dis[i], stock) && partir(dis, i, stock)) { n++; hubo = true; }
     if (!hubo) break;
