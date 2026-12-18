@@ -1,15 +1,15 @@
 // Acciones que valen en cualquier pantalla: elegir idea, menú del proyecto, guardar, compartir, imprimir.
-import { html, crudo, toast, poner, $ } from './dom.js?v=81';
-import { icono, boton } from './componentes.js?v=81';
-import { st, cambiar, plan, mem, rutaProyecto } from './store.js?v=81';
-import { ir, abrirHoja, cerrarHoja, rutaActual } from './nav.js?v=81';
-import { elegirCatalogo, apartarSinGuardar, guardarProyecto, marcarHito, paramsDe, plantillaDe, ponerHerramienta } from '../acciones.js?v=81';
-import { NIVELES, HERRAMIENTAS_GUSTOS, NOMBRE_HERRAMIENTA, leerGustos, guardarGustos } from '../gustos.js?v=81';
-import { claveHerramienta } from '../filtros.js?v=81';
-import { enlaceCompartir } from '../enlace.js?v=81';
-import { echarAPapelera } from '../papelera.js?v=81';
-import { ponerTema } from '../acciones.js?v=81';
-import { aplicarTema } from './apariencia.js?v=81';
+import { html, crudo, toast, poner, $ } from './dom.js?v=82';
+import { icono, boton } from './componentes.js?v=82';
+import { st, cambiar, plan, mem, rutaProyecto } from './store.js?v=82';
+import { ir, abrirHoja, cerrarHoja, rutaActual } from './nav.js?v=82';
+import { elegirCatalogo, apartarSinGuardar, guardarProyecto, marcarHito, paramsDe, plantillaDe, ponerHerramienta } from '../acciones.js?v=82';
+import { NIVELES, HERRAMIENTAS_GUSTOS, NOMBRE_HERRAMIENTA, leerGustos, guardarGustos } from '../gustos.js?v=82';
+import { claveHerramienta } from '../filtros.js?v=82';
+import { enlaceCompartir } from '../enlace.js?v=82';
+import { echarAPapelera } from '../papelera.js?v=82';
+import { ponerTema } from '../acciones.js?v=82';
+import { aplicarTema } from './apariencia.js?v=82';
 
 const etapaActual = () => rutaActual().etapa || 'elegir';
 const enlace = () => enlaceCompartir(st, location.origin + location.pathname);
@@ -53,7 +53,7 @@ export function abrirEntrar(motivo = 'Para publicar, comentar o dar me gusta, en
 }
 
 async function abrirPublicar() {
-  const { sesion, miNombre } = await import('../comunidad.js?v=81');
+  const { sesion, miNombre } = await import('../comunidad.js?v=82');
   const s = sesion();
   if (!s) { abrirEntrar('Para publicar, entra con tu correo.'); return; }
   const autor = await miNombre();
@@ -121,7 +121,7 @@ export default {
   'com-pedir-enlace': async form => {
     const email = String(form.elements.email.value).trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Escribe un correo válido'); return; }
-    const { pedirEnlace } = await import('../comunidad.js?v=81');
+    const { pedirEnlace } = await import('../comunidad.js?v=82');
     try {
       await pedirEnlace(email, location.origin + location.pathname);
       poner($('.c-form-hoja'), html`<p class="c-nota" role="status">Te hemos mandado un correo a <b>${email}</b>. Ábrelo en este móvil y pulsa el enlace: volverás a la app ya dentro. Después abre este proyecto y pulsa otra vez «Publicar en la comunidad». Tu proyecto se queda guardado en este móvil mientras tanto.</p>`);
@@ -133,8 +133,8 @@ export default {
     if (titulo.length < 3) { toast('Ponle un título de al menos 3 letras'); return; }
     if (!autor) { toast('Pon el nombre con el que quieres aparecer'); return; }
     try { localStorage.setItem('despiece:autor', autor); } catch { /* sin almacén */ }
-    const { publicar, subirFoto, guardarPerfil, ponerFotoProyecto } = await import('../comunidad.js?v=81');
-    const { hashActual } = await import('../enlace.js?v=81');
+    const { publicar, subirFoto, guardarPerfil, ponerFotoProyecto } = await import('../comunidad.js?v=82');
+    const { hashActual } = await import('../enlace.js?v=82');
     try {
       toast('Publicando…');
       guardarPerfil({ nombre: autor }).catch(() => {});
@@ -161,7 +161,7 @@ export default {
     cambiar(s => HERRAMIENTAS_GUSTOS.forEach((h, i) => ponerHerramienta(s, h, marcadas.has(i))), { notificar: false });
     cerrarHoja(async () => {
       toast('Hecho: «Para ti» ya va según tus gustos');
-      const c = await import('./vistas/comunidad.js?v=81');
+      const c = await import('./vistas/comunidad.js?v=82');
       c.gustosCambiados();
     });
   },
@@ -169,8 +169,8 @@ export default {
   guardar: () => cerrarHoja(guardar),
   compartir: () => cerrarHoja(compartir),
   // El módulo de impresión solo se descarga cuando se pide
-  pdf: () => cerrarHoja(async () => (await import('./imprimir.js?v=81')).imprimirProyecto()),
-  etiquetas: () => cerrarHoja(async () => (await import('./imprimir.js?v=81')).imprimirEtiquetas()),
+  pdf: () => cerrarHoja(async () => (await import('./imprimir.js?v=82')).imprimirProyecto()),
+  etiquetas: () => cerrarHoja(async () => (await import('./imprimir.js?v=82')).imprimirEtiquetas()),
   'duplicar-actual': () => cerrarHoja(() => {
     const id = cambiar(s => guardarProyecto(s, plan().total, { nuevo: true, nombre: `${paramsDe(s).nombre} (copia)` }), { proyecto: true, notificar: false });
     toast('Proyecto duplicado: ahora trabajas en la copia');
