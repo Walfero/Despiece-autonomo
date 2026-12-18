@@ -1,13 +1,14 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, poner } from '../dom.js?v=77';
-import { icono, boton } from '../componentes.js?v=77';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=77';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=77';
-import { MATERIALES } from '../../model.js?v=77';
-import { avisosTamano } from '../../plan.js?v=77';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=77';
-import { idActual, marcarHito } from '../../acciones.js?v=77';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=77';
+import { html, crudo, euros0, toast, poner } from '../dom.js?v=78';
+import { icono, boton } from '../componentes.js?v=78';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=78';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=78';
+import { abrirVisor, botonVisor } from '../visor.js?v=78';
+import { MATERIALES } from '../../model.js?v=78';
+import { avisosTamano } from '../../plan.js?v=78';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=78';
+import { idActual, marcarHito } from '../../acciones.js?v=78';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=78';
 
 let sel = 0;
 const historia = []; // diseños anteriores para deshacer (los últimos 30)
@@ -90,7 +91,7 @@ function dibujo() {
       <button type="button" class="c-chip" aria-pressed="${iman ? 'true' : 'false'}" data-accion="dis-iman" data-foco="dis-iman"><span class="c-chip__texto">Encajar</span></button>
       <button type="button" class="c-boton c-boton--secundario c-boton--icono" data-accion="dis-girar" data-dir="1" data-foco="dis-girar-d" aria-label="Girar la vista a la derecha">${icono('adelante')}</button>
       <button type="button" class="c-boton c-boton--secundario c-boton--icono" data-accion="dis-deshacer" data-foco="dis-deshacer" ${historia.length ? '' : 'disabled'} aria-label="Deshacer el último cambio">${icono('deshacer')}</button>
-    </div></div>`;
+    </div>${dis().length ? botonVisor() : ''}</div>`;
 }
 
 // ---------- Gestos sobre el 3D ----------
@@ -227,6 +228,7 @@ export default {
   montar: () => { if (enDiseno()) fijarEstirado(); for (const [t, f] of OYENTES) document.addEventListener(t, f); },
   desmontar: () => { gesto = null; for (const [t, f] of OYENTES) document.removeEventListener(t, f); },
   acciones: {
+    'abrir-visor': () => abrirVisor(disenoPropio({ dis: dis(), ...medidasTotales(dis()) }), st.proyectos.diseno.nombre),
     'dis-empezar': el => { const x = INICIOS[el.dataset.id]; if (x) { empezar(x.dis, x.nombre === 'Desde cero' ? 'Mi diseño' : `Mi ${x.nombre.toLowerCase()}`); location.hash = '#/disenar'; } },
     'dis-convertir': () => { const nombre = st.proyectos[st.plantilla].nombre; empezar(piezasDelProyecto(), `${nombre} (mío)`); location.hash = '#/disenar'; },
     'dis-volver': () => { location.hash = '#/disenar'; },
