@@ -1,17 +1,17 @@
 // Etapa 1-2: elegir material y ajustar las medidas.
-import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=80';
-import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=80';
-import { st, cambiar, calc, plan, mem } from '../store.js?v=80';
-import { precioPorMaterial } from '../../calculo.js?v=80';
-import { avisosTamano } from '../../plan.js?v=80';
-import { ficha, porId, textoHoras } from '../../catalogo.js?v=80';
-import { pesoMueble, kgTexto } from '../../extras.js?v=80';
-import { MATERIALES } from '../../model.js?v=80';
-import { letraPieza } from '../../model.js?v=80';
-import { colorPieza } from '../../dibujo.js?v=80';
-import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=80';
-import { zona, contenido3D, verProyecto3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=80';
-import { herramientasFaltan } from '../../filtros.js?v=80';
+import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=81';
+import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=81';
+import { st, cambiar, calc, plan, mem } from '../store.js?v=81';
+import { precioPorMaterial } from '../../calculo.js?v=81';
+import { avisosTamano } from '../../plan.js?v=81';
+import { ficha, porId, textoHoras } from '../../catalogo.js?v=81';
+import { pesoMueble, kgTexto } from '../../extras.js?v=81';
+import { MATERIALES } from '../../model.js?v=81';
+import { letraPieza } from '../../model.js?v=81';
+import { colorPieza } from '../../dibujo.js?v=81';
+import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=81';
+import { zona, contenido3D, verProyecto3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=81';
+import { herramientasFaltan } from '../../filtros.js?v=81';
 
 const ZONAS_VIVAS = ['vista3d', 'avisos', 'resumen', 'ficha', 'material'];
 
