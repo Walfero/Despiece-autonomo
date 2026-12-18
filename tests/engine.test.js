@@ -215,8 +215,9 @@ test('armario ancho: separador central, baldas partidas y bisagras acodadas en l
   assert.equal(M.cantidad, 1);
   assert.equal(C.cantidad, 2);
   assert.ok(2 * C.largo + T <= interior && 2 * C.largo + T >= interior - 1);
-  const bis = d.herrajes.filter(h => h.material === 'bisagra');
+  const bis = d.herrajes.filter(h => h.material.startsWith('bisagra'));
   assert.equal(bis.length, 2);
+  assert.ok(bis.some(h => h.material === 'bisagraAcodada' && /acodadas/.test(h.nombre)), 'las acodadas se compran como acodadas');
   assert.equal(bis.reduce((s, h) => s + h.cantidad, 0), 4 * 2);
 });
 

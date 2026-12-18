@@ -93,7 +93,7 @@ export function ficha(plantilla, p, diseno, plan) {
   const her = new Set(diseno.herrajes.map(h => h.material));
   const nPiezas = diseno.piezas.reduce((s, x) => s + x.cantidad, 0);
   const cant = m => diseno.herrajes.filter(h => h.material === m).reduce((s, h) => s + h.cantidad, 0);
-  let horas = 1 + nPiezas * 0.15 + cant('guia') * 0.3 + cant('bisagra') * 0.3 + cant('canto') * 0.04
+  let horas = 1 + nPiezas * 0.15 + cant('guia') * 0.3 + (cant('bisagra') + cant('bisagraAcodada')) * 0.3 + cant('canto') * 0.04
     + (her.has('lasur') ? 1.5 : 0) + (plantilla === 'panel' ? p.filas * 0.3 : 0);
   const cortesEnCasa = (plan && plan.avisos || []).some(a => /23 cm/.test(a)) || diseno.avisos.some(a => /cortes cortos en casa|23 cm|curvas no las corta/.test(a));
   if (cortesEnCasa) horas += 0.5;
