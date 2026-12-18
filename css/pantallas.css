@@ -1156,3 +1156,7 @@ body:has(.p-comunidad--ficha) .c-cabecera__titulo { position: absolute; width: 1
 .c-bienvenida__pasos { margin: 0 0 var(--e3); padding-left: 1.3em; display: grid; gap: 4px; font-size: var(--t-s); line-height: 1.35; }
 .c-bienvenida__botones { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--e2); }
 .c-bienvenida__botones .c-boton { flex: none; white-space: nowrap; } .c-bienvenida__botones .c-boton--texto { padding-inline: var(--e2); }
+/* Cifras: no partir números por la mitad (solo tras el × de una medida) */
+.c-kpis dd { overflow-wrap: normal; }
+.c-kpis dt { overflow-wrap: break-word; }
+.c-kpis dd.es-largo { font-size: var(--t-l); }

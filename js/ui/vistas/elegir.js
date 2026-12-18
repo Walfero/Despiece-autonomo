@@ -1,16 +1,16 @@
 // Etapa 1-2: elegir material y ajustar las medidas.
-import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=54';
-import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=54';
-import { st, cambiar, calc, plan, mem } from '../store.js?v=54';
-import { precioPorMaterial } from '../../calculo.js?v=54';
-import { ficha, porId, textoHoras } from '../../catalogo.js?v=54';
-import { pesoMueble, kgTexto } from '../../extras.js?v=54';
-import { MATERIALES } from '../../model.js?v=54';
-import { letraPieza } from '../../model.js?v=54';
-import { colorPieza } from '../../dibujo.js?v=54';
-import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=54';
-import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=54';
-import { herramientasFaltan } from '../../filtros.js?v=54';
+import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=55';
+import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=55';
+import { st, cambiar, calc, plan, mem } from '../store.js?v=55';
+import { precioPorMaterial } from '../../calculo.js?v=55';
+import { ficha, porId, textoHoras } from '../../catalogo.js?v=55';
+import { pesoMueble, kgTexto } from '../../extras.js?v=55';
+import { MATERIALES } from '../../model.js?v=55';
+import { letraPieza } from '../../model.js?v=55';
+import { colorPieza } from '../../dibujo.js?v=55';
+import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=55';
+import { zona, contenido3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=55';
+import { herramientasFaltan } from '../../filtros.js?v=55';
 
 const ZONAS_VIVAS = ['vista3d', 'avisos', 'resumen', 'ficha', 'material'];
 
@@ -38,6 +38,11 @@ function materialHtml() {
     <p class="c-nota" aria-live="polite">${sel?.ayuda || ''}</p>`;
 }
 
+/** Medidas como «160×90»: pueden partirse solo tras el ×, y con letra algo menor si son largas. */
+function ddCifra(v) {
+  const t = String(v), [a, ...b] = t.split('×');
+  return b.length ? html`<dd class="${t.length > 5 ? 'es-largo' : ''}">${a}×${crudo('<wbr>')}${b.join('×')}</dd>` : html`<dd>${t}</dd>`;
+}
 function avisosHtml() {
   const { diseno } = calc();
   return html`${diseno.avisos.map(a => html`<div class="c-aviso" role="note">${icono('aviso')}<p>${a}</p></div>`)}`;
@@ -47,7 +52,7 @@ function resumenHtml() {
   const { diseno } = calc();
   const pl = plan();
   const cifras = [...diseno.cifras, [diseno.piezas.reduce((s, x) => s + x.cantidad, 0), 'piezas'], [euros0(pl.total), `en ${pl.tienda.nombre}`]];
-  return html`<dl class="c-kpis">${cifras.map(([v, t], i) => html`<div${i === cifras.length - 1 ? crudo(' class="es-destacada"') : ''}><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>`;
+  return html`<dl class="c-kpis">${cifras.map(([v, t], i) => html`<div${i === cifras.length - 1 ? crudo(' class="es-destacada"') : ''}><dt>${t}</dt>${ddCifra(v)}</div>`)}</dl>`;
 }
 
 function editorFilas() {
