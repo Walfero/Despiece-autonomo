@@ -1,16 +1,18 @@
 // Catálogo: las ideas, con búsqueda por texto y filtros.
-import { html, $ } from '../dom.js?v=52';
-import { chips, vacio, boton, icono, barraTabs } from '../componentes.js?v=52';
-import { st, cambiar } from '../store.js?v=52';
-import { CATALOGO, GRUPOS } from '../../catalogo.js?v=52';
-import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=52';
-import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=52';
-import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=52';
-import { tarjetaIdea, rellenarPrecios } from './comun.js?v=52';
+import { html, $ } from '../dom.js?v=53';
+import { chips, vacio, boton, icono, barraTabs } from '../componentes.js?v=53';
+import { st, cambiar } from '../store.js?v=53';
+import { CATALOGO, GRUPOS } from '../../catalogo.js?v=53';
+import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=53';
+import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=53';
+import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=53';
+import { tarjetaIdea, rellenarPrecios } from './comun.js?v=53';
 
+/** Con herramientas marcadas en tus gustos el filtro las tiene en cuenta, y lo dice. */
+const textoExtra = () => (Object.values(st.ui.herramientas || {}).some(Boolean) ? 'Con mis herramientas' : 'Sin herramientas extra');
 const datos = c => {
   const info = costeDesdeCalculado(c, { precios: st.precios, kerf: st.kerf });
-  return { ficha: previaCatalogo(c).ficha, total: info ? info.total : null };
+  return { ficha: previaCatalogo(c).ficha, total: info ? info.total : null, tengo: st.ui.herramientas };
 };
 const nombreGrupo = id => { const g = GRUPOS.find(x => x[0] === id); return g ? corto(g[1]) : id; };
 const corto = t => t.replace('Para el jardín o la terraza', 'Jardín y terraza').replace('Para el ', '').replace('Para ', '').replace(/^./, m => m.toUpperCase());
@@ -49,12 +51,12 @@ const zonas = {
     const f = st.ui.filtros;
     const op = opcionesFiltro(CATALOGO, f, datos, GRUPOS.map(g => g[0]));
     const chip = (r, pulsado) => ({ n: r.completo ? r.n : null, desactivado: sinResultados(r, pulsado) });
-    const activos = filtrosActivos(f, nombreGrupo);
+    const activos = filtrosActivos({ ...f, conMias: textoExtra() === 'Con mis herramientas' }, nombreGrupo);
     return html`${chips({ etiqueta: 'Tipo de mueble', accion: 'filtro-grupo', clase: 'c-chips--fila', items: [{ id: 'todo', texto: 'Todo', pulsado: f.grupo === 'todo', ...chip(op.grupo.todo, f.grupo === 'todo') },
       ...GRUPOS.map(([id, t]) => ({ id, texto: corto(t), pulsado: f.grupo === id, ...chip(op.grupo[id], f.grupo === id) }))] })}
       <div class="c-chips c-chips--fila" role="group" aria-label="Filtros">
       ${[[1, 'Fácil'], [2, 'Media'], [3, 'Precisión']].map(([n, t]) => { const c = chip(op.dificultad[n], f.dificultad === n); return html`<button type="button" class="c-chip" aria-pressed="${String(f.dificultad === n)}" data-accion="filtro-dif" data-id="${n}" data-foco="dif-${n}" ${c.desactivado ? 'disabled' : ''}><span class="c-chip__texto">${t}${c.n != null ? html` <span class="c-chip__n">(${c.n})</span>` : ''}</span></button>`; })}
-      ${[['filtro-extra', 'extra', 'sinExtra', 'Sin herramientas extra'], ['filtro-barato', 'barato', 'barato', 'Menos de 100 €']].map(([acc, foco, k, t]) => { const c = chip(op[k], f[k]); return html`<button type="button" class="c-chip" aria-pressed="${String(f[k])}" data-accion="${acc}" data-foco="${foco}" ${c.desactivado ? 'disabled' : ''}><span class="c-chip__texto">${t}${c.n != null ? html` <span class="c-chip__n">(${c.n})</span>` : ''}</span></button>`; })}</div>
+      ${[['filtro-extra', 'extra', 'sinExtra', textoExtra()], ['filtro-barato', 'barato', 'barato', 'Menos de 100 €']].map(([acc, foco, k, t]) => { const c = chip(op[k], f[k]); return html`<button type="button" class="c-chip" aria-pressed="${String(f[k])}" data-accion="${acc}" data-foco="${foco}" ${c.desactivado ? 'disabled' : ''}><span class="c-chip__texto">${t}${c.n != null ? html` <span class="c-chip__n">(${c.n})</span>` : ''}</span></button>`; })}</div>
       ${activos.length ? html`<div class="c-activos" role="group" aria-label="Filtros puestos">
         ${activos.map(a => html`<button type="button" class="c-chip c-chip--quitar" data-accion="quitar-filtro" data-id="${a.clave}" data-foco="quitar-${a.clave}">${icono('cerrar')}<span class="c-chip__texto">Quitar ${a.texto}</span></button>`)}
         ${activos.length > 1 ? boton({ texto: 'Quitar todos', tipo: 'texto', accion: 'quitar-filtros', foco: 'quitar-todos' }) : ''}</div>` : ''}`;

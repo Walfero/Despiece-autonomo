@@ -78,3 +78,12 @@ test('lo que tengo no pasa del límite del estado y no admite claves raras', () 
   ponerHerramienta(st, '__proto__', true); ponerHerramienta(st, '', true);
   assert.ok(Object.keys(st.ui.herramientas).every(k => /^h-[a-z0-9-]+$/.test(k)));
 });
+
+test('«Con mis herramientas»: las que ya tienes no cuentan como extra', async () => {
+  const { evaluar, claveHerramienta, FILTROS_VACIOS } = await import('../js/filtros.js');
+  const c = { plantilla: 'caja', grupo: 'casa', nombre: 'x', desc: '' };
+  const ficha = { dificultad: 1, extra: ['Broca Forstner de 35 mm (bisagras)'] };
+  const f = { ...FILTROS_VACIOS, sinExtra: true };
+  assert.equal(evaluar(c, f, { ficha, total: 50 }), false);
+  assert.equal(evaluar(c, f, { ficha, total: 50, tengo: { [claveHerramienta('Broca Forstner de 35 mm (bisagras)')]: true } }), true);
+});
