@@ -137,3 +137,9 @@ export function tablerosCasiVacios(plan, umbral = 0.15) {
     return [{ mat: m.mat, nombre: m.info.nombre, precio: m.prod.precio, piezas }];
   });
 }
+
+/** «El último tablero de … se compra solo para la pieza L8 (40×13,8 cm)». */
+export function textoCasiVacio(t) {
+  const cm = v => String(v / 10).replace('.', ',');
+  return `El último tablero de ${t.nombre.toLowerCase()} se compra solo para ${t.piezas.length === 1 ? 'la pieza' : 'las piezas'} ${t.piezas.map(p => `${p.label} (${cm(p.w)}×${cm(p.h)} cm)`).join(', ')}`;
+}

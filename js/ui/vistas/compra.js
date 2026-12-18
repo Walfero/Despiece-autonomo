@@ -8,7 +8,7 @@ import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=82';
 import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=82';
 import { ponerTienda, ponerAcabado, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=82';
 import { enlaceCompartir } from '../../enlace.js?v=82';
-import { textoCompra, unidadTexto, quedaPorComprar, tablerosCasiVacios } from '../../tienda.js?v=82';
+import { textoCompra, unidadTexto, quedaPorComprar, tablerosCasiVacios, textoCasiVacio } from '../../tienda.js?v=82';
 import { imprimirProyecto } from '../imprimir.js?v=82';
 import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=82';
 import { enviarTexto } from '../enviar.js?v=82';
@@ -74,7 +74,7 @@ function lista() {
   const usaRetales = pl.materiales.some(m => (m.retales || []).length);
   return html`${faltan.length ? html`<div class="c-aviso c-aviso--grave" role="alert">${icono('aviso')}<p><b>Lista incompleta:</b> ${faltan.join(' ')} Esas piezas no están en el total.</p></div>` : ''}
     ${pequenas.map(a => html`<div class="c-aviso" role="note">${icono('aviso')}<p>${a}</p></div>`)}
-    ${tablerosCasiVacios(pl).map(t => html`<div class="c-aviso" role="note">${icono('aviso')}<p>El último tablero de ${t.nombre.toLowerCase()} se compra solo para ${t.piezas.length === 1 ? 'la pieza' : 'las piezas'} ${t.piezas.map(p => `${p.label} (${String(p.w / 10).replace(".", ",")}×${String(p.h / 10).replace(".", ",")} cm)`).join(', ')}. Si tienes un retal de ese tamaño, apúntalo en <a href="${construirRuta({ vista: 'piezas', id: idActual(st) })}">Piezas → Tus retales</a> y te ahorras ${euros(t.precio)}.</p></div>`)}
+    ${tablerosCasiVacios(pl).map(t => html`<div class="c-aviso" role="note">${icono('aviso')}<p>${textoCasiVacio(t)}. Si tienes un retal de ese tamaño, apúntalo en <a href="${construirRuta({ vista: 'piezas', id: idActual(st) })}">Piezas → Tus retales</a> y te ahorras ${euros(t.precio)}.</p></div>`)}
     <ul class="c-compra">${pl.lineas.filter(l => l.cantidad > 0).map(l => {
       const prod = l.prod;
       const url = prod.url || enlaceBusqueda(pl.tienda, prod.q || prod.nombre);

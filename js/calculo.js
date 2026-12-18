@@ -1,6 +1,6 @@
 // Cálculo del proyecto en edición, con memoria (puro, sin DOM).
 import { PLANTILLAS } from './model.js?v=82';
-import { planTodas, mejorMezcla } from './plan.js?v=82';
+import { planTodas, planTienda, mejorMezcla } from './plan.js?v=82';
 import { conAcabado } from './extras.js?v=82';
 import { ficha } from './catalogo.js?v=82';
 import { copia, proyectoDe } from './estado.js?v=82';
@@ -12,7 +12,7 @@ const memoDesde = new Map();
 const memoPrevia = new Map();
 const guardar = (m, k, v) => { if (m.size >= MAX * 4) m.delete(m.keys().next().value); m.set(k, v); return v; };
 
-export function limpiarCache() { memo.clear(); memoMat.clear(); memoDesde.clear(); memoPrevia.clear(); memoGuardado.clear(); }
+export function limpiarCache() { memo.clear(); memoMat.clear(); memoDesde.clear(); memoPrevia.clear(); memoGuardado.clear(); memoAjuste.clear(); }
 
 export const paramsDe = st => st.proyectos[st.plantilla];
 export const plantillaDe = st => PLANTILLAS[st.plantilla];
@@ -98,4 +98,30 @@ export function costeGuardado(st, g) {
     } catch { return null; }
   }
   return r;
+}
+
+const memoAjuste = new Map();
+/**
+ * Si el último tablero de algún material se compra casi vacío, busca la medida más pequeña que
+ * recortar (de 1 a 5 cm) para que sobre ese tablero. Devuelve { k, label, valor (cm), ahorro } o null.
+ */
+export function ajusteQueAhorra(st) {
+  const c = calcular(st), actual = planActual(st, c);
+  const casi = actual.materiales.filter(m => m.tipo === 'tablero' && m.prod && m.tableros.length > 1
+    && m.tableros[m.tableros.length - 1].usedArea / (m.sheet.w * m.sheet.h) < 0.15);
+  if (!casi.length) return null;
+  const clave = JSON.stringify([st.plantilla, paramsDe(st), st.acabado, st.kerf, st.precios, st.retales, actual.tienda.id]);
+  if (memoAjuste.has(clave)) return memoAjuste.get(clave);
+  const pl = plantillaDe(st), p = paramsDe(st), opts = { kerf: st.kerf, precios: st.precios, retales: st.retales };
+  let mejor = null;
+  for (let delta = 10; delta <= 50 && !mejor; delta += 10) {
+    for (const d of pl.params) {
+      if (d.unidad !== 'cm' || d.tipo || typeof p[d.k] !== 'number' || p[d.k] - delta < d.min * 10) continue;
+      const otro = planTienda(conAcabado(pl.fn({ ...p, [d.k]: p[d.k] - delta }), st.acabado), actual.tienda.id, opts);
+      const ahorro = actual.total - otro.total;
+      const menos = casi.some(m => (otro.materiales.find(x => x.mat === m.mat)?.tableros.length ?? 0) < m.tableros.length);
+      if (menos && ahorro > 5 && (!mejor || ahorro > mejor.ahorro)) mejor = { k: d.k, label: d.label, valor: (p[d.k] - delta) / 10, ahorro };
+    }
+  }
+  return guardar(memoAjuste, clave, mejor);
 }
