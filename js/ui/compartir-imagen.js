@@ -45,3 +45,45 @@ export async function imagenProyecto({ titulo, autor, precio, foto, svg }) {
     return await new Promise(ok => c.toBlob(b => ok(b), 'image/png'));
   } catch { return null; }
 }
+
+/**
+ * Hoja de cortes para el mostrador: letra grande, en el orden de corte, para enseñarla en la tienda o mandarla por WhatsApp.
+ * grupos: [{ titulo, cortes: [{ n, texto }] }]. Devuelve un PNG (Blob) o null.
+ */
+export async function imagenCortes({ titulo, tienda, grupos }) {
+  try {
+    const W = 1080, M = 60, LIN = 56, SANGRIA = 110;
+    const c = document.createElement('canvas'); c.width = W;
+    const x = c.getContext('2d');
+    // Primero se parten los textos (para saber el alto), luego se dibuja
+    const fTit = 'bold 40px system-ui, sans-serif', fTxt = '44px system-ui, sans-serif';
+    x.font = fTit; const titulos = grupos.map(g => lineas(x, g.titulo, W - 2 * M, 3));
+    x.font = fTxt; const textos = grupos.map(g => g.cortes.map(k => lineas(x, k.texto, W - 2 * M - SANGRIA, 4)));
+    let H = 240;
+    grupos.forEach((g, i) => { H += titulos[i].length * 50 + 24 + textos[i].reduce((t, l) => t + l.length * LIN + 24, 0) + 30; });
+    H = Math.min(12000, H + 110); c.height = H;
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#161614'; x.fillRect(0, 0, W, 200);
+    x.textBaseline = 'top'; x.fillStyle = '#f2b705'; x.font = 'bold 34px system-ui, sans-serif';
+    x.fillText(`CORTES PARA EL MOSTRADOR${tienda ? ` · ${tienda.toUpperCase()}` : ''}`, M, 44);
+    x.fillStyle = '#ffffff'; x.font = 'bold 60px system-ui, sans-serif';
+    x.fillText(lineas(x, titulo, W - 2 * M, 1)[0] || '', M, 100);
+    let y = 240;
+    grupos.forEach((g, i) => {
+      x.fillStyle = '#161614'; x.font = fTit;
+      titulos[i].forEach(t => { x.fillText(t, M, y); y += 50; });
+      x.fillRect(M, y + 4, W - 2 * M, 3); y += 24;
+      g.cortes.forEach((k, j) => {
+        x.font = 'bold 48px system-ui, sans-serif'; x.fillStyle = '#b38600';
+        x.fillText(`${j + 1}.`, M, y);
+        x.fillStyle = '#161614'; x.font = fTxt;
+        textos[i][j].forEach(t => { x.fillText(t, M + SANGRIA, y + 2); y += LIN; });
+        y += 12; x.fillStyle = '#e2ddd3'; x.fillRect(M, y, W - 2 * M, 2); y += 12;
+      });
+      y += 30;
+    });
+    x.fillStyle = '#e8743b'; x.font = 'bold 32px system-ui, sans-serif'; x.textAlign = 'right';
+    x.fillText('Despiece · hazlo tú', W - M, H - 70);
+    return await new Promise(ok => c.toBlob(b => ok(b), 'image/png'));
+  } catch { return null; }
+}

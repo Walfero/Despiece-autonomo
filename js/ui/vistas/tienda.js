@@ -1,13 +1,13 @@
 // Modo tienda: la lista de la compra y los cortes para el mostrador, para usar con una mano y sin cobertura.
-import { html, toast } from '../dom.js?v=51';
-import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=51';
-import { st, cambiar, calc, plan } from '../store.js?v=51';
-import { construirRuta } from '../../rutas.js?v=51';
-import { euros } from '../../plan.js?v=51';
-import { listaCompra, listaMostrador, textoMostrador, firmaCortes, unidadTexto } from '../../tienda.js?v=51';
-import { ponerTienda, marcarComprado, compradoDe, marcarCorte, cortesHechos, idActual, paramsDe } from '../../acciones.js?v=51';
-import { imprimirProyecto } from '../imprimir.js?v=51';
-import { cabeceraModo, avisoConexion, vigilarConexion, dejarDeVigilarConexion, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=51';
+import { html, toast } from '../dom.js?v=52';
+import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=52';
+import { st, cambiar, calc, plan } from '../store.js?v=52';
+import { construirRuta } from '../../rutas.js?v=52';
+import { euros } from '../../plan.js?v=52';
+import { listaCompra, listaMostrador, textoMostrador, firmaCortes, unidadTexto } from '../../tienda.js?v=52';
+import { ponerTienda, marcarComprado, compradoDe, marcarCorte, cortesHechos, idActual, paramsDe } from '../../acciones.js?v=52';
+import { imprimirProyecto } from '../imprimir.js?v=52';
+import { cabeceraModo, avisoConexion, vigilarConexion, dejarDeVigilarConexion, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=52';
 
 const rutaTienda = (pestana = 'compra') => construirRuta({ vista: 'tienda', id: idActual(st), pestana });
 const pestanaDe = ctx => (ctx.ruta.pestana === 'mostrador' ? 'mostrador' : 'compra');
@@ -58,7 +58,7 @@ function listaMostradorHtml() {
       <ul class="c-modo-lista">${g.cortes.map(c => filaCheck({
         marcado: hechos[c.clave] === true, cambio: 'corte-hecho', datos: { clave: c.clave }, prefijo: 'Corte hecho:',
         cuerpo: html`<span class="c-modo-cant">${c.n}</span><span class="c-modo-nombre">${c.texto}</span>` }))}</ul></section>`)}
-    <div class="c-botones">${boton({ texto: 'Copiar lista', tipo: 'secundario', accion: 'copiar-mostrador', icono: 'copiar' })}
+    <div class="c-botones">${boton({ texto: 'Enviar como imagen', tipo: 'secundario', accion: 'imagen-mostrador', icono: 'compartir' })}${boton({ texto: 'Copiar lista', tipo: 'secundario', accion: 'copiar-mostrador', icono: 'copiar' })}
       ${boton({ texto: 'PDF / imprimir', tipo: 'secundario', accion: 'pdf', icono: 'imprimir' })}</div>`;
 }
 
@@ -107,6 +107,17 @@ export const tienda = {
       el.closest('.c-modo-fila').classList.toggle('c-modo-fila--hecha', el.checked);
     },
     wake: accionWake,
+    // La hoja como imagen: en el móvil se comparte (WhatsApp…); si no se puede, se descarga
+    'imagen-mostrador': async () => {
+      const { imagenCortes } = await import('../compartir-imagen.js?v=52');
+      const { pl, grupos } = datosMostrador();
+      const png = await imagenCortes({ titulo: paramsDe(st).nombre || 'Mi mueble', tienda: pl.tienda.nombre, grupos });
+      if (!png) { toast('No se pudo crear la imagen'); return; }
+      const f = new File([png], 'cortes-despiece.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Cortes para el mostrador' }); } catch { /* cancelado */ } return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Imagen descargada');
+    },
     'copiar-mostrador': async () => {
       try { await navigator.clipboard.writeText(textoMostrador(plan(), paramsDe(st).nombre)); toast('Lista copiada'); } catch { toast('No se pudo copiar'); }
     },
