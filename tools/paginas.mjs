@@ -13,6 +13,7 @@ import { MATERIALES } from '../js/model.js';
 import { FECHA_PRECIOS } from '../js/precios.js';
 import { vista3D, dibujoTablero } from '../js/dibujo.js';
 import { DISENOS, ORIGINALES, estadoDe } from './ejemplos-diseno.mjs';
+import { guias } from './guias.mjs';
 
 export const BASE = 'https://walfero.github.io/Despiece-autonomo/';
 const raiz = new URL('..', import.meta.url).pathname;
@@ -98,7 +99,7 @@ export function pagina(x, todos) {
     step: pasos.map((t, i) => ({ '@type': 'HowToStep', position: i + 1, text: t })),
   };
   const otros = todos.filter(o => o.id !== x.id && o.grupo === x.grupo).slice(0, 6);
-  return cabeza({ titulo: `${x.nombre}: medidas, despiece y lista de la compra | Despiece`, desc, url, img: `${BASE}planos/img/${x.id}.png`,
+  return cabeza({ titulo: `Planos de ${x.nombre.charAt(0).toLowerCase() + x.nombre.slice(1)}: medidas, despiece y precio | Despiece`, desc, url, img: `${BASE}planos/img/${x.id}.png`,
     extra: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n` }) + `
 <article>
 <p class="cat">${esc(GRUPOS.find(g => g[0] === x.grupo)?.[1] || '')}${x.diseno ? ' · Hecho con el diseñador' : ''}</p>
@@ -135,6 +136,8 @@ ${pasos.length ? `<h2>Montaje paso a paso</h2>
 <ol class="pasos">${pasos.map(t => `<li>${esc(t)}</li>`).join('\n')}</ol>` : ''}
 
 <p class="cta"><a class="boton" href="${esc(x.enlace)}">Abrir el plano de corte</a><small>Con las piezas colocadas en cada tablero para pedir los cortes en la tienda.</small></p>
+<h2>Guías para hacerlo bien</h2>
+<ul class="lista"><li><a href="cortar-madera-a-medida.html">Cómo pedir los cortes en la tienda</a></li><li><a href="tipos-de-tablero.html">Qué tablero elegir</a></li><li><a href="medidas-de-muebles.html">Medidas estándar de muebles</a></li></ul>
 ${otros.length ? `<h2>Otros proyectos parecidos</h2>
 <ul class="rel">${otros.map(o => `<li><a href="${o.id}.html">${esc(o.nombre)}</a> <span>desde ${eurosRedondo(o.c.minTotal)}</span></li>`).join('')}</ul>` : ''}
 </article>` + pie;
@@ -146,13 +149,15 @@ export function indice(todos) {
 <h1>Planos de muebles para hacer tú mismo</h1>
 <p class="intro">${esc(desc)} Elige uno y cambia las medidas: se recalcula todo.</p>
 <p class="cta"><a class="boton" href="calculadora.html">¿Tienes ya tus piezas? Calculadora de cortes</a></p>
+<h2>Guías</h2>
+<ul class="lista">${guias(todos).map(g => `<li><a href="${g.id}.html">${esc(g.h1)}</a></li>`).join('')}</ul>
 ${GRUPOS.filter(g => todos.some(x => x.grupo === g[0])).map(([g, nombre]) => `<h2>${esc(nombre)}</h2>
 <ul class="rejilla">${todos.filter(x => x.grupo === g).map(x => `<li><a href="${x.id}.html"><span class="mini">${vista3D(x.c.diseno.cajas, { decorativo: true })}</span><b>${esc(x.nombre)}</b><span>desde ${eurosRedondo(x.c.minTotal)}</span></a></li>`).join('\n')}</ul>`).join('\n')}
 ` + pie;
 }
 
 export function sitemap(todos, hoy = new Date().toISOString().slice(0, 10)) {
-  const urls = [BASE, `${BASE}planos/`, `${BASE}planos/calculadora.html`, ...todos.map(x => `${BASE}planos/${x.id}.html`)];
+  const urls = [BASE, `${BASE}planos/`, `${BASE}planos/calculadora.html`, ...guias(todos).map(g => `${BASE}planos/${g.id}.html`), ...todos.map(x => `${BASE}planos/${x.id}.html`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${u}</loc><lastmod>${hoy}</lastmod></url>`).join('\n')}
@@ -209,6 +214,33 @@ export function calculadora(todos) {
 </article>` + pie;
 }
 
+/** Página de una guía, con preguntas frecuentes (FAQPage) y miga de pan para Google. */
+export function paginaGuia(g, todos) {
+  const url = `${BASE}planos/${g.id}.html`;
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.desc, inLanguage: 'es', url,
+      image: `${BASE}planos/img/${todos[0].id}.png`, publisher: { '@type': 'Organization', name: 'Despiece', url: BASE } },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.preguntas.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Planos', item: `${BASE}planos/` }, { '@type': 'ListItem', position: 2, name: g.h1, item: url }] },
+  ];
+  const otras = guias(todos).filter(o => o.id !== g.id);
+  return cabeza({ titulo: `${g.titulo} | Despiece`, desc: g.desc, url, img: `${BASE}planos/img/${todos[0].id}.png`,
+    extra: ld.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>\n`).join('') }) + `
+<article>
+<p class="cat">Guía</p>
+<h1>${esc(g.h1)}</h1>
+${g.cuerpo}
+
+<h2>Preguntas frecuentes</h2>
+${g.preguntas.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')}
+
+<p class="cta"><a class="boton" href="calculadora.html">Calcular mis cortes y el precio</a><small>Gratis y sin registrarte. O elige uno de los <a href="./">planos de muebles</a>.</small></p>
+<h2>Otras guías</h2>
+<ul class="rel">${otras.map(o => `<li><a href="${o.id}.html">${esc(o.h1)}</a></li>`).join('')}</ul>
+</article>` + pie;
+}
+
 /** Tarjeta 1200×630 para la vista previa de WhatsApp y redes. */
 function tarjeta(x) {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
@@ -242,6 +274,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const x of todos) writeFileSync(`${raiz}planos/${x.id}.html`, pagina(x, todos));
   writeFileSync(`${raiz}planos/index.html`, indice(todos));
   writeFileSync(`${raiz}planos/calculadora.html`, calculadora(todos));
+  for (const g of guias(todos)) writeFileSync(`${raiz}planos/${g.id}.html`, paginaGuia(g, todos));
   writeFileSync(`${raiz}sitemap.xml`, sitemap(todos));
   if (!process.argv.includes('--sin-img')) await imagenes(todos);
   console.log(`${todos.length} páginas en planos/`);
