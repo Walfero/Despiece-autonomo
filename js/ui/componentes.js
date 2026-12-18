@@ -1,7 +1,7 @@
 // Piezas de interfaz reutilizables (c-...). Todas devuelven html``.
-import { html, crudo, esc } from './dom.js?v=46';
-import { TEXTO_DIFICULTAD } from '../catalogo.js?v=46';
-import { HITOS } from '../rutas.js?v=46';
+import { html, crudo, esc } from './dom.js?v=47';
+import { TEXTO_DIFICULTAD } from '../catalogo.js?v=47';
+import { HITOS } from '../rutas.js?v=47';
 
 const ICONOS = {
   atras: '<path d="M15 5l-7 7 7 7"/>',
@@ -44,6 +44,7 @@ const ICONOS = {
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
   sinred: '<path d="M4 4l16 16M8.5 8.5A8 8 0 0 0 4 10.5M20 10.5a12 12 0 0 0-9-3.5M8 14a6 6 0 0 1 3-1.7M12 18h.01"/>',
   mueble: '<path d="M4 8h16v4H4zM6 12v8M18 12v8M4 8V5h16v3"/>',
+  candado: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   corazon: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   bento: '<rect x="4" y="4" width="7" height="9" rx="1"/><rect x="13" y="4" width="7" height="5" rx="1"/><rect x="13" y="11" width="7" height="9" rx="1"/><rect x="4" y="15" width="7" height="5" rx="1"/>',
   explorar: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
