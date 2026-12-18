@@ -6,7 +6,7 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   const b = await chromium.launch(); let fallos = 0; const ok = (c, m) => { console.log(c ? ' ok ' : ' FALLA', m); if (!c) fallos++; };
   const ctx = await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, permissions: ['clipboard-read', 'clipboard-write'] });
   const p = await ctx.newPage(); p.setDefaultTimeout(8000); const errs = [];
-  p.on('pageerror', e => errs.push('PAGE ' + e.message)); p.on('console', m => ['error', 'warning'].includes(m.type()) && errs.push(m.text()));
+  p.on('pageerror', e => errs.push('PAGE ' + e.message)); p.on('console', m => ['error', 'warning'].includes(m.type()) && !m.text().includes('GL Driver Message') && errs.push(m.text())); // avisos de rendimiento del driver de la GPU de Chromium, no de la app
   p.on('request', r => { if (!r.url().startsWith(B) && !r.url().startsWith('data:') && !r.url().startsWith('https://jfsjqrvsueoemqvagche.supabase.co/')) errs.push('RED EXTERNA ' + r.url()); });
   await p.goto(B); await p.waitForTimeout(500); ok(/Despiece/.test(await p.title()), 'carga inicio');
   // migración v12 real

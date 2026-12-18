@@ -9,7 +9,7 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   const nuevo = async (opts = {}) => {
     const ctx = await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, permissions: ['clipboard-read', 'clipboard-write'], ...opts });
     const p = await ctx.newPage(); p.setDefaultTimeout(8000); p.errs = [];
-    p.on('pageerror', e => p.errs.push('PAGE ' + e.message)); p.on('console', m => ['error', 'warning'].includes(m.type()) && p.errs.push(m.text()));
+    p.on('pageerror', e => p.errs.push('PAGE ' + e.message)); p.on('console', m => ['error', 'warning'].includes(m.type()) && !m.text().includes('GL Driver Message') && p.errs.push(m.text()));
     return { ctx, p };
   };
   const idea = async (p, id) => { await p.goto(B + '#/catalogo'); await p.click(`[data-accion=elegir-idea][data-id=${id}]`); await p.waitForSelector('h1:has-text("Elige")'); };
