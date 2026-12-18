@@ -268,3 +268,16 @@ test('apartarSinGuardar: solo guarda en la papelera un mueble sin guardar en el 
   assert.equal(rec.g.plantilla, 'banco'); assert.equal(rec.g.params.nombre, 'Banco de trabajo con ruedas');
   st.abierto = 'g1'; assert.equal(apartarSinGuardar(st), null);
 });
+
+import { perchero, PERCHERO_DEFECTO } from '../js/model.js';
+test('perchero: tabla, colgadores y balda opcional, todo por encima de 23 cm', () => {
+  const d = perchero({ ...PERCHERO_DEFECTO });
+  assert.deepEqual(d.piezas.map(p => p.id), ['A', 'B', 'C']);
+  assert.ok(d.piezas.every(p => p.largo >= 230 && p.ancho >= 230));
+  assert.equal(d.herrajes.find(h => h.material === 'gancho').cantidad, 5);
+  const sin = perchero({ ...PERCHERO_DEFECTO, balda: false, colgadores: 8 });
+  assert.deepEqual(sin.piezas.map(p => p.id), ['A']);
+  assert.equal(sin.herrajes.find(h => h.material === 'gancho').cantidad, 8);
+  assert.ok(!sin.herrajes.some(h => h.material === 'cola'));
+  for (const pl of planTodas(d, { kerf: 3, precios: {}, retales: [] })) assert.ok(pl.lineas.some(l => l.mat === 'gancho' && l.subtotal > 0), pl.tienda.id);
+});

@@ -691,6 +691,52 @@ export function flotante(p) {
     cifras: [[`${L / 10}×${F / 10}`, 'cm de balda'], [`${n}`, n === 1 ? 'balda' : 'baldas']] });
 }
 
+// ---------------- Perchero de pared ----------------
+export const PERCHERO_DEFECTO = { nombre: 'Perchero de pared', largo: 900, colgadores: 5, balda: true };
+export const PARAMS_PERCHERO = [
+  { k: 'largo', label: 'Largo', unidad: 'cm', min: 40, max: 180, paso: 1 },
+  { k: 'colgadores', label: 'Colgadores', unidad: 'ud', min: 2, max: 12, paso: 1, ayuda: 'Uno cada 15-20 cm para que los abrigos no se monten.' },
+  { k: 'balda', label: 'Balda arriba', tipo: 'bool', ayuda: 'Para gorros, bolsos o llaves; va sobre dos escuadras de madera.' },
+];
+
+/** Tabla de pino atornillada a la pared con colgadores y, si se quiere, una balda encima sobre dos escuadras de madera. */
+export function perchero(p) {
+  const M = 'pino18', T = MATERIALES[M].grosor;
+  const L = p.largo, n = p.colgadores, H = 400, D = 230;
+  const piezas = [], cajas = [];
+  const avisos = ['Atornilla la tabla a ladrillo u hormigón con tacos. En pladur busca los montantes o usa tacos de expansión para pladur: un perchero cargado de abrigos pesa más de lo que parece.'];
+  const add = (id, nombre, dims, cantidad, nota, extra = {}) => piezas.push({ id, nombre, material: M, cantidad, nota, ...dims, ...extra });
+  const box = (x, y, z, dx, dy, dz, id) => cajas.push({ x, y, z, dx, dy, dz, id });
+  add('A', 'Tabla de colgadores', { largo: L, ancho: H }, 1, `Va contra la pared. Los ${n} colgadores, repartidos y a 8 cm del borde de abajo.`);
+  // Dibujo: x a lo largo, y hacia la pared (0 = delante), z arriba
+  box(0, D, 0, L, T, H, 'A');
+  // Los colgadores, para que se lea como perchero (se pintan con el color de la tabla)
+  for (let i = 0; i < n; i++) box(Math.round(L * (i + 0.5) / n) - 10, D - 60, 60, 20, 60, 70, 'A');
+  if (p.balda) {
+    add('B', 'Balda', { largo: L, ancho: D }, 1, 'Encima de la tabla y de las escuadras, a ras por detrás.');
+    add('C', 'Cuadrado para escuadras', { largo: D, ancho: D }, 1, 'En casa, córtalo en diagonal: salen las dos escuadras.');
+    box(0, 0, H, L, D + T, T, 'B');
+    for (const x of [Math.min(150, L / 5), L - Math.min(150, L / 5) - T]) box(x, 0, H - D, T, D, D, 'C');
+  }
+  const herrajes = [
+    { material: 'gancho', nombre: 'Colgadores dobles de pared (con sus tornillos)', cantidad: n },
+    { material: 'taco', nombre: 'Tacos de 8 mm con tornillo (tabla a la pared)', cantidad: Math.max(2, Math.ceil(L / 400) + 1) },
+  ];
+  if (p.balda) herrajes.push(
+    { material: 'tornillo4x40', nombre: 'Tornillos 4×40 mm (balda y escuadras)', cantidad: 4 + 2 * 3 + 2 * 2 },
+    { material: 'cola', nombre: 'Cola blanca para madera', cantidad: 1 });
+  const paso = Math.round(L / n);
+  const pasos = [
+    p.balda ? 'Corta en casa el cuadrado (C) en diagonal con la sierra de calar: salen las dos escuadras. Lija los cortes.' : null,
+    `Marca en la tabla (A) los ${n} colgadores, uno cada ${Math.round(paso / 10)} cm empezando a ${Math.round(paso / 20)} cm del borde, a 8 cm de abajo. Haz agujero guía y atorníllalos.`,
+    p.balda ? 'Encola la balda (B) sobre el canto de arriba de la tabla, a ras por detrás, y atorníllala desde arriba con 4 tornillos. Pon las escuadras (C) debajo, encoladas, con 3 tornillos desde la tabla y 2 desde la balda.' : null,
+    `Presenta la tabla en la pared con el nivel, marca ${Math.max(2, Math.ceil(L / 400) + 1)} agujeros repartidos en la mitad de arriba, taladra con broca de 8 mm y atorníllala con los tacos.`,
+    'Tapa las cabezas de los tornillos con masilla del color de la madera, lija y da el acabado.',
+  ].filter(Boolean);
+  return anadirCantos({ piezas, herrajes, avisos, cajas, pasos,
+    cifras: [[`${L / 10}`, 'cm de largo'], [`${n}`, 'colgadores']] });
+}
+
 // ---------------- Caja o baúl ----------------
 export const CAJA_DEFECTO = { nombre: 'Baúl con tapa', tablero: 'ply18', largo: 800, fondo: 400, alto: 400, tapa: true, asas: true };
 export const PARAMS_CAJA = [
@@ -934,6 +980,8 @@ export const PLANTILLAS = {
     sub: 'Cuerpo y cajones con guías de bolas y frentes superpuestos.' },
   flotante: { nombre: 'Estantería flotante', defecto: FLOTANTE_DEFECTO, params: PARAMS_FLOTANTE, fn: flotante,
     sub: 'Baldas sin soportes a la vista: una caja hueca que se encaja sobre listones atornillados a la pared.' },
+  perchero: { nombre: 'Perchero de pared', defecto: PERCHERO_DEFECTO, params: PARAMS_PERCHERO, fn: perchero,
+    sub: 'Tabla de pino con colgadores atornillada a la pared y, si quieres, una balda encima. Cambia el largo y se recalcula todo.' },
   escritorio: { nombre: 'Escritorio', defecto: ESCRITORIO_DEFECTO, params: PARAMS_ESCRITORIO, fn: escritorio,
     sub: 'Tablero sobre un costado y una cajonera, con faldón trasero y pasacables. Cambia las medidas y se recalcula todo.' },
   empotrado: { nombre: 'Armario empotrado', defecto: EMPOTRADO_DEFECTO, params: PARAMS_EMPOTRADO, fn: empotrado,

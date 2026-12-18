@@ -61,6 +61,8 @@ export const CATALOGO = [
       ancho: 1100, fondo: 350, alto: 450 } },
   { id: 'flotante', grupo: 'casa', plantilla: 'flotante', nombre: 'Estantería flotante de pared',
     desc: 'Baldas gruesas sin soportes a la vista: van encajadas sobre listones atornillados a la pared. Para libros y plantas.', params: {} },
+  { id: 'perchero', grupo: 'casa', plantilla: 'perchero', nombre: 'Perchero de pared con balda',
+    desc: 'Para la entrada: tabla de pino con 5 colgadores y una balda encima para gorros y llaves. Se hace en una tarde.', params: {} },
   { id: 'escritorio-cajonera', grupo: 'casa', plantilla: 'escritorio', nombre: 'Escritorio con cajonera',
     desc: 'Tablero sobre un costado y una cajonera de 2 cajones hondos, con faldón trasero y pasacables para los cables del ordenador.', params: {} },
   { id: 'empotrado', grupo: 'casa', plantilla: 'empotrado', nombre: 'Armario empotrado a medida',
@@ -104,7 +106,7 @@ export const CATALOGO = [
 export const porId = id => CATALOGO.find(c => c.id === id);
 
 // 1 fácil, 2 media, 3 con más precisión (cajones, puertas)
-const DIFICULTAD = { flotante: 2, escritorio: 3, empotrado: 3, cama: 2, banco: 2, mesa: 2, estanteria: 1, cajonera: 3, armario: 3, caja: 1, jardinera: 1, panel: 1, medida: 0 };
+const DIFICULTAD = { perchero: 1, flotante: 2, escritorio: 3, empotrado: 3, cama: 2, banco: 2, mesa: 2, estanteria: 1, cajonera: 3, armario: 3, caja: 1, jardinera: 1, panel: 1, medida: 0 };
 export const TEXTO_DIFICULTAD = ['', 'Fácil', 'Media', 'Requiere precisión'];
 
 /** Ficha práctica de un diseño ya calculado: dificultad, horas y herramientas. */
