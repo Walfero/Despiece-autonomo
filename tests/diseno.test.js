@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { solapes, INICIOS, limpiarDis, disenoPropio, medidasTotales, estirar, compactar, expandir, piezaNueva, perfil, MAX_PIEZAS } from '../js/diseno.js';
+import { copiaLibre, solapes, INICIOS, limpiarDis, disenoPropio, medidasTotales, estirar, compactar, expandir, piezaNueva, perfil, MAX_PIEZAS } from '../js/diseno.js';
 import { parseRuta, construirRuta } from '../js/rutas.js';
 
 test('los diseños de partida dan piezas, herrajes y pasos', () => {
@@ -91,4 +91,15 @@ test('solapes distingue contacto, hueco, intersección de 1 mm y recorte', () =>
   assert.deepEqual(solapes([a,b]), [{ i:0, j:1, mm:[1,200,18], posible:false }]);
   assert.equal(solapes([a,{ ...b, f:'arco', r:20 }])[0].posible, true);
   assert.deepEqual(solapes([a,{ ...b, z:18 }]), []);
+});
+
+test('duplicar dos veces el original evita la primera copia y respeta los límites', () => {
+  const [p] = limpiarDis([{ dx: 800, dy: 400 }]);
+  const a = copiaLibre([p], p), b = copiaLibre([p, a], p);
+  assert.deepEqual([p.x, a.x, b.x], [0, 820, 1640]);
+  assert.deepEqual(solapes([p, a, b]), []);
+  const borde = { ...p, x: 5000 };
+  assert.equal(copiaLibre([borde], borde).x, 4180);
+  const [liston] = limpiarDis([{ m: 'pata70', t: 'x', dx: 600 }]);
+  assert.equal(copiaLibre([liston], liston).y, 90);
 });
