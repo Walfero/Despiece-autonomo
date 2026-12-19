@@ -1,17 +1,17 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, medidaCm, euros0, toast, anunciar, ocultarToast, invalidarZona, poner } from '../dom.js?v=96';
-import { icono, boton } from '../componentes.js?v=96';
-import { st, mem, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=96';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=96';
-import { abrirVisor } from '../visor.js?v=96';
-import { miniatura } from '../miniatura.js?v=96';
-import { MATERIALES } from '../../model.js?v=96';
-import { avisosTamano } from '../../plan.js?v=96';
-import { tablerosCasiVacios } from '../../tienda.js?v=96';
-import { ajustePiezaQueAhorra } from '../../calculo.js?v=96';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=96';
-import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=96';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, solapes, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=96';
+import { html, crudo, medidaCm, euros0, toast, anunciar, ocultarToast, invalidarZona, poner } from '../dom.js?v=97';
+import { icono, boton } from '../componentes.js?v=97';
+import { st, mem, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=97';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=97';
+import { abrirVisor } from '../visor.js?v=97';
+import { miniatura } from '../miniatura.js?v=97';
+import { MATERIALES } from '../../model.js?v=97';
+import { avisosTamano } from '../../plan.js?v=97';
+import { tablerosCasiVacios } from '../../tienda.js?v=97';
+import { ajustePiezaQueAhorra } from '../../calculo.js?v=97';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=97';
+import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=97';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, radioMaximo, solapes, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=97';
 
 let sel = 0;
 // Un enlace puede reutilizar el objeto del proyecto, pero sustituye su lista de piezas.
@@ -119,7 +119,7 @@ class PlanoEditable extends HTMLElement {
   async connectedCallback() {
     if (plano || !dis().length) return;
     try {
-      const { escena } = await import('../escena.js?v=96');
+      const { escena } = await import('../escena.js?v=97');
       if (!this.isConnected || plano) return;
       if (gesto) { gesto.cargar3D = true; return; }
       liberarMotor();
@@ -372,7 +372,7 @@ function panel() {
     <h3 class="c-dis-sub">Forma</h3>
     <div class="c-chips" role="group" aria-label="Forma">${FORMAS.map(([k, t]) => html`<button type="button" class="c-chip" aria-pressed="${k === p.f ? 'true' : 'false'}" data-accion="dis-forma" data-id="${k}" data-foco="dis-forma-${k}"><span class="c-chip__texto">${t}</span></button>`)}</div>
     <p class="c-nota">${forma ? forma[2] : ''}</p>
-    ${p.f !== 'recta' ? paso({ k: 'r', label: p.f === 'chaflan' ? 'Tamaño del chaflán' : p.f === 'redondeada' ? 'Radio de las esquinas' : 'Profundidad de la curva', valor: cm(p.r), min: 0, max: 100 }) : ''}
+    ${p.f !== 'recta' ? paso({ k: 'r', label: p.f === 'chaflan' ? 'Tamaño del chaflán' : p.f === 'redondeada' ? 'Radio de las esquinas' : 'Profundidad de la curva', valor: cm(p.r), min: 0, max: cm(radioMaximo(p)) }) : ''}
     <div class="c-campo c-campo--interruptor"><label class="c-interruptor" for="dis-bisel"><span class="c-interruptor__texto">Canto biselado</span>
       <input id="dis-bisel" type="checkbox" role="switch" class="c-interruptor__input" ${p.b ? 'checked' : ''} data-cambio="dis-bisel" aria-describedby="dis-bisel-h">
       <span class="c-interruptor__pista" aria-hidden="true"></span></label>
@@ -522,7 +522,14 @@ export default {
         toast(`Introduce entre ${el.min} y ${el.max} cm. Se conserva la medida anterior.`);
         const p = dis()[sel]; if (p) el.value = String(cm(p[el.dataset.k])); return; }
       // Sin repintar el panel: quitar el campo mientras pierde el foco vuelve a lanzar "change"
+      const radioAntes = dis()[sel]?.r;
       editar(d => mueve(d, el.dataset.k, v * 10), ['dis3d', 'dispiezas']);
+      const radio = document.getElementById('dis-r'), pieza = dis()[sel];
+      if (radio && pieza && el.dataset.k.startsWith('d')) {
+        radio.max = String(cm(radioMaximo(pieza)));
+        radio.value = String(cm(pieza.r));
+        if (pieza.r !== radioAntes) toast(`Recorte ajustado a ${medidaCm(pieza.r)} cm para que quepa en la pieza.`);
+      }
       const p = dis()[sel]; if (p) el.value = String(cm(p[el.dataset.k]));
     },
     'dis-mover': el => editar(d => {

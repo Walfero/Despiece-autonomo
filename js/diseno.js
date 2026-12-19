@@ -1,7 +1,7 @@
 // Diseño propio (puro, sin DOM): piezas colocadas en 3D con forma y bisel, que se estiran al cambiar las medidas totales.
 // Pieza: { n nombre, m material, t eje (grosor del tablero o largo del listón: 'x'|'y'|'z'), x,y,z esquina, dx,dy,dz tamaño (mm),
 //          f forma ('recta'|'redondeada'|'chaflan'|'arco'|'curva'), r tamaño de la forma (mm), b canto biselado (0|1) }
-import { MATERIALES, letraPieza } from './model.js?v=96';
+import { MATERIALES, letraPieza } from './model.js?v=97';
 
 export const FORMAS = [
   ['recta', 'Recta', 'Rectangular, como sale de la tienda.'],
@@ -20,6 +20,11 @@ const esLineal = m => MATERIALES[m]?.tipo === 'lineal';
 /** Ejes del plano del tablero (los dos que no son el grosor), en orden x, y, z. */
 export const ejesPlano = t => EJES.filter(e => e !== t);
 
+export function radioMaximo(p) {
+  const [u, v] = ejesPlano(p.t);
+  return Math.min(1000, Math.floor(Math.min(p['d' + u], p['d' + v]) / 2) - 1);
+}
+
 /** Deja una pieza dentro de límites y con el grosor o la sección de su material. Nunca lanza. */
 export function limpiarPieza(x) {
   const m = typeof x?.m === 'string' && Object.hasOwn(MATERIALES, x.m) ? x.m : 'ply18';
@@ -35,8 +40,7 @@ export function limpiarPieza(x) {
     p.f = 'recta'; p.r = 0;
   } else {
     p['d' + t] = mat.grosor;
-    const [u, v] = ejesPlano(t);
-    p.r = Math.max(0, Math.min(p.r, Math.floor(Math.min(p['d' + u], p['d' + v]) / 2) - 1));
+    p.r = Math.min(p.r, radioMaximo(p));
   }
   return p;
 }
