@@ -1,8 +1,8 @@
-import { html, crudo, poner } from './dom.js?v=94';
-import { abrirHoja } from './nav.js?v=94';
-import { vista3D } from '../dibujo.js?v=94';
-import { modeloVisor } from '../montaje.js?v=94';
-import { icono } from './componentes.js?v=94';
+import { html, crudo, poner } from './dom.js?v=95';
+import { abrirHoja } from './nav.js?v=95';
+import { vista3D } from '../dibujo.js?v=95';
+import { modeloVisor } from '../montaje.js?v=95';
+import { icono } from './componentes.js?v=95';
 
 export function botonVisor(id = '') {
   return html`<button
@@ -162,7 +162,7 @@ export function abrirVisor(diseno, nombre, modoInicial = 'acabado') {
   }
   canvas.addEventListener('webglcontextlost', ligero, { once: true });
   dibujar();
-  import('./escena.js?v=94')
+  import('./escena.js?v=95')
     .then(({ escena }) => {
       if (cerrado) return;
       motor = escena(canvas, cajas);

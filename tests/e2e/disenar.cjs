@@ -56,9 +56,23 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   }), 'el nombre largo y el número de copia caben en la fila');
   await p.click('[data-accion=dis-deshacer]');
   await p.click('[data-accion=dis-deshacer]');
+  await p.click('[data-accion=dis-fino]');
+  const fondoInicial = Number(await p.inputValue('#dis-dy'));
+  await p.click('[data-accion=dis-paso][data-k=dy][data-dir="1"]');
+  ok(Number(await p.inputValue('#dis-dy')) === Number((fondoInicial + 0.1).toFixed(1)), 'ajuste de 1 mm');
+  await p.click('[data-accion=dis-deshacer]');
+  ok(Number(await p.inputValue('#dis-dy')) === fondoInicial, 'deshace el milímetro');
+  await p.click('[data-accion=dis-rehacer]');
+  ok(Number(await p.inputValue('#dis-dy')) === Number((fondoInicial + 0.1).toFixed(1)), 'rehace el milímetro');
+  await p.fill('#dis-dy', ''); await p.press('#dis-dy', 'Tab');
+  ok(Number(await p.inputValue('#dis-dy')) === Number((fondoInicial + 0.1).toFixed(1)), 'vaciar conserva la medida');
+  await p.keyboard.press('Control+z');
+  ok(Number(await p.inputValue('#dis-dy')) === fondoInicial, 'atajo deshacer');
+  await p.click('[data-accion=dis-fino]');
   const t0 = await txt(p, '.c-pie-accion__total b');
   await p.click('.c-dis-anadir summary'); await p.click('[data-accion=dis-anadir][data-id=balda]'); await p.waitForTimeout(150);
   ok(/7 piezas/.test(await txt(p, '.c-pie-accion__total')), 'añadir balda');
+  ok(await p.isDisabled('[data-accion=dis-rehacer]'), 'una edición nueva descarta rehacer');
   ok(await p.locator('.c-dis-piezas').evaluate(el => {
     const fila = el.getBoundingClientRect(), activa = el.querySelector('[aria-pressed=true]').getBoundingClientRect();
     return activa.left >= fila.left - 1 && activa.right <= fila.right + 1;
