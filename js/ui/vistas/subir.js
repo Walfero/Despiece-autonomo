@@ -1,19 +1,47 @@
 // Subir proyecto: fotos, título, tipo, descripción y sus piezas (escritas a mano o sacadas de un proyecto mío).
-import { medir } from '../../medir.js?v=89';
-import { html, crudo, euros0, toast, esc } from '../dom.js?v=89';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=89';
-import { st, repintar as pintarZonas } from '../store.js?v=89';
-import { ir } from '../nav.js?v=89';
-import { MATERIALES, PLANTILLAS } from '../../model.js?v=89';
-import { estadoVacio, proyectoDe } from '../../estado.js?v=89';
-import { hashActual } from '../../enlace.js?v=89';
-import { calcular } from '../../calculo.js?v=89';
-import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=89';
-import { retoDeLaSemana } from '../../retos.js?v=89';
+import { miniatura } from '../miniatura.js?v=90';
+import { medir } from '../../medir.js?v=90';
+import { html, crudo, euros0, toast, esc } from '../dom.js?v=90';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=90';
+import { st, mem, repintar as pintarZonas } from '../store.js?v=90';
+import { ir } from '../nav.js?v=90';
+import { MATERIALES, PLANTILLAS } from '../../model.js?v=90';
+import { estadoVacio, proyectoDe } from '../../estado.js?v=90';
+import { hashActual } from '../../enlace.js?v=90';
+import { calcular } from '../../calculo.js?v=90';
+import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=90';
+import { retoDeLaSemana } from '../../retos.js?v=90';
 
 const MAX_FOTOS = 6, MAX_FILAS = 40;
 const filaVacia = () => ({ nombre: '', material: 'ply18', largo: '', ancho: '', cantidad: 1 });
-const f = { fotos: [], origen: 'piezas', proyecto: '', filas: [filaVacia(), filaVacia()], enviando: false, nombre: null };
+const manual = { fotos: [], origen: 'piezas', proyecto: '', filas: [filaVacia(), filaVacia()], enviando: false, nombre: null };
+
+
+let f = manual, borrador;
+const desdeEditor = () => location.hash === '#/subir?desde=diseno';
+
+function preparar() {
+  if (!desdeEditor()) { f = manual; return; }
+  const p = st.proyectos.diseno;
+  // El correo puede abrir el formulario antes de que se monte el editor.
+  mem.edicionDiseno ??= { inicio: p.dis };
+  if (!borrador || borrador.modelo !== p || borrador.edicion !== mem.edicionDiseno) {
+    borrador?.fotos.forEach(x => URL.revokeObjectURL(x.url));
+    borrador = { modelo: p, edicion: mem.edicionDiseno, fotos: [], origen: 'proyecto', nombre: null,
+      titulo: p.nombre, categoria: 'casa', descripcion: '', enviando: false };
+  }
+  f = borrador;
+}
+
+function vistaPrevia() {
+  const p = f.modelo, n = p.dis.length;
+  const medidas = [p.ancho, p.fondo, p.alto].map(mm => mm / 10).join(' × ');
+  return html`<section class="dis-previa" aria-label="Vista previa del diseño">
+    <div>${miniatura(PLANTILLAS.diseno.fn(p), p.nombre)}</div>
+    <div><b>${n} ${n === 1 ? 'pieza' : 'piezas'}</b><p>${medidas} cm</p>
+    <a class="c-enlace" href="#/disenar">Editar diseño</a></div>
+  </section>`;
+}
 
 /** Proyectos míos que se pueden subir: el que está abierto y los guardados. */
 function mios() {
@@ -25,7 +53,10 @@ function mios() {
 /** Estado temporal con el proyecto a subir: de él salen el enlace (piezas y medidas) y el coste. */
 function estadoProyecto(titulo) {
   const tmp = estadoVacio();
-  if (f.origen === 'proyecto') {
+  if (f.modelo) {
+    tmp.plantilla = 'diseno';
+    tmp.proyectos.diseno = proyectoDe('diseno', { ...f.modelo, nombre: titulo || f.modelo.nombre });
+  } else if (f.origen === 'proyecto') {
     const p = mios().find(x => x.id === f.proyecto);
     if (!p) return null;
     tmp.plantilla = p.plantilla;
@@ -89,24 +120,27 @@ function retoPedido() {
   const r = retoDeLaSemana(), id = (location.hash.match(/[?&]reto=([a-z]+)/) || [])[1];
   return id === r.id ? r : null;
 }
+function autorHtml() {
+  return f.nombre ? '' : html`<label class="c-campo__label" for="sub-autor">Tu nombre en la comunidad</label>
+    <input id="sub-autor" name="autor" class="c-input" maxlength="40" required autocomplete="nickname" value="${f.autor || localStorage.getItem('despiece:autor') || ''}">`;
+}
 function formHtml() {
   const reto = retoPedido();
   return html`<form class="c-subir" data-envio="sub-publicar" novalidate>
     ${reto ? html`<p class="c-reto-nota">${icono('estrella')}<span>Participas en el reto <b>«${reto.titulo}»</b>. ${reto.texto} Cuenta si lo publicas antes del lunes.</span></p>` : ''}
-    <h2 class="c-bloque__titulo">Fotos</h2>
-    <p class="c-nota">La primera es la portada. Las fotos del mueble terminado son las que más gustan.</p>
+    ${f.modelo ? html`<p class="c-nota">Tu diseño en 3D será la portada. También puedes añadir fotos.</p>` : html`<h2 class="c-bloque__titulo">Fotos</h2>
+    <p class="c-nota">La primera es la portada. Las fotos del mueble terminado son las que más gustan.</p>`}
     <div data-zona="fotos">${fotosHtml()}</div>
     <label class="c-campo__label" for="sub-titulo">Título</label>
-    <input id="sub-titulo" name="titulo" class="c-input" maxlength="80" required placeholder="p. ej. Banco de trabajo plegable para el balcón">
+    <input id="sub-titulo" name="titulo" value="${f.titulo || ''}" class="c-input" maxlength="80" required placeholder="p. ej. Banco de trabajo plegable para el balcón">
     <label class="c-campo__label" for="sub-cat">Tipo</label>
-    <select id="sub-cat" name="categoria" class="c-input">${CATEGORIAS.map(([id, t]) => html`<option value="${id}"${crudo(reto?.cat === id ? ' selected' : '')}>${t}</option>`)}</select>
+    <select id="sub-cat" name="categoria" class="c-input">${CATEGORIAS.map(([id, t]) => html`<option value="${id}"${crudo((f.categoria || reto?.cat) === id ? ' selected' : '')}>${t}</option>`)}</select>
     <label class="c-campo__label" for="sub-desc">Cuéntalo</label>
-    <textarea id="sub-desc" name="descripcion" class="c-input" rows="4" maxlength="1000" placeholder="Qué madera usaste, cuánto tardaste, qué harías distinto…"></textarea>
-    <h2 class="c-bloque__titulo">Piezas</h2>
-    <div data-zona="origen">${origenHtml()}</div>
+    <textarea id="sub-desc" name="descripcion" class="c-input" rows="4" maxlength="1000" placeholder="Qué madera usaste, cuánto tardaste, qué harías distinto…">${f.descripcion || ''}</textarea>
+    ${f.modelo ? html`<p class="c-nota">Se compartirán las piezas, las medidas y los materiales para que otros puedan copiar el diseño.</p>` : html`<h2 class="c-bloque__titulo">Piezas</h2>
+    <div data-zona="origen">${origenHtml()}</div>`}
     <div data-zona="coste" aria-live="polite">${costeHtml()}</div>
-    ${f.nombre ? '' : html`<label class="c-campo__label" for="sub-autor">Tu nombre en la comunidad</label>
-      <input id="sub-autor" name="autor" class="c-input" maxlength="40" required autocomplete="nickname" value="${localStorage.getItem('despiece:autor') || ''}">`}
+    <div data-zona="autor">${autorHtml()}</div>
     <div class="c-botones">${crudo(`<button type="submit" class="c-boton c-boton--primario c-boton--bloque"${f.enviando ? ' aria-disabled="true"' : ''}>${esc(f.enviando ? 'Subiendo…' : 'Publicar')}</button>`)}</div>
   </form>`;
 }
@@ -115,18 +149,35 @@ const repintar = zonas => pintarZonas(zonas);
 
 export default {
   titulo: () => 'Subir proyecto',
-  cabecera: () => html`<div class="c-cabecera__fila"><a class="c-cabecera__atras" href="#/" aria-label="Volver a Explorar">${icono('atras')}</a><span class="c-cabecera__titulo">Subir proyecto</span></div>`,
-  pintar: () => html`<div class="p-subir"><h1 class="c-titulo-pantalla">Sube tu proyecto</h1>
-    ${sesion() ? formHtml() : vacio({ titulo: 'Entra para subir tu proyecto', texto: 'Solo tu correo: te mandamos un enlace y listo, sin contraseña.', accion: boton({ texto: 'Entrar con mi correo', tipo: 'primario', accion: 'com-entrar' }) })}</div>`,
-  pie: () => barraTabs('subir'),
+  cabecera: () => desdeEditor() ? html`<div class="c-cabecera__fila"><a class="c-cabecera__atras" href="#/disenar" aria-label="Volver al diseñador">${icono('atras')}</a><span class="c-cabecera__titulo">Publicar diseño</span></div>` : html`<div class="c-cabecera__fila"><a class="c-cabecera__atras" href="#/" aria-label="Volver a Explorar">${icono('atras')}</a><span class="c-cabecera__titulo">Subir proyecto</span></div>`,
+  pintar: () => {
+    preparar();
+    if (f.modelo && (st.plantilla !== 'diseno' || !f.modelo.dis.length))
+      return vacio({ titulo: 'Elige un diseño', texto: 'Abre tu diseño antes de publicarlo.', accion: boton({ texto: 'Diseñar', href: '#/disenar' }) });
+    return html`<div class="p-subir"><h1 class="c-titulo-pantalla">${f.modelo ? 'Comparte tu diseño' : 'Sube tu proyecto'}</h1>
+    ${f.modelo ? vistaPrevia() : ''}
+    ${sesion() ? formHtml() : vacio({ titulo: 'Entra para subir tu proyecto', texto: 'Solo tu correo: te mandamos un enlace y listo, sin contraseña.', accion: boton({ texto: 'Entrar con mi correo', tipo: 'primario', accion: 'com-entrar' }) })}</div>`;
+  },
+  pie: () => desdeEditor() ? '' : barraTabs('subir'),
   clasePie: 'c-pie-accion--tabs',
-  zonas: { fotos: fotosHtml, origen: origenHtml, coste: costeHtml },
+  zonas: { autor: autorHtml, fotos: fotosHtml, origen: origenHtml, coste: costeHtml },
   montar: (raiz, ctx) => {
     if (ctx.ruta.query?.includes('desde=actual') && mios().length) {
       ctx.ruta.query = ''; f.origen = 'proyecto'; f.proyecto = st.abierto || 'actual';
       repintar(['origen', 'coste']);
     }
-    if (f.nombre === null && sesion()) { f.nombre = ''; miNombre().then(n => { f.nombre = n; if (n) repintar('todo'); }); }
+    if (f.nombre === null && sesion()) {
+      const actual = f;
+      actual.nombre = '';
+      miNombre().then(n => { actual.nombre = n; if (n && f === actual) repintar(['autor']); });
+    }
+  },
+  desmontar: () => {
+    const form = document.querySelector('.c-subir');
+    if (form && f.modelo && f === borrador) {
+      const { titulo, descripcion, categoria, autor } = form.elements;
+      Object.assign(f, { titulo: titulo.value, descripcion: descripcion.value, categoria: categoria.value, autor: autor?.value });
+    }
   },
   acciones: {
     'sub-fotos': el => {
@@ -146,26 +197,38 @@ export default {
       leerFilas();
       const e = form.elements, titulo = String(e.titulo.value).trim().slice(0, 80);
       const autor = String(e.autor ? e.autor.value : f.nombre).trim().slice(0, 40);
-      if (!f.fotos.length) { toast('Añade al menos una foto'); return; }
+      if (!f.modelo && !f.fotos.length) { toast('Añade al menos una foto'); return; }
       if (titulo.length < 3) { toast('Ponle un título'); e.titulo.focus(); return; }
       if (!autor) { toast('Pon tu nombre'); e.autor?.focus(); return; }
       const tmp = estadoProyecto(titulo);
       if (!tmp) { toast(f.origen === 'proyecto' ? 'Elige uno de tus proyectos' : 'Añade al menos una pieza con sus medidas'); return; }
       const enlace = hashActual(tmp);
-      if (enlace.length > 4000) { toast('Demasiadas piezas: quita alguna'); return; }
-      f.enviando = true; repintar('todo');
+      if (enlace.length > 4000) { toast('El diseño supera el límite de publicación. Prueba a acortar los nombres de las piezas.'); return; }
+      const actual = f, adjuntos = [...f.fotos], botonEnviar = form.querySelector('[type=submit]');
+      const descripcion = String(e.descripcion.value).trim().slice(0, 1000), categoria = e.categoria.value;
+      actual.enviando = true;
+      form.inert = true;
+      botonEnviar.disabled = true;
+      botonEnviar.textContent = 'Publicando…';
       try {
         if (e.autor) { try { localStorage.setItem('despiece:autor', autor); await guardarPerfil({ nombre: autor }); } catch { /* sin perfiles aún: el nombre va en el proyecto */ } }
         const fotos = [];
-        for (const [i, x] of f.fotos.entries()) { toast(`Subiendo foto ${i + 1} de ${f.fotos.length}…`); fotos.push(await subirFoto(x.file)); }
+        for (const [i, x] of adjuntos.entries()) { toast(`Subiendo foto ${i + 1} de ${adjuntos.length}…`); fotos.push(await subirFoto(x.file)); }
         medir('publicar');
-        const p = await publicar({ titulo, descripcion: String(e.descripcion.value).trim().slice(0, 1000), autor_nombre: autor, enlace, plantilla: tmp.plantilla, coste: coste(tmp), fotos, categoria: e.categoria.value });
-        (await import('./comunidad.js?v=89')).hayNuevo();
-        f.fotos.forEach(x => URL.revokeObjectURL(x.url));
-        Object.assign(f, { fotos: [], filas: [filaVacia(), filaVacia()], origen: 'piezas', proyecto: '', enviando: false });
+        const p = await publicar({ titulo, descripcion, autor_nombre: autor, enlace, plantilla: tmp.plantilla, coste: coste(tmp), fotos, categoria });
+        import('./comunidad.js?v=90').then(m => m.hayNuevo()).catch(() => {});
+        actual.fotos.forEach(x => URL.revokeObjectURL(x.url));
+        if (actual === borrador) borrador = null;
+        Object.assign(actual, { fotos: [], filas: [filaVacia(), filaVacia()], origen: 'piezas', proyecto: '', enviando: false });
         toast('¡Publicado! Ya lo puede ver todo el mundo.');
         ir(`#/comunidad/${p.id}`);
-      } catch (err) { f.enviando = false; repintar('todo'); toast(err.message); }
+      } catch (err) {
+        actual.enviando = false;
+        form.inert = false;
+        botonEnviar.disabled = false;
+        botonEnviar.textContent = 'Publicar';
+        toast(err.message);
+      }
     },
   },
 };
