@@ -197,6 +197,8 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
   ok(p.url().endsWith('#/subir?desde=diseno') && !!await p.inputValue('#sub-titulo'), 'el correo devuelve al diseño con título');
   await p.fill('#sub-titulo', 'Estantería de roble');
   await p.fill('#sub-desc', 'Dos baldas');
+  await p.click('.dis-montaje summary');
+  ok(await p.locator('.dis-montaje li').count() > 1 && await p.inputValue('#sub-desc') === 'Dos baldas', 'revisar montaje conserva el borrador');
   await p.click('.dis-previa a');
   await p.click('.dis-publicar');
   ok(await p.inputValue('#sub-desc') === 'Dos baldas', 'volver al editor conserva el texto');

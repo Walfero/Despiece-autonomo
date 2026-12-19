@@ -1,17 +1,17 @@
 // Etapa 6: resumen para montar y entrada al modo taller (paso a paso).
-import { html, crudo } from '../dom.js?v=91';
-import { ensenaloHtml } from '../ensenalo.js?v=91';
-import { icono, boton } from '../componentes.js?v=91';
-import { st, calc, plan } from '../store.js?v=91';
-import { construirRuta } from '../../rutas.js?v=91';
-import { progresoTaller, tiemposPasos, textoMinutos } from '../../taller.js?v=91';
-import { ficha, textoHoras } from '../../catalogo.js?v=91';
-import { pesoMueble, kgTexto } from '../../extras.js?v=91';
-import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=91';
-import { vistaPaso } from '../../dibujo.js?v=91';
-import { abrirVisor, botonVisor } from '../visor.js?v=91';
-import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=91';
-import { textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=91';
+import { html, crudo } from '../dom.js?v=92';
+import { ensenaloHtml } from '../ensenalo.js?v=92';
+import { icono, boton } from '../componentes.js?v=92';
+import { st, calc, plan } from '../store.js?v=92';
+import { construirRuta } from '../../rutas.js?v=92';
+import { progresoTaller, tiemposPasos, textoMinutos } from '../../taller.js?v=92';
+import { ficha, textoHoras } from '../../catalogo.js?v=92';
+import { pesoMueble, kgTexto } from '../../extras.js?v=92';
+import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=92';
+import { vistaPaso } from '../../dibujo.js?v=92';
+import { abrirVisor, botonVisor } from '../visor.js?v=92';
+import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=92';
+import { textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=92';
 
 /** Espacio que ocupa el mueble montado, en cm (ancho × fondo × alto). */
 function espacio(diseno) {
@@ -44,7 +44,7 @@ export default {
     const n = diseno.pasos.length, t = tallerDe(st), pr = progresoTaller(t, n);
     const empezado = pr.hechos > 0 || t.paso > 0;
     return html`<h1 class="c-titulo-pantalla p-todo">Monta</h1>
-      <p class="c-nota p-todo">Ya tienes lo necesario. Esto es lo que te espera el día de montar.</p>
+      <p class="c-nota p-todo">${st.plantilla === 'diseno' ? 'Montaje orientativo generado por la app según la altura de las piezas. Comprueba el orden, las uniones y la estabilidad antes de empezar.' : 'Ya tienes lo necesario. Esto es lo que te espera el día de montar.'}</p>
       <div class="p-col">
       ${n ? html`<section class="c-cta-modo" aria-labelledby="h-taller"><h2 id="h-taller" class="c-cta-modo__titulo">El día de montar</h2>
         <p>Los ${n} pasos uno a uno, con letra grande, las piezas de cada paso y la pantalla siempre encendida.</p>
