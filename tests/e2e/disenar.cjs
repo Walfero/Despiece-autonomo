@@ -35,6 +35,15 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
     ok(await p.inputValue('#dis-x') === antes, 'deshacer el movimiento 3D');
   }
   ok(/6 piezas/.test(await txt(p, '.c-pie-accion__total')) && /€/.test(await txt(p, '.c-pie-accion__total')), 'editor con 6 piezas y precio');
+  await p.click('[data-accion=dis-borrar]');
+  await p.click('#toast [data-toast]');
+  ok(await p.isDisabled('[data-accion=dis-deshacer]') && await p.locator('[data-accion=dis-sel]').count() === 6,
+    'el aviso deshace el borrado sin añadir otro cambio al historial');
+  const nombreAnterior = await p.inputValue('#dis-nombre');
+  await p.fill('#dis-nombre', 'Estante personalizado');
+  await p.press('#dis-nombre', 'Tab');
+  await p.click('[data-accion=dis-deshacer]');
+  ok(await p.inputValue('#dis-nombre') === nombreAnterior, 'deshacer actualiza el campo de nombre');
   const t0 = await txt(p, '.c-pie-accion__total b');
   await p.click('.c-dis-anadir summary'); await p.click('[data-accion=dis-anadir][data-id=balda]'); await p.waitForTimeout(150);
   ok(/7 piezas/.test(await txt(p, '.c-pie-accion__total')), 'añadir balda');

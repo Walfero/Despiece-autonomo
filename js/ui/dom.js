@@ -1,6 +1,6 @@
 // Ayudas de DOM: plantillas que escapan todo lo dinámico, avisos y foco.
 // Es el único módulo (junto con el router) que escribe HTML en la página.
-import { euros } from '../plan.js?v=86';
+import { euros } from '../plan.js?v=87';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = s => String(s).replace(/[&<>"']/g, ch => ESC[ch]);
@@ -24,6 +24,8 @@ export function html(trozos, ...valores) {
 }
 /** Pone contenido (html``) en un elemento. */
 const ultimo = new WeakMap();
+/** Un campo se editó en el DOM sin regenerar el HTML de su zona. */
+export function invalidarZona(el) { ultimo.delete(el); }
 export function poner(el, contenido) { const t = texto(contenido); el.innerHTML = t; ultimo.set(el, t); }
 /** Como poner(), pero no toca el DOM si el contenido es el mismo (así no se pierde un toque a mitad). */
 export function ponerSiCambia(el, contenido) {
