@@ -1,7 +1,7 @@
 // De la lista de piezas a: plan de corte por material, lista de la compra y coste, por tienda.
-import { MATERIALES } from './model.js?v=93';
-import { packLinear, packSheets } from './pack.js?v=93';
-import { TIENDAS, PRODUCTOS, MARGEN_ESTIMADO } from './precios.js?v=93';
+import { MATERIALES } from './model.js?v=94';
+import { packLinear, packSheets } from './pack.js?v=94';
+import { TIENDAS, PRODUCTOS, MARGEN_ESTIMADO } from './precios.js?v=94';
 
 export const MIN_CORTE_TIENDA = 230; // Leroy Merlin: pieza mínima 23×23 cm
 
@@ -153,4 +153,8 @@ export const euros = n => n.toLocaleString('es-ES', { style: 'currency', currenc
 
 /** Avisos de piezas que no salen del material de la tienda (no están en el precio), con qué hacer. */
 export const avisosTamano = pl => pl.avisos.filter(a => /no cabe|más larga que/.test(a))
-  .map(a => `${a} No entra en el precio: hazla más pequeña o pártela en dos piezas.`);
+  .map(a => `${a} No entra en el precio: revisa sus medidas o busca material de mayor tamaño.`);
+
+// Un precio parcial no es comparable con el de una lista completa.
+export const faltantes = pl => (pl.avisos || []).filter(a => /no cabe|más larga que|No hay precio/.test(a));
+export const etiquetaImporte = pl => faltantes(pl).length ? 'Subtotal' : 'Total';

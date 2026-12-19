@@ -1,15 +1,15 @@
 // Acciones que valen en cualquier pantalla: elegir idea, menú del proyecto, guardar, compartir, imprimir.
-import { html, crudo, toast, poner, $ } from './dom.js?v=93';
-import { icono, boton } from './componentes.js?v=93';
-import { st, cambiar, plan, mem, rutaProyecto } from './store.js?v=93';
-import { ir, abrirHoja, cerrarHoja, rutaActual } from './nav.js?v=93';
-import { elegirCatalogo, apartarSinGuardar, guardarProyecto, marcarHito, paramsDe, plantillaDe, ponerHerramienta } from '../acciones.js?v=93';
-import { NIVELES, HERRAMIENTAS_GUSTOS, NOMBRE_HERRAMIENTA, leerGustos, guardarGustos } from '../gustos.js?v=93';
-import { claveHerramienta } from '../filtros.js?v=93';
-import { enlaceCompartir } from '../enlace.js?v=93';
-import { echarAPapelera } from '../papelera.js?v=93';
-import { ponerTema } from '../acciones.js?v=93';
-import { aplicarTema } from './apariencia.js?v=93';
+import { html, crudo, toast, poner, $ } from './dom.js?v=94';
+import { icono, boton } from './componentes.js?v=94';
+import { st, cambiar, plan, mem, rutaProyecto } from './store.js?v=94';
+import { ir, abrirHoja, cerrarHoja, rutaActual } from './nav.js?v=94';
+import { elegirCatalogo, apartarSinGuardar, guardarProyecto, marcarHito, paramsDe, plantillaDe, ponerHerramienta } from '../acciones.js?v=94';
+import { NIVELES, HERRAMIENTAS_GUSTOS, NOMBRE_HERRAMIENTA, leerGustos, guardarGustos } from '../gustos.js?v=94';
+import { claveHerramienta } from '../filtros.js?v=94';
+import { enlaceCompartir } from '../enlace.js?v=94';
+import { echarAPapelera } from '../papelera.js?v=94';
+import { ponerTema } from '../acciones.js?v=94';
+import { aplicarTema } from './apariencia.js?v=94';
 
 const etapaActual = () => rutaActual().etapa || 'elegir';
 const enlace = () => enlaceCompartir(st, location.origin + location.pathname);
@@ -53,7 +53,7 @@ export function abrirEntrar(motivo = 'Para publicar, comentar o dar me gusta, en
 }
 
 async function abrirPublicar() {
-  const { sesion, miNombre } = await import('../comunidad.js?v=93');
+  const { sesion, miNombre } = await import('../comunidad.js?v=94');
   const s = sesion();
   if (!s) { abrirEntrar('Para publicar, entra con tu correo.'); return; }
   const autor = await miNombre();
@@ -121,7 +121,7 @@ export default {
   'com-pedir-enlace': async form => {
     const email = String(form.elements.email.value).trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Escribe un correo válido'); return; }
-    const { pedirEnlace } = await import('../comunidad.js?v=93');
+    const { pedirEnlace } = await import('../comunidad.js?v=94');
     try {
       const diseno = location.hash === '#/subir?desde=diseno';
       await pedirEnlace(email, location.origin + location.pathname);
@@ -142,8 +142,8 @@ export default {
     if (titulo.length < 3) { toast('Ponle un título de al menos 3 letras'); return; }
     if (!autor) { toast('Pon el nombre con el que quieres aparecer'); return; }
     try { localStorage.setItem('despiece:autor', autor); } catch { /* sin almacén */ }
-    const { publicar, subirFoto, guardarPerfil, ponerFotoProyecto } = await import('../comunidad.js?v=93');
-    const { hashActual } = await import('../enlace.js?v=93');
+    const { publicar, subirFoto, guardarPerfil, ponerFotoProyecto } = await import('../comunidad.js?v=94');
+    const { hashActual } = await import('../enlace.js?v=94');
     try {
       toast('Publicando…');
       guardarPerfil({ nombre: autor }).catch(() => {});
@@ -170,7 +170,7 @@ export default {
     cambiar(s => HERRAMIENTAS_GUSTOS.forEach((h, i) => ponerHerramienta(s, h, marcadas.has(i))), { notificar: false });
     cerrarHoja(async () => {
       toast('Hecho: «Para ti» ya va según tus gustos');
-      const c = await import('./vistas/comunidad.js?v=93');
+      const c = await import('./vistas/comunidad.js?v=94');
       c.gustosCambiados();
     });
   },
@@ -178,8 +178,8 @@ export default {
   guardar: () => cerrarHoja(guardar),
   compartir: () => cerrarHoja(compartir),
   // El módulo de impresión solo se descarga cuando se pide
-  pdf: () => cerrarHoja(async () => (await import('./imprimir.js?v=93')).imprimirProyecto()),
-  etiquetas: () => cerrarHoja(async () => (await import('./imprimir.js?v=93')).imprimirEtiquetas()),
+  pdf: () => cerrarHoja(async () => (await import('./imprimir.js?v=94')).imprimirProyecto()),
+  etiquetas: () => cerrarHoja(async () => (await import('./imprimir.js?v=94')).imprimirEtiquetas()),
   'duplicar-actual': () => cerrarHoja(() => {
     const id = cambiar(s => guardarProyecto(s, plan().total, { nuevo: true, nombre: `${paramsDe(s).nombre} (copia)` }), { proyecto: true, notificar: false });
     toast('Proyecto duplicado: ahora trabajas en la copia');

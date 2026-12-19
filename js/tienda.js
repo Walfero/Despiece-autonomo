@@ -1,6 +1,6 @@
 // Listas para la compra y el mostrador de corte (puro, sin DOM).
-import { MATERIALES, textoCantos } from './model.js?v=93';
-import { euros } from './plan.js?v=93';
+import { MATERIALES, textoCantos } from './model.js?v=94';
+import { euros, faltantes, etiquetaImporte } from './plan.js?v=94';
 
 export const SECCIONES = ['Tableros', 'Listones', 'Herrajes', 'Tornillería', 'Ruedas', 'Cantos', 'Acabado'];
 
@@ -97,7 +97,7 @@ export function textoCompra(plan, nombre, enlace, comprado = {}) {
   return [`${nombre} · compra en ${plan.tienda.nombre}`, '',
     ...plan.lineas.map(l => `- ${hay && comprado[l.mat] ? '✓ ' : ''}${l.cantidad} ${unidadTexto(l)} ${l.nombre}: ${euros(l.subtotal)}${hay && comprado[l.mat] ? ' (ya lo tengo)' : ''}`),
     plan.cortes ? `- ${plan.cortes} cortes en tienda: ${euros(plan.costeCortes)}` : null,
-    '', `Total: ${euros(plan.total)} (precios orientativos)`,
+    '', `${etiquetaImporte(plan)}: ${euros(plan.total)} (precios orientativos)`, ...faltantes(plan),
     hay ? `Queda por comprar: ${euros(quedaPorComprar(plan, comprado))}` : null, enlace].filter(x => x !== null).join('\n');
 }
 

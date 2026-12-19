@@ -238,7 +238,7 @@ test('avisosTamano: una pieza más grande que el tablero de la tienda avisa con 
   const { avisosTamano } = await import('../js/plan.js');
   const a = avisosTamano({ avisos: ['La pieza A (Tablero, 3000×700 mm) no cabe en el tablero de 2400×600 mm.', 'Las piezas B mide menos de 23 cm de lado'] });
   assert.equal(a.length, 1);
-  assert.match(a[0], /Tablero.*pártela en dos piezas/);
+  assert.match(a[0], /Tablero.*material de mayor tamaño/);
 });
 
 test('acabado «Lasur de exterior»: añade botes de lasur y lija', async () => {
@@ -317,4 +317,11 @@ test('estantería: el primer paso nombra el material elegido', () => {
   assert.match(paso('pino18'), /del pino/);
   assert.doesNotMatch(paso('mel16'), /contrachapado|Lija/);
   assert.match(paso('ply18'), /contrachapado/);
+});
+
+test('un presupuesto con piezas excluidas o sin precio es parcial', async () => {
+  const { etiquetaImporte } = await import('../js/plan.js');
+  for (const aviso of ['No hay precio de cola', 'A no cabe en el tablero', 'B es más larga que el listón'])
+    assert.equal(etiquetaImporte({ avisos: [aviso] }), 'Subtotal');
+  assert.equal(etiquetaImporte({ avisos: ['C mide menos de 23 cm'] }), 'Total');
 });
