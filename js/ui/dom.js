@@ -1,6 +1,6 @@
 // Ayudas de DOM: plantillas que escapan todo lo dinámico, avisos y foco.
 // Es el único módulo (junto con el router) que escribe HTML en la página.
-import { euros } from '../plan.js?v=98';
+import { euros } from '../plan.js?v=99';
 
 export const medidaCm = mm => String(Math.round(mm) / 10).replace('.', ',');
 

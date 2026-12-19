@@ -1,3 +1,4 @@
+import { EJEMPLOS } from '../js/ejemplos.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { copiaLibre, solapes, INICIOS, limpiarDis, disenoPropio, medidasTotales, estirar, compactar, expandir, piezaNueva, perfil, MAX_PIEZAS } from '../js/diseno.js';
@@ -102,4 +103,13 @@ test('duplicar dos veces el original evita la primera copia y respeta los límit
   assert.equal(copiaLibre([borde], borde).x, 4180);
   const [liston] = limpiarDis([{ m: 'pata70', t: 'x', dx: 600 }]);
   assert.equal(copiaLibre([liston], liston).y, 90);
+});
+
+test('los ejemplos del taller se abren sin cambios, solapes ni piezas perdidas', () => {
+  for (const { nombre, filas } of EJEMPLOS) {
+    const dis = expandir(filas);
+    assert.deepEqual(compactar(dis), filas, nombre);
+    assert.deepEqual(solapes(dis), [], nombre);
+    assert.equal(disenoPropio({ dis, ...medidasTotales(dis) }).cajas.length, filas.length, nombre);
+  }
 });

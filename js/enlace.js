@@ -1,10 +1,10 @@
 // Enlaces compartibles (puro, sin DOM). Formato v12, que no cambia:
 //   #t=plantilla&c=catalogo&n=nombre&param=valor  (+ d=JSON en "a medida")  y los viejos #l=... (solo banco).
-import { PLANTILLAS } from './model.js?v=98';
-import { porId } from './catalogo.js?v=98';
-import { tiene, limpiar, copia } from './estado.js?v=98';
-import { esEnlaceV12 } from './rutas.js?v=98';
-import { compactar, expandir } from './diseno.js?v=98';
+import { PLANTILLAS } from './model.js?v=99';
+import { porId } from './catalogo.js?v=99';
+import { tiene, limpiar, copia } from './estado.js?v=99';
+import { esEnlaceV12 } from './rutas.js?v=99';
+import { compactar, expandir } from './diseno.js?v=99';
 
 export { esEnlaceV12 };
 

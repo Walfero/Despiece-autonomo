@@ -1,18 +1,18 @@
 // Etapa 1-2: elegir material y ajustar las medidas.
-import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=98';
-import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=98';
-import { st, cambiar, calc, plan, mem } from '../store.js?v=98';
-import { precioPorMaterial, ajusteQueAhorra } from '../../calculo.js?v=98';
-import { avisosTamano, etiquetaImporte } from '../../plan.js?v=98';
-import { tablerosCasiVacios, textoCasiVacio } from '../../tienda.js?v=98';
-import { ficha, porId, textoHoras } from '../../catalogo.js?v=98';
-import { pesoMueble, kgTexto } from '../../extras.js?v=98';
-import { MATERIALES } from '../../model.js?v=98';
-import { letraPieza } from '../../model.js?v=98';
-import { colorPieza } from '../../dibujo.js?v=98';
-import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=98';
-import { zona, contenido3D, verProyecto3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=98';
-import { herramientasFaltan } from '../../filtros.js?v=98';
+import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=99';
+import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=99';
+import { st, cambiar, calc, plan, mem } from '../store.js?v=99';
+import { precioPorMaterial, ajusteQueAhorra } from '../../calculo.js?v=99';
+import { avisosTamano, etiquetaImporte } from '../../plan.js?v=99';
+import { tablerosCasiVacios, textoCasiVacio } from '../../tienda.js?v=99';
+import { ficha, porId, textoHoras } from '../../catalogo.js?v=99';
+import { pesoMueble, kgTexto } from '../../extras.js?v=99';
+import { MATERIALES } from '../../model.js?v=99';
+import { letraPieza } from '../../model.js?v=99';
+import { colorPieza } from '../../dibujo.js?v=99';
+import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=99';
+import { zona, contenido3D, verProyecto3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=99';
+import { herramientasFaltan } from '../../filtros.js?v=99';
 
 const ZONAS_VIVAS = ['vista3d', 'avisos', 'resumen', 'ficha', 'material'];
 

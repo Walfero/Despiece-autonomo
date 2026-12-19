@@ -1,12 +1,12 @@
 // Catálogo: las ideas, con búsqueda por texto y filtros.
-import { html, $ } from '../dom.js?v=98';
-import { chips, vacio, boton, icono, barraTabs } from '../componentes.js?v=98';
-import { st, cambiar } from '../store.js?v=98';
-import { CATALOGO, GRUPOS } from '../../catalogo.js?v=98';
-import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=98';
-import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=98';
-import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=98';
-import { tarjetaIdea, rellenarPrecios } from './comun.js?v=98';
+import { html, $ } from '../dom.js?v=99';
+import { chips, vacio, boton, icono, barraTabs } from '../componentes.js?v=99';
+import { st, cambiar } from '../store.js?v=99';
+import { CATALOGO, GRUPOS } from '../../catalogo.js?v=99';
+import { previaCatalogo, costeDesdeInfo, costeDesdeCalculado } from '../../calculo.js?v=99';
+import { ponerFiltros, quitarFiltros, quitarFiltro } from '../../acciones.js?v=99';
+import { evaluar, opcionesFiltro, sinResultados, filtrosActivos } from '../../filtros.js?v=99';
+import { tarjetaIdea, rellenarPrecios } from './comun.js?v=99';
 
 /** Con herramientas marcadas en tus gustos el filtro las tiene en cuenta, y lo dice. */
 const textoExtra = () => (Object.values(st.ui.herramientas || {}).some(Boolean) ? 'Con mis herramientas' : 'Sin herramientas extra');
@@ -82,7 +82,7 @@ export default {
   pintar: () => html`<div class="p-catalogo">
     <h1 class="c-titulo-pantalla">Ideas para construir</h1>
     <p class="c-nota">Elige una idea y luego cambia las medidas y el material a tu gusto. El precio es el de la tienda más barata.</p>
-    <a class="c-disena" href="#/disenar">${icono('lapiz')}<span><b>Diseña el tuyo</b><small>Pieza a pieza, con esquinas redondas, arcos y biseles. Despiece y precio al momento.</small></span>${icono('adelante')}</a>
+    <a class="c-disena" href="#/disenar">${icono('lapiz')}<span><b>Diseña en 3D</b><small>Pieza a pieza, con esquinas redondas, arcos y biseles. Despiece y precio al momento.</small></span>${icono('adelante')}</a>
     <div class="c-buscador"><label for="buscar" class="sr-only">Buscar ideas por nombre</label>${icono('buscar')}
       <input id="buscar" type="search" inputmode="search" placeholder="Buscar: mesa, baúl, jardinera…" value="${st.ui.filtros.q}" data-cambio="buscar" data-entrada="buscar" autocomplete="off" maxlength="40"></div>
     <div data-zona="filtros">${zonas.filtros()}</div>

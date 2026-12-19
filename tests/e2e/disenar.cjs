@@ -7,9 +7,13 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   const ctx = await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
   const p = await ctx.newPage(); p.setDefaultTimeout(8000); const errs = [];
   p.on('pageerror', e => errs.push('PAGE ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  await p.goto(B + '#/');
+  await p.click('.c-bienvenida a[href="#/disenar"]');
+  await p.waitForSelector('[data-accion=dis-ejemplo]');
   await p.goto(B + '#/catalogo'); await p.waitForSelector('.c-disena');
   await p.click('.c-disena'); await p.waitForSelector('.c-inicio');
-  ok((await p.$$('.c-inicio')).length === 4, 'cuatro diseños de partida'); await p.screenshot({ path: S + 'inicios.png' });
+  ok(await p.locator('[data-accion=dis-empezar]').count() === 4, 'cuatro diseños de partida');
+  ok(await p.locator('[data-accion=dis-ejemplo]').count() >= 5, 'ejemplos editables del taller'); await p.screenshot({ path: S + 'inicios.png' });
   await p.click('[data-accion=dis-empezar][data-id=caja]'); await p.waitForSelector('.c-dis-panel');
   await p.waitForFunction(() => document.querySelector('plano-editable canvas') || document.querySelector('[data-accion=dis-plano]')?.textContent === 'Ver 3D');
   ok((await txt(p, '[data-accion=dis-sel][data-i="0"]')).includes('Lateral · 1') &&

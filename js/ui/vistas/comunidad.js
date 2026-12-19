@@ -1,19 +1,21 @@
+import { abrirEjemplo, galeriaEjemplos } from '../galeria.js?v=99';
+import { EJEMPLOS } from '../../ejemplos.js?v=99';
 // Explorar (portada), ficha de proyecto y perfiles: la parte de red social de Despiece.
-import { html, crudo, euros0, fechaCorta, toast, enfocarClave } from '../dom.js?v=98';
-import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=98';
-import { repintar, st } from '../store.js?v=98';
-import { ir, abrirHoja } from '../nav.js?v=98';
-import { vista3D } from '../../dibujo.js?v=98';
-import { miniatura } from '../miniatura.js?v=98';
-import { abrirVisor, botonVisor } from '../visor.js?v=98';
-import { PLANTILLAS, MATERIALES } from '../../model.js?v=98';
-import { tarjetaRetomar } from './inicio.js?v=98';
-import { medir } from '../../medir.js?v=98';
-import { sePuedeOfrecer, instalar, descartar, alPoderInstalar } from '../instalar.js?v=98';
-import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=98';
-import { retoDeLaSemana, participantes, retoAnterior, ganador, semanasConReto } from '../../retos.js?v=98';
-import { insignias, insigniasNuevas } from '../../insignias.js?v=98';
-import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, listarDesde, hechosDe, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=98';
+import { html, crudo, euros0, fechaCorta, toast, enfocarClave } from '../dom.js?v=99';
+import { icono, boton, vacio, barraTabs, avatar } from '../componentes.js?v=99';
+import { repintar, st } from '../store.js?v=99';
+import { ir, abrirHoja } from '../nav.js?v=99';
+import { vista3D } from '../../dibujo.js?v=99';
+import { miniatura } from '../miniatura.js?v=99';
+import { abrirVisor, botonVisor } from '../visor.js?v=99';
+import { PLANTILLAS, MATERIALES } from '../../model.js?v=99';
+import { tarjetaRetomar } from './inicio.js?v=99';
+import { medir } from '../../medir.js?v=99';
+import { sePuedeOfrecer, instalar, descartar, alPoderInstalar } from '../instalar.js?v=99';
+import { leerGustos, preguntado, afinidad } from '../../gustos.js?v=99';
+import { retoDeLaSemana, participantes, retoAnterior, ganador, semanasConReto } from '../../retos.js?v=99';
+import { insignias, insigniasNuevas } from '../../insignias.js?v=99';
+import { CATEGORIAS, listar, obtener, misMeGusta, alternarMeGusta, contarCopia, borrarPublicado, disenoPublicado, sesion, salir, urlFoto, subirFoto, ponerFotoProyecto, perfil, guardarPerfil, comentarios, comentar, borrarComentario, miNombre, siguiendo, seguir, cifrasSeguir, listarSiguiendo, avisos, avisosVistos, marcarAvisosVistos, guardadosCom, alternarGuardado, listarIds, listarDesde, hechosDe, MOTIVOS, denunciar, bloqueados, alternarBloqueo } from '../../comunidad.js?v=99';
 
 const POR_PAGINA = 24;
 // Lo descargado se guarda mientras dura la visita
@@ -132,7 +134,14 @@ function filtrada() {
 function rejillaHtml() {
   const reto = html`<div data-zona="reto">${retoHtml()}</div>`;
   const lista = m.lista && filtrada();
-  return lista?.length ? resultadosHtml(lista, reto) : html`${resultadosHtml(lista)}${reto}`;
+  const q = sinAcentos(m.q.trim());
+  const ejemplos = !m.verReto && m.orden !== 'siguiendo' && !m.precio && ['todo', 'casa'].includes(m.cat)
+    ? EJEMPLOS.filter(x => sinAcentos(x.nombre + ' diseñador libre').includes(q)) : [];
+  const galeria = ejemplos.length ? galeriaEjemplos(ejemplos) : '';
+  if (lista?.length) return resultadosHtml(lista, html`${galeria}${reto}`);
+  if (!lista && !q) return html`${resultadosHtml(lista)}${reto}`;
+  const vacia = ejemplos.length && lista && m.fin && !m.error;
+  return html`${galeria}${vacia ? '' : resultadosHtml(lista)}${reto}`;
 }
 function resultadosHtml(l, reto) {
   if (!m.lista) return html`<ul class="c-feed c-feed--cargando" aria-hidden="true">${[1, 2, 3, 4].map(() => html`<li class="c-post c-post--hueco"></li>`)}</ul><p class="sr-only" role="status">Cargando proyectos…</p>`;
@@ -192,7 +201,7 @@ const portadaHtml = () => (sesion() ? '' : html`<section class="c-portada" aria-
 const esNuevo = () => !Object.keys(st.progreso).length && !st.guardados.length && !st.abierto;
 const bienvenidaHtml = () => (esNuevo() ? html`<section class="c-bienvenida" aria-labelledby="h-bienvenida">
     <h2 id="h-bienvenida">Ajusta las medidas y compara el coste de la madera antes de comprar.</h2>
-    <div class="c-bienvenida__botones"><a href="#/catalogo">Elegir mueble ${icono('adelante')}</a><a href="#t=medida">Diseñar a medida ${icono('adelante')}</a></div></section>` : '');
+    <div class="c-bienvenida__botones"><a href="#/catalogo">Elegir mueble ${icono('adelante')}</a><a href="#/disenar">Diseñar en 3D ${icono('adelante')}</a></div></section>` : '');
 function explorarHtml() {
   return html`${tarjetaRetomar({ compacta: true })}${bienvenidaHtml()}
     <div class="c-buscador"><label class="sr-only" for="exp-q">Buscar proyectos</label>${icono('buscar')}
@@ -427,7 +436,7 @@ function ponerGusta(id, n) {
   for (const p of [m.detalle.get(id), ...(m.lista || []), ...[...m.perfiles.values()].flatMap(x => x?.lista || [])]) if (p && p !== 'no' && p.id === id) p.me_gusta = n;
 }
 async function gustar(id, { soloPoner = false } = {}) {
-  if (!sesion()) { (await import('../globales.js?v=98')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
+  if (!sesion()) { (await import('../globales.js?v=99')).abrirEntrar('Para dar me gusta, entra con tu correo. No hace falta contraseña.'); return; }
   if (!m.gustan) m.gustan = new Set();
   if (soloPoner && m.gustan.has(id)) { m.pop = id; repintar('todo'); setTimeout(() => { m.pop = ''; }, 700); return; }
   try {
@@ -491,6 +500,7 @@ export default {
   },
   desmontar: () => { observador?.disconnect(); observador = null; },
   acciones: {
+    'dis-ejemplo': abrirEjemplo,
     'abrir-visor': el => {
       const p = m.detalle.get(el.dataset.id);
       if (p && p !== 'no') abrirVisor(disenoPublicado(p), p.titulo);
@@ -570,7 +580,7 @@ export default {
         const datos = { title: p && p !== 'no' ? p.titulo : 'Despiece', text: p && p !== 'no' ? `${p.titulo}: piezas, lista de la compra y precio en Despiece` : '', url };
         if (p && p !== 'no' && navigator.canShare) {
           const d = disenoPublicado(p);
-          const { imagenProyecto } = await import('../compartir-imagen.js?v=98');
+          const { imagenProyecto } = await import('../compartir-imagen.js?v=99');
           const png = await imagenProyecto({ titulo: p.titulo, autor: p.autor_nombre, precio: p.coste != null ? euros0(p.coste) : '', foto: p.foto ? urlFoto(p.foto) : '', svg: d?.cajas.length ? vista3D(d.cajas, { decorativo: true }) : '' });
           const f = png && new File([png], 'despiece.png', { type: 'image/png' });
           if (f && navigator.canShare({ files: [f] })) datos.files = [f];
@@ -587,7 +597,7 @@ export default {
       toast(si ? 'Guardado: lo tienes en tu perfil' : 'Quitado de guardados');
     },
     'com-seguir': async el => {
-      if (!sesion()) { (await import('../globales.js?v=98')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=99')).abrirEntrar('Para seguir a alguien, entra con tu correo. No hace falta contraseña.'); return; }
       const id = el.dataset.id, si = !m.sigo?.has(id);
       try {
         await seguir(id, si);
@@ -600,7 +610,7 @@ export default {
       } catch (e) { toast(/42P01|404/.test(e.message) ? 'Seguir aún no está activado en el servidor.' : e.message); }
     },
     'com-denunciar': async el => {
-      if (!sesion()) { (await import('../globales.js?v=98')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
+      if (!sesion()) { (await import('../globales.js?v=99')).abrirEntrar('Para denunciar, entra con tu correo. Así evitamos denuncias falsas.'); return; }
       const { tipo, id, motivo } = el.dataset;
       try {
         const r = await denunciar(tipo, id, motivo);
