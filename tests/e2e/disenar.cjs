@@ -100,6 +100,25 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   ok(/7 piezas|7<\/dd>/.test(await p2.content()) || /piezas/.test(await txt(p2, '.c-resumen')), 'otra persona abre el enlace');
   ok(await p2.$('a[href="#/disenar"]') !== null, 'Elegir ofrece Editar piezas y formas');
   await p2.click('a[href="#/disenar"]'); await p2.waitForSelector('.c-dis-panel'); ok(true, 'y puede editarlo');
+  // Un enlace abierto en la misma pestaña no debe heredar la selección ni el historial.
+  await p.goto(B + '#/disenar?nuevo=1');
+  await p.click('[data-accion=dis-empezar][data-id=caja]');
+  await p.waitForSelector('a[href="#/catalogo"]');
+  await p.waitForURL('**/#/disenar');
+  await p.click('[data-accion=dis-duplicar]');
+  await p.click('[data-accion=dis-duplicar]');
+  await p.goto(B + '#/catalogo');
+  await p.waitForSelector('.c-disena');
+  await p.goto(B + '#/disenar');
+  await p.waitForSelector('.c-dis-panel');
+  ok(await p.isEnabled('[data-accion=dis-deshacer]') && await p.locator('[data-accion=dis-sel]').count() === 8,
+    'volver al mismo diseño conserva el historial');
+  await p.goto(url.replace('/piezas', '/elegir'));
+  await p.click('a[href="#/disenar"]');
+  await p.waitForSelector('.c-dis-panel');
+  ok(await p.isDisabled('[data-accion=dis-deshacer]') && await p.locator('[data-accion=dis-sel]').count() === 7 &&
+    await p.getAttribute('[data-accion=dis-sel][data-i="0"]', 'aria-pressed') === 'true',
+    'otro enlace empieza con la primera pieza y sin historial anterior');
   // Personalizar una plantilla del catálogo
   await p.goto(B + '#/catalogo'); await p.click('[data-accion=elegir-idea][data-id=banco-ruedas]'); await p.waitForTimeout(200);
   await p.click('a[href="#/disenar?nuevo=1"]'); await p.waitForSelector('[data-accion=dis-convertir]');

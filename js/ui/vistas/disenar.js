@@ -1,19 +1,21 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, ocultarToast, invalidarZona, poner } from '../dom.js?v=87';
-import { icono, boton } from '../componentes.js?v=87';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=87';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=87';
-import { abrirVisor } from '../visor.js?v=87';
-import { miniatura } from '../miniatura.js?v=87';
-import { MATERIALES } from '../../model.js?v=87';
-import { avisosTamano } from '../../plan.js?v=87';
-import { tablerosCasiVacios } from '../../tienda.js?v=87';
-import { ajustePiezaQueAhorra } from '../../calculo.js?v=87';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=87';
-import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=87';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=87';
+import { html, crudo, euros0, toast, ocultarToast, invalidarZona, poner } from '../dom.js?v=88';
+import { icono, boton } from '../componentes.js?v=88';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=88';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=88';
+import { abrirVisor } from '../visor.js?v=88';
+import { miniatura } from '../miniatura.js?v=88';
+import { MATERIALES } from '../../model.js?v=88';
+import { avisosTamano } from '../../plan.js?v=88';
+import { tablerosCasiVacios } from '../../tienda.js?v=88';
+import { ajustePiezaQueAhorra } from '../../calculo.js?v=88';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=88';
+import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=88';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=88';
 
 let sel = 0;
+// Un enlace puede reutilizar el objeto del proyecto, pero sustituye su lista de piezas.
+let piezasEditadas = null;
 const historia = []; // diseños anteriores para deshacer (los últimos 30)
 let giro = 0, enAltura = false, iman = true; // vista 3D: giro de la cámara y qué hace arrastrar la pieza elegida
 const ZONAS = ['dis3d', 'dispiezas', 'dispanel'];
@@ -36,6 +38,7 @@ function editar(f, zonas = 'todo') {
     const p = s.proyectos.diseno;
     f(p.dis, p);
     p.dis = limpiarDis(p.dis);
+    piezasEditadas = p.dis;
     Object.assign(p, medidasTotales(p.dis));
     sel = Math.max(0, Math.min(sel, p.dis.length - 1));
   }, { zonas, proyecto: true });
@@ -62,7 +65,6 @@ function piezasDelProyecto() {
 function empezar(lista, nombre) {
   const d = limpiarDis(lista);
   if (!d.length) { toast('Ese proyecto no tiene piezas que se puedan editar'); return; }
-  direccion = null; enAltura = false; giro = 0; sel = 0; historia.length = 0;
   cambiar(s => {
     s.plantilla = 'diseno';
     s.proyectos.diseno = proyectoDe('diseno', { nombre, dis: d, ...medidasTotales(d) });
@@ -109,7 +111,7 @@ class PlanoEditable extends HTMLElement {
   async connectedCallback() {
     if (plano || !dis().length) return;
     try {
-      const { escena } = await import('../escena.js?v=87');
+      const { escena } = await import('../escena.js?v=88');
       if (!this.isConnected || plano) return;
       if (gesto) { gesto.cargar3D = true; return; }
       liberarMotor();
@@ -349,6 +351,14 @@ function panel() {
 
 function editor() {
   const p = st.proyectos.diseno;
+  if (p.dis !== piezasEditadas) {
+    piezasEditadas = p.dis;
+    historia.length = 0;
+    sel = 0;
+    direccion = null;
+    enAltura = false;
+    giro = 0;
+  }
   return html`<h1 class="c-titulo-pantalla">${p.nombre}</h1>
     <div data-zona="dis3d">${dibujo()}</div>
     <div data-zona="dispiezas">${listaPiezas()}</div>
@@ -369,6 +379,7 @@ function deshacer() {
   cambiar(s => {
     const p = s.proyectos.diseno;
     p.dis = limpiarDis(JSON.parse(h.dis));
+    piezasEditadas = p.dis;
     Object.assign(p, medidasTotales(p.dis));
     sel = Math.min(h.sel, p.dis.length - 1);
   }, { zonas: ZONAS, proyecto: true });
