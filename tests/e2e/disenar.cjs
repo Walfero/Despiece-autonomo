@@ -16,6 +16,15 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
     (await txt(p, '[data-accion=dis-sel][data-i="1"]')).includes('Lateral · 2'), 'distingue laterales sin renombrarlos');
   if (await p.locator('plano-editable canvas').count()) {
     const canvas = p.locator('plano-editable canvas');
+    const xMarca = () => p.locator('.dis-marca').evaluate(el => el.getBoundingClientRect().x);
+    const inicial = await xMarca();
+    await p.click('[aria-label="Acercar la vista"]');
+    ok(Math.abs(await xMarca() - inicial) > 1, 'acercar cambia la proyección');
+    await p.click('[aria-label="Alejar la vista"]');
+    ok(Math.abs(await xMarca() - inicial) < 1, 'alejar revierte el zoom');
+    await p.click('[data-accion=dis-girar][data-dir="1"]');
+    await p.press('[data-accion=dis-centrar]', 'Enter');
+    ok(Math.abs(await xMarca() - inicial) < 1 && await p.isDisabled('[data-accion=dis-deshacer]'), 'centrar restaura la cámara sin editar el mueble');
     await canvas.click();
     ok(await p.inputValue('#dis-nombre') === 'Balda', 'tocar el centro de la caja elige la balda');
     const r = await canvas.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;

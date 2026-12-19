@@ -1,17 +1,17 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, poner } from '../dom.js?v=85';
-import { icono, boton } from '../componentes.js?v=85';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=85';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=85';
-import { abrirVisor } from '../visor.js?v=85';
-import { miniatura } from '../miniatura.js?v=85';
-import { MATERIALES } from '../../model.js?v=85';
-import { avisosTamano } from '../../plan.js?v=85';
-import { tablerosCasiVacios } from '../../tienda.js?v=85';
-import { ajustePiezaQueAhorra } from '../../calculo.js?v=85';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=85';
-import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=85';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=85';
+import { html, crudo, euros0, toast, poner } from '../dom.js?v=86';
+import { icono, boton } from '../componentes.js?v=86';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=86';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=86';
+import { abrirVisor } from '../visor.js?v=86';
+import { miniatura } from '../miniatura.js?v=86';
+import { MATERIALES } from '../../model.js?v=86';
+import { avisosTamano } from '../../plan.js?v=86';
+import { tablerosCasiVacios } from '../../tienda.js?v=86';
+import { ajustePiezaQueAhorra } from '../../calculo.js?v=86';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=86';
+import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=86';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=86';
 
 let sel = 0;
 const historia = []; // diseños anteriores para deshacer (los últimos 30)
@@ -103,7 +103,7 @@ class PlanoEditable extends HTMLElement {
   async connectedCallback() {
     if (plano || !dis().length) return;
     try {
-      const { escena } = await import('../escena.js?v=85');
+      const { escena } = await import('../escena.js?v=86');
       if (!this.isConnected || plano) return;
       if (gesto) { gesto.cargar3D = true; return; }
       liberarMotor();
@@ -157,7 +157,14 @@ function dibujo() {
       <button type="button" data-accion="dis-plano" data-foco="dis-plano">${plano ? 'Ver 3D' : 'Plano'}</button>
     </div>
     <plano-editable class="c-dis-3d__lienzo">${crudo(svg3D())}</plano-editable>
-    <p class="c-dis-3d__ayuda">Toca para elegir · Arrastra la pieza o el fondo</p>
+    <div class="dis-camara">
+      <p class="c-dis-3d__ayuda">Toca para elegir · Arrastra la pieza o el fondo</p>
+      ${plano ? '' : html`<div role="group" aria-label="Cámara 3D">
+        <button type="button" data-accion="dis-zoom" data-dir="menos" aria-label="Alejar la vista">−</button>
+        <button type="button" data-accion="dis-centrar" aria-label="Centrar y recuperar la vista inicial">Centrar</button>
+        <button type="button" data-accion="dis-zoom" data-dir="mas" aria-label="Acercar la vista">+</button>
+      </div>`}
+    </div>
     <div class="c-dis-3d__barra">
       <button type="button" class="c-boton c-boton--secundario c-boton--icono" data-accion="dis-girar" data-dir="-1" data-foco="dis-girar-i" aria-label="Girar la vista a la izquierda">${icono('atras')}</button>
       <button type="button" class="c-chip" aria-pressed="${enAltura ? 'true' : 'false'}" data-accion="dis-altura" data-foco="dis-altura"><span class="c-chip__texto">En altura</span></button>
@@ -367,6 +374,8 @@ export default {
     'dis-volver': () => { location.hash = '#/disenar'; },
     'dis-otro': () => { location.hash = '#/disenar?nuevo=1'; },
     'dis-seguir': () => { location.hash = rutaProyecto(idActual(st), 'piezas'); },
+    'dis-zoom': el => motor?.zoom(el.dataset.dir === 'mas' ? 0.8 : 1.25),
+    'dis-centrar': () => { direccion = null; motor?.inicio(); },
     'dis-plano': () => { plano = !plano; liberarEditor(); repintar(['dis3d']); },
     'dis-girar': el => { if (motor) { motor.girar(Number(el.dataset.dir) * Math.PI / 4); return; } giro += Number(el.dataset.dir) * Math.PI / 4; repintar(['dis3d']); },
     'dis-deshacer': () => {
