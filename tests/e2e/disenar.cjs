@@ -11,6 +11,18 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   await p.click('.c-disena'); await p.waitForSelector('.c-inicio');
   ok((await p.$$('.c-inicio')).length === 4, 'cuatro diseños de partida'); await p.screenshot({ path: S + 'inicios.png' });
   await p.click('[data-accion=dis-empezar][data-id=caja]'); await p.waitForSelector('.c-dis-panel');
+  await p.waitForFunction(() => document.querySelector('plano-editable canvas') || document.querySelector('[data-accion=dis-plano]')?.textContent === 'Ver 3D');
+  if (await p.locator('plano-editable canvas').count()) {
+    const canvas = p.locator('plano-editable canvas');
+    await canvas.click();
+    ok(await p.inputValue('#dis-nombre') === 'Balda', 'tocar el centro de la caja elige la balda');
+    const r = await canvas.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+    const antes = await p.inputValue('#dis-x');
+    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 45, y, {steps: 4}); await p.mouse.up();
+    ok(await p.inputValue('#dis-x') !== antes, 'mover la balda en perspectiva');
+    await p.click('[data-accion=dis-deshacer]');
+    ok(await p.inputValue('#dis-x') === antes, 'deshacer el movimiento 3D');
+  }
   ok(/6 piezas/.test(await txt(p, '.c-pie-accion__total')) && /€/.test(await txt(p, '.c-pie-accion__total')), 'editor con 6 piezas y precio');
   const t0 = await txt(p, '.c-pie-accion__total b');
   await p.click('.c-dis-anadir summary'); await p.click('[data-accion=dis-anadir][data-id=balda]'); await p.waitForTimeout(150);
@@ -21,7 +33,7 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   ok(await p.isChecked('#dis-bisel'), 'bisel activado');
   await p.fill('#dis-dx', '120'); await p.dispatchEvent('#dis-dx', 'change'); await p.waitForTimeout(200);
   ok(/120×/.test(await txt(p, '.c-pie-accion__total')), 'medida cambia el ancho total: ' + await txt(p, '.c-pie-accion__total'));
-  ok(/120 × 40/.test(await p.getAttribute('.c-dis-3d svg', 'aria-label')), 'el dibujo se rehace');
+  ok(/120 × 40/.test(await p.getAttribute('plano-editable [role=img]', 'aria-label')), 'el dibujo se rehace');
   { await p.locator('#dis-dy').scrollIntoViewIfNeeded(); const a = Number(await p.inputValue('#dis-dy'));
     const bb = await p.locator('[data-accion=dis-paso][data-k=dy][data-dir="1"]').boundingBox();
     await p.mouse.move(bb.x + 20, bb.y + 20); await p.mouse.down(); await p.waitForTimeout(1200); await p.mouse.up(); await p.waitForTimeout(300);
@@ -33,6 +45,8 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   await p.click('#toast [data-toast]'); await p.waitForTimeout(100);
   ok(/7 piezas/.test(await txt(p, '.c-pie-accion__total')), 'deshacer borrar');
   // Gestos en el 3D: girar arrastrando, tocar una pieza para elegirla, arrastrarla para moverla
+  // Los puntos de este bloque se calculan sobre las caras del plano SVG.
+  if (await p.locator('plano-editable canvas').count()) await p.click('[data-accion=dis-plano]');
   { await p.evaluate(() => window.scrollTo(0, 0)); const lz = p.locator('.c-dis-3d__lienzo'); const b0 = await lz.boundingBox();
     const et0 = await p.getAttribute('.c-dis-3d svg', 'aria-label');
     await p.mouse.move(b0.x + 10, b0.y + 10); await p.mouse.down(); await p.mouse.move(b0.x + 120, b0.y + 12, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(100);

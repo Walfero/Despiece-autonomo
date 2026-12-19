@@ -1,7 +1,7 @@
 // Coordenadas del despiece en milímetros. Z es el eje vertical.
-import * as T from '../../vendor/three-180.js?v=83';
-import { perfil, ejesPlano } from '../diseno.js?v=83';
-import { direccionEntrada } from '../montaje.js?v=83';
+import * as T from '../../vendor/three-180.js?v=84';
+import { perfil, ejesPlano } from '../diseno.js?v=84';
+import { direccionEntrada } from '../montaje.js?v=84';
 
 const tonos = {
   pino18: 0xe7bd87,
@@ -152,8 +152,8 @@ function pieza(c, i, centro) {
   return { grupo, base: grupo.position.clone(), c };
 }
 
-export function escena(canvas, cajas, foto = null) {
-  const renderer = foto || new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+export function escena(canvas, cajas, foto = null, editor = null) {
+  const renderer = foto || editor?.renderer || new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(32, 1, 1, 100000);
   camera.up.set(0, 0, 1);
@@ -182,7 +182,14 @@ export function escena(canvas, cajas, foto = null) {
   suelo.position.z = -h / 2 - 0.5;
   suelo.receiveShadow = true;
   scene.add(sol, relleno, suelo, new T.HemisphereLight(0xfffaff, 0xdac6af, 1.7));
-  const pintar = () => renderer.render(scene, camera);
+  function pintar() {
+    renderer.render(scene, camera);
+    const piezaActiva = piezas[editor?.indice];
+    if (piezaActiva) {
+      const punto = piezaActiva.grupo.position.clone().project(camera);
+      editor.marcar((1 + punto.x) / 2, (1 - punto.y) / 2);
+    }
+  }
   function liberar() {
     scene.traverse((o) => {
       o.geometry?.dispose();
@@ -238,14 +245,25 @@ export function escena(canvas, cajas, foto = null) {
       liberar();
     }
   }
+
+  if (editor) {
+    const elegida = piezas[editor.indice];
+    if (elegida && piezas.length > 1) elegida.grupo.traverse(o => {
+      if (o.isMesh) o.material.emissive.setHex(0x763300);
+    });
+    piezas.forEach((p, i) => { p.grupo.userData.indice = i; });
+    orbit.minPolarAngle = 0.32;
+    orbit.maxPolarAngle = 1.37;
+  }
   orbit.enablePan = false;
-  orbit.maxPolarAngle = Math.PI * 0.495;
-  orbit.minPolarAngle = 0.045;
+  if (!editor) orbit.maxPolarAngle = Math.PI * 0.495;
+  if (!editor) orbit.minPolarAngle = 0.045;
   orbit.addEventListener('change', pintar);
   function inicio() {
     const a = canvas.clientWidth / Math.max(1, canvas.clientHeight);
     const dist = Math.max((0.85 * w + 0.55 * d) / a, 0.9 * h + 0.36 * d + 0.22 * w) * 2.12 + tam * 0.33;
     camera.position.set(0.66, -1, 0.54).normalize().multiplyScalar(dist);
+    if (editor?.direccion) camera.position.copy(editor.direccion).multiplyScalar(dist);
     orbit.minDistance = tam * 0.67;
     orbit.maxDistance = dist * 3;
     orbit.update();
@@ -300,7 +318,36 @@ export function escena(canvas, cajas, foto = null) {
     camera.updateProjectionMatrix();
     pintar();
   }
+
+  // Proyecta el puntero al plano de la cara tocada. La cámara queda fija durante el arrastre.
+  function tocar(ev, vertical) {
+    const rect = canvas.getBoundingClientRect(), r = new T.Raycaster();
+    function rayo(e) {
+      r.setFromCamera({ x: (e.clientX-rect.left)*2/rect.width-1, y: 1-(e.clientY-rect.top)*2/rect.height }, camera);
+      return r.ray;
+    }
+    rayo(ev);
+    const hit = r.intersectObjects(piezas.map(p => p.grupo), true)[0];
+    if (!hit) return null;
+    const i = hit.object.parent.userData.indice, origen = hit.point;
+    const normal = vertical ? camera.position.clone().setZ(0).normalize() : camera.up;
+    return { i, delta(e) {
+      const ray = rayo(e), divisor = ray.direction.dot(normal);
+      if (Math.abs(divisor) < 0.025) return null;
+      const t = origen.clone().sub(ray.origin).dot(normal) / divisor;
+      return t > 0 ? ray.at(t, new T.Vector3()).sub(origen) : null;
+    }};
+  }
   return {
+    tocar,
+    bloquear: valor => { orbit.enabled = !valor; },
+    renderer,
+    direccion: () => camera.position.clone().divideScalar(orbit.maxDistance / 3),
+    desplazar(i, delta) {
+      const p = piezas[i];
+      p.grupo.position.copy(p.base).add(delta);
+      pintar();
+    },
     inicio,
     fase,
     separar,
@@ -317,6 +364,7 @@ export function escena(canvas, cajas, foto = null) {
       observer.disconnect();
       orbit.dispose();
       liberar();
+      if (editor) return;
       renderer.dispose();
       renderer.forceContextLoss();
     },

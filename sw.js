@@ -1,5 +1,5 @@
 // Funciona sin conexión (en la tienda a veces no hay cobertura).
-const CACHE = 'despiece-v83';
+const CACHE = 'despiece-v84';
 const ARCHIVOS = ['./', 'index.html',
   'js/huella.js', 'js/miniaturas.js', 'js/ui/miniatura.js',
   'js/ui/visor.js', 'js/ui/escena.js', 'vendor/three-180.js',

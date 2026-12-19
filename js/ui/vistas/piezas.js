@@ -1,15 +1,15 @@
 // Etapa 3: revisar las piezas, herrajes, retales y pasos de montaje.
-import { html, crudo, mm, anunciar, enfocarClave, enfocarTitulo } from '../dom.js?v=83';
-import { icono, boton } from '../componentes.js?v=83';
-import { st, cambiar, calc, plan, mem, rutaProyecto } from '../store.js?v=83';
-import { avisosTamano } from '../../plan.js?v=83';
-import { MATERIALES, textoCantos } from '../../model.js?v=83';
-import { colorPieza } from '../../dibujo.js?v=83';
-import { idActual, paramsDe } from '../../acciones.js?v=83';
-import { textoDespiece, sobrantesUtiles, textoSobrante } from '../../tienda.js?v=83';
-import { enlaceCompartir } from '../../enlace.js?v=83';
-import { enviarTexto } from '../enviar.js?v=83';
-import { contenido3D, verProyecto3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, cifrasEtapa, plural } from './comun-proyecto.js?v=83';
+import { html, crudo, mm, anunciar, enfocarClave, enfocarTitulo } from '../dom.js?v=84';
+import { icono, boton } from '../componentes.js?v=84';
+import { st, cambiar, calc, plan, mem, rutaProyecto } from '../store.js?v=84';
+import { avisosTamano } from '../../plan.js?v=84';
+import { MATERIALES, textoCantos } from '../../model.js?v=84';
+import { colorPieza } from '../../dibujo.js?v=84';
+import { idActual, paramsDe } from '../../acciones.js?v=84';
+import { textoDespiece, sobrantesUtiles, textoSobrante } from '../../tienda.js?v=84';
+import { enlaceCompartir } from '../../enlace.js?v=84';
+import { enviarTexto } from '../enviar.js?v=84';
+import { contenido3D, verProyecto3D, bloqueRetales, contenidoRetales, notaRetalesCasa, accionesRetales, cifrasEtapa, plural } from './comun-proyecto.js?v=84';
 
 function listaPiezas() {
   const { diseno } = calc();
