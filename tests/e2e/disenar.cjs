@@ -12,6 +12,8 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   ok((await p.$$('.c-inicio')).length === 4, 'cuatro diseños de partida'); await p.screenshot({ path: S + 'inicios.png' });
   await p.click('[data-accion=dis-empezar][data-id=caja]'); await p.waitForSelector('.c-dis-panel');
   await p.waitForFunction(() => document.querySelector('plano-editable canvas') || document.querySelector('[data-accion=dis-plano]')?.textContent === 'Ver 3D');
+  ok((await txt(p, '[data-accion=dis-sel][data-i="0"]')).includes('Lateral · 1') &&
+    (await txt(p, '[data-accion=dis-sel][data-i="1"]')).includes('Lateral · 2'), 'distingue laterales sin renombrarlos');
   if (await p.locator('plano-editable canvas').count()) {
     const canvas = p.locator('plano-editable canvas');
     await canvas.click();
@@ -27,6 +29,10 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   const t0 = await txt(p, '.c-pie-accion__total b');
   await p.click('.c-dis-anadir summary'); await p.click('[data-accion=dis-anadir][data-id=balda]'); await p.waitForTimeout(150);
   ok(/7 piezas/.test(await txt(p, '.c-pie-accion__total')), 'añadir balda');
+  ok(await p.locator('.c-dis-piezas').evaluate(el => {
+    const fila = el.getBoundingClientRect(), activa = el.querySelector('[aria-pressed=true]').getBoundingClientRect();
+    return activa.left >= fila.left - 1 && activa.right <= fila.right + 1;
+  }), 'la pieza añadida queda visible en la tira');
   await p.click('[data-accion=dis-forma][data-id=redondeada]'); await p.waitForTimeout(100);
   ok(await p.$('#dis-r') !== null, 'forma redondeada pide radio');
   await p.click('#dis-bisel'); await p.waitForTimeout(100);
