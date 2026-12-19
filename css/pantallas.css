@@ -364,7 +364,8 @@
 .c-dis-3d__barra { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); }
 .c-boton--icono { width: 48px; min-width: 48px; padding: 0; justify-content: center; }
 .c-dis-piezas { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--e1, 4px); scrollbar-width: thin; }
-.c-dis-piezas .c-chip { flex: none; }
+.c-dis-piezas .c-chip { flex: none; max-width: 100%; }
+.c-dis-piezas .c-chip__texto { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
 .c-dis-anadir > .c-chips { margin-top: var(--e2); }
 .c-dis-panel { display: grid; gap: var(--e3); background: var(--superficie); border: 1px solid var(--linea); box-shadow: var(--sombra); border-radius: var(--r-l); padding: var(--e4); }
 .c-dis-sub { margin: var(--e2) 0 0; font-family: var(--fuente-texto); font-size: var(--t-xs); font-weight: 700; color: var(--tinta-2); text-transform: uppercase; letter-spacing: .08em; }
@@ -1350,8 +1351,8 @@ mini-mueble > img:not([src]) { visibility:hidden; }
 .c-vista--disenar:has(plano-editable) > h1::before { display:none; }
 .dis-cota { display:flex; align-items:center; gap:8px; padding-left:6px; font-size:.875rem; }
 .dis-cota strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.dis-cota span { font: .78rem var(--fuente-mono); margin-right:auto; }
-.dis-cota button { border:1px solid; background:var(--papel); color:var(--tinta); padding:0 12px; min-height:40px; border-radius:6px; }
+.dis-cota span { flex:none; max-width:57%; text-wrap:balance; font: .78rem var(--fuente-mono); margin-right:auto; }
+.dis-cota button { flex:none; border:1px solid; background:var(--papel); color:var(--tinta); padding:0 12px; min-height:40px; border-radius:6px; }
 plano-editable { display:block; position:relative; }
 .dis-marca {
   pointer-events:none; position:absolute; transform:translate(-50%,-50%);
@@ -1369,11 +1370,11 @@ plano-editable canvas, .c-dis-3d__lienzo svg { display:block; width:100%; height
 }
 @media (max-width:1023px) {
   .c-vista--disenar:has(plano-editable) { gap:12px; }
+  .dis-cota strong { min-width: 4ch; }
   .c-dis-3d__barra { gap:4px; }
   .c-dis-3d__barra .c-chip { padding-inline:2px; font-size:.8rem; }
   .c-dis-3d__ayuda { font-size:.68rem; }
   .c-dis-piezas { flex-wrap:nowrap; overflow-x:auto; }
-  .c-dis-piezas .c-chip { flex:none; }
   .c-dis-panel :is(input, select, button) { scroll-margin-block:calc(24dvh + 220px) 130px; }
 }
 @media (max-width:1023px) and (min-height:700px) {
