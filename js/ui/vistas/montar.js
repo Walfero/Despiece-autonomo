@@ -1,23 +1,24 @@
 // Etapa 6: resumen para montar y entrada al modo taller (paso a paso).
-import { html, crudo } from '../dom.js?v=92';
-import { ensenaloHtml } from '../ensenalo.js?v=92';
-import { icono, boton } from '../componentes.js?v=92';
-import { st, calc, plan } from '../store.js?v=92';
-import { construirRuta } from '../../rutas.js?v=92';
-import { progresoTaller, tiemposPasos, textoMinutos } from '../../taller.js?v=92';
-import { ficha, textoHoras } from '../../catalogo.js?v=92';
-import { pesoMueble, kgTexto } from '../../extras.js?v=92';
-import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=92';
-import { vistaPaso } from '../../dibujo.js?v=92';
-import { abrirVisor, botonVisor } from '../visor.js?v=92';
-import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=92';
-import { textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=92';
+import { html, crudo, medidaCm } from '../dom.js?v=93';
+import { ensenaloHtml } from '../ensenalo.js?v=93';
+import { icono, boton } from '../componentes.js?v=93';
+import { st, calc, plan } from '../store.js?v=93';
+import { construirRuta } from '../../rutas.js?v=93';
+import { progresoTaller, tiemposPasos, textoMinutos } from '../../taller.js?v=93';
+import { ficha, textoHoras } from '../../catalogo.js?v=93';
+import { pesoMueble, kgTexto } from '../../extras.js?v=93';
+import { paramsDe, idActual, tallerDe } from '../../acciones.js?v=93';
+import { vistaPaso } from '../../dibujo.js?v=93';
+import { abrirVisor, botonVisor } from '../visor.js?v=93';
+import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=93';
+import { textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=93';
 
 /** Espacio que ocupa el mueble montado, en cm (ancho × fondo × alto). */
 function espacio(diseno) {
   if (!diseno.cajas.length) return '';
-  const max = k => Math.max(...diseno.cajas.map(c => c[k[0]] + c[k[1]]));
-  const [x, y, z] = [max(['x', 'dx']), max(['y', 'dy']), max(['z', 'dz'])].map(v => Math.round(v / 10));
+  const [x, y, z] = ['x', 'y', 'z'].map(k => medidaCm(
+    Math.max(...diseno.cajas.map(c => c[k] + c['d' + k])) - Math.min(...diseno.cajas.map(c => c[k]))
+  ));
   return `${x} × ${y} × ${z} cm`;
 }
 

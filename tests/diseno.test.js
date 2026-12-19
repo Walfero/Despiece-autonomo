@@ -76,3 +76,10 @@ test('partir con el tablero de la tienda: corta por el lado que más se pasa', a
   partir(d, 0, { largo: 2400, ancho: 600 });
   assert.equal(d[0].dx, 1500); assert.equal(d[0].dy + d[1].dy, 700);
 });
+
+test('montaje libre conserva alturas de piezas repetidas y mide desde la base', () => {
+  const dis = limpiarDis([-10, 8, 153].map(z => ({ n:'Balda', t:'z', m:'ply18', dx:500, dy:300, z })));
+  const d = disenoPropio({ dis, ...medidasTotales(dis) });
+  assert.equal(d.piezas.length, 1);
+  assert.match(d.pasos.join(' '), /1,8 cm del suelo.*16,3 cm del suelo/);
+});
