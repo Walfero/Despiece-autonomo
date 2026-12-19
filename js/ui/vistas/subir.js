@@ -1,16 +1,16 @@
 // Subir proyecto: fotos, título, tipo, descripción y sus piezas (escritas a mano o sacadas de un proyecto mío).
-import { miniatura } from '../miniatura.js?v=90';
-import { medir } from '../../medir.js?v=90';
-import { html, crudo, euros0, toast, esc } from '../dom.js?v=90';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=90';
-import { st, mem, repintar as pintarZonas } from '../store.js?v=90';
-import { ir } from '../nav.js?v=90';
-import { MATERIALES, PLANTILLAS } from '../../model.js?v=90';
-import { estadoVacio, proyectoDe } from '../../estado.js?v=90';
-import { hashActual } from '../../enlace.js?v=90';
-import { calcular } from '../../calculo.js?v=90';
-import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=90';
-import { retoDeLaSemana } from '../../retos.js?v=90';
+import { miniatura } from '../miniatura.js?v=91';
+import { medir } from '../../medir.js?v=91';
+import { html, crudo, medidaCm, euros0, toast, esc } from '../dom.js?v=91';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=91';
+import { st, mem, repintar as pintarZonas } from '../store.js?v=91';
+import { ir } from '../nav.js?v=91';
+import { MATERIALES, PLANTILLAS } from '../../model.js?v=91';
+import { estadoVacio, proyectoDe } from '../../estado.js?v=91';
+import { hashActual } from '../../enlace.js?v=91';
+import { calcular } from '../../calculo.js?v=91';
+import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=91';
+import { retoDeLaSemana } from '../../retos.js?v=91';
 
 const MAX_FOTOS = 6, MAX_FILAS = 40;
 const filaVacia = () => ({ nombre: '', material: 'ply18', largo: '', ancho: '', cantidad: 1 });
@@ -35,7 +35,7 @@ function preparar() {
 
 function vistaPrevia() {
   const p = f.modelo, n = p.dis.length;
-  const medidas = [p.ancho, p.fondo, p.alto].map(mm => mm / 10).join(' × ');
+  const medidas = [p.ancho, p.fondo, p.alto].map(medidaCm).join(' × ');
   return html`<section class="dis-previa" aria-label="Vista previa del diseño">
     <div>${miniatura(PLANTILLAS.diseno.fn(p), p.nombre)}</div>
     <div><b>${n} ${n === 1 ? 'pieza' : 'piezas'}</b><p>${medidas} cm</p>
@@ -216,7 +216,7 @@ export default {
         for (const [i, x] of adjuntos.entries()) { toast(`Subiendo foto ${i + 1} de ${adjuntos.length}…`); fotos.push(await subirFoto(x.file)); }
         medir('publicar');
         const p = await publicar({ titulo, descripcion, autor_nombre: autor, enlace, plantilla: tmp.plantilla, coste: coste(tmp), fotos, categoria });
-        import('./comunidad.js?v=90').then(m => m.hayNuevo()).catch(() => {});
+        import('./comunidad.js?v=91').then(m => m.hayNuevo()).catch(() => {});
         actual.fotos.forEach(x => URL.revokeObjectURL(x.url));
         if (actual === borrador) borrador = null;
         Object.assign(actual, { fotos: [], filas: [filaVacia(), filaVacia()], origen: 'piezas', proyecto: '', enviando: false });

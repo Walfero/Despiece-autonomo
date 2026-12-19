@@ -1,7 +1,7 @@
 // Coordenadas del despiece en milímetros. Z es el eje vertical.
-import * as T from '../../vendor/three-180.js?v=90';
-import { perfil, ejesPlano } from '../diseno.js?v=90';
-import { direccionEntrada } from '../montaje.js?v=90';
+import * as T from '../../vendor/three-180.js?v=91';
+import { perfil, ejesPlano } from '../diseno.js?v=91';
+import { direccionEntrada } from '../montaje.js?v=91';
 
 const tonos = {
   pino18: 0xe7bd87,
