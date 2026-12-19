@@ -181,9 +181,11 @@ const S = 'https://jfsjqrvsueoemqvagche.supabase.co';
   // Publicar el diseño de la pestaña sin hacer fotos ni volver a escribir las piezas.
   await p.goto('http://localhost:8123/#/disenar?nuevo=1');
   await p.click('[data-accion=dis-empezar][data-id=caja]');
+  ok((await p.innerText('.c-pie-accion__total')).includes('80×40×81,8'), 'el pie conserva los milímetros');
   await p.click('.dis-publicar');
   await p.waitForSelector('.dis-previa');
   await p.waitForFunction(() => document.querySelector('.dis-previa img')?.naturalWidth > 0 || !!document.querySelector('.dis-previa svg'));
+  ok((await p.innerText('.dis-previa')).includes('80 × 40 × 81,8'), 'la vista previa conserva los milímetros');
   ok((await p.innerText('.dis-previa')).includes('6 piezas'), 'vista previa antes de entrar');
   await p.click('[data-accion=com-entrar]');
   await p.fill('#com-email', 'a@b.es');
