@@ -1,7 +1,7 @@
 // Diseño propio (puro, sin DOM): piezas colocadas en 3D con forma y bisel, que se estiran al cambiar las medidas totales.
 // Pieza: { n nombre, m material, t eje (grosor del tablero o largo del listón: 'x'|'y'|'z'), x,y,z esquina, dx,dy,dz tamaño (mm),
 //          f forma ('recta'|'redondeada'|'chaflan'|'arco'|'curva'), r tamaño de la forma (mm), b canto biselado (0|1) }
-import { MATERIALES, letraPieza } from './model.js?v=97';
+import { MATERIALES, letraPieza } from './model.js?v=98';
 
 export const FORMAS = [
   ['recta', 'Recta', 'Rectangular, como sale de la tienda.'],
@@ -59,6 +59,24 @@ export function solapes(dis) {
     }
   }
   return pares;
+}
+
+/** Busca sitio para la copia sin alterar las demás piezas. Deja 2 cm de separación. */
+export function copiaLibre(dis, p) {
+  const ejes = esLineal(p.m) && p.t === 'x' ? ['y', 'x', 'z'] : EJES;
+  for (const k of ejes) {
+    const largo = 'd' + k;
+    for (const dir of [1, -1]) {
+      const posiciones = dis.map(q => dir > 0 ? q[k] + q[largo] + 20 : q[k] - p[largo] - 20)
+        .filter(v => Math.abs(v) <= 5000 && (v - p[k]) * dir >= p[largo] + 20)
+        .sort((a, b) => dir * (a - b));
+      for (const v of posiciones) {
+        const copia = { ...p, [k]: v };
+        if (!dis.some(q => solapes([q, copia]).length)) return copia;
+      }
+    }
+  }
+  return null;
 }
 
 /** Caja que envuelve todas las piezas. */
