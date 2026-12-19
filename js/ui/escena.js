@@ -1,8 +1,8 @@
-import { llevaTirador } from '../huella.js?v=95';
+import { llevaTirador } from '../huella.js?v=96';
 // Coordenadas del despiece en milímetros. Z es el eje vertical.
-import * as T from '../../vendor/three-180.js?v=95';
-import { perfil, ejesPlano } from '../diseno.js?v=95';
-import { direccionEntrada } from '../montaje.js?v=95';
+import * as T from '../../vendor/three-180.js?v=96';
+import { perfil, ejesPlano } from '../diseno.js?v=96';
+import { direccionEntrada } from '../montaje.js?v=96';
 
 const tonos = {
   pino18: 0xe7bd87,

@@ -1,17 +1,17 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, medidaCm, euros0, toast, anunciar, ocultarToast, invalidarZona, poner } from '../dom.js?v=95';
-import { icono, boton } from '../componentes.js?v=95';
-import { st, mem, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=95';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=95';
-import { abrirVisor } from '../visor.js?v=95';
-import { miniatura } from '../miniatura.js?v=95';
-import { MATERIALES } from '../../model.js?v=95';
-import { avisosTamano } from '../../plan.js?v=95';
-import { tablerosCasiVacios } from '../../tienda.js?v=95';
-import { ajustePiezaQueAhorra } from '../../calculo.js?v=95';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=95';
-import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=95';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=95';
+import { html, crudo, medidaCm, euros0, toast, anunciar, ocultarToast, invalidarZona, poner } from '../dom.js?v=96';
+import { icono, boton } from '../componentes.js?v=96';
+import { st, mem, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=96';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=96';
+import { abrirVisor } from '../visor.js?v=96';
+import { miniatura } from '../miniatura.js?v=96';
+import { MATERIALES } from '../../model.js?v=96';
+import { avisosTamano } from '../../plan.js?v=96';
+import { tablerosCasiVacios } from '../../tienda.js?v=96';
+import { ajustePiezaQueAhorra } from '../../calculo.js?v=96';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=96';
+import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=96';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, solapes, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=96';
 
 let sel = 0;
 // Un enlace puede reutilizar el objeto del proyecto, pero sustituye su lista de piezas.
@@ -119,7 +119,7 @@ class PlanoEditable extends HTMLElement {
   async connectedCallback() {
     if (plano || !dis().length) return;
     try {
-      const { escena } = await import('../escena.js?v=95');
+      const { escena } = await import('../escena.js?v=96');
       if (!this.isConnected || plano) return;
       if (gesto) { gesto.cargar3D = true; return; }
       liberarMotor();
@@ -302,10 +302,24 @@ class SelectorPiezas extends HTMLElement {
 }
 customElements.define('selector-piezas', SelectorPiezas);
 
+function avisoSolapes(pares) {
+  if (!pares.length) return '';
+  const par = pares.find(p => p.i === sel || p.j === sel) || pares[0];
+  return html`<aside class="dis-solape" aria-label="Revisar posición">
+    <strong role="status">${par.posible ? 'Posible solape' : 'Piezas superpuestas'} · ${par.mm.join(' × ')} mm</strong>
+    <div>${[par.i, par.j].map(i => html`<button type="button" class="c-enlace" data-accion="dis-revisar" data-i="${i}" data-foco="solape-${i}">${etiquetaPieza(i)}</button>`)}</div>
+    ${par.posible ? 'Comprueba si el recorte deja espacio.' : 'Revisa la posición de estas piezas.'}
+    ${pares.length > 1 ? html`Hay ${pares.length} pares que revisar.` : ''}
+  </aside>`;
+}
+
 function listaPiezas() {
   const d = dis();
+  const pares = solapes(d);
+  const afectadas = new Set(pares.flatMap(p => [p.i, p.j]));
   return html`${avisosTamano(plan()).map(a => html`<div class="c-aviso c-aviso--grave" role="note">${icono('aviso')}<p>${a}</p></div>`)}${avisoCasiVacio()}<selector-piezas class="c-chips c-dis-piezas" role="group" aria-label="Piezas">${d.map((p, i) => html`<button type="button" class="c-chip" aria-pressed="${i === sel ? 'true' : 'false'}" data-accion="dis-sel" data-i="${i}" data-foco="dis-sel-${i}">
-      <span class="c-chip__texto">${etiquetaPieza(i)}<small>${esLineal(p.m) ? `${medidaCm(p['d' + p.t])} cm` : ejesPlano(p.t).map(k => medidaCm(p['d' + k])).join(' × ')}</small></span></button>`)}</selector-piezas>
+      <span class="c-chip__texto">${afectadas.has(i) ? '⚠ ' : ''}${etiquetaPieza(i)}<small>${esLineal(p.m) ? `${medidaCm(p['d' + p.t])} cm` : ejesPlano(p.t).map(k => medidaCm(p['d' + k])).join(' × ')}</small></span></button>`)}</selector-piezas>
+    ${avisoSolapes(pares)}
     <details class="c-detalle c-dis-anadir"><summary>${icono('mas')}<span>Añadir pieza</span></summary>
       <div class="c-chips" role="group" aria-label="Añadir pieza">${[['balda', 'Balda'], ['tapa', 'Tapa'], ['lateral', 'Lateral'], ['trasera', 'Trasera'], ['frente', 'Frente'], ['pata', 'Pata'], ['travesano', 'Travesaño']]
         .map(([k, t]) => html`<button type="button" class="c-chip" data-accion="dis-anadir" data-id="${k}" data-foco="dis-anadir-${k}"><span class="c-chip__texto">${t}</span></button>`)}</div></details>`;
@@ -464,6 +478,7 @@ export default {
     },
     'dis-altura': () => { enAltura = !enAltura; repintar(['dis3d']); },
     'dis-iman': () => { iman = !iman; repintar(['dis3d']); toast(iman ? 'Las piezas se encajan solas al moverlas' : 'Movimiento libre: no se encajan'); },
+    'dis-revisar': el => { sel = Number(el.dataset.i); repintar(ZONAS); anunciarPieza(); },
     'dis-sel': el => { sel = Number(el.dataset.i) || 0; repintar(ZONAS); },
     'dis-anadir': el => {
       if (dis().length >= MAX_PIEZAS) { toast(`Máximo ${MAX_PIEZAS} piezas`); return; }

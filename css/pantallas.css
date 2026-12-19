@@ -1426,3 +1426,7 @@ plano-editable canvas, .c-dis-3d__lienzo svg { display:block; width:100%; height
   .c-dis-3d__barra .c-chip[aria-pressed=true]::before { display:none; }
   .c-dis-3d__barra .c-boton--icono { min-width:36px; width:36px; }
 }
+
+.dis-solape { margin-block:8px; padding:10px 12px; border-left:4px solid var(--tinta); background:var(--superficie-2); color:var(--tinta); font-size:.875rem; overflow-wrap:anywhere; }
+.dis-solape div { display:flex; flex-wrap:wrap; gap:0 16px; }
+.dis-solape button { min-height:44px; max-width:100%; overflow-wrap:anywhere; background:transparent; border:0; text-align:left; }
