@@ -1,7 +1,7 @@
 // Diseño propio (puro, sin DOM): piezas colocadas en 3D con forma y bisel, que se estiran al cambiar las medidas totales.
 // Pieza: { n nombre, m material, t eje (grosor del tablero o largo del listón: 'x'|'y'|'z'), x,y,z esquina, dx,dy,dz tamaño (mm),
 //          f forma ('recta'|'redondeada'|'chaflan'|'arco'|'curva'), r tamaño de la forma (mm), b canto biselado (0|1) }
-import { MATERIALES, letraPieza } from './model.js?v=94';
+import { MATERIALES, letraPieza } from './model.js?v=95';
 
 export const FORMAS = [
   ['recta', 'Recta', 'Rectangular, como sale de la tienda.'],

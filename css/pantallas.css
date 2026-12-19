@@ -1417,3 +1417,12 @@ plano-editable canvas, .c-dis-3d__lienzo svg { display:block; width:100%; height
 .dis-montaje ol { padding-left:1.6rem; overflow-wrap:anywhere; }
 .dis-montaje li { margin-block:12px; }
 .dis-montaje li::marker { font-weight:700; }
+
+.dis-precision { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.dis-precision .c-dis-sub { margin:0; }
+.dis-precision button { font:600 .85rem var(--fuente-mono); }
+[data-accion="dis-rehacer"] svg { transform:scaleX(-1); }
+@media (max-width:400px) {
+  .c-dis-3d__barra .c-chip[aria-pressed=true]::before { display:none; }
+  .c-dis-3d__barra .c-boton--icono { min-width:36px; width:36px; }
+}
