@@ -1,5 +1,5 @@
 // Insignias del perfil: se calculan con lo que ya está publicado, sin tablas nuevas.
-import { retoDeLaSemana } from './retos.js?v=86';
+import { retoDeLaSemana } from './retos.js?v=87';
 
 export const INSIGNIAS = [
   { id: 'primero', nombre: 'Primer proyecto', icono: 'estrella', pista: 'Sube tu primer proyecto', ok: d => d.proyectos >= 1 },

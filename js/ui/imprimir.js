@@ -1,15 +1,15 @@
 // PDF del proyecto y etiquetas: se pintan en #informe / #etiquetas (fuera de <main>) y se llama a print().
-import { html, crudo, poner, $, $$, mm, fechaCorta } from './dom.js?v=86';
-import { st, calc, plan } from './store.js?v=86';
-import { MATERIALES, PLANTILLAS, textoCantos } from '../model.js?v=86';
-import { euros } from '../plan.js?v=86';
-import { colorPieza, vista3D, vistaPaso } from '../dibujo.js?v=86';
-import { fasesMontaje, direccionEntrada } from '../montaje.js?v=86';
-import { enlaceCompartir } from '../enlace.js?v=86';
-import { paramsDe } from '../acciones.js?v=86';
-import { textoMostrador, unidadTexto } from '../tienda.js?v=86';
-import { transporte, consejoCoche, kgTexto } from '../extras.js?v=86';
-import { bloquesPlano } from './vistas/comun-proyecto.js?v=86';
+import { html, crudo, poner, $, $$, mm, fechaCorta } from './dom.js?v=87';
+import { st, calc, plan } from './store.js?v=87';
+import { MATERIALES, PLANTILLAS, textoCantos } from '../model.js?v=87';
+import { euros } from '../plan.js?v=87';
+import { colorPieza, vista3D, vistaPaso } from '../dibujo.js?v=87';
+import { fasesMontaje, direccionEntrada } from '../montaje.js?v=87';
+import { enlaceCompartir } from '../enlace.js?v=87';
+import { paramsDe } from '../acciones.js?v=87';
+import { textoMostrador, unidadTexto } from '../tienda.js?v=87';
+import { transporte, consejoCoche, kgTexto } from '../extras.js?v=87';
+import { bloquesPlano } from './vistas/comun-proyecto.js?v=87';
 
 function lanzar(clase, limpiar) {
   document.body.classList.add(clase);

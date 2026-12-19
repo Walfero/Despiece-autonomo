@@ -1,17 +1,17 @@
 // Modo taller: el montaje paso a paso, con letra grande, las piezas de cada paso y la pantalla encendida.
-import { html, crudo, toast } from '../dom.js?v=86';
-import { ensenaloHtml } from '../ensenalo.js?v=86';
-import { icono, boton } from '../componentes.js?v=86';
-import { st, cambiar, calc, plan, mem, rutaProyecto } from '../store.js?v=86';
-import { ir, abrirHoja, cerrarHoja } from '../nav.js?v=86';
-import { construirRuta } from '../../rutas.js?v=86';
-import { vistaPaso, colorPieza } from '../../dibujo.js?v=86';
-import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=86';
-import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas, tiemposPasos, minutosQuedan, textoMinutos } from '../../taller.js?v=86';
-import { ficha } from '../../catalogo.js?v=86';
-import { sobrantesUtiles, textoSobrante } from '../../tienda.js?v=86';
-import { idActual, tallerDe, marcarPaso, ponerPasoTaller, ponerPiezaTengo, terminarTaller, ponerNotaTaller, reiniciarTaller, ponerLetraTaller, guardarSobrantes } from '../../acciones.js?v=86';
-import { cabeceraModo, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=86';
+import { html, crudo, toast } from '../dom.js?v=87';
+import { ensenaloHtml } from '../ensenalo.js?v=87';
+import { icono, boton } from '../componentes.js?v=87';
+import { st, cambiar, calc, plan, mem, rutaProyecto } from '../store.js?v=87';
+import { ir, abrirHoja, cerrarHoja } from '../nav.js?v=87';
+import { construirRuta } from '../../rutas.js?v=87';
+import { vistaPaso, colorPieza } from '../../dibujo.js?v=87';
+import { fasesMontaje, direccionEntrada } from '../../montaje.js?v=87';
+import { pasosConPiezas, piezasChecklist, progresoTaller, cuentaPiezas, tiemposPasos, minutosQuedan, textoMinutos } from '../../taller.js?v=87';
+import { ficha } from '../../catalogo.js?v=87';
+import { sobrantesUtiles, textoSobrante } from '../../tienda.js?v=87';
+import { idActual, tallerDe, marcarPaso, ponerPasoTaller, ponerPiezaTengo, terminarTaller, ponerNotaTaller, reiniciarTaller, ponerLetraTaller, guardarSobrantes } from '../../acciones.js?v=87';
+import { cabeceraModo, bloqueWake, iniciarWake, terminarWake, accionWake, filaCheck } from './modo-comun.js?v=87';
 
 const rutaPaso = i => construirRuta({ vista: 'taller', id: idActual(st), paso: i });
 const NIVELES = ['pequena', 'media', 'grande'];

@@ -1,23 +1,27 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, poner } from '../dom.js?v=86';
-import { icono, boton } from '../componentes.js?v=86';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=86';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=86';
-import { abrirVisor } from '../visor.js?v=86';
-import { miniatura } from '../miniatura.js?v=86';
-import { MATERIALES } from '../../model.js?v=86';
-import { avisosTamano } from '../../plan.js?v=86';
-import { tablerosCasiVacios } from '../../tienda.js?v=86';
-import { ajustePiezaQueAhorra } from '../../calculo.js?v=86';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=86';
-import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=86';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=86';
+import { html, crudo, euros0, toast, ocultarToast, invalidarZona, poner } from '../dom.js?v=87';
+import { icono, boton } from '../componentes.js?v=87';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=87';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=87';
+import { abrirVisor } from '../visor.js?v=87';
+import { miniatura } from '../miniatura.js?v=87';
+import { MATERIALES } from '../../model.js?v=87';
+import { avisosTamano } from '../../plan.js?v=87';
+import { tablerosCasiVacios } from '../../tienda.js?v=87';
+import { ajustePiezaQueAhorra } from '../../calculo.js?v=87';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=87';
+import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=87';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=87';
 
 let sel = 0;
 const historia = []; // diseños anteriores para deshacer (los últimos 30)
 let giro = 0, enAltura = false, iman = true; // vista 3D: giro de la cámara y qué hace arrastrar la pieza elegida
 const ZONAS = ['dis3d', 'dispiezas', 'dispanel'];
-let borrada = null; // { p, i } para deshacer
+function cerrarAvisoBorrado() {
+  if (avisoBorrado?.isConnected) ocultarToast();
+  avisoBorrado = null;
+}
+let avisoBorrado = null;
 const esLineal = m => MATERIALES[m]?.tipo === 'lineal';
 const enDiseno = () => st.plantilla === 'diseno';
 const dis = () => st.proyectos.diseno.dis;
@@ -26,6 +30,8 @@ const cm = mm => Math.round(mm) / 10;
 /** Aplica un cambio al diseño y deja las medidas totales iguales a lo dibujado (así estirar no mueve nada). */
 function editar(f, zonas = 'todo') {
   const antes = JSON.stringify(dis()), selAntes = sel;
+  // Los campos de texto cambian sin repintar el panel para conservar el foco.
+  if (zonas !== 'todo' && !zonas.includes('dispanel')) invalidarZona(document.querySelector('[data-zona="dispanel"]'));
   cambiar(s => {
     const p = s.proyectos.diseno;
     f(p.dis, p);
@@ -33,7 +39,7 @@ function editar(f, zonas = 'todo') {
     Object.assign(p, medidasTotales(p.dis));
     sel = Math.max(0, Math.min(sel, p.dis.length - 1));
   }, { zonas, proyecto: true });
-  if (JSON.stringify(dis()) !== antes) { historia.push({ dis: antes, sel: selAntes }); if (historia.length > 30) historia.shift(); repintar(['dis3d']); }
+  if (JSON.stringify(dis()) !== antes) { cerrarAvisoBorrado(); historia.push({ dis: antes, sel: selAntes }); if (historia.length > 30) historia.shift(); repintar(['dis3d']); }
 }
 /** Si se cambiaron las medidas totales en Elegir, el estirado pasa a ser el dibujo. */
 function fijarEstirado() {
@@ -103,7 +109,7 @@ class PlanoEditable extends HTMLElement {
   async connectedCallback() {
     if (plano || !dis().length) return;
     try {
-      const { escena } = await import('../escena.js?v=86');
+      const { escena } = await import('../escena.js?v=87');
       if (!this.isConnected || plano) return;
       if (gesto) { gesto.cargar3D = true; return; }
       liberarMotor();
@@ -355,6 +361,20 @@ function pieTotal() {
   return html`<span>${dis().length} ${dis().length === 1 ? 'pieza' : 'piezas'} · ${Math.round(t.ancho / 10)}×${Math.round(t.fondo / 10)}×${Math.round(t.alto / 10)} cm · <b>${euros0(pl.total)}</b></span>`;
 }
 
+// El aviso y la barra consumen exactamente el mismo paso del historial.
+function deshacer() {
+  const h = historia.pop();
+  if (!h) return;
+  avisoBorrado = null;
+  cambiar(s => {
+    const p = s.proyectos.diseno;
+    p.dis = limpiarDis(JSON.parse(h.dis));
+    Object.assign(p, medidasTotales(p.dis));
+    sel = Math.min(h.sel, p.dis.length - 1);
+  }, { zonas: ZONAS, proyecto: true });
+  toast('Deshecho');
+}
+
 const mueve = (d, k, v) => { const p = d[sel]; if (p) p[k] = Math.round(v); };
 
 export default {
@@ -366,7 +386,7 @@ export default {
   pieTotal: () => (enDiseno() ? pieTotal() : ''),
   zonas: { distitulo: () => html`Editar · ${etiquetaPieza()}`, dis3d: dibujo, dispiezas: listaPiezas, dispanel: panel },
   montar: () => { if (enDiseno()) fijarEstirado(); for (const [t, f] of OYENTES) document.addEventListener(t, f, t === 'pointerdown'); },
-  desmontar: () => { gesto = null; liberarEditor(); for (const [t, f] of OYENTES) document.removeEventListener(t, f, t === 'pointerdown'); },
+  desmontar: () => { cerrarAvisoBorrado(); gesto = null; liberarEditor(); for (const [t, f] of OYENTES) document.removeEventListener(t, f, t === 'pointerdown'); },
   acciones: {
     'abrir-visor': () => abrirVisor(disenoPropio({ dis: dis(), ...medidasTotales(dis()) }), st.proyectos.diseno.nombre),
     'dis-empezar': el => { const x = INICIOS[el.dataset.id]; if (x) { empezar(x.dis, x.nombre === 'Desde cero' ? 'Mi diseño' : `Mi ${x.nombre.toLowerCase()}`); location.hash = '#/disenar'; } },
@@ -378,11 +398,7 @@ export default {
     'dis-centrar': () => { direccion = null; motor?.inicio(); },
     'dis-plano': () => { plano = !plano; liberarEditor(); repintar(['dis3d']); },
     'dis-girar': el => { if (motor) { motor.girar(Number(el.dataset.dir) * Math.PI / 4); return; } giro += Number(el.dataset.dir) * Math.PI / 4; repintar(['dis3d']); },
-    'dis-deshacer': () => {
-      const h = historia.pop(); if (!h) return;
-      cambiar(s => { const p = s.proyectos.diseno; p.dis = limpiarDis(JSON.parse(h.dis)); Object.assign(p, medidasTotales(p.dis)); sel = Math.min(h.sel, p.dis.length - 1); }, { zonas: ZONAS, proyecto: true });
-      toast('Deshecho');
-    },
+    'dis-deshacer': deshacer,
     'dis-rotar': () => editar(d => {
       const p = d[sel]; if (!p || esLineal(p.m)) return;
       const [u, v] = ejesPlano(p.t); [p['d' + u], p['d' + v]] = [p['d' + v], p['d' + u]];
@@ -480,10 +496,10 @@ export default {
     }, ZONAS),
     'dis-borrar': () => {
       if (dis().length <= 1) return;
-      const i = sel, p = { ...dis()[i] };
+      const i = sel, nombre = etiquetaPieza();
       editar(d => { d.splice(i, 1); }, ZONAS);
-      borrada = { p, i };
-      toast(`Borrada: ${p.n}`, { accion: 'Deshacer', alAccion: () => { if (!borrada) return; const b = borrada; borrada = null; editar(d => { d.splice(b.i, 0, b.p); sel = b.i; }, 'todo'); } });
+      toast(`Borrada: ${nombre}`, { accion: 'Deshacer', alAccion: deshacer });
+      avisoBorrado = document.querySelector('#toast [data-toast]');
     },
   },
 };
