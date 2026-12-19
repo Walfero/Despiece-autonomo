@@ -1,17 +1,17 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, ocultarToast, invalidarZona, poner } from '../dom.js?v=88';
-import { icono, boton } from '../componentes.js?v=88';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=88';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=88';
-import { abrirVisor } from '../visor.js?v=88';
-import { miniatura } from '../miniatura.js?v=88';
-import { MATERIALES } from '../../model.js?v=88';
-import { avisosTamano } from '../../plan.js?v=88';
-import { tablerosCasiVacios } from '../../tienda.js?v=88';
-import { ajustePiezaQueAhorra } from '../../calculo.js?v=88';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=88';
-import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=88';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=88';
+import { html, crudo, euros0, toast, ocultarToast, invalidarZona, poner } from '../dom.js?v=89';
+import { icono, boton } from '../componentes.js?v=89';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=89';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=89';
+import { abrirVisor } from '../visor.js?v=89';
+import { miniatura } from '../miniatura.js?v=89';
+import { MATERIALES } from '../../model.js?v=89';
+import { avisosTamano } from '../../plan.js?v=89';
+import { tablerosCasiVacios } from '../../tienda.js?v=89';
+import { ajustePiezaQueAhorra } from '../../calculo.js?v=89';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=89';
+import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=89';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=89';
 
 let sel = 0;
 // Un enlace puede reutilizar el objeto del proyecto, pero sustituye su lista de piezas.
@@ -111,7 +111,7 @@ class PlanoEditable extends HTMLElement {
   async connectedCallback() {
     if (plano || !dis().length) return;
     try {
-      const { escena } = await import('../escena.js?v=88');
+      const { escena } = await import('../escena.js?v=89');
       if (!this.isConnected || plano) return;
       if (gesto) { gesto.cargar3D = true; return; }
       liberarMotor();

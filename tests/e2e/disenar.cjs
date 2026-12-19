@@ -44,6 +44,18 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   await p.press('#dis-nombre', 'Tab');
   await p.click('[data-accion=dis-deshacer]');
   ok(await p.inputValue('#dis-nombre') === nombreAnterior, 'deshacer actualiza el campo de nombre');
+  await p.fill('#dis-nombre', 'ContrachapadoExtralargoSinSeparadores1234');
+  await p.press('#dis-nombre', 'Tab');
+  await p.click('[data-accion=dis-duplicar]');
+  await p.waitForTimeout(150);
+  ok(await p.locator('.c-dis-piezas').evaluate(el => {
+    const boton = el.querySelector('[aria-pressed=true]');
+    const fila = el.getBoundingClientRect(), r = boton.getBoundingClientRect();
+    return boton.textContent.includes('· 2') && boton.scrollWidth <= boton.clientWidth &&
+      r.left >= fila.left - 1 && r.right <= fila.right + 1;
+  }), 'el nombre largo y el número de copia caben en la fila');
+  await p.click('[data-accion=dis-deshacer]');
+  await p.click('[data-accion=dis-deshacer]');
   const t0 = await txt(p, '.c-pie-accion__total b');
   await p.click('.c-dis-anadir summary'); await p.click('[data-accion=dis-anadir][data-id=balda]'); await p.waitForTimeout(150);
   ok(/7 piezas/.test(await txt(p, '.c-pie-accion__total')), 'añadir balda');
