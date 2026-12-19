@@ -1,17 +1,17 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, medidaCm, euros0, toast, anunciar, ocultarToast, invalidarZona, poner } from '../dom.js?v=98';
-import { icono, boton } from '../componentes.js?v=98';
-import { st, mem, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=98';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=98';
-import { abrirVisor } from '../visor.js?v=98';
-import { miniatura } from '../miniatura.js?v=98';
-import { MATERIALES } from '../../model.js?v=98';
-import { avisosTamano } from '../../plan.js?v=98';
-import { tablerosCasiVacios } from '../../tienda.js?v=98';
-import { ajustePiezaQueAhorra } from '../../calculo.js?v=98';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=98';
-import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=98';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, copiaLibre, radioMaximo, solapes, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=98';
+import { html, crudo, medidaCm, euros0, toast, anunciar, ocultarToast, invalidarZona, poner } from '../dom.js?v=99';
+import { icono, boton } from '../componentes.js?v=99';
+import { st, mem, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=99';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=99';
+import { abrirVisor } from '../visor.js?v=99';
+import { miniatura } from '../miniatura.js?v=99';
+import { MATERIALES } from '../../model.js?v=99';
+import { avisosTamano } from '../../plan.js?v=99';
+import { tablerosCasiVacios } from '../../tienda.js?v=99';
+import { ajustePiezaQueAhorra } from '../../calculo.js?v=99';
+import { empezar, abrirEjemplo, galeriaEjemplos } from '../galeria.js?v=99';
+import { idActual } from '../../acciones.js?v=99';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, copiaLibre, radioMaximo, solapes, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=99';
 
 let sel = 0;
 // Un enlace puede reutilizar el objeto del proyecto, pero sustituye su lista de piezas.
@@ -70,18 +70,6 @@ function piezasDelProyecto() {
   });
 }
 
-function empezar(lista, nombre) {
-  const d = limpiarDis(lista);
-  if (!d.length) { toast('Ese proyecto no tiene piezas que se puedan editar'); return; }
-  cambiar(s => {
-    s.plantilla = 'diseno';
-    s.proyectos.diseno = proyectoDe('diseno', { nombre, dis: d, ...medidasTotales(d) });
-    s.abierto = null;
-    s.progreso.ses = progresoVacio(); soltarRetalesSes(s);
-    marcarHito(s, 'elegir', 'ses');
-  });
-}
-
 // ---------- Pantalla de inicio: de qué partir ----------
 function inicios() {
   const otro = !enDiseno() && (st.abierto || st.progreso.ses) ? st.proyectos[st.plantilla] : null;
@@ -91,7 +79,8 @@ function inicios() {
       <span class="c-inicio__dibujo">${x.dis.length ? miniatura(disenoPropio({ dis: x.dis, ...medidasTotales(limpiarDis(x.dis)) })) : icono('lapiz','c-icono--grande')}</span>
       <span class="c-inicio__texto">${x.nombre}</span></button></li>`)}</ul>
     ${otro ? html`<p class="c-nota">¿Prefieres partir de lo que estabas haciendo?</p>${boton({ texto: `Personalizar «${otro.nombre}»`, tipo: 'secundario', accion: 'dis-convertir', icono: 'lapiz', bloque: true })}` : ''}
-    ${enDiseno() ? boton({ texto: 'Volver a mi diseño', tipo: 'primario', accion: 'dis-volver', bloque: true }) : ''}`;
+    ${enDiseno() ? boton({ texto: 'Volver a mi diseño', tipo: 'primario', accion: 'dis-volver', bloque: true }) : ''}
+    ${galeriaEjemplos()}`;
 }
 
 // ---------- Editor ----------
@@ -119,7 +108,7 @@ class PlanoEditable extends HTMLElement {
   async connectedCallback() {
     if (plano || !dis().length) return;
     try {
-      const { escena } = await import('../escena.js?v=98');
+      const { escena } = await import('../escena.js?v=99');
       if (!this.isConnected || plano) return;
       if (gesto) { gesto.cargar3D = true; return; }
       liberarMotor();
@@ -439,6 +428,7 @@ export default {
   desmontar: () => { cerrarAvisoBorrado(); gesto = null; liberarEditor(); for (const [t, f] of OYENTES) document.removeEventListener(t, f, t === 'pointerdown'); },
   acciones: {
     'abrir-visor': () => abrirVisor(disenoPropio({ dis: dis(), ...medidasTotales(dis()) }), st.proyectos.diseno.nombre),
+    'dis-ejemplo': abrirEjemplo,
     'dis-empezar': el => { const x = INICIOS[el.dataset.id]; if (x) { empezar(x.dis, x.nombre === 'Desde cero' ? 'Mi diseño' : `Mi ${x.nombre.toLowerCase()}`); location.hash = '#/disenar'; } },
     'dis-convertir': () => { const nombre = st.proyectos[st.plantilla].nombre; empezar(piezasDelProyecto(), `${nombre} (mío)`); location.hash = '#/disenar'; },
     'dis-volver': () => { location.hash = '#/disenar'; },

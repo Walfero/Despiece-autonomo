@@ -1,10 +1,10 @@
 // Cálculo del proyecto en edición, con memoria (puro, sin DOM).
-import { PLANTILLAS, MATERIALES } from './model.js?v=98';
-import { planTodas, planTienda, mejorMezcla } from './plan.js?v=98';
-import { conAcabado } from './extras.js?v=98';
-import { ficha } from './catalogo.js?v=98';
-import { copia, proyectoDe } from './estado.js?v=98';
-import { limpiarDis, medidasTotales, ejesPlano } from './diseno.js?v=98';
+import { PLANTILLAS, MATERIALES } from './model.js?v=99';
+import { planTodas, planTienda, mejorMezcla } from './plan.js?v=99';
+import { conAcabado } from './extras.js?v=99';
+import { ficha } from './catalogo.js?v=99';
+import { copia, proyectoDe } from './estado.js?v=99';
+import { limpiarDis, medidasTotales, ejesPlano } from './diseno.js?v=99';
 const esLineal = m => MATERIALES[m]?.tipo === 'lineal';
 
 const MAX = 60;
