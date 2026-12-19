@@ -1,7 +1,7 @@
 // Diseño propio (puro, sin DOM): piezas colocadas en 3D con forma y bisel, que se estiran al cambiar las medidas totales.
 // Pieza: { n nombre, m material, t eje (grosor del tablero o largo del listón: 'x'|'y'|'z'), x,y,z esquina, dx,dy,dz tamaño (mm),
 //          f forma ('recta'|'redondeada'|'chaflan'|'arco'|'curva'), r tamaño de la forma (mm), b canto biselado (0|1) }
-import { MATERIALES, letraPieza } from './model.js?v=95';
+import { MATERIALES, letraPieza } from './model.js?v=96';
 
 export const FORMAS = [
   ['recta', 'Recta', 'Rectangular, como sale de la tienda.'],
@@ -41,6 +41,21 @@ export function limpiarPieza(x) {
   return p;
 }
 export const limpiarDis = lista => (Array.isArray(lista) ? lista.slice(0, MAX_PIEZAS).map(limpiarPieza) : []);
+
+/** Volumen común de las cajas en mm. Un canto o cara compartida no es un solape.
+ * En piezas perfiladas la caja incluye zonas recortadas, así que solo es un indicio. */
+export function solapes(dis) {
+  const pares = [];
+  const perfilada = p => !!(p.b || (p.f !== 'recta' && p.r));
+  for (let i = 0; i < dis.length; i++) {
+    for (let j = i + 1; j < dis.length; j++) {
+      const a = dis[i], b = dis[j];
+      const mm = EJES.map(k => Math.min(a[k] + a['d' + k], b[k] + b['d' + k]) - Math.max(a[k], b[k]));
+      if (mm.every(n => n > 0)) pares.push({ i, j, mm, posible: perfilada(a) || perfilada(b) });
+    }
+  }
+  return pares;
+}
 
 /** Caja que envuelve todas las piezas. */
 export function envolvente(dis) {

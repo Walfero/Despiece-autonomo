@@ -1,16 +1,17 @@
+import { solapes } from '../../diseno.js?v=96';
 // Subir proyecto: fotos, título, tipo, descripción y sus piezas (escritas a mano o sacadas de un proyecto mío).
-import { miniatura } from '../miniatura.js?v=95';
-import { medir } from '../../medir.js?v=95';
-import { html, crudo, medidaCm, euros0, toast, esc } from '../dom.js?v=95';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=95';
-import { st, mem, repintar as pintarZonas } from '../store.js?v=95';
-import { ir } from '../nav.js?v=95';
-import { MATERIALES, PLANTILLAS } from '../../model.js?v=95';
-import { estadoVacio, proyectoDe } from '../../estado.js?v=95';
-import { hashActual } from '../../enlace.js?v=95';
-import { calcular } from '../../calculo.js?v=95';
-import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=95';
-import { retoDeLaSemana } from '../../retos.js?v=95';
+import { miniatura } from '../miniatura.js?v=96';
+import { medir } from '../../medir.js?v=96';
+import { html, crudo, medidaCm, euros0, toast, esc } from '../dom.js?v=96';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=96';
+import { st, mem, repintar as pintarZonas } from '../store.js?v=96';
+import { ir } from '../nav.js?v=96';
+import { MATERIALES, PLANTILLAS } from '../../model.js?v=96';
+import { estadoVacio, proyectoDe } from '../../estado.js?v=96';
+import { hashActual } from '../../enlace.js?v=96';
+import { calcular } from '../../calculo.js?v=96';
+import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=96';
+import { retoDeLaSemana } from '../../retos.js?v=96';
 
 const MAX_FOTOS = 6, MAX_FILAS = 40;
 const filaVacia = () => ({ nombre: '', material: 'ply18', largo: '', ancho: '', cantidad: 1 });
@@ -42,6 +43,7 @@ function vistaPrevia() {
     <div><b>${n} ${n === 1 ? 'pieza' : 'piezas'}</b><p>${medidas} cm</p>
     <a class="c-enlace" href="#/disenar">Editar diseño</a></div>
   </section>
+  ${solapes(p.dis).length ? html`<p class="dis-solape" role="note">Hay piezas que podrían solaparse. Revisa las marcadas en el diseñador antes de publicar.</p>` : ''}
   <details class="c-detalle dis-montaje">
     <summary>Revisar montaje · ${modelo.pasos.length} pasos</summary>
     <p class="c-nota">La app propone este orden según la altura de las piezas. No comprueba las uniones ni la estabilidad. Si cambiarías algún paso, explícalo en «Cuéntalo».</p>
@@ -222,7 +224,7 @@ export default {
         for (const [i, x] of adjuntos.entries()) { toast(`Subiendo foto ${i + 1} de ${adjuntos.length}…`); fotos.push(await subirFoto(x.file)); }
         medir('publicar');
         const p = await publicar({ titulo, descripcion, autor_nombre: autor, enlace, plantilla: tmp.plantilla, coste: coste(tmp), fotos, categoria });
-        import('./comunidad.js?v=95').then(m => m.hayNuevo()).catch(() => {});
+        import('./comunidad.js?v=96').then(m => m.hayNuevo()).catch(() => {});
         actual.fotos.forEach(x => URL.revokeObjectURL(x.url));
         if (actual === borrador) borrador = null;
         Object.assign(actual, { fotos: [], filas: [filaVacia(), filaVacia()], origen: 'piezas', proyecto: '', enviando: false });

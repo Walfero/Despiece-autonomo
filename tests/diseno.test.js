@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { INICIOS, limpiarDis, disenoPropio, medidasTotales, estirar, compactar, expandir, piezaNueva, perfil, MAX_PIEZAS } from '../js/diseno.js';
+import { solapes, INICIOS, limpiarDis, disenoPropio, medidasTotales, estirar, compactar, expandir, piezaNueva, perfil, MAX_PIEZAS } from '../js/diseno.js';
 import { parseRuta, construirRuta } from '../js/rutas.js';
 
 test('los diseños de partida dan piezas, herrajes y pasos', () => {
@@ -82,4 +82,13 @@ test('montaje libre conserva alturas de piezas repetidas y mide desde la base', 
   const d = disenoPropio({ dis, ...medidasTotales(dis) });
   assert.equal(d.piezas.length, 1);
   assert.match(d.pasos.join(' '), /1,8 cm del suelo.*16,3 cm del suelo/);
+});
+
+test('solapes distingue contacto, hueco, intersección de 1 mm y recorte', () => {
+  const a = { x:-50, y:0, z:0, dx:100, dy:200, dz:18, f:'recta' };
+  const b = { ...a, x:49 };
+  assert.deepEqual(solapes([a, { ...b, x:50 }, { ...b, x:151 }]), []);
+  assert.deepEqual(solapes([a,b]), [{ i:0, j:1, mm:[1,200,18], posible:false }]);
+  assert.equal(solapes([a,{ ...b, f:'arco', r:20 }])[0].posible, true);
+  assert.deepEqual(solapes([a,{ ...b, z:18 }]), []);
 });

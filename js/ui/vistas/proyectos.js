@@ -1,15 +1,15 @@
 // Mis proyectos: abrir, duplicar, renombrar y borrar (con deshacer).
-import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc, poner } from '../dom.js?v=95';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=95';
-import { st, cambiar, mem, rutaProyecto } from '../store.js?v=95';
-import { PLANTILLAS } from '../../model.js?v=95';
-import { proyectoDe } from '../../estado.js?v=95';
-import { miniatura } from '../miniatura.js?v=95';
-import { borrar, deshacerBorrado, duplicar, renombrar, retomarTaller } from '../../acciones.js?v=95';
-import { costeGuardado } from '../../calculo.js?v=95';
-import { etapaDe, costeFila } from './inicio.js?v=95';
-import { construirRuta } from '../../rutas.js?v=95';
-import { leerPapelera, echarAPapelera, sacarDePapelera, vaciarPapelera, haceCuanto } from '../../papelera.js?v=95';
+import { html, fechaCorta, euros0, toast, enfocarClave, enfocarTitulo, esc, poner } from '../dom.js?v=96';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=96';
+import { st, cambiar, mem, rutaProyecto } from '../store.js?v=96';
+import { PLANTILLAS } from '../../model.js?v=96';
+import { proyectoDe } from '../../estado.js?v=96';
+import { miniatura } from '../miniatura.js?v=96';
+import { borrar, deshacerBorrado, duplicar, renombrar, retomarTaller } from '../../acciones.js?v=96';
+import { costeGuardado } from '../../calculo.js?v=96';
+import { etapaDe, costeFila } from './inicio.js?v=96';
+import { construirRuta } from '../../rutas.js?v=96';
+import { leerPapelera, echarAPapelera, sacarDePapelera, vaciarPapelera, haceCuanto } from '../../papelera.js?v=96';
 
 /** Montaje del guardado: null si no se ha empezado; si no, { paso, n, hechos, terminado }. */
 function montajeDe(g) {
