@@ -1,18 +1,18 @@
 // Etapa 1-2: elegir material y ajustar las medidas.
-import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=85';
-import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=85';
-import { st, cambiar, calc, plan, mem } from '../store.js?v=85';
-import { precioPorMaterial, ajusteQueAhorra } from '../../calculo.js?v=85';
-import { avisosTamano } from '../../plan.js?v=85';
-import { tablerosCasiVacios, textoCasiVacio } from '../../tienda.js?v=85';
-import { ficha, porId, textoHoras } from '../../catalogo.js?v=85';
-import { pesoMueble, kgTexto } from '../../extras.js?v=85';
-import { MATERIALES } from '../../model.js?v=85';
-import { letraPieza } from '../../model.js?v=85';
-import { colorPieza } from '../../dibujo.js?v=85';
-import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=85';
-import { zona, contenido3D, verProyecto3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=85';
-import { herramientasFaltan } from '../../filtros.js?v=85';
+import { html, crudo, euros0, toast, $$, $, esc, anunciar, enfocarTitulo } from '../dom.js?v=86';
+import { icono, boton, chips, stepper, interruptor, etiquetaDif } from '../componentes.js?v=86';
+import { st, cambiar, calc, plan, mem } from '../store.js?v=86';
+import { precioPorMaterial, ajusteQueAhorra } from '../../calculo.js?v=86';
+import { avisosTamano } from '../../plan.js?v=86';
+import { tablerosCasiVacios, textoCasiVacio } from '../../tienda.js?v=86';
+import { ficha, porId, textoHoras } from '../../catalogo.js?v=86';
+import { pesoMueble, kgTexto } from '../../extras.js?v=86';
+import { MATERIALES } from '../../model.js?v=86';
+import { letraPieza } from '../../model.js?v=86';
+import { colorPieza } from '../../dibujo.js?v=86';
+import { ponerParam, restablecer, anadirFila, quitarFila, ponerFila, paramsDe, plantillaDe, marcarHito, progresoDe } from '../../acciones.js?v=86';
+import { zona, contenido3D, verProyecto3D, textoFaltan, listaHerramientas, accionesHerramientas } from './comun-proyecto.js?v=86';
+import { herramientasFaltan } from '../../filtros.js?v=86';
 
 const ZONAS_VIVAS = ['vista3d', 'avisos', 'resumen', 'ficha', 'material'];
 

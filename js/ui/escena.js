@@ -1,7 +1,7 @@
 // Coordenadas del despiece en milímetros. Z es el eje vertical.
-import * as T from '../../vendor/three-180.js?v=85';
-import { perfil, ejesPlano } from '../diseno.js?v=85';
-import { direccionEntrada } from '../montaje.js?v=85';
+import * as T from '../../vendor/three-180.js?v=86';
+import { perfil, ejesPlano } from '../diseno.js?v=86';
+import { direccionEntrada } from '../montaje.js?v=86';
 
 const tonos = {
   pino18: 0xe7bd87,
@@ -259,11 +259,11 @@ export function escena(canvas, cajas, foto = null, editor = null) {
   if (!editor) orbit.maxPolarAngle = Math.PI * 0.495;
   if (!editor) orbit.minPolarAngle = 0.045;
   orbit.addEventListener('change', pintar);
-  function inicio() {
+  function inicio(restaurar = false) {
     const a = canvas.clientWidth / Math.max(1, canvas.clientHeight);
     const dist = Math.max((0.85 * w + 0.55 * d) / a, 0.9 * h + 0.36 * d + 0.22 * w) * 2.12 + tam * 0.33;
     camera.position.set(0.66, -1, 0.54).normalize().multiplyScalar(dist);
-    if (editor?.direccion) camera.position.copy(editor.direccion).multiplyScalar(dist);
+    if (!restaurar && editor?.direccion) camera.position.copy(editor.direccion).multiplyScalar(dist);
     orbit.minDistance = tam * 0.67;
     orbit.maxDistance = dist * 3;
     orbit.update();
@@ -348,7 +348,7 @@ export function escena(canvas, cajas, foto = null, editor = null) {
       p.grupo.position.copy(p.base).add(delta);
       pintar();
     },
-    inicio,
+    inicio: () => inicio(true),
     fase,
     separar,
     zoom(k) {

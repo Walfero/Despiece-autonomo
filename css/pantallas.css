@@ -1382,3 +1382,18 @@ plano-editable canvas, .c-dis-3d__lienzo svg { display:block; width:100%; height
 @media (max-width:360px) {
   .c-dis-3d__barra .c-boton--icono { min-width:36px; width:36px; }
 }
+
+.dis-camara { display:flex; align-items:center; gap:8px; margin:4px 0 8px; }
+.dis-camara .c-dis-3d__ayuda { flex:1; margin:0; text-wrap:balance; }
+.dis-camara [role=group] { display:flex; border:1px solid var(--tinta); border-radius:8px; background:var(--papel); }
+.dis-camara button { border:0; border-radius:7px; color:var(--tinta); background:transparent; min-width:42px; min-height:42px; font-size:1.2rem; }
+.dis-camara [data-accion=dis-centrar] { border-radius:0; border-inline:1px solid var(--linea); }
+.dis-camara [data-accion=dis-centrar] { font-size:.8rem; font-weight:600; padding:0 6px; }
+.dis-camara button:active { background:var(--tinta); color:var(--papel); }
+@media (max-width:360px) {
+  .dis-camara { gap:4px; }
+  .dis-camara button { min-width:36px; }
+}
+@media (min-width:1024px) and (min-height:521px) {
+  .c-dis-3d:has(.dis-camara button) canvas { height:clamp(125px,calc(100dvh - 398px),620px); }
+}
