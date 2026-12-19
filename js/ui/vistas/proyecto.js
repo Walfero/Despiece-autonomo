@@ -1,17 +1,18 @@
+import { faltantes } from '../../plan.js?v=94';
 // Marco del proyecto: cabecera con progreso, pie con "Siguiente" y las cinco etapas.
-import { html, euros0 } from '../dom.js?v=93';
-import { icono, boton, progresoHitos, etiqueta } from '../componentes.js?v=93';
-import { st, plan, cambiar, rutaProyecto } from '../store.js?v=93';
-import { ir } from '../nav.js?v=93';
-import { terminar } from '../globales.js?v=93';
-import { ETAPAS, HITOS, construirRuta } from '../../rutas.js?v=93';
-import { idActual, marcarHito, progresoDe } from '../../acciones.js?v=93';
-import { PLANTILLAS } from '../../model.js?v=93';
+import { html, euros0 } from '../dom.js?v=94';
+import { icono, boton, progresoHitos, etiqueta } from '../componentes.js?v=94';
+import { st, plan, cambiar, rutaProyecto } from '../store.js?v=94';
+import { ir } from '../nav.js?v=94';
+import { terminar } from '../globales.js?v=94';
+import { ETAPAS, HITOS, construirRuta } from '../../rutas.js?v=94';
+import { idActual, marcarHito, progresoDe } from '../../acciones.js?v=94';
+import { PLANTILLAS } from '../../model.js?v=94';
 
 /** Cada etapa se descarga al entrar en ella. */
 const ETAPA_VISTAS = {
-  elegir: () => import('./elegir.js?v=93'), piezas: () => import('./piezas.js?v=93'), compra: () => import('./compra.js?v=93'),
-  cortes: () => import('./cortes.js?v=93'), montar: () => import('./montar.js?v=93'),
+  elegir: () => import('./elegir.js?v=94'), piezas: () => import('./piezas.js?v=94'), compra: () => import('./compra.js?v=94'),
+  cortes: () => import('./cortes.js?v=94'), montar: () => import('./montar.js?v=94'),
 };
 const SIGUIENTE = { elegir: 'Piezas', piezas: 'Comprar', compra: 'Cortar', cortes: 'Montar', montar: '' };
 const rutaTaller = id => construirRuta({ vista: 'taller', id });
@@ -47,6 +48,7 @@ function cabecera(ctx) {
 
 function pieTotal() {
   const pl = plan();
+  if (faltantes(pl).length) return html`<span>Subtotal <b>≈ ${euros0(pl.total)}</b> · Lista incompleta</span>`;
   return html`<span>Total <b>${pl.aprox >= 0.5 ? '≈ ' : ''}${euros0(pl.total)}</b> · ${pl.tienda.nombre}</span>${pl.aprox >= 0.5 ? etiqueta('aprox', 'Aproximado') : ''}`;
 }
 function pie(ctx) {

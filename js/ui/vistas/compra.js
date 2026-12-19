@@ -1,18 +1,18 @@
 // Etapa 4: comparar tiendas, acabado, precios editables y lista de la compra.
-import { html, toast, invalidar, enfocarClave, poner, euros0 } from '../dom.js?v=93';
-import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=93';
-import { st, cambiar, calc, plan } from '../store.js?v=93';
-import { construirRuta } from '../../rutas.js?v=93';
-import { euros } from '../../plan.js?v=93';
-import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=93';
-import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=93';
-import { ponerTienda, ponerAcabado, ponerParam, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=93';
-import { enlaceCompartir } from '../../enlace.js?v=93';
-import { textoCompra, unidadTexto, quedaPorComprar, tablerosCasiVacios, textoCasiVacio } from '../../tienda.js?v=93';
-import { imprimirProyecto } from '../imprimir.js?v=93';
-import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=93';
-import { enviarTexto } from '../enviar.js?v=93';
-import { materialQueAhorra } from '../../calculo.js?v=93';
+import { html, toast, invalidar, enfocarClave, poner, euros0 } from '../dom.js?v=94';
+import { icono, boton, chips, etiquetaPrecio } from '../componentes.js?v=94';
+import { st, cambiar, calc, plan } from '../store.js?v=94';
+import { construirRuta } from '../../rutas.js?v=94';
+import { euros, faltantes, etiquetaImporte } from '../../plan.js?v=94';
+import { FECHA_PRECIOS, enlaceBusqueda } from '../../precios.js?v=94';
+import { ACABADOS, transporte, consejoCoche, kgTexto } from '../../extras.js?v=94';
+import { ponerTienda, ponerAcabado, ponerParam, ponerPrecio, restablecerPrecios, marcarComprado, compradoDe, paramsDe, idActual } from '../../acciones.js?v=94';
+import { enlaceCompartir } from '../../enlace.js?v=94';
+import { textoCompra, unidadTexto, quedaPorComprar, tablerosCasiVacios, textoCasiVacio } from '../../tienda.js?v=94';
+import { imprimirProyecto } from '../imprimir.js?v=94';
+import { cifrasEtapa, cuentaMaterial } from './comun-proyecto.js?v=94';
+import { enviarTexto } from '../enviar.js?v=94';
+import { materialQueAhorra } from '../../calculo.js?v=94';
 
 const TODAS = ['resumen', 'comparativa', 'acabado', 'lista', 'transporte'];
 const opts = { zonas: TODAS, proyecto: true };
@@ -21,28 +21,34 @@ const opts = { zonas: TODAS, proyecto: true };
 function resumen() {
   const pl = plan();
   const { tableros, listones } = cuentaMaterial(pl);
+  const faltan = faltantes(pl);
+  const total = calc().diseno.piezas.reduce((n, p) => n + p.cantidad, 0);
+  const aviso = faltan.some(a => a.startsWith('No hay precio'))
+    ? 'Faltan precios de materiales o herrajes.'
+    : `Solo se incluyen ${total - faltan.length} de ${total} piezas. Revisa las medidas.`;
   const prods = pl.lineas.filter(l => l.cantidad > 0).length;
   const kg = transporte(pl).kg;
   return html`<div class="c-resumen-compra">
-      <p class="c-resumen-compra__total"><span>Total en ${pl.tienda.nombre}</span><b>${pl.aprox >= 0.5 ? '≈ ' : ''}${euros(pl.total)}</b>
-        ${pl.aprox >= 0.5 ? html`<small>Entre ${euros(pl.total - pl.margen)} y ${euros(pl.total + pl.margen)}</small>` : html`<small>Todos los precios confirmados</small>`}</p>
+      <p class="c-resumen-compra__total"><span>${etiquetaImporte(pl)} en ${pl.tienda.nombre}</span><b>${pl.aprox >= 0.5 ? '≈ ' : ''}${euros(pl.total)}</b>
+        ${faltan.length ? html`<strong role="alert">Lista incompleta. ${aviso}</strong>` : pl.aprox >= 0.5 ? html`<small>Entre ${euros(pl.total - pl.margen)} y ${euros(pl.total + pl.margen)}</small>` : html`<small>Todos los precios confirmados</small>`}</p>
       ${cifrasEtapa([[prods, prods === 1 ? 'producto' : 'productos'], tableros ? [tableros, tableros === 1 ? 'tablero' : 'tableros'] : null, listones ? [listones, listones === 1 ? 'listón' : 'listones'] : null, kg ? [kgTexto(kg), 'a cargar'] : null], 'Resumen de la compra')}</div>`;
 }
 
 function comparativa() {
   const { planes, mezcla, minTotal } = calc();
   const act = plan();
+  const comparables = planes.every(p => !faltantes(p).length);
   const ahorro = minTotal - mezcla.total;
   return html`<div class="c-tiendas">${planes.map(p => html`
     <button type="button" class="c-tienda" aria-pressed="${String(p.tienda.id === act.tienda.id)}" data-accion="tienda" data-id="${p.tienda.id}" data-foco="tienda-${p.tienda.id}" style="--c:${p.tienda.color}">
       <span class="c-tienda__nombre">${p.tienda.nombre}</span>
       <b class="c-tienda__total">${euros(p.total)}</b>
-      ${p.total === minTotal ? html`<small class="c-tienda__barata">${icono('estrella')}Más barata</small>` : html`<small>+${euros(p.total - minTotal)}</small>`}
+      ${!comparables ? html`<small>${faltantes(p).length ? 'Subtotal' : 'Lista completa'}</small>` : p.total === minTotal ? html`<small class="c-tienda__barata">${icono('estrella')}Más barata</small>` : html`<small>+${euros(p.total - minTotal)}</small>`}
     </button>`)}</div>
-    ${mezcla.tiendas.length > 1 && ahorro >= 5 ? html`<details class="c-detalle c-detalle--tarjeta"><summary>Mezclando tiendas ahorras ${euros(ahorro)}, pero irás a ${mezcla.tiendas.length} tiendas</summary>
+    ${comparables && mezcla.tiendas.length > 1 && ahorro >= 5 ? html`<details class="c-detalle c-detalle--tarjeta"><summary>Mezclando tiendas ahorras ${euros(ahorro)}, pero irás a ${mezcla.tiendas.length} tiendas</summary>
       <p class="c-nota">Total mezclando: <b>${euros(mezcla.total)}</b></p>
       <ul class="c-filas c-filas--lista">${mezcla.elegidas.map(e => html`<li><span>${e.linea.nombre} ×${e.linea.cantidad}</span><span>${e.tienda.nombre} · ${euros(e.linea.subtotal)}</span></li>`)}</ul></details>` : ''}
-    ${materialBarato()}`;
+    ${comparables ? materialBarato() : ''}`;
 }
 
 /** Otro material de la plantilla bastante más barato: se dice con su pega y se cambia con un toque. */
@@ -75,7 +81,7 @@ const textoQueda = (pl, comp) => html`Ya tienes parte: te queda por comprar <b>$
 function lista() {
   const pl = plan();
   const comp = compradoDe(st, pl.tienda.id);
-  const faltan = pl.avisos.filter(a => /no cabe|más larga|No hay precio/.test(a));
+  const faltan = faltantes(pl);
   // Piezas demasiado pequeñas para la sierra de la tienda: mejor saberlo antes de ir, no al llegar al mostrador
   const pequenas = pl.avisos.filter(a => /menos de 23 cm/.test(a))
     .map(a => a.replace(/^Las piezas (.+?) miden/, (_, l) => `Las piezas ${[...new Set(l.split(', ').map(x => x.replace(/\d+$/, '')))].join(', ')} miden`));
@@ -105,7 +111,7 @@ function lista() {
       <div class="c-linea__desc"><b>${pl.cortes} cortes en tienda</b><small>${pl.tienda.corte.nota}</small></div>
       <div class="c-linea__precio"><button type="button" class="c-precio" data-accion="editar-precio" data-mat="corte" data-nombre="el corte" data-foco="precio-corte" aria-label="${textoCorte}. Cambiar precio del corte">${textoCorte}</button><b>${euros(pl.costeCortes)}</b></div></li>
     </ul>
-    <div class="c-total"><span>Total en ${pl.tienda.nombre}</span><b>${euros(pl.total)}</b></div>
+    <div class="c-total"><span>${etiquetaImporte(pl)} en ${pl.tienda.nombre}</span><b>${euros(pl.total)}</b></div>
     <p class="c-queda" id="c-queda" role="status"${Object.values(comp).some(Boolean) ? '' : ' hidden'}>${textoQueda(pl, comp)}</p>
     <div class="c-fiabilidad">
       <div class="c-barra c-barra--ok" role="img" aria-label="${Math.round(pct)} % del total con precio visto en la web"><span style="width:${pct.toFixed(1)}%"></span></div>
@@ -156,8 +162,8 @@ function editarPrecio(btn) {
     if (guardado) {
       toast(mat === 'corte' ? 'Precio guardado en este móvil' : 'Precio guardado. Gracias: nos sirve para corregirlo a todos');
       // Sin nombre ni cuenta: producto, tienda y precio. Si no hay conexión, no pasa nada.
-      if (mat !== 'corte') import('../../comunidad.js?v=93').then(m => m.avisarPrecio({ tienda: pl.tienda.id, producto: mat, antes: actual, ahora: v })).catch(() => {});
-      if (mat !== 'corte') import('../../medir.js?v=93').then(m => m.medir('precio')).catch(() => {});
+      if (mat !== 'corte') import('../../comunidad.js?v=94').then(m => m.avisarPrecio({ tienda: pl.tienda.id, producto: mat, antes: actual, ahora: v })).catch(() => {});
+      if (mat !== 'corte') import('../../medir.js?v=94').then(m => m.medir('precio')).catch(() => {});
     }
     enfocarClave(document, `precio-${mat}`);
   };
