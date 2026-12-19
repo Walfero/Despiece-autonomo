@@ -1,17 +1,17 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, ocultarToast, invalidarZona, poner } from '../dom.js?v=89';
-import { icono, boton } from '../componentes.js?v=89';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=89';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=89';
-import { abrirVisor } from '../visor.js?v=89';
-import { miniatura } from '../miniatura.js?v=89';
-import { MATERIALES } from '../../model.js?v=89';
-import { avisosTamano } from '../../plan.js?v=89';
-import { tablerosCasiVacios } from '../../tienda.js?v=89';
-import { ajustePiezaQueAhorra } from '../../calculo.js?v=89';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=89';
-import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=89';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=89';
+import { html, crudo, euros0, toast, ocultarToast, invalidarZona, poner } from '../dom.js?v=90';
+import { icono, boton } from '../componentes.js?v=90';
+import { st, mem, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=90';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=90';
+import { abrirVisor } from '../visor.js?v=90';
+import { miniatura } from '../miniatura.js?v=90';
+import { MATERIALES } from '../../model.js?v=90';
+import { avisosTamano } from '../../plan.js?v=90';
+import { tablerosCasiVacios } from '../../tienda.js?v=90';
+import { ajustePiezaQueAhorra } from '../../calculo.js?v=90';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=90';
+import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=90';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=90';
 
 let sel = 0;
 // Un enlace puede reutilizar el objeto del proyecto, pero sustituye su lista de piezas.
@@ -111,7 +111,7 @@ class PlanoEditable extends HTMLElement {
   async connectedCallback() {
     if (plano || !dis().length) return;
     try {
-      const { escena } = await import('../escena.js?v=89');
+      const { escena } = await import('../escena.js?v=90');
       if (!this.isConnected || plano) return;
       if (gesto) { gesto.cargar3D = true; return; }
       liberarMotor();
@@ -353,6 +353,7 @@ function editor() {
   const p = st.proyectos.diseno;
   if (p.dis !== piezasEditadas) {
     piezasEditadas = p.dis;
+    if (mem.edicionDiseno?.inicio !== p.dis) mem.edicionDiseno = { inicio: p.dis };
     historia.length = 0;
     sel = 0;
     direccion = null;
@@ -390,7 +391,7 @@ const mueve = (d, k, v) => { const p = d[sel]; if (p) p[k] = Math.round(v); };
 
 export default {
   titulo: () => 'Diseñar',
-  cabecera: () => html`<div class="c-cabecera__fila"><a class="c-cabecera__atras" href="#/catalogo" aria-label="Volver a Plantillas">${icono('atras')}</a><span class="c-cabecera__titulo">Diseñar</span></div>`,
+  cabecera: ctx => html`<div class="c-cabecera__fila"><a class="c-cabecera__atras" href="#/catalogo" aria-label="Volver a Plantillas">${icono('atras')}</a><span class="c-cabecera__titulo">Diseñar</span>${enDiseno() && !ctx.ruta.nuevo && dis().length ? html`<a class="c-boton c-boton--secundario dis-publicar" href="#/subir?desde=diseno">Publicar</a>` : ''}</div>`,
   pintar: ctx => html`<div class="c-vista--disenar">${enDiseno() && !ctx.ruta.nuevo ? editor() : inicios()}</div>`,
   pie: ctx => (enDiseno() && !ctx.ruta.nuevo ? html`<div class="c-pie-accion__total" data-zona="pie-total">${pieTotal()}</div>
     <div class="c-pie-accion__botones">${boton({ texto: 'Ver despiece y compra', tipo: 'primario', accion: 'dis-seguir', icono: 'adelante', foco: 'dis-seguir' })}</div>` : ''),

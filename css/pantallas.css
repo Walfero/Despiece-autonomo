@@ -1398,3 +1398,18 @@ plano-editable canvas, .c-dis-3d__lienzo svg { display:block; width:100%; height
 @media (min-width:1024px) and (min-height:521px) {
   .c-dis-3d:has(.dis-camara button) canvas { height:clamp(125px,calc(100dvh - 398px),620px); }
 }
+
+.dis-publicar { margin-left:auto; min-height:44px; padding:6px 16px; }
+.dis-previa { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); align-items:center;
+  gap:16px; padding:12px; border:1px solid var(--linea); background:var(--papel); }
+.dis-previa > :first-child { height:clamp(115px, 20vh, 185px); }
+.dis-previa p { margin:5px 0 12px; font: .85rem var(--fuente-mono); }
+.dis-previa + .c-subir { margin-top:12px; }
+.dis-previa + .c-subir [data-zona=autor] { display:grid; gap:8px; }
+.dis-previa + .c-subir [data-zona=autor]:empty { display:none; }
+
+.p-subir:has(.dis-previa) { max-width:680px; margin-inline:auto; }
+.p-subir:has(.dis-previa) h1 { font-size:clamp(1.55rem,4vw,2.1rem); }
+.dis-previa + .c-subir .c-subir-fotos:has(li:only-child .c-subir-fotos__mas) { display:block; }
+.dis-previa + .c-subir .c-subir-fotos:has(li:only-child .c-subir-fotos__mas) li { width:100%; height:auto; aspect-ratio:auto; }
+.dis-previa + .c-subir li:only-child .c-subir-fotos__mas { display:flex; align-items:center; gap:8px; min-height:48px; }
