@@ -1,17 +1,17 @@
 // Diseñar: editor sencillo de muebles propios. Piezas colocadas en 3D, con forma (esquinas, arcos, curvas) y bisel.
-import { html, crudo, euros0, toast, poner } from '../dom.js?v=83';
-import { icono, boton } from '../componentes.js?v=83';
-import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=83';
-import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=83';
-import { abrirVisor, botonVisor } from '../visor.js?v=83';
-import { miniatura } from '../miniatura.js?v=83';
-import { MATERIALES } from '../../model.js?v=83';
-import { avisosTamano } from '../../plan.js?v=83';
-import { tablerosCasiVacios } from '../../tienda.js?v=83';
-import { ajustePiezaQueAhorra } from '../../calculo.js?v=83';
-import { proyectoDe, progresoVacio } from '../../estado.js?v=83';
-import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=83';
-import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=83';
+import { html, crudo, euros0, toast, poner } from '../dom.js?v=84';
+import { icono, boton } from '../componentes.js?v=84';
+import { st, cambiar, calc, plan, rutaProyecto, repintar } from '../store.js?v=84';
+import { vista3D, pantallaAPlanta, pantallaAAltura } from '../../dibujo.js?v=84';
+import { abrirVisor } from '../visor.js?v=84';
+import { miniatura } from '../miniatura.js?v=84';
+import { MATERIALES } from '../../model.js?v=84';
+import { avisosTamano } from '../../plan.js?v=84';
+import { tablerosCasiVacios } from '../../tienda.js?v=84';
+import { ajustePiezaQueAhorra } from '../../calculo.js?v=84';
+import { proyectoDe, progresoVacio } from '../../estado.js?v=84';
+import { idActual, marcarHito, soltarRetalesSes } from '../../acciones.js?v=84';
+import { FORMAS, MAX_PIEZAS, INICIOS, ejesPlano, limpiarPieza, limpiarDis, envolvente, medidasTotales, estirar, disenoPropio, piezaNueva, encajar, partirHastaCaber, cabe } from '../../diseno.js?v=84';
 
 let sel = 0;
 const historia = []; // diseños anteriores para deshacer (los últimos 30)
@@ -56,7 +56,7 @@ function piezasDelProyecto() {
 function empezar(lista, nombre) {
   const d = limpiarDis(lista);
   if (!d.length) { toast('Ese proyecto no tiene piezas que se puedan editar'); return; }
-  sel = 0; historia.length = 0;
+  direccion = null; enAltura = false; giro = 0; sel = 0; historia.length = 0;
   cambiar(s => {
     s.plantilla = 'diseno';
     s.proyectos.diseno = proyectoDe('diseno', { nombre, dis: d, ...medidasTotales(d) });
@@ -84,17 +84,87 @@ function svg3D(lista = dis()) {
   const cajas = disenoPropio({ dis: lista, ...medidasTotales(lista) }).cajas.map((c, i) => (i === sel ? { ...c, id: '•' } : c));
   return vista3D(cajas, { resaltar: cajas.length > 1 ? '•' : null, giro, indices: true, atenuar: 0.6, textoResalte: lista[sel] ? `Elegida: ${lista[sel].n}` : '', etiqueta: `Dibujo 3D de ${st.proyectos.diseno.nombre}, girado ${Math.round(((giro * 180 / Math.PI) % 360 + 360) % 360)}°` });
 }
+// Reutiliza el contexto y la orientación aunque cambie el DOM al editar.
+let motor = null, renderer = null, direccion = null, plano = false;
+function liberarMotor() {
+  if (!motor) return;
+  direccion = motor.direccion();
+  motor.cerrar();
+  motor = null;
+}
+function liberarEditor() {
+  liberarMotor();
+  renderer?.domElement.removeEventListener('webglcontextlost', perderContexto);
+  renderer?.dispose();
+  renderer?.forceContextLoss();
+  renderer = null;
+}
+class PlanoEditable extends HTMLElement {
+  async connectedCallback() {
+    if (plano || !dis().length) return;
+    try {
+      const { escena } = await import('../escena.js?v=84');
+      if (!this.isConnected || plano) return;
+      if (gesto) { gesto.cargar3D = true; return; }
+      liberarMotor();
+      const canvas = renderer?.domElement || document.createElement('canvas');
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', this.querySelector('svg').getAttribute('aria-label'));
+      this.append(canvas);
+      const cajas = disenoPropio({ dis: dis(), ...medidasTotales(dis()) }).cajas;
+      const marca = document.createElement('span');
+      marca.className = 'dis-marca';
+      marca.setAttribute('aria-hidden', 'true');
+      const p = dis()[sel];
+      const ejes = esLineal(p.m) ? [p.t] : ejesPlano(p.t);
+      marca.textContent = ejes.map(k => cm(p['d' + k])).join(' × ') + ' cm';
+      this.append(marca);
+      motor = escena(canvas, cajas, null, {
+        indice: sel, direccion, renderer,
+        marcar(x, y) {
+          marca.hidden = x < 0 || x > 1 || y < 0 || y > 1;
+          marca.style.left = 'clamp(64px, ' + (x * 100) + '%, 100% - 64px)';
+          marca.style.top = 'clamp(14px, ' + (y * 100) + '%, 100% - 14px)';
+        },
+      });
+      renderer = motor.renderer;
+      this.querySelector('svg').remove();
+      canvas.addEventListener('webglcontextlost', perderContexto, { once: true });
+    } catch {
+      this.querySelector('canvas')?.remove();
+      perderContexto();
+    }
+  }
+  disconnectedCallback() {
+    liberarMotor();
+    queueMicrotask(() => { if (!document.querySelector('plano-editable')) liberarEditor(); });
+  }
+}
+function perderContexto() {
+  if (plano || !document.querySelector('plano-editable')) return;
+  plano = true;
+  liberarEditor();
+  repintar(['dis3d']);
+}
+customElements.define('plano-editable', PlanoEditable);
+
 function dibujo() {
+  const p = dis()[sel];
   return html`<div class="c-dis-3d">
-    <div class="c-dis-3d__lienzo">${crudo(svg3D())}</div>
-    <p class="c-dis-3d__ayuda">Arrastra: girar · Toca: elegir · Arrastra la elegida: mover</p>
+    <div class="dis-cota">
+      <strong>${p?.n || 'Diseño'}</strong>
+      <span>${p ? [p.dx,p.dy,p.dz].map(cm).join(' × ') + ' cm' : ''}</span>
+      <button type="button" data-accion="dis-plano" data-foco="dis-plano">${plano ? 'Ver 3D' : 'Plano'}</button>
+    </div>
+    <plano-editable class="c-dis-3d__lienzo">${crudo(svg3D())}</plano-editable>
+    <p class="c-dis-3d__ayuda">Toca para elegir · Arrastra la pieza o el fondo</p>
     <div class="c-dis-3d__barra">
       <button type="button" class="c-boton c-boton--secundario c-boton--icono" data-accion="dis-girar" data-dir="-1" data-foco="dis-girar-i" aria-label="Girar la vista a la izquierda">${icono('atras')}</button>
       <button type="button" class="c-chip" aria-pressed="${enAltura ? 'true' : 'false'}" data-accion="dis-altura" data-foco="dis-altura"><span class="c-chip__texto">En altura</span></button>
       <button type="button" class="c-chip" aria-pressed="${iman ? 'true' : 'false'}" data-accion="dis-iman" data-foco="dis-iman"><span class="c-chip__texto">Encajar</span></button>
       <button type="button" class="c-boton c-boton--secundario c-boton--icono" data-accion="dis-girar" data-dir="1" data-foco="dis-girar-d" aria-label="Girar la vista a la derecha">${icono('adelante')}</button>
       <button type="button" class="c-boton c-boton--secundario c-boton--icono" data-accion="dis-deshacer" data-foco="dis-deshacer" ${historia.length ? '' : 'disabled'} aria-label="Deshacer el último cambio">${icono('deshacer')}</button>
-    </div>${dis().length ? botonVisor() : ''}</div>`;
+    </div></div>`;
 }
 
 // ---------- Gestos sobre el 3D ----------
@@ -110,6 +180,18 @@ function piezaEn(ev) {
 function alPulsar(ev) {
   const lienzo = ev.target instanceof Element ? ev.target.closest('.c-dis-3d__lienzo') : null;
   if (!lienzo || !enDiseno() || (ev.button ?? 0) !== 0) return;
+  if (motor) {
+    if (gesto) { gesto.multiple = true; return; }
+    const hit = motor.tocar(ev, enAltura);
+    const mover = hit?.i === sel;
+    gesto = { x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, i: hit?.i ?? null,
+      modo: mover ? 'mover' : 'orbita', hit, escala: 1 };
+    if (mover) {
+      motor.bloquear(true);
+      lienzo.setPointerCapture(ev.pointerId);
+    }
+    return;
+  }
   const svg = lienzo.querySelector('svg'); if (!svg) return;
   const i = piezaEn(ev);
   const escala = svg.viewBox.baseVal.width / Math.max(1, svg.getBoundingClientRect().width);
@@ -122,17 +204,26 @@ function alMover(ev) {
   if (!gesto.movido && Math.hypot(dx, dy) < 6) return;
   gesto.movido = true; ev.preventDefault();
   if (gesto.modo === 'girar') { giro = gesto.g0 + dx * 0.012; pintarLienzo(); return; }
+  if (gesto.modo === 'orbita' || gesto.multiple) return;
   const p0 = dis()[sel]; if (!p0) return;
   const p = { ...p0 };
-  if (enAltura) p.z = Math.round((p0.z + pantallaAAltura(dy * gesto.escala, giro)) / 10) * 10;
+  if (gesto.hit) {
+    const delta = gesto.hit.delta(ev);
+    if (!delta) return;
+    for (const k of enAltura ? ['z'] : ['x', 'y']) p[k] = Math.round((p0[k] + delta[k]) / 10) * 10;
+  } else if (enAltura) p.z = Math.round((p0.z + pantallaAAltura(dy * gesto.escala, giro)) / 10) * 10;
   else { const d = pantallaAPlanta(dx * gesto.escala, dy * gesto.escala, giro); p.x = Math.round((p0.x + d.x) / 10) * 10; p.y = Math.round((p0.y + d.y) / 10) * 10; }
   if (iman) Object.assign(p, encajar(p, dis().filter((_, k) => k !== sel), enAltura ? ['z'] : ['x', 'y'], 40 * Math.max(1, gesto.escala / 3)).pieza);
   gesto.lista = dis().map((x, k) => (k === sel ? p : x));
-  pintarLienzo(gesto.lista);
+  if (motor) motor.desplazar(sel, { x: p.x-p0.x, y: p.y-p0.y, z: p.z-p0.z });
+  else pintarLienzo(gesto.lista);
 }
 function alSoltar(ev) {
   if (!gesto || ev.pointerId !== gesto.id) return;
   const g = gesto; gesto = null;
+  motor?.bloquear(false);
+  if (ev.type === 'pointercancel' || g.multiple) { repintar(['dis3d']); return; }
+  if (g.cargar3D) repintar(['dis3d']);
   if (!g.movido) { if (g.i !== null && g.i !== sel) { sel = g.i; repintar(ZONAS); anunciarPieza(); } return; }
   if (g.modo === 'mover' && g.lista) { const p = g.lista[sel]; editar(d => { Object.assign(d[sel], { x: p.x, y: p.y, z: p.z }); }, ZONAS); }
 }
@@ -186,9 +277,11 @@ function panel() {
   const medidas = lineal ? ['d' + p.t] : ejesPlano(p.t).map(k => 'd' + k);
   const forma = FORMAS.find(f => f[0] === p.f);
   return html`<section class="c-dis-panel" aria-labelledby="h-pieza">
-    <h2 class="c-bloque__titulo" id="h-pieza">Pieza seleccionada</h2>
+    <h2 class="c-bloque__titulo" id="h-pieza">Editar · ${p.n}</h2>
     ${plan().avisos.some(a => /no cabe|más larga que/.test(a) && a.includes(p.n)) ? html`<div class="c-aviso c-aviso--grave" role="note">${icono('aviso')}<div><p>Esta pieza es más grande que el material que vende la tienda.</p>
       ${boton({ texto: 'Partir para que quepa', tipo: 'secundario', accion: 'dis-partir', icono: 'corte', foco: 'dis-partir' })}</div></div>` : ''}
+    <h3 class="c-dis-sub">Medidas</h3>
+    ${medidas.map(k => paso({ k, label: lineal ? 'Largo' : NOMBRE_MEDIDA[k], valor: cm(p[k]), min: 1, max: 400 }))}
     <div class="c-campo"><label class="c-campo__label" for="dis-nombre">Nombre</label>
       <input id="dis-nombre" class="c-input" maxlength="40" value="${p.n}" data-cambio="dis-nombre"></div>
     <div class="c-campo"><label class="c-campo__label" for="dis-mat">Material</label>
@@ -196,8 +289,6 @@ function panel() {
     <h3 class="c-dis-sub">Colocación</h3>
     <div class="c-chips" role="group" aria-label="Colocación">${(lineal ? ORIENT_LISTON : ORIENT_TABLERO).map(([k, t]) => html`<button type="button" class="c-chip" aria-pressed="${k === p.t ? 'true' : 'false'}" data-accion="dis-orient" data-id="${k}" data-foco="dis-orient-${k}"><span class="c-chip__texto">${t}</span></button>`)}
       ${lineal ? '' : html`<button type="button" class="c-chip" data-accion="dis-rotar" data-foco="dis-rotar"><span class="c-chip__texto">Girar 90°</span></button>`}</div>
-    <h3 class="c-dis-sub">Medidas</h3>
-    ${medidas.map(k => paso({ k, label: lineal ? 'Largo' : NOMBRE_MEDIDA[k], valor: cm(p[k]), min: 1, max: 400 }))}
     <h3 class="c-dis-sub">Posición</h3>
     ${paso({ k: 'x', label: 'Desde la izquierda', valor: cm(p.x), min: -500, max: 500 })}
     ${paso({ k: 'y', label: 'Desde delante', valor: cm(p.y), min: -500, max: 500 })}
@@ -230,7 +321,7 @@ function editor() {
 
 function pieTotal() {
   const t = medidasTotales(dis()), pl = plan();
-  return html`<span>${dis().length} piezas · ${Math.round(t.ancho / 10)}×${Math.round(t.fondo / 10)}×${Math.round(t.alto / 10)} cm · <b>${euros0(pl.total)}</b></span>`;
+  return html`<span>${dis().length} ${dis().length === 1 ? 'pieza' : 'piezas'} · ${Math.round(t.ancho / 10)}×${Math.round(t.fondo / 10)}×${Math.round(t.alto / 10)} cm · <b>${euros0(pl.total)}</b></span>`;
 }
 
 const mueve = (d, k, v) => { const p = d[sel]; if (p) p[k] = Math.round(v); };
@@ -243,8 +334,8 @@ export default {
     <div class="c-pie-accion__botones">${boton({ texto: 'Ver despiece y compra', tipo: 'primario', accion: 'dis-seguir', icono: 'adelante', foco: 'dis-seguir' })}</div>` : ''),
   pieTotal: () => (enDiseno() ? pieTotal() : ''),
   zonas: { dis3d: dibujo, dispiezas: listaPiezas, dispanel: panel },
-  montar: () => { if (enDiseno()) fijarEstirado(); for (const [t, f] of OYENTES) document.addEventListener(t, f); },
-  desmontar: () => { gesto = null; for (const [t, f] of OYENTES) document.removeEventListener(t, f); },
+  montar: () => { if (enDiseno()) fijarEstirado(); for (const [t, f] of OYENTES) document.addEventListener(t, f, t === 'pointerdown'); },
+  desmontar: () => { gesto = null; liberarEditor(); for (const [t, f] of OYENTES) document.removeEventListener(t, f, t === 'pointerdown'); },
   acciones: {
     'abrir-visor': () => abrirVisor(disenoPropio({ dis: dis(), ...medidasTotales(dis()) }), st.proyectos.diseno.nombre),
     'dis-empezar': el => { const x = INICIOS[el.dataset.id]; if (x) { empezar(x.dis, x.nombre === 'Desde cero' ? 'Mi diseño' : `Mi ${x.nombre.toLowerCase()}`); location.hash = '#/disenar'; } },
@@ -252,7 +343,8 @@ export default {
     'dis-volver': () => { location.hash = '#/disenar'; },
     'dis-otro': () => { location.hash = '#/disenar?nuevo=1'; },
     'dis-seguir': () => { location.hash = rutaProyecto(idActual(st), 'piezas'); },
-    'dis-girar': el => { giro += Number(el.dataset.dir) * Math.PI / 4; repintar(['dis3d']); },
+    'dis-plano': () => { plano = !plano; liberarEditor(); repintar(['dis3d']); },
+    'dis-girar': el => { if (motor) { motor.girar(Number(el.dataset.dir) * Math.PI / 4); return; } giro += Number(el.dataset.dir) * Math.PI / 4; repintar(['dis3d']); },
     'dis-deshacer': () => {
       const h = historia.pop(); if (!h) return;
       cambiar(s => { const p = s.proyectos.diseno; p.dis = limpiarDis(JSON.parse(h.dis)); Object.assign(p, medidasTotales(p.dis)); sel = Math.min(h.sel, p.dis.length - 1); }, { zonas: ZONAS, proyecto: true });

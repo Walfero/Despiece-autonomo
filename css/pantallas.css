@@ -1344,3 +1344,41 @@ mini-mueble > img:not([src]) { visibility:hidden; }
 .c-tarjeta__cuerpo:has(.c-guardado-mini) { grid-template-columns:76px minmax(0,1fr); column-gap:12px; }
 .c-tarjeta__cuerpo:has(.c-guardado-mini) > :not(.c-guardado-mini) { grid-column:2; min-width:0; }
 @media (min-width:900px) { .c-tarjeta--idea:has(mini-mueble) { grid-template-columns:122px minmax(0,1fr); } .c-tarjeta--idea .c-tarjeta__mini:has(mini-mueble) { width:122px; height:116px; } }
+
+/* Diseño libre. El lienzo comparte espacio con las propiedades y el pie de compra. */
+.c-vista--disenar:has(plano-editable) > h1 { font-size:1.45rem; margin:0; }
+.c-vista--disenar:has(plano-editable) > h1::before { display:none; }
+.dis-cota { display:flex; align-items:center; gap:8px; padding-left:6px; font-size:.875rem; }
+.dis-cota strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dis-cota span { font: .78rem var(--fuente-mono); margin-right:auto; }
+.dis-cota button { border:1px solid; background:var(--papel); color:var(--tinta); padding:0 12px; min-height:40px; border-radius:6px; }
+plano-editable { display:block; position:relative; }
+.dis-marca {
+  pointer-events:none; position:absolute; transform:translate(-50%,-50%);
+  background:#26221e; color:white; border:1px solid #fff9; padding:4px 8px;
+  font:600 .75rem var(--fuente-mono); white-space:nowrap; border-radius:4px;
+  left:50%; top:50%; margin:0;
+}
+.c-dis-panel .c-dis-sub:first-of-type { margin-top:0; }
+.c-dis-panel { row-gap:10px; }
+plano-editable canvas, .c-dis-3d__lienzo svg { display:block; width:100%; height:clamp(150px,24dvh,310px); }
+.c-dis-3d__ayuda { text-transform:none; letter-spacing:0; font: .78rem var(--fuente-mono); }
+.c-dis-panel h2 { overflow-wrap:anywhere; }
+@media (min-width:1024px) and (min-height:521px) {
+  plano-editable canvas, .c-dis-3d__lienzo svg { height:clamp(145px,calc(100dvh - 364px),620px); }
+}
+@media (max-width:1023px) {
+  .c-vista--disenar:has(plano-editable) { gap:12px; }
+  .c-dis-3d__barra { gap:4px; }
+  .c-dis-3d__barra .c-chip { padding-inline:2px; font-size:.8rem; }
+  .c-dis-3d__ayuda { font-size:.68rem; }
+  .c-dis-piezas { flex-wrap:nowrap; overflow-x:auto; }
+  .c-dis-piezas .c-chip { flex:none; }
+  .c-dis-panel :is(input, select, button) { scroll-margin-block:calc(24dvh + 220px) 130px; }
+}
+@media (max-width:1023px) and (min-height:700px) {
+  .c-vista--disenar > [data-zona=dis3d] { position:sticky; top:56px; z-index:2; }
+}
+@media (max-width:360px) {
+  .c-dis-3d__barra .c-boton--icono { min-width:36px; width:36px; }
+}
