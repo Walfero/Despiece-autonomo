@@ -1,7 +1,8 @@
+import { llevaTirador } from '../huella.js?v=93';
 // Coordenadas del despiece en milímetros. Z es el eje vertical.
-import * as T from '../../vendor/three-180.js?v=92';
-import { perfil, ejesPlano } from '../diseno.js?v=92';
-import { direccionEntrada } from '../montaje.js?v=92';
+import * as T from '../../vendor/three-180.js?v=93';
+import { perfil, ejesPlano } from '../diseno.js?v=93';
+import { direccionEntrada } from '../montaje.js?v=93';
 
 const tonos = {
   pino18: 0xe7bd87,
@@ -126,7 +127,7 @@ function pieza(c, i, centro) {
     agregar(new T.BoxGeometry(dx, dy, 5), metal(), 0, 0, dz / 2 - 2.5);
   } else {
     agregar(geometria(c), acabado(c, i));
-    if (['F', 'P'].includes(c.id) && !c.forma && dy <= 40 && dx >= 120 && dz >= 80) {
+    if (llevaTirador(c)) {
       const vertical = c.id === 'P' && dz >= dx * 0.6,
         largo = Math.min(160, (vertical ? dz : dx) * 0.36);
       const x = vertical ? (c.x + dx / 2 < centro.x ? 1 : -1) * (dx / 2 - 45) : 0,

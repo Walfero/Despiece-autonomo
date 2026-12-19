@@ -1,7 +1,7 @@
-import { html, crudo, poner } from './dom.js?v=92';
-import { vista3D } from '../dibujo.js?v=92';
-import { miniaturas } from '../miniaturas.js?v=92';
-import { geometriaMini, huella } from '../huella.js?v=92';
+import { html, crudo, poner } from './dom.js?v=93';
+import { vista3D } from '../dibujo.js?v=93';
+import { miniaturas } from '../miniaturas.js?v=93';
+import { geometriaMini, huella } from '../huella.js?v=93';
 
 // Las fotos originales se eligen en comunidad.js antes de llamar a esta función.
 export function miniatura(d, nombre = '') {
@@ -24,7 +24,7 @@ function personalizada(el, cajas, k) {
       if (!recientes.has(k)) {
         await new Promise((resolve) => requestAnimationFrame(resolve));
         if (!el.isConnected) return;
-        const { estudio } = await import('./escena.js?v=92');
+        const { estudio } = await import('./escena.js?v=93');
         if (!el.isConnected) return;
         clearTimeout(fin);
         motor ??= estudio(512);

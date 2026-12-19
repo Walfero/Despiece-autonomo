@@ -1,16 +1,16 @@
 // Subir proyecto: fotos, título, tipo, descripción y sus piezas (escritas a mano o sacadas de un proyecto mío).
-import { miniatura } from '../miniatura.js?v=92';
-import { medir } from '../../medir.js?v=92';
-import { html, crudo, medidaCm, euros0, toast, esc } from '../dom.js?v=92';
-import { icono, boton, vacio, barraTabs } from '../componentes.js?v=92';
-import { st, mem, repintar as pintarZonas } from '../store.js?v=92';
-import { ir } from '../nav.js?v=92';
-import { MATERIALES, PLANTILLAS } from '../../model.js?v=92';
-import { estadoVacio, proyectoDe } from '../../estado.js?v=92';
-import { hashActual } from '../../enlace.js?v=92';
-import { calcular } from '../../calculo.js?v=92';
-import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=92';
-import { retoDeLaSemana } from '../../retos.js?v=92';
+import { miniatura } from '../miniatura.js?v=93';
+import { medir } from '../../medir.js?v=93';
+import { html, crudo, medidaCm, euros0, toast, esc } from '../dom.js?v=93';
+import { icono, boton, vacio, barraTabs } from '../componentes.js?v=93';
+import { st, mem, repintar as pintarZonas } from '../store.js?v=93';
+import { ir } from '../nav.js?v=93';
+import { MATERIALES, PLANTILLAS } from '../../model.js?v=93';
+import { estadoVacio, proyectoDe } from '../../estado.js?v=93';
+import { hashActual } from '../../enlace.js?v=93';
+import { calcular } from '../../calculo.js?v=93';
+import { CATEGORIAS, sesion, subirFoto, publicar, miNombre, guardarPerfil } from '../../comunidad.js?v=93';
+import { retoDeLaSemana } from '../../retos.js?v=93';
 
 const MAX_FOTOS = 6, MAX_FILAS = 40;
 const filaVacia = () => ({ nombre: '', material: 'ply18', largo: '', ancho: '', cantidad: 1 });
@@ -222,7 +222,7 @@ export default {
         for (const [i, x] of adjuntos.entries()) { toast(`Subiendo foto ${i + 1} de ${adjuntos.length}…`); fotos.push(await subirFoto(x.file)); }
         medir('publicar');
         const p = await publicar({ titulo, descripcion, autor_nombre: autor, enlace, plantilla: tmp.plantilla, coste: coste(tmp), fotos, categoria });
-        import('./comunidad.js?v=92').then(m => m.hayNuevo()).catch(() => {});
+        import('./comunidad.js?v=93').then(m => m.hayNuevo()).catch(() => {});
         actual.fotos.forEach(x => URL.revokeObjectURL(x.url));
         if (actual === borrador) borrador = null;
         Object.assign(actual, { fotos: [], filas: [filaVacia(), filaVacia()], origen: 'piezas', proyecto: '', enviando: false });

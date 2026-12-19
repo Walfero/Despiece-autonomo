@@ -1,5 +1,6 @@
+import { llevaTirador } from './huella.js?v=93';
 // Dibujos SVG: vista 3D del mueble, tableros y listones con sus cortes.
-import { perfil, ejesPlano } from './diseno.js?v=92';
+import { perfil, ejesPlano } from './diseno.js?v=93';
 
 const COLORES = {
   A: '#d6a86c', B: '#e3bf8a', C: '#e3bf8a', D: '#ecd3a4', E: '#c49a5c', R: '#55595e',
@@ -21,7 +22,7 @@ const aspecto = c => MATERIAL[c.mat] || { color: COLORES[c.id] || '#d9c4a0' };
 
 /** Tirador en la cara de delante de frentes de cajón (F) y puertas (P) de los muebles de cuerpo. */
 function tirador(c, midX, P, pt) {
-  if (!['F', 'P'].includes(c.id) || c.dy > 40 || c.dx < 120 || c.dz < 80) return '';
+  if (!llevaTirador(c)) return '';
   const y = c.y - 1;
   let a, b;
   if (c.id === 'F' || c.dz < c.dx * 0.6) { // cajón o tapa baja: barra horizontal centrada arriba
@@ -191,7 +192,7 @@ export function vista3D(cajas, { resaltar = null, etiqueta = 'Dibujo 3D del mueb
     carasVisibles(c).forEach((cara, k) => {
       const pts = cara.pts.map(p => P(...p));
       for (const [px, py] of pts) { minX = Math.min(minX, px); maxX = Math.max(maxX, px); minY = Math.min(minY, py); maxY = Math.max(maxY, py); }
-      polys.push(`<g opacity="${op}"${indices ? ` data-pieza="${i}"` : ''}><polygon points="${pts.map(pt).join(' ')}" fill="${sombra(ap.color, cara.f)}" stroke="${marcada ? '#c2410c' : sombra(ap.color, 0.5)}" stroke-width="${marcada ? 4 : 1.4}" stroke-linejoin="round"/>${cara.sin ? '' : textura(c, k, ap, P, pt, cara.tex)}${cara.delante && !('forma' in c) ? tirador(c, midX, P, pt) : ''}</g>`);
+      polys.push(`<g opacity="${op}"${indices ? ` data-pieza="${i}"` : ''}><polygon points="${pts.map(pt).join(' ')}" fill="${sombra(ap.color, cara.f)}" stroke="${marcada ? '#c2410c' : sombra(ap.color, 0.5)}" stroke-width="${marcada ? 4 : 1.4}" stroke-linejoin="round"/>${cara.sin ? '' : textura(c, k, ap, P, pt, cara.tex)}${cara.delante ? tirador(c, midX, P, pt) : ''}</g>`);
     });
   }
   // Cotas: ancho por delante, fondo por el lado que se ve y alto por la esquina izquierda, en cm

@@ -1,7 +1,7 @@
 // Diseño propio (puro, sin DOM): piezas colocadas en 3D con forma y bisel, que se estiran al cambiar las medidas totales.
 // Pieza: { n nombre, m material, t eje (grosor del tablero o largo del listón: 'x'|'y'|'z'), x,y,z esquina, dx,dy,dz tamaño (mm),
 //          f forma ('recta'|'redondeada'|'chaflan'|'arco'|'curva'), r tamaño de la forma (mm), b canto biselado (0|1) }
-import { MATERIALES, letraPieza } from './model.js?v=92';
+import { MATERIALES, letraPieza } from './model.js?v=93';
 
 export const FORMAS = [
   ['recta', 'Recta', 'Rectangular, como sale de la tienda.'],
@@ -94,7 +94,7 @@ export function perfil(f, r, U, V) {
   return [[0, 0], [U, 0], [U, V], [0, V]];
 }
 
-const cm = mm => `${String(Math.round(mm / 5) / 2).replace('.', ',')} cm`; // a medio cm: un radio de 25 mm es 2,5 cm, no 3
+const cm = mm => `${String(Math.round(mm) / 10).replace('.', ',')} cm`;
 function notaForma(p) {
   const t = [];
   if (p.f === 'redondeada' && p.r) t.push(`esquinas redondeadas de ${cm(p.r)} de radio`);
@@ -145,13 +145,16 @@ export function disenoPropio(prm) {
   const conForma = piezas.filter(x => x.nota);
   if (conForma.length) pasos.push(`Antes de montar, da forma a: ${conForma.map(x => `${x.nombre} (${x.id}), ${x.nota}`).join('; ')}. Marca con una plantilla de cartón, corta con caladora y lija.`);
   const niveles = [...new Set(cajas.map(c => c.z))].sort((a, b) => a - b);
-  const vistas = new Set();
+  const suelo = niveles[0];
   for (const z of niveles) {
-    const ids = [...new Set(cajas.filter(c => c.z === z).map(c => c.id))].filter(id => !vistas.has(id));
-    if (!ids.length) continue;
-    ids.forEach(id => vistas.add(id));
-    const nombres = ids.map(id => `${piezas.find(x => x.id === id).nombre} (${id})`);
-    pasos.push(`${vistas.size === ids.length ? 'Empieza por' : 'Coloca'} ${nombres.join(', ')}${z > 0 ? ` a ${cm(z)} del suelo` : ''}. Encola, comprueba la escuadra y atornilla con agujero guía.`);
+    const ids = [...new Set(cajas.filter(c => c.z === z).map(c => c.id))];
+
+    const nombres = ids.map(id => {
+      const grupo = cajas.filter(c => c.z === z && c.id === id);
+      const nombre = piezas.find(p => p.id === id).nombre;
+      return `${nombre} (${id}) ×${grupo.length}`;
+    });
+    pasos.push(`${z === suelo ? 'Empieza por' : 'Coloca'} ${nombres.join(', ')}${z > suelo ? ` a ${cm(z - suelo)} del suelo` : ''}. Encola, comprueba la escuadra y atornilla con agujero guía.`);
   }
   if (dis.length) pasos.push('Repasa las aristas con lija de grano 120 y da el acabado.');
 
