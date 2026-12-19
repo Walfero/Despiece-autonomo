@@ -1,6 +1,6 @@
-import { llevaTirador } from './huella.js?v=96';
+import { llevaTirador } from './huella.js?v=97';
 // Dibujos SVG: vista 3D del mueble, tableros y listones con sus cortes.
-import { perfil, ejesPlano } from './diseno.js?v=96';
+import { perfil, ejesPlano } from './diseno.js?v=97';
 
 const COLORES = {
   A: '#d6a86c', B: '#e3bf8a', C: '#e3bf8a', D: '#ecd3a4', E: '#c49a5c', R: '#55595e',

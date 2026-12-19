@@ -79,6 +79,9 @@ const txt = async (p, s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' '
   }), 'la pieza añadida queda visible en la tira');
   await p.click('[data-accion=dis-forma][data-id=redondeada]'); await p.waitForTimeout(100);
   ok(await p.$('#dis-r') !== null, 'forma redondeada pide radio');
+  await p.fill('#dis-dx', '4'); await p.press('#dis-dx', 'Tab');
+  ok(await p.inputValue('#dis-r') === '1.9' && await p.getAttribute('#dis-r', 'max') === '1.9', 'estrechar actualiza radio y límite sin perder el foco');
+  await p.click('[data-accion=dis-deshacer]');
   await p.click('#dis-bisel'); await p.waitForTimeout(100);
   ok(await p.isChecked('#dis-bisel'), 'bisel activado');
   await p.fill('#dis-dx', '120'); await p.dispatchEvent('#dis-dx', 'change'); await p.waitForTimeout(200);
